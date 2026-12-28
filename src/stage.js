@@ -361,7 +361,7 @@ export class Stage {
       'wheel',
       (e) => {
         // In the stacked phone layout a plain wheel scrolls the page.
-        if (!e.ctrlKey && innerWidth < 900) return;
+        if (!e.ctrlKey && innerWidth < 900 && !this.solo) return;
         e.preventDefault();
         // Mice send big steps, touchpads many small ones, and a pinch (marked with ctrlKey) tiny ones.
         const delta = e.deltaY * [1, 33, 400][e.deltaMode];

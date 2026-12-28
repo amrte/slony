@@ -179,10 +179,43 @@ $('print').addEventListener('click', async (e) => {
 });
 $('print').addEventListener('submit', (e) => e.preventDefault());
 
+// Full screen: nothing but the elephant. Phones that cannot go full screen fill the window instead.
+let hint;
+function solo(on) {
+  if (on === stage.solo) return;
+  stage.solo = on;
+  document.body.classList.toggle('solo', on);
+  clearTimeout(hint);
+  if (on) {
+    document.documentElement
+      .requestFullscreen?.()
+      ?.then(() => stage.solo || document.exitFullscreen()) // left again before it was ready
+      .catch(() => {});
+    say(matchMedia('(pointer: coarse)').matches ? 'Double-tap to leave' : 'Press Esc or double-click to leave');
+    hint = setTimeout(say, 2500);
+    $('view').focus({ preventScroll: true });
+  } else {
+    say();
+    if (document.fullscreenElement) document.exitFullscreen();
+    $('full').focus({ preventScroll: true });
+  }
+  margins();
+}
+stage.solo = false;
+$('full').addEventListener('click', () => solo(true));
+$('view').addEventListener('dblclick', () => stage.solo && solo(false));
+document.addEventListener('fullscreenchange', () => !document.fullscreenElement && solo(false));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && stage.solo) solo(false);
+  const typing = e.target.closest?.('input, dialog');
+  if (e.key.toLowerCase() === 'f' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) solo(!stage.solo);
+});
+
 // Keep the elephant in the free space between the panels.
 const wide = matchMedia('(min-width: 900px)');
 function margins() {
   const box = $('stage').getBoundingClientRect();
+  if (stage.solo) return stage.setMargins({ top: 0.05, bottom: 0.05 });
   if (!wide.matches) return stage.setMargins({ top: 0.06, bottom: 0.04 });
   stage.setMargins({
     left: ($('about').offsetWidth + 40) / box.width,
