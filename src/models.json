@@ -59,6 +59,21 @@
     "minHeight": 50,
     "floorSize": 0.665
   },
+  "elephant-in-mottled-glaze": {
+    "viewTriangles": 249992,
+    "printTriangles": 108144,
+    "watertight": true,
+    "gridStep": 0.00001961726961655166,
+    "size": [
+      1.2751,
+      0.5546,
+      1.0001
+    ],
+    "volume": 0.26628,
+    "area": 3.9776,
+    "minHeight": 25,
+    "floorSize": 1.7005
+  },
   "elephant-riders": {
     "viewTriangles": 488228,
     "printTriangles": 101316,

@@ -1,5 +1,20 @@
 [
  {
+  "id": "elephant-in-mottled-glaze",
+  "scan": false,
+  "name": "Elephant in mottled glaze",
+  "date": "ca. 1750",
+  "mat": "Lead-glazed earthenware",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/199448",
+  "story": "Green, yellow and brown glazes run together over the body, the way English potters of the time liked them. It is 14 cm long.",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
   "id": "ganesha",
   "scan": true,
   "name": "Ganesha",
