@@ -5,6 +5,7 @@
   python pipeline/museum.py shapes [slug ..]  make the 3D shapes
   python pipeline/museum.py finish [slug ..]  colour them, make print files, compress
   python pipeline/museum.py next 8            print the next 8 slugs that are not in the gallery
+  python pipeline/museum.py todo              print the next elephant that needs a shape
 
 Optional keys in the queue: skip (reason), first (photo to build the shape from), drop (photos to
 ignore), seed, thicken.
@@ -64,6 +65,14 @@ def main():
     if task == "next":
         print(*[q["slug"] for q in pending() if q.get("photos")][: int(names[0])])
         return
+    if task == "todo":  # next elephant that has cut-outs but no shape yet
+        for q in pending():
+            folder = ROOT / "work" / q["slug"]
+            ready = (folder / f"cut_{q.get('first', 0)}.png").exists() and not (folder / "failed").exists()
+            if q.get("photos") and ready and not (folder / "shape.ply").exists():
+                print(q["slug"])
+                return
+        return
     for q in chosen(names):
         if not q.get("photos"):
             continue
@@ -96,6 +105,8 @@ def main():
                 run("node", "scripts/pack.mjs", q["slug"])
             print(f"{time.strftime('%H:%M')} {task} {q['slug']} ({time.time() - start:.0f}s) {note[:200]}", flush=True)
         except (Exception, SystemExit) as err:  # noqa: BLE001
+            if folder.exists():
+                (folder / "failed").write_text(f"{task}: {err}")
             print(f"{time.strftime('%H:%M')} FAILED {task} {q['slug']}: {str(err)[-400:]}", flush=True)
 
 
