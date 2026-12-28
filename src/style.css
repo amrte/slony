@@ -381,3 +381,29 @@ h2 {
     padding: 16px;
   }
 }
+
+/* Full screen: only the elephant */
+.solo {
+  overflow: hidden;
+}
+.solo header,
+.solo #about,
+.solo #tools,
+.solo #strip {
+  display: none;
+}
+.solo #stage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  height: auto;
+}
+.solo canvas {
+  touch-action: none;
+}
+.solo canvas:focus-visible {
+  outline: none;
+}
+.solo #status {
+  bottom: 24px;
+}
