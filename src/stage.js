@@ -4,10 +4,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { installSoftShadows, setRadius, setUpLamp } from './softshadow.js';
 
-const SAMPLES = 96; // light samples averaged into a finished still
+const SAMPLES = 24; // hidden frames averaged into a finished still
 const LIGHT_SIZE = 0.62; // softbox radius; the elephant is 1 unit tall
 const LIGHT_DISTANCE = 4.6;
+const LIGHT_ANGLE = 0.42;
+const FADE = 500; // ms, from the live picture to the finished one
+
+installSoftShadows();
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
@@ -62,6 +67,14 @@ function studioPaper(uniforms) {
       );
   };
   const geometry = new THREE.LatheGeometry(profile, 128);
+  // The viewer always stands on the +z side. Keep the paper flat there, so that a camera far back
+  // and close to the floor does not end up behind the curve.
+  const p = geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const front = p.getZ(i) / (Math.hypot(p.getX(i), p.getZ(i)) || 1);
+    p.setY(i, p.getY(i) * (1 - THREE.MathUtils.smoothstep(front, 0.2, 0.75)));
+  }
+  geometry.computeVertexNormals();
   const mesh = new THREE.Mesh(geometry, material);
   mesh.receiveShadow = true;
   return mesh;
@@ -72,7 +85,7 @@ export class Stage {
     this.canvas = canvas;
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.type = THREE.BasicShadowMap;
     renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer = renderer;
 
@@ -88,18 +101,24 @@ export class Stage {
     this.paper = studioPaper(this.floor);
     this.scene.add(this.paper);
 
-    this.lamp = new THREE.SpotLight(0xfff3e2, 110, 0, 0.42, 0.9, 2);
-    this.lamp.castShadow = true;
-    const mapSize = Math.min(renderer.capabilities.maxTextureSize, matchMedia('(pointer: coarse)').matches ? 2048 : 4096);
-    this.lamp.shadow.mapSize.set(mapSize, mapSize);
-    this.lamp.shadow.camera.near = 1.5;
-    this.lamp.shadow.camera.far = 9;
-    this.lamp.shadow.bias = -0.0002;
-    this.lamp.shadow.normalBias = 0.004;
-    this.lamp.shadow.radius = 5;
-    this.lamp.target.position.set(0, 0.4, 0);
+    // The softbox is a group of small lamps, all lit in every frame. Together they give the same soft
+    // shadow while the elephant turns as the finished still has.
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const count = touch ? 4 : 8;
+    this.lampTarget = new THREE.Object3D();
+    this.lampTarget.position.set(0, 0.4, 0);
+    this.lamps = Array.from({ length: count }, () => {
+      const lamp = new THREE.SpotLight(0xfff3e2, 110 / count, 0, LIGHT_ANGLE, 0.9, 2);
+      lamp.castShadow = true;
+      lamp.shadow.mapSize.setScalar(touch ? 1024 : 1536);
+      lamp.shadow.bias = -0.0002;
+      lamp.shadow.normalBias = 0.004;
+      lamp.target = this.lampTarget;
+      setUpLamp(lamp);
+      return lamp;
+    });
     this.bounce = new THREE.HemisphereLight(0x000000, 0xffffff, 0.35);
-    this.scene.add(this.lamp, this.lamp.target, this.bounce);
+    this.scene.add(...this.lamps, this.lampTarget, this.bounce);
 
     this.view = { yaw: 0.55, pitch: 0.16, zoom: 1 };
     this.goal = { ...this.view };
@@ -120,7 +139,8 @@ export class Stage {
 
   makeBuffers() {
     const options = { type: THREE.HalfFloatType, samples: 4 };
-    this.frame = new THREE.WebGLRenderTarget(4, 4, options);
+    this.live = new THREE.WebGLRenderTarget(4, 4, options); // what you see while things move
+    this.frame = new THREE.WebGLRenderTarget(4, 4, options); // one hidden sample of the finished still
     // Some phones cannot draw into 32-bit textures; 16-bit is a little noisier but works everywhere.
     const precise = this.renderer.extensions.has('EXT_color_buffer_float');
     const store = { type: precise ? THREE.FloatType : THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
@@ -138,12 +158,12 @@ export class Stage {
     );
     this.show = new FullScreenQuad(
       new THREE.ShaderMaterial({
-        uniforms: { picture: { value: null } },
+        uniforms: { live: { value: null }, still: { value: null }, finish: { value: 0 } },
         vertexShader,
-        fragmentShader: `varying vec2 vUv; uniform sampler2D picture;
+        fragmentShader: `varying vec2 vUv; uniform sampler2D live, still; uniform float finish;
           float noise(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
           void main(){
-            gl_FragColor = vec4(texture2D(picture, vUv).rgb, 1.0);
+            gl_FragColor = vec4(mix(texture2D(live, vUv).rgb, texture2D(still, vUv).rgb, finish), 1.0);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
             gl_FragColor.rgb += (noise(gl_FragCoord.xy) - 0.5) / 255.0; // hides banding on the backdrop
@@ -279,16 +299,20 @@ export class Stage {
     const box = new THREE.Box3().setFromObject(this.turntable);
     const size = box.getSize(new THREE.Vector3());
     this.reach = Math.hypot(size.x, size.z) / 2;
+    // Aim the shadow cameras tightly at the elephant, for crisp detail.
+    const around = Math.min(Math.hypot(this.reach, 0.62) * 1.08 + LIGHT_SIZE * 0.1, LIGHT_DISTANCE * 0.4);
+    for (const lamp of this.lamps) lamp.shadow.focus = Math.min(Math.asin(around / LIGHT_DISTANCE) / LIGHT_ANGLE, 1);
     this.restart();
   }
 
   resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas.parentElement;
     if (!w || !h) return;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.sharpness = Math.min(this.sharpness ?? 2, devicePixelRatio);
+    this.renderer.setPixelRatio(this.sharpness);
     this.renderer.setSize(w, h, false);
     const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
-    for (const t of [this.frame, ...this.sum]) t.setSize(size.x, size.y);
+    for (const t of [this.live, this.frame, ...this.sum]) t.setSize(size.x, size.y);
     this.restart();
   }
 
@@ -300,6 +324,7 @@ export class Stage {
 
   restart() {
     this.count = 0;
+    this.stale = true;
   }
 
   get finished() {
@@ -352,8 +377,24 @@ export class Stage {
 
   nudge(yaw, pitch, zoom) {
     this.goal.yaw += yaw;
-    this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + pitch, 0.02, 1.25);
     this.goal.zoom = THREE.MathUtils.clamp(this.goal.zoom * zoom, 0.7, 5);
+    this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + pitch, this.lowest(this.goal.zoom), 1.25);
+  }
+
+  /** Camera distance; never so close that it enters the elephant. */
+  distanceAt(zoom) {
+    const { base = 6, reach = 0.6 } = this;
+    return Math.min(Math.max(base / zoom, reach + 0.35), 8.6);
+  }
+
+  /** Height the camera looks at: when zoomed in, the head rather than the belly. */
+  aimAt(zoom) {
+    return THREE.MathUtils.lerp(0.5, 0.58, THREE.MathUtils.clamp(zoom - 1, 0, 1));
+  }
+
+  /** Lowest angle: the camera stops just above the floor and looks up from there. */
+  lowest(zoom) {
+    return -Math.asin(Math.min((this.aimAt(zoom) - 0.05) / this.distanceAt(zoom), 0.9));
   }
 
   placeCamera() {
@@ -365,10 +406,10 @@ export class Stage {
     const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     const reach = this.reach ?? 0.6;
     const distance = Math.max(0.6 / (tan * freeH), (reach * 1.02) / (tan * aspect * freeW)) + reach * 0.35;
-    const d = Math.min(distance, 8.2) / this.view.zoom;
-    const { pitch } = this.view;
-    // When zoomed in, look at the head rather than the belly.
-    const aim = THREE.MathUtils.lerp(0.5, 0.58, Math.min(this.view.zoom - 1, 1));
+    this.base = Math.min(distance, 8.2);
+    const d = this.distanceAt(this.view.zoom);
+    const pitch = Math.max(this.view.pitch, this.lowest(this.view.zoom));
+    const aim = this.aimAt(this.view.zoom);
     this.camera.aspect = aspect;
     this.camera.position.set(0, aim + Math.sin(pitch) * d, Math.cos(pitch) * d);
     this.camera.lookAt(0, aim, 0);
@@ -386,20 +427,49 @@ export class Stage {
       } else view[key] = goal[key];
     }
     if (moving) this.restart();
-    if (this.finished || !this.scene.environment) return;
-    this.sample(moving);
+    if (!this.scene.environment) return;
+    this.watchSpeed(moving);
+    if (this.stale) {
+      // Anything that changed is drawn at once, already with soft shadows.
+      this.stale = false;
+      this.draw(this.live, 0, false);
+      this.present(0);
+    } else if (!this.finished && !this.tooSlow) {
+      // Refine out of sight. The screen keeps the live picture meanwhile.
+      this.sample();
+      this.fadeFrom = performance.now();
+    } else if (this.finished && this.shown < 1) {
+      const t = Math.min((performance.now() - this.fadeFrom) / FADE, 1);
+      this.present(t * t * (3 - 2 * t));
+    }
   }
 
-  sample(moving) {
-    const { renderer, lamp } = this;
-    const n = this.count;
+  /** On slow graphics, draw fewer pixels, and skip the refinement if it would make the page lag. */
+  watchSpeed(moving) {
+    const now = performance.now();
+    const gap = now - (this.lastTick ?? now);
+    this.lastTick = now;
+    if (gap > 1000 || document.hidden) return; // loading, or the tab was away
+    if (moving) {
+      this.pace = (this.pace ?? 16) * 0.85 + gap * 0.15;
+      if (this.pace > 40 && this.sharpness > 1) {
+        this.sharpness = Math.max(1, this.sharpness - 0.25);
+        this.pace = 16;
+        this.resize();
+      }
+    } else if (!this.finished && this.count > 1) {
+      this.refinePace = (this.refinePace ?? 16) * 0.7 + gap * 0.3;
+      this.tooSlow = this.refinePace > 120;
+    }
+  }
+
+  /** Render the scene: a live frame, or hidden sample n of the still with its own lamp spots and sub-pixel shift. */
+  draw(target, n, still) {
+    const { renderer, lamps } = this;
     this.turntable.rotation.y = this.view.yaw;
     this.floor.floorTurn.value = this.view.yaw;
     this.placeCamera();
 
-    // Move the lamp across the face of the softbox, one point per frame.
-    const r = moving || n === 0 ? 0 : LIGHT_SIZE * Math.sqrt((n % SAMPLES) / SAMPLES);
-    const phi = n * 2.399963;
     const dir = new THREE.Vector3(
       Math.sin(this.lightAngle) * Math.cos(this.lightHeight),
       Math.sin(this.lightHeight),
@@ -407,43 +477,58 @@ export class Stage {
     );
     const side = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
     const up = dir.clone().cross(side);
-    lamp.position
-      .copy(lamp.target.position)
-      .addScaledVector(dir, LIGHT_DISTANCE)
-      .addScaledVector(side, r * Math.cos(phi))
-      .addScaledVector(up, r * Math.sin(phi));
-    // While turning, blur a single shadow; when still, the average is the blur.
-    lamp.shadow.radius = n < 6 ? 5 : 1.5;
+    const spots = still ? lamps.length * SAMPLES : lamps.length;
+    lamps.forEach((lamp, k) => {
+      // Spread the spots evenly over the round face of the softbox.
+      const i = still ? k * SAMPLES + n : k;
+      const r = LIGHT_SIZE * Math.sqrt((i + 0.5) / spots);
+      const phi = i * 2.399963;
+      lamp.position
+        .copy(this.lampTarget.position)
+        .addScaledVector(dir, LIGHT_DISTANCE)
+        .addScaledVector(side, r * Math.cos(phi))
+        .addScaledVector(up, r * Math.sin(phi));
+      setRadius(lamp, (LIGHT_SIZE * 1.1) / Math.sqrt(still ? 40 : lamps.length), n);
+    });
 
     const { width, height } = this.sum[0];
-    const jx = n ? halton(n, 2) - 0.5 : 0;
-    const jy = n ? halton(n, 3) - 0.5 : 0;
+    const jx = still ? halton(n + 1, 2) - 0.5 : 0;
+    const jy = still ? halton(n + 1, 3) - 0.5 : 0;
     this.camera.setViewOffset(width, height, this.offset[0] + jx, this.offset[1] + jy, width, height);
-
-    renderer.setRenderTarget(this.frame);
+    renderer.setRenderTarget(target);
     renderer.render(this.scene, this.camera);
+  }
+
+  sample() {
+    const { renderer } = this;
+    this.draw(this.frame, this.count, true);
     const { uniforms } = this.blend.material;
     uniforms.fresh.value = this.frame.texture;
     uniforms.old.value = this.sum[1].texture;
-    // The first frames have a rough shadow, so they fade out of the average quickly.
-    uniforms.share.value = n < 6 ? 1 : 1 / (n - 5);
+    uniforms.share.value = 1 / (this.count + 1);
     renderer.setRenderTarget(this.sum[0]);
     this.blend.render(renderer);
-    this.show.material.uniforms.picture.value = this.sum[0].texture;
-    renderer.setRenderTarget(null);
-    this.show.render(renderer);
     this.sum.reverse();
     this.count++;
+  }
+
+  /** Put a picture on screen: 0 is the live one, 1 the finished one. */
+  present(finish) {
+    const { uniforms } = this.show.material;
+    uniforms.live.value = this.live.texture;
+    uniforms.still.value = this.sum[1].texture;
+    uniforms.finish.value = this.shown = finish;
+    this.renderer.setRenderTarget(null);
+    this.show.render(this.renderer);
   }
 
   /** Finish the still right now and return it as a PNG blob. */
   picture(type = 'image/png', quality) {
     Object.assign(this.view, this.goal);
-    if (!this.finished) this.restart();
-    while (!this.finished) this.sample(false);
-    this.show.material.uniforms.picture.value = this.sum[1].texture;
-    this.renderer.setRenderTarget(null);
-    this.show.render(this.renderer);
+    if (this.stale) this.count = 0;
+    this.stale = false;
+    while (!this.finished) this.sample();
+    this.present(1);
     return new Promise((done) => this.canvas.toBlob(done, type, quality));
   }
 }
