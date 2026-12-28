@@ -15,6 +15,51 @@
   }
  },
  {
+  "id": "joss-stick-holder-elephant-with-a-vase",
+  "scan": false,
+  "name": "Joss-stick holder, elephant with a vase",
+  "place": "China",
+  "date": "Yuan dynasty (1271–1368)",
+  "mat": "Qingbai ware",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/195395",
+  "story": "The flower-shaped vase on its back held burning joss sticks. The pale blue-green glaze is called qingbai.",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "walking-elephant",
+  "scan": false,
+  "name": "Walking elephant",
+  "place": "Deccan",
+  "date": "17th century",
+  "mat": "Ivory",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/148353",
+  "story": "A carved elephant from the Deccan in India, covered in fine ornament from head to tail."
+ },
+ {
+  "id": "ewer-in-the-form-of-an-elephant",
+  "scan": false,
+  "name": "Ewer in the form of an elephant",
+  "place": "Vietnam",
+  "date": "11th–12th century",
+  "mat": "Glazed pottery with incised and inlaid decoration",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/73810",
+  "story": "A small pouring vessel, 12 cm tall. The body is the jug and the raised trunk is the spout.",
+  "material": {
+   "roughness": 0.45
+  }
+ },
+ {
   "id": "ganesha",
   "scan": true,
   "name": "Ganesha",
