@@ -44,7 +44,7 @@ const list = [
     origin: 'Japan, early 1900s. Carved ivory, 5.7 cm tall',
     story: 'It strides with its trunk curled over its head. The original is small enough to hold in one hand.',
     paper: '#7a2422',
-    yaw: 0,
+    yaw: 0.1,
     credit: fromPhotos('https://clevelandart.org/art/1945.213'),
   },
   {
@@ -62,7 +62,7 @@ const list = [
     origin: 'China, Liao dynasty, about 1000. Gilt bronze, 18.5 cm tall',
     story: 'This six-tusked elephant once held the throne of the Bodhisattva Puxian. Dragons fly among clouds on its saddlecloth.',
     paper: '#124a4b',
-    yaw: 0,
+    yaw: 0.55,
     material: { metalness: 1, roughness: 0.34 },
     credit: fromPhotos('https://clevelandart.org/art/1980.24'),
   },
@@ -100,7 +100,7 @@ const list = [
     origin: 'Vietnam, 900 to 950. Sandstone, 58 cm tall',
     story: 'It turns its head to the viewer and swings its trunk across its chest.',
     paper: '#c27c3a',
-    yaw: 0,
+    yaw: 0.3,
     credit: fromPhotos('https://clevelandart.org/art/1982.10'),
   },
   {

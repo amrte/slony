@@ -121,7 +121,9 @@ export class Stage {
   makeBuffers() {
     const options = { type: THREE.HalfFloatType, samples: 4 };
     this.frame = new THREE.WebGLRenderTarget(4, 4, options);
-    const store = { type: THREE.FloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
+    // Some phones cannot draw into 32-bit textures; 16-bit is a little noisier but works everywhere.
+    const precise = this.renderer.extensions.has('EXT_color_buffer_float');
+    const store = { type: precise ? THREE.FloatType : THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
     this.sum = [new THREE.WebGLRenderTarget(4, 4, store), new THREE.WebGLRenderTarget(4, 4, store)];
     const vertexShader = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
     this.blend = new FullScreenQuad(
@@ -157,7 +159,7 @@ export class Stage {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
-    this.scene.environmentIntensity = 0.55;
+    this.scene.environmentIntensity = 0.75;
     hdr.dispose();
     pmrem.dispose();
     this.restart();
@@ -333,6 +335,8 @@ export class Stage {
     el.addEventListener(
       'wheel',
       (e) => {
+        // In the stacked phone layout a plain wheel scrolls the page.
+        if (!e.ctrlKey && innerWidth < 900) return;
         e.preventDefault();
         this.nudge(0, 0, Math.exp(-e.deltaY * 0.0012));
       },

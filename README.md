@@ -45,14 +45,15 @@ pipeline/setup.sh
 3. Prepare the web and print versions.
 
    ```bash
-   pipeline/.venv/bin/python pipeline/publish.py work/ella/model.glb ella
+   pipeline/.venv/bin/python pipeline/publish.py work/ella/model.glb ella --level
    ```
 
    ```bash
    npm run pack -- ella
    ```
 
-4. Add an entry with the same `id` to `src/catalog.js`, then make its thumbnail:
+4. Add an entry with the same `id` to `src/catalog.js`, then make its thumbnail. The first time, install the
+   browser that takes the picture with `npm install --no-save playwright && npx playwright install chromium`.
 
    ```bash
    npm run build && npm run shots -- ella

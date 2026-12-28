@@ -143,6 +143,53 @@ def find_pose(mesh, img, log):
     return r.x, iou
 
 
+def unwrap(mesh, size):
+    """Cut the surface into pieces that face one of six directions, flatten each, and pack them."""
+    import xatlas
+    from scipy.sparse import coo_matrix, diags
+    from scipy.sparse.csgraph import connected_components
+
+    n = len(mesh.faces)
+    pair = mesh.face_adjacency
+    link = coo_matrix((np.ones(len(pair)), pair.T), (n, n))
+    link = (link + link.T).tocsr()
+    facing = np.asarray(mesh.face_normals).copy()
+    average = diags(1 / np.maximum(np.asarray(link.sum(1)).ravel() + 1, 1)) @ (link + diags(np.ones(n)))
+    for _ in range(12):  # ignore wrinkles when choosing a direction
+        facing = average @ facing
+    label = np.abs(facing).argmax(1)
+    label = label * 2 + (facing[np.arange(n), label] < 0)
+    # Never let a piece contain a triangle that faces away from its direction.
+    axis, sign = label // 2, 1 - 2 * (label % 2)
+    exact = np.asarray(mesh.face_normals)
+    wrong = exact[np.arange(n), axis] * sign < 0.08
+    own = np.abs(exact).argmax(1)
+    label[wrong] = (own * 2 + (exact[np.arange(n), own] < 0))[wrong]
+    same = pair[label[pair[:, 0]] == label[pair[:, 1]]]
+    charts, piece = connected_components(coo_matrix((np.ones(len(same)), same.T), (n, n)), directed=False)
+
+    corner = np.asarray(mesh.faces).ravel()
+    key, faces = np.unique(corner.astype(np.int64) * charts + np.repeat(piece, 3), return_inverse=True)
+    source, vertex_piece = key // charts, key % charts
+    _, first = np.unique(piece, return_index=True)
+    direction = label[first][vertex_piece]
+    points = np.asarray(mesh.vertices)[source]
+    u, v = np.array([1, 2, 0]), np.array([2, 0, 1])
+    rows = np.arange(len(points))
+    flat = np.stack([points[rows, u[direction // 2]], points[rows, v[direction // 2]]], -1)
+    flat[direction % 2 == 1, 0] *= -1
+
+    atlas, pack = xatlas.Atlas(), xatlas.PackOptions()
+    pack.resolution, pack.padding, pack.bruteForce = size, 4, False
+    faces = faces.reshape(-1, 3)
+    atlas.add_uv_mesh((flat - flat.min(0)).astype(np.float32), faces.astype(np.uint32), piece.astype(np.uint32).reshape(-1, 1))
+    atlas.generate(pack_options=pack)
+    back, faces, uv = atlas[0]
+    if atlas.atlas_count > 1:
+        print("warning: the texture spilled onto a second sheet; use a larger --size")
+    return source[back], faces, uv, charts
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", type=Path)
@@ -161,7 +208,12 @@ def main():
     photos = []
     for path in sorted(args.folder.glob("cut_*.png")):
         img = Image.open(path)
-        pose, iou = find_pose(proxy, img, lambda t: print(f"{path.name}: {t}", flush=True))
+        saved = path.with_name(path.name.replace("cut_", "pose_").replace("png", "npy"))
+        if saved.exists() and saved.stat().st_mtime > (args.folder / "shape.ply").stat().st_mtime:
+            *pose, iou = np.load(saved)
+        else:
+            pose, iou = find_pose(proxy, img, lambda t: print(f"{path.name}: {t}", flush=True))
+            np.save(saved, [*pose, iou])
         crop, _ = framed(img, 512)
         n = view(RayMeshIntersector(proxy), np.asarray(proxy.face_normals), pose, 512)
         shade = np.nan_to_num((n + 1) * 127, nan=255).astype(np.uint8)
@@ -175,17 +227,10 @@ def main():
             print(f"{path.name}: skipped, it does not fit the shape well enough")
 
     # Unwrap, then find the 3D point behind every texel by tracing rays at the flat UV map.
-    import xatlas
-
-    chart, pack = xatlas.ChartOptions(), xatlas.PackOptions()
-    chart.max_iterations = 1
-    pack.resolution, pack.padding, pack.bruteForce = args.size, 6, False
-    atlas = xatlas.Atlas()
-    atlas.add_mesh(mesh.vertices.astype(np.float32), mesh.faces.astype(np.uint32), mesh.vertex_normals.astype(np.float32))
-    atlas.generate(chart, pack)
-    source, faces, uv = atlas[0]
-    print("unwrapped into", atlas.chart_count, "pieces", flush=True)
-    verts, vnormals = np.asarray(mesh.vertices)[source], np.asarray(mesh.vertex_normals)[source]
+    source, faces, uv, charts = unwrap(mesh, args.size)
+    print("unwrapped into", charts, "pieces", flush=True)
+    verts = np.asarray(mesh.vertices, np.float32)[source]
+    vnormals = np.asarray(mesh.vertex_normals, np.float32)[source]
     flat = RayMeshIntersector(trimesh.Trimesh(np.c_[uv, np.zeros(len(uv))], faces, process=False))
     size = args.size
     g = (np.arange(size) + 0.5) / size
@@ -203,28 +248,33 @@ def main():
     cross = lambda u, v: u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]  # noqa: E731
     area = cross(b - a, c - a)
     w1, w2 = cross(p2 - a, c - a) / area, cross(b - a, p2 - a) / area
-    w = np.stack([1 - w1 - w2, w1, w2], -1)
+    w = np.stack([1 - w1 - w2, w1, w2], -1).astype(np.float32)
+    del p2, a, b, c, area, w1, w2
     points = np.einsum("ij,ijk->ik", w, verts[faces[tri]])
     normals = np.einsum("ij,ijk->ik", w, vnormals[faces[tri]])
     normals /= np.linalg.norm(normals, axis=1, keepdims=True) + 1e-9
 
     rays = RayMeshIntersector(mesh)
-    colour, weight = np.zeros((len(where), 3)), np.zeros(len(where))
+    colour, weight = np.zeros((len(where), 3), np.float32), np.zeros(len(where), np.float32)
     for img, pose in photos:
         full = np.asarray(img).astype(np.float32) / 255
         _, (x0, y0, side) = framed(img, 64)
         xy, _z = project(points, pose)
         px = xy * side + [x0, y0]
         eye = camera(pose)[0]
-        to = eye - points
+        to = eye.astype(np.float32) - points
         to /= np.linalg.norm(to, axis=1, keepdims=True)
         facing = (normals * to).sum(1)
         use = facing > 0.15
         use[use] = ~rays.intersects_any(points[use] + normals[use] * 3e-3, to[use])
         inside = distance_transform_edt(full[..., 3] > 0.9) / side
-        look = lambda im: cv2.remap(  # noqa: E731
-            im.astype(np.float32), px[:, 0].astype(np.float32).reshape(-1, 1), px[:, 1].astype(np.float32).reshape(-1, 1), cv2.INTER_LINEAR
-        ).reshape(len(px), -1)
+        # OpenCV wants an image-shaped map, so fold the list of points into rows.
+        fold = np.pad(px.astype(np.float32), ((0, -len(px) % 4096), (0, 0))).reshape(-1, 4096, 2)
+
+        def look(im):
+            out = cv2.remap(im.astype(np.float32), fold[..., 0], fold[..., 1], cv2.INTER_LINEAR)
+            return out.reshape(fold.shape[0] * 4096, -1)[: len(px)]
+
         rgb = np.clip(look(full[..., :3]), 0, 1) ** 2.2
         edge = np.clip(look(inside)[:, 0] / 0.012, 0, 1)
         amount = np.where(use, facing**3 * edge, 0)
@@ -234,7 +284,10 @@ def main():
         pick = np.random.default_rng(0).choice(np.where(good)[0], min(60000, good.sum()), replace=False)
         fit = np.linalg.lstsq(harmonics(normals[pick]), lum[pick], rcond=None)[0]
         level = np.median(lum[pick])
-        shade = np.clip(harmonics(normals) @ fit / level, 0.35, 2.5) ** args.delight
+        light = harmonics(normals) @ fit / level
+        shade = np.clip(light, 0.35, 2.5) ** args.delight
+        # Trust the shadow side less: it is dark and its colour is unreliable.
+        amount *= np.clip((light - 0.35) / 0.5, 0.04, 1)
         rgb = np.clip(rgb / shade[:, None], 0, 1)
         if weight.any():
             both = (weight > 0.1) & good
@@ -251,23 +304,23 @@ def main():
     colour[seen] /= weight[seen, None]
     print(f"photos cover {seen.mean():.0%} of the surface", flush=True)
     rng = np.random.default_rng(1)
-    sample = rng.choice(np.where(seen)[0], min(150000, seen.sum()), replace=False)
+    solid = np.where(weight > np.percentile(weight[seen], 40))[0]
+    sample = rng.choice(solid, min(15000, len(solid)), replace=False)
     key = lambda p, n: np.c_[p, n * 0.35]  # noqa: E731
     tree = cKDTree(key(points[sample], normals[sample]))
     need = np.where(weight < 0.12)[0]
-    axis = np.argmin(np.abs(np.cov(normals.T).diagonal() - np.cov(normals.T).diagonal().max()))
+    axis = np.asarray(mesh.face_normals * mesh.area_faces[:, None])
+    axis = np.abs(axis).sum(0)[[0, 2]].argmax() * 2  # the flank direction
     flip = np.ones(3)
     flip[axis] = -1
+    corners, cn = np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)
     centre = mesh.bounds.mean(0)
-    mirrored = (points[need] - centre) * flip + centre
-    d0, i0 = tree.query(key(points[need], normals[need]), k=12, workers=-1)
-    d1, i1 = tree.query(key(mirrored, normals[need] * flip), k=12, workers=-1)
+    d0, i0 = tree.query(key(corners, cn), k=48, eps=0.3, workers=-1)
+    d1, i1 = tree.query(key((corners - centre) * flip + centre, cn * flip), k=48, eps=0.3, workers=-1)
     d, i = np.concatenate([d0, d1 + 0.02], 1), np.concatenate([i0, i1], 1)
-    near = 1 / (d + 0.01) ** 3
-    guess = (colour[sample][i] * near[..., None]).sum(1) / near.sum(1, keepdims=True)
-    # Averaging removes the grain, so borrow it back from one real neighbour.
-    grain = colour[sample][i[np.arange(len(need)), d.argmin(1)]]
-    guess = guess * 0.7 + grain * 0.3
+    near = 1 / (d + 0.03) ** 3
+    smooth = (colour[sample][i] * near[..., None]).sum(1) / near.sum(1, keepdims=True)
+    guess = np.einsum("ij,ijk->ik", w[need], smooth[source[faces[tri[need]]]])
     blend = np.clip((weight[need] - 0.02) / 0.1, 0, 1)[:, None]
     colour[need] = colour[need] * blend + guess * (1 - blend)
 

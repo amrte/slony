@@ -62,6 +62,7 @@ async function open(item) {
   credit.append(item.credit.licenceUrl ? link(item.credit.licence, item.credit.licenceUrl) : item.credit.licence, '.');
   $('view').setAttribute('aria-label', `3D view of ${item.name}`);
   document.querySelector('[name=look][value=colour]').checked = true;
+  $('height').max = Math.max(250, item.info.minHeight);
   $('height').value = Math.max(100, item.info.minHeight);
   measure();
 

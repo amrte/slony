@@ -99,15 +99,41 @@ def filled(verts, faces, thicken=0.0, resolution=420):
     return mesh, float((wind > 0.5).sum() * h**3)
 
 
-def drop_crumbs(part):
+def level(parts):
+    """Rest the figure on its feet: turn the hull face it would stand on to the floor."""
+    hull = trimesh.util.concatenate([trimesh.Trimesh(p.vertices, p.faces) for p in parts]).convex_hull
+    size = np.ptp(hull.vertices[:, 1])
+    best, tilt = -1, np.eye(4)
+    for normal, origin in zip(hull.face_normals, hull.triangles_center):
+        if normal[1] > -0.95:  # up to about 18 degrees off
+            continue
+        near = hull.vertices[(hull.vertices - origin) @ normal > -0.02 * size]
+        spread = np.ptp(near[:, 0]) * np.ptp(near[:, 2])
+        if spread > best:
+            best, tilt = spread, trimesh.geometry.align_vectors(normal, [0, -1, 0])
+    print(f"levelled by {np.degrees(np.arccos(np.clip(tilt[1, 1], -1, 1))):.1f} degrees")
+    # Undo any turn around the vertical axis that aligning added.
+    turn = np.arctan2(tilt[0, 2], tilt[2, 2])
+    tilt = trimesh.transformations.rotation_matrix(-turn, [0, 1, 0]) @ tilt
+    for p in parts:
+        p.apply_transform(tilt)
+
+
+def drop_crumbs(parts):
     """Remove small loose pieces that are left when a scanned table is cut away."""
-    joined = part.copy(include_visual=False)
-    joined.merge_vertices(merge_tex=True, merge_norm=True)
-    label = trimesh.graph.connected_component_labels(joined.face_adjacency, node_count=len(joined.faces))
-    size = np.bincount(label)
-    part.update_faces(size[label] > 0.02 * len(part.faces))
-    part.remove_unreferenced_vertices()
-    return part
+    whole = trimesh.util.concatenate([trimesh.Trimesh(p.vertices, p.faces, process=False) for p in parts])
+    _, same = np.unique(np.round(whole.vertices / whole.scale, 6), axis=0, return_inverse=True)
+    faces = same.reshape(-1)[whole.faces]
+    links = np.concatenate([faces[:, :2], faces[:, 1:]])
+    label = trimesh.graph.connected_component_labels(links, node_count=faces.max() + 1)[faces[:, 0]]
+    keep = np.bincount(label)[label] > 0.02 * len(faces)
+    start = 0
+    for p in parts:
+        count = len(p.faces)
+        p.update_faces(keep[start : start + count])
+        p.remove_unreferenced_vertices()
+        start += count
+    return [p for p in parts if len(p.faces)]
 
 
 def solidify(verts, faces, cut, alpha, base, thicken):
@@ -191,6 +217,7 @@ def main():
     ap.add_argument("--up", default="y", choices=["y", "z", "-y", "-z", "x", "-x"], help="which way is up in the file")
     ap.add_argument("--turn", type=float, default=0, help="degrees around the vertical axis so it faces the viewer")
     ap.add_argument("--tilt", type=float, nargs=2, default=(0, 0), help="small corrections around x and z")
+    ap.add_argument("--level", action="store_true", help="straighten a figure that leans, so that all feet touch the floor")
     ap.add_argument("--floor", type=float, default=0, help="remove this share of the height (scanned table or ground)")
     ap.add_argument("--cut", type=float, default=0.012, help="share of the height sliced off to flatten the feet")
     ap.add_argument("--alpha", type=float, default=0.35, help="print detail in %% of size; smaller is finer")
@@ -217,7 +244,9 @@ def main():
             keep = (p.vertices[p.faces][:, :, 1] > lo + args.floor * (hi - lo)).any(1)
             p.update_faces(keep)
             p.remove_unreferenced_vertices()
-        parts = [p for p in map(drop_crumbs, parts) if len(p.faces)]
+        parts = drop_crumbs([p for p in parts if len(p.faces)])
+    if args.level:
+        level(parts)
     lo = np.min([p.bounds[0] for p in parts], 0)
     hi = np.max([p.bounds[1] for p in parts], 0)
     scale = 1 / (hi[1] - lo[1])
@@ -263,7 +292,8 @@ def main():
     solid.apply_scale(1 / solid.extents[2])
     solid, step = on_grid(solid)
     wall = thickness(solid, RayMeshIntersector(solid))
-    thin = float(np.percentile(wall, 1.5))
+    # Growing the solid guarantees a wall of twice that amount, whatever the rays hit in creases.
+    thin = max(float(np.percentile(wall, 1.5)), 2 * args.thicken)
     trimesh.Trimesh(solid.vertices, solid.faces, process=False).export(out / "print.glb", include_normals=False)
     info = {
         "viewTriangles": int(sum(len(p.faces) for p in parts)),

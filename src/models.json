@@ -12,7 +12,7 @@
     "area": 2.3851,
     "minHeight": 35,
     "floorSize": 0.8947,
-    "gridStep": 0.000015385777154006065
+    "gridStep": 1.5385777154006065e-05
   },
   "elephant-riders": {
     "viewTriangles": 488228,
@@ -27,22 +27,37 @@
     "area": 2.0522,
     "minHeight": 80,
     "floorSize": 1.3692,
-    "gridStep": 0.000015796358768756574
+    "gridStep": 1.5796358768756574e-05
   },
   "garden-stool": {
-    "viewTriangles": 115330,
-    "printTriangles": 123130,
+    "viewTriangles": 118674,
+    "printTriangles": 135604,
     "watertight": true,
-    "gridStep": 0.0000153855001368636,
+    "gridStep": 1.5385792610826543e-05,
     "size": [
       0.9971,
-      0.7477,
+      0.7478,
       1.0001
     ],
-    "volume": 0.26396,
-    "area": 2.9577,
+    "volume": 0.26391,
+    "area": 2.9568,
     "minHeight": 20,
-    "floorSize": 1.5512
+    "floorSize": 1.3294
+  },
+  "gilt-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 120348,
+    "watertight": true,
+    "gridStep": 2.2866082191467287e-05,
+    "size": [
+      1.4863,
+      0.646,
+      1.0001
+    ],
+    "volume": 0.23074,
+    "area": 3.6776,
+    "minHeight": 40,
+    "floorSize": 1.9815
   },
   "howdah-elephant": {
     "viewTriangles": 30838,
@@ -57,7 +72,22 @@
     "area": 1.7055,
     "minHeight": 80,
     "floorSize": 0.7854,
-    "gridStep": 0.00001538574088738712
+    "gridStep": 1.538574088738712e-05
+  },
+  "ivory-elephant": {
+    "viewTriangles": 249992,
+    "printTriangles": 106278,
+    "watertight": true,
+    "gridStep": 2.4587757770831767e-05,
+    "size": [
+      1.5982,
+      1.0824,
+      1.0001
+    ],
+    "volume": 0.35902,
+    "area": 4.3239,
+    "minHeight": 30,
+    "floorSize": 2.1316
   },
   "metal-elephant": {
     "viewTriangles": 180782,
@@ -72,7 +102,7 @@
     "area": 2.2657,
     "minHeight": 100,
     "floorSize": 1.5427,
-    "gridStep": 0.000017799087671133188
+    "gridStep": 1.7799087671133188e-05
   },
   "mother-and-calves": {
     "viewTriangles": 52112,
@@ -87,7 +117,7 @@
     "area": 3.6366,
     "minHeight": 55,
     "floorSize": 1.4168,
-    "gridStep": 0.000016348970853365386
+    "gridStep": 1.6348970853365386e-05
   },
   "nigeria-elephant": {
     "viewTriangles": 391456,
@@ -102,22 +132,37 @@
     "area": 3.3234,
     "minHeight": 35,
     "floorSize": 1.8315,
-    "gridStep": 0.00002113028122828557
+    "gridStep": 2.113028122828557e-05
   },
   "rotunda-elephant": {
-    "viewTriangles": 128263,
-    "printTriangles": 193586,
+    "viewTriangles": 123851,
+    "printTriangles": 215520,
     "watertight": true,
+    "gridStep": 2.8307646971482496e-05,
     "size": [
-      0.9813,
-      1.8299,
-      1
+      0.9928,
+      1.84,
+      1.0001
     ],
-    "volume": 0.2256,
-    "area": 3.3341,
-    "minHeight": 180,
-    "floorSize": 2.4395,
-    "gridStep": 0.000028149982599111703
+    "volume": 0.24413,
+    "area": 3.4875,
+    "minHeight": 50,
+    "floorSize": 2.4515
+  },
+  "sandstone-elephant": {
+    "viewTriangles": 250000,
+    "printTriangles": 99316,
+    "watertight": true,
+    "gridStep": 1.5386276331936152e-05,
+    "size": [
+      0.9285,
+      0.6807,
+      1.0001
+    ],
+    "volume": 0.24226,
+    "area": 2.6792,
+    "minHeight": 30,
+    "floorSize": 1.2378
   },
   "sitting-elephant": {
     "viewTriangles": 291384,
@@ -132,7 +177,7 @@
     "area": 2.3431,
     "minHeight": 25,
     "floorSize": 1.0973,
-    "gridStep": 0.000015385524375261202
+    "gridStep": 1.5385524375261202e-05
   },
   "teapot-elephant": {
     "viewTriangles": 182530,
@@ -147,7 +192,7 @@
     "area": 2.714,
     "minHeight": 25,
     "floorSize": 1.1835,
-    "gridStep": 0.00001538557279530393
+    "gridStep": 1.538557279530393e-05
   },
   "thai-elephant": {
     "viewTriangles": 49998,
@@ -162,6 +207,6 @@
     "area": 2.9739,
     "minHeight": 35,
     "floorSize": 1.6417,
-    "gridStep": 0.000018931315328567367
+    "gridStep": 1.8931315328567367e-05
   }
 }
