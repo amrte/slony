@@ -99,13 +99,13 @@ def filled(verts, faces, thicken=0.0, resolution=420):
     return mesh, float((wind > 0.5).sum() * h**3)
 
 
-def level(parts):
+def level(parts, limit=18):
     """Rest the figure on its feet: turn the hull face it would stand on to the floor."""
     hull = trimesh.util.concatenate([trimesh.Trimesh(p.vertices, p.faces) for p in parts]).convex_hull
     size = np.ptp(hull.vertices[:, 1])
     best, tilt = -1, np.eye(4)
     for normal, origin in zip(hull.face_normals, hull.triangles_center):
-        if normal[1] > -0.95:  # up to about 18 degrees off
+        if normal[1] > -np.cos(np.radians(limit)):
             continue
         near = hull.vertices[(hull.vertices - origin) @ normal > -0.02 * size]
         spread = np.ptp(near[:, 0]) * np.ptp(near[:, 2])
@@ -218,6 +218,7 @@ def main():
     ap.add_argument("--turn", type=float, default=0, help="degrees around the vertical axis so it faces the viewer")
     ap.add_argument("--tilt", type=float, nargs=2, default=(0, 0), help="small corrections around x and z")
     ap.add_argument("--level", action="store_true", help="straighten a figure that leans, so that all feet touch the floor")
+    ap.add_argument("--lean", type=float, default=18, help="how many degrees --level may turn it")
     ap.add_argument("--floor", type=float, default=0, help="remove this share of the height (scanned table or ground)")
     ap.add_argument("--cut", type=float, default=0.012, help="share of the height sliced off to flatten the feet")
     ap.add_argument("--alpha", type=float, default=0.35, help="print detail in %% of size; smaller is finer")
@@ -246,7 +247,7 @@ def main():
             p.remove_unreferenced_vertices()
         parts = drop_crumbs([p for p in parts if len(p.faces)])
     if args.level:
-        level(parts)
+        level(parts, args.lean)
     lo = np.min([p.bounds[0] for p in parts], 0)
     hi = np.max([p.bounds[1] for p in parts], 0)
     scale = 1 / (hi[1] - lo[1])

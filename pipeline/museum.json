@@ -1738,7 +1738,11 @@
   "photos": [
    "http://balat.kikirpa.be/image/B216633"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fbalat.kikirpa.be%2Fimage%2FB216633%2Fsmall&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fbalat.kikirpa.be%2Fimage%2FB216633%2Fsmall&type=IMAGE",
+  "story": "A white porcelain teapot in a colourful harness. The raised trunk is the spout. The only photo is black and white, so the colours are missing.",
+  "material": {
+   "roughness": 0.25
+  }
  },
  {
   "id": "217",
@@ -1756,7 +1760,8 @@
   "photos": [
    "https://www.esbirky.cz/img.php?id=7446887"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.esbirky.cz%2Fimg.php%3Fid%3D7446887&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.esbirky.cz%2Fimg.php%3Fid%3D7446887&type=IMAGE",
+  "story": "A toy cut from light wood, painted black with red ears and white dots."
  },
  {
   "id": "215",
@@ -1774,7 +1779,12 @@
   "photos": [
    "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=a7701762-c9bd-4865-9bfe-d83d9bb19991"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3Da7701762-c9bd-4865-9bfe-d83d9bb19991&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3Da7701762-c9bd-4865-9bfe-d83d9bb19991&type=IMAGE",
+  "story": "A tiny silver cup from the Faberge workshop, shaped like an elephant's head with its ears wrapped round the sides.",
+  "material": {
+   "metalness": 0.7,
+   "roughness": 0.35
+  }
  },
  {
   "id": "206",
@@ -1792,7 +1802,11 @@
   "photos": [
    "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=0bc439ee-b167-4855-8421-28974d16e8d4"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3D0bc439ee-b167-4855-8421-28974d16e8d4&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3D0bc439ee-b167-4855-8421-28974d16e8d4&type=IMAGE",
+  "story": "A small white elephant from the museum on Ruhnu, an island in the Baltic Sea.",
+  "material": {
+   "roughness": 0.3
+  }
  },
  {
   "id": "210",
@@ -1810,7 +1824,8 @@
   "photos": [
    "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=3cae7c49-668f-4a19-a324-95065a26414d"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3D3cae7c49-668f-4a19-a324-95065a26414d&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3D3cae7c49-668f-4a19-a324-95065a26414d&type=IMAGE",
+  "story": "A cream-coloured toy elephant with a red blanket, lifting its trunk in greeting."
  },
  {
   "id": "211",
@@ -1828,7 +1843,8 @@
   "photos": [
    "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=b334919e-3b5c-4191-91f0-8e049a043416"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3Db334919e-3b5c-4191-91f0-8e049a043416&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3Db334919e-3b5c-4191-91f0-8e049a043416&type=IMAGE",
+  "story": "A grey plastic elephant from the 1950s, walking on its own little stand."
  },
  {
   "id": "257",
@@ -1846,7 +1862,11 @@
   "photos": [
    "http://skd-online-collection.skd.museum/mediencreate/2972291?type=gross"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fskd-online-collection.skd.museum%2Fmediencreate%2F2972291%3Ftype%3Dgross&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fskd-online-collection.skd.museum%2Fmediencreate%2F2972291%3Ftype%3Dgross&type=IMAGE",
+  "story": "Guanyin, the Buddhist figure of compassion, rides a standing elephant. Made in China in pure white porcelain.",
+  "material": {
+   "roughness": 0.2
+  }
  },
  {
   "id": "343",
@@ -1864,7 +1884,11 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/TG-2723/image/slideshow_s/TG-2723_C0098004.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/TG-2723/image/slideshow_s/TG-2723_C0098004.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/TG-2723/image/slideshow_s/TG-2723_C0098004.jpg",
+  "story": "A round, dark-glazed pot with an elephant's head and four short feet, from the time of Angkor.",
+  "material": {
+   "roughness": 0.3
+  }
  },
  {
   "id": "358",
@@ -1882,7 +1906,11 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/H-749/image/slideshow_s/H-749_C0059837.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/H-749/image/slideshow_s/H-749_C0059837.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/H-749/image/slideshow_s/H-749_C0059837.jpg",
+  "story": "A toggle for hanging a pouch from a kimono sash, with a richly patterned blanket.",
+  "material": {
+   "roughness": 0.4
+  }
  },
  {
   "id": "347",
@@ -1900,7 +1928,11 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/H-4186/image/slideshow_s/H-4186_C0060310.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/H-4186/image/slideshow_s/H-4186_C0060310.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/H-4186/image/slideshow_s/H-4186_C0060310.jpg",
+  "story": "A toggle for hanging a pouch from a kimono sash. The elephant wears a long decorated cloth with tassels.",
+  "material": {
+   "roughness": 0.4
+  }
  },
  {
   "id": "341",
@@ -1918,7 +1950,11 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/G-4377/image/slideshow_s/G-4377_C0075311.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/G-4377/image/slideshow_s/G-4377_C0075311.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/G-4377/image/slideshow_s/G-4377_C0075311.jpg",
+  "story": "Smoke from the incense rose through the pagoda on the elephant's back.",
+  "material": {
+   "roughness": 0.35
+  }
  },
  {
   "id": "363",
@@ -1936,7 +1972,11 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/G-4672-6/image/slideshow_s/G-4672-6_E0183135.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/G-4672-6/image/slideshow_s/G-4672-6_E0183135.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/G-4672-6/image/slideshow_s/G-4672-6_E0183135.jpg",
+  "story": "A small lidded box for incense, shaped as a figure riding a resting elephant.",
+  "material": {
+   "roughness": 0.3
+  }
  },
  {
   "id": "356",
@@ -1954,7 +1994,11 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/G-650/image/slideshow_s/G-650_E0182570.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/G-650/image/slideshow_s/G-650_E0182570.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/G-650/image/slideshow_s/G-650_E0182570.jpg",
+  "story": "A boy in Chinese dress sits on a round white elephant that holds burning incense.",
+  "material": {
+   "roughness": 0.3
+  }
  },
  {
   "id": "340",
@@ -1972,7 +2016,12 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/E-12740/image/slideshow_s/E-12740_C0079601.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/E-12740/image/slideshow_s/E-12740_C0079601.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/E-12740/image/slideshow_s/E-12740_C0079601.jpg",
+  "story": "The elephant lies down under a heavy cloth. Lift the back and incense can be burned inside.",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.45
+  }
  },
  {
   "id": "344",
@@ -1990,7 +2039,11 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/TG-2722/image/slideshow_s/TG-2722_E0193349.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/TG-2722/image/slideshow_s/TG-2722_E0193349.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/TG-2722/image/slideshow_s/TG-2722_E0193349.jpg",
+  "story": "The driver sits high on a round elephant whose body is a small jar.",
+  "material": {
+   "roughness": 0.35
+  }
  },
  {
   "id": "360",
@@ -2008,7 +2061,11 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/H-4102/image/slideshow_s/H-4102_E0136252.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/H-4102/image/slideshow_s/H-4102_E0136252.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/H-4102/image/slideshow_s/H-4102_E0136252.jpg",
+  "story": "A toggle for hanging a pouch from a kimono sash, made of brightly painted pottery.",
+  "material": {
+   "roughness": 0.35
+  }
  },
  {
   "id": "339",
@@ -2026,7 +2083,11 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/G-188/image/slideshow_s/G-188_C0088087.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/G-188/image/slideshow_s/G-188_C0088087.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/G-188/image/slideshow_s/G-188_C0088087.jpg",
+  "story": "A white elephant carries a painted pavilion with openings for the incense smoke.",
+  "material": {
+   "roughness": 0.25
+  }
  },
  {
   "id": "349",
@@ -2044,7 +2105,8 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/TJ-4834-4/image/slideshow_s/TJ-4834-4_E0135032.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/TJ-4834-4/image/slideshow_s/TJ-4834-4_E0135032.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/TJ-4834-4/image/slideshow_s/TJ-4834-4_E0135032.jpg",
+  "story": "Samantabhadra, known as Fugen in Japan and Puxian in China, always travels by elephant."
  },
  {
   "id": "334",
@@ -2062,7 +2124,11 @@
   "photos": [
    "https://colbase.nich.go.jp/media/tnm/G-725/image/slideshow_s/G-725_E0180842.jpg"
   ],
-  "thumb": "https://colbase.nich.go.jp/media/tnm/G-725/image/slideshow_s/G-725_E0180842.jpg"
+  "thumb": "https://colbase.nich.go.jp/media/tnm/G-725/image/slideshow_s/G-725_E0180842.jpg",
+  "story": "A white elephant lifts its trunk under a pagoda. Smoke came out through the tower's windows.",
+  "material": {
+   "roughness": 0.2
+  }
  },
  {
   "id": "213",
@@ -2080,7 +2146,8 @@
   "photos": [
    "http://img.rmo.nl/imageproxy/proxy.aspx?maxwidth=500&cache=yes&filename=275749.jpg"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fimg.rmo.nl%2Fimageproxy%2Fproxy.aspx%3Fmaxwidth%3D500%26cache%3Dyes%26filename%3D275749.jpg&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fimg.rmo.nl%2Fimageproxy%2Fproxy.aspx%3Fmaxwidth%3D500%26cache%3Dyes%26filename%3D275749.jpg&type=IMAGE",
+  "story": "A dark wooden elephant of the kind sold to travellers, kept today in a museum of antiquities."
  },
  {
   "id": "228",
@@ -2098,7 +2165,12 @@
   "photos": [
    "https://collections.smvk.se/carlotta-em/web/image/zoom/1193443/1935.50.1208.A-B.jpg"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1193443%2F1935.50.1208.A-B.jpg&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1193443%2F1935.50.1208.A-B.jpg&type=IMAGE",
+  "story": "Part of a pair with a horse, for a Buddhist altar. The Swedish explorer Sven Hedin's expedition acquired it in 1930.",
+  "material": {
+   "metalness": 0.6,
+   "roughness": 0.4
+  }
  },
  {
   "id": "203",
@@ -2116,7 +2188,8 @@
   "photos": [
    "https://collections.smvk.se/carlotta-em/web/image/zoom/1227907/1954.01.1824_alt.jpg"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1227907%2F1954.01.1824_alt.jpg&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1227907%2F1954.01.1824_alt.jpg&type=IMAGE",
+  "story": "Carved for travellers in the Lower Congo. The photo shows it from behind, so its face is a guess."
  },
  {
   "id": "178",
@@ -2134,7 +2207,12 @@
   "photos": [
    "https://collections.smvk.se/carlotta-em/web/image/zoom/1590856/image.jpg"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1590856%2Fimage.jpg&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1590856%2Fimage.jpg&type=IMAGE",
+  "story": "An elephant on wheels carries a god, perhaps Indra, under a tall canopy. It was bought in Calcutta during the Vanadis voyage of 1883-1885.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "187",
@@ -2152,7 +2230,12 @@
   "photos": [
    "https://collections.smvk.se/carlotta-em/web/image/zoom/1590703/image.jpg"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1590703%2Fimage.jpg&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1590703%2Fimage.jpg&type=IMAGE",
+  "story": "An elephant on wheels pulls a carriage with a canopy, and a rider sits on its neck.",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.5
+  }
  },
  {
   "id": "204",
@@ -2170,7 +2253,12 @@
   "photos": [
    "https://collections.smvk.se/carlotta-em/web/image/zoom/1584712/image.jpg"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1584712%2Fimage.jpg&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1584712%2Fimage.jpg&type=IMAGE",
+  "story": "A figure named in the catalogue as Indra sits on a lotus throne, on the back of an elephant that stands on another lotus.",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.5
+  }
  },
  {
   "id": "299",
@@ -2188,7 +2276,8 @@
   "photos": [
    "https://collections.smvk.se/carlotta-em/web/image/zoom/2383892/bild-1947.20.0008_2.jpg"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F2383892%2Fbild-1947.20.0008_2.jpg&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F2383892%2Fbild-1947.20.0008_2.jpg&type=IMAGE",
+  "story": "A royal stool 48 cm high, cut from one piece of wood. An elephant and two people hold up the seat."
  },
  {
   "id": "192",
@@ -2206,7 +2295,11 @@
   "photos": [
    "https://collections.smvk.se/carlotta-om/web/image/zoom/386937/representation"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-om%2Fweb%2Fimage%2Fzoom%2F386937%2Frepresentation&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-om%2Fweb%2Fimage%2Fzoom%2F386937%2Frepresentation&type=IMAGE",
+  "story": "This little elephant curls its trunk inwards and has lines cut into its back.",
+  "material": {
+   "roughness": 0.4
+  }
  },
  {
   "id": "193",
@@ -2224,7 +2317,11 @@
   "photos": [
    "https://collections.smvk.se/carlotta-om/web/image/zoom/386933/representation"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-om%2Fweb%2Fimage%2Fzoom%2F386933%2Frepresentation&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-om%2Fweb%2Fimage%2Fzoom%2F386933%2Frepresentation&type=IMAGE",
+  "story": "It rolls its trunk up over its forehead. Pale glaze covers only the upper half.",
+  "material": {
+   "roughness": 0.45
+  }
  },
  {
   "id": "312",
@@ -2242,7 +2339,8 @@
   "photos": [
    "https://samlingar.goteborgsstadsmuseum.se/carlotta/web/image/zoom/262781/GM_30188.jpg"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsamlingar.goteborgsstadsmuseum.se%2Fcarlotta%2Fweb%2Fimage%2Fzoom%2F262781%2FGM_30188.jpg&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsamlingar.goteborgsstadsmuseum.se%2Fcarlotta%2Fweb%2Fimage%2Fzoom%2F262781%2FGM_30188.jpg&type=IMAGE",
+  "story": "A wind-up toy: the elephant pulls a cart with big red wheels."
  },
  {
   "id": "262",
@@ -2260,7 +2358,12 @@
   "photos": [
    "https://collections.smvk.se/carlotta-vkm/web/image/zoom/612417/zoom"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F612417%2Fzoom&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F612417%2Fzoom&type=IMAGE",
+  "story": "Dhokra figures are cast in clay moulds that are smashed open afterwards, so no two are the same.",
+  "material": {
+   "metalness": 0.6,
+   "roughness": 0.45
+  }
  },
  {
   "id": "216",
@@ -2278,7 +2381,11 @@
   "photos": [
    "https://iiif.wellcomecollection.org/image/L0012963.jpg/full/512,/0/default.jpg"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fiiif.wellcomecollection.org%2Fimage%2FL0012963.jpg%2Ffull%2F500%2C%2F0%2Fdefault.jpg&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fiiif.wellcomecollection.org%2Fimage%2FL0012963.jpg%2Ffull%2F500%2C%2F0%2Fdefault.jpg&type=IMAGE",
+  "story": "A ceramic elephant with a decorated seat on its back. The only photo is black and white, so the colours are missing.",
+  "material": {
+   "roughness": 0.3
+  }
  },
  {
   "id": "123",
@@ -2296,7 +2403,8 @@
   "photos": [
    "https://www.artic.edu/iiif/2/2bd2792e-d23f-abb6-a4e6-7a62501d5522/full/1686,/0/default.jpg"
   ],
-  "thumb": "https://www.artic.edu/iiif/2/2bd2792e-d23f-abb6-a4e6-7a62501d5522/full/400,/0/default.jpg"
+  "thumb": "https://www.artic.edu/iiif/2/2bd2792e-d23f-abb6-a4e6-7a62501d5522/full/400,/0/default.jpg",
+  "story": "A sturdy elephant with a bell on a rope round its body, from the ancient region of Gandhara."
  },
  {
   "id": "124",
@@ -2314,7 +2422,8 @@
   "photos": [
    "https://www.artic.edu/iiif/2/56d7f210-ae23-de8e-d67d-9a0b60cf0a2a/full/1686,/0/default.jpg"
   ],
-  "thumb": "https://www.artic.edu/iiif/2/56d7f210-ae23-de8e-d67d-9a0b60cf0a2a/full/400,/0/default.jpg"
+  "thumb": "https://www.artic.edu/iiif/2/56d7f210-ae23-de8e-d67d-9a0b60cf0a2a/full/400,/0/default.jpg",
+  "story": "This elephant once carried part of a building on its back, in the ancient region of Gandhara."
  },
  {
   "id": "108",
@@ -2332,7 +2441,12 @@
   "photos": [
    "https://www.artic.edu/iiif/2/97ac1e65-1e54-f9c6-dbc3-7e1025e975f3/full/1686,/0/default.jpg"
   ],
-  "thumb": "https://www.artic.edu/iiif/2/97ac1e65-1e54-f9c6-dbc3-7e1025e975f3/full/400,/0/default.jpg"
+  "thumb": "https://www.artic.edu/iiif/2/97ac1e65-1e54-f9c6-dbc3-7e1025e975f3/full/400,/0/default.jpg",
+  "story": "One of a pair of worshippers: in Buddhist legend an elephant and a monkey brought food to the Buddha in the forest.",
+  "material": {
+   "metalness": 0.5,
+   "roughness": 0.45
+  }
  },
  {
   "id": "126",
@@ -2350,7 +2464,8 @@
   "photos": [
    "https://www.artic.edu/iiif/2/5aa666af-832a-d53c-7bf5-c9b96d76e51c/full/1686,/0/default.jpg"
   ],
-  "thumb": "https://www.artic.edu/iiif/2/5aa666af-832a-d53c-7bf5-c9b96d76e51c/full/400,/0/default.jpg"
+  "thumb": "https://www.artic.edu/iiif/2/5aa666af-832a-d53c-7bf5-c9b96d76e51c/full/400,/0/default.jpg",
+  "story": "A clay tile with an elephant in relief, about 800 years old."
  },
  {
   "id": "113",
@@ -2368,7 +2483,8 @@
   "photos": [
    "https://www.artic.edu/iiif/2/a628f00e-ccf7-d719-c8a7-81db81bece67/full/1686,/0/default.jpg"
   ],
-  "thumb": "https://www.artic.edu/iiif/2/a628f00e-ccf7-d719-c8a7-81db81bece67/full/400,/0/default.jpg"
+  "thumb": "https://www.artic.edu/iiif/2/a628f00e-ccf7-d719-c8a7-81db81bece67/full/400,/0/default.jpg",
+  "story": "A worn clay elephant from a child's toy cart, around 2,000 years old."
  },
  {
   "id": "370",
@@ -2386,7 +2502,11 @@
   "photos": [
    "https://ids.si.edu/ids/deliveryService?id=CHSDM-3B264222301E2-000001"
   ],
-  "thumb": "https://ids.si.edu/ids/deliveryService?id=CHSDM-3B264222301E2-000001&max=400"
+  "thumb": "https://ids.si.edu/ids/deliveryService?id=CHSDM-3B264222301E2-000001&max=400",
+  "story": "White porcelain elephants carry figures and candle holders on mounts of gilt bronze. They were made to stand in pairs.",
+  "material": {
+   "roughness": 0.25
+  }
  },
  {
   "id": "408",
@@ -2394,7 +2514,7 @@
   "name": "Roman relief with an elephant",
   "place": "",
   "date": "A.D. 80-100",
-  "mat": "Stone",
+  "mat": "Stone relief",
   "museum": "J. Paul Getty Museum",
   "city": "Los Angeles, USA",
   "lic": "CC0",
@@ -2404,7 +2524,8 @@
   "photos": [
    "https://media.getty.edu/iiif/image/438dee35-7ff0-46df-a181-f8dc1226a245/full/!2000,2000/0/default.jpg"
   ],
-  "thumb": "https://media.getty.edu/iiif/image/438dee35-7ff0-46df-a181-f8dc1226a245/full/!400,400/0/default.jpg"
+  "thumb": "https://media.getty.edu/iiif/image/438dee35-7ff0-46df-a181-f8dc1226a245/full/!400,400/0/default.jpg",
+  "story": "A Roman marble elephant in a harness, stepping out of its stone frame."
  },
  {
   "id": "131",
@@ -2423,7 +2544,11 @@
   "photos": [
    "https://2.api.artsmia.org/full/80418.jpg"
   ],
-  "thumb": "https://1.api.artsmia.org/400/80418.jpg"
+  "thumb": "https://1.api.artsmia.org/400/80418.jpg",
+  "story": "A money box from the circus: clowns perform around an elephant on a tub.",
+  "material": {
+   "roughness": 0.45
+  }
  },
  {
   "id": "146",
@@ -2442,7 +2567,8 @@
   "photos": [
    "https://2.api.artsmia.org/full/27858.jpg"
   ],
-  "thumb": "https://1.api.artsmia.org/400/27858.jpg"
+  "thumb": "https://1.api.artsmia.org/400/27858.jpg",
+  "story": "Shiva and Parvati ride together on an elephant, carved in fine detail."
  },
  {
   "id": "140",
@@ -2501,7 +2627,11 @@
   "photos": [
    "https://2.api.artsmia.org/full/99998.jpg"
   ],
-  "thumb": "https://1.api.artsmia.org/400/99998.jpg"
+  "thumb": "https://1.api.artsmia.org/400/99998.jpg",
+  "story": "A lime jar with a small elephant's head and four feet, covered in dark glaze.",
+  "material": {
+   "roughness": 0.3
+  }
  },
  {
   "id": "142",
@@ -2520,7 +2650,11 @@
   "photos": [
    "https://2.api.artsmia.org/full/99908.jpg"
   ],
-  "thumb": "https://1.api.artsmia.org/400/99908.jpg"
+  "thumb": "https://1.api.artsmia.org/400/99908.jpg",
+  "story": "A round bottle with an elephant's head on its shoulder.",
+  "material": {
+   "roughness": 0.35
+  }
  },
  {
   "id": "369",
@@ -2538,7 +2672,8 @@
   "photos": [
    "https://ids.si.edu/ids/deliveryService?id=FS-7498_01"
   ],
-  "thumb": "https://ids.si.edu/ids/deliveryService?id=FS-7498_01&max=400"
+  "thumb": "https://ids.si.edu/ids/deliveryService?id=FS-7498_01&max=400",
+  "story": "The leg of a throne, 35 cm high. A lion rears up above an elephant in deep, twisting carving."
  },
  {
   "id": "174",
@@ -2557,7 +2692,8 @@
    "https://openaccess-cdn.clevelandart.org/1962.242/1962.242_print.jpg",
    "https://openaccess-cdn.clevelandart.org/1962.242/1962.242_alt0_print.jpg"
   ],
-  "thumb": "https://openaccess-cdn.clevelandart.org/1962.242/1962.242_web.jpg"
+  "thumb": "https://openaccess-cdn.clevelandart.org/1962.242/1962.242_web.jpg",
+  "story": "A bull and an elephant push against each other, carved in ivory and darkened in the hollows."
  },
  {
   "id": "73",
@@ -2578,7 +2714,11 @@
    "https://images.metmuseum.org/CRDImages/es/original/DP-44942-003.jpg",
    "https://images.metmuseum.org/CRDImages/es/original/DP-44942-004.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/es/web-large/DP-44942-001.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/es/web-large/DP-44942-001.jpg",
+  "story": "An elephant of polished agate carries a watch in a gold and diamond case. The whole clock is 18.6 cm tall.",
+  "material": {
+   "roughness": 0.25
+  }
  },
  {
   "id": "83",
@@ -2596,7 +2736,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DT4235.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT4235.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT4235.jpg",
+  "story": "Riders crowd the back of an elephant in a small bronze from the time of Angkor.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.55
+  }
  },
  {
   "id": "34",
@@ -2614,7 +2759,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DT4331.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT4331.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT4331.jpg",
+  "story": "Demons armed for battle ride an elephant in a small bronze from the time of Angkor.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.55
+  }
  },
  {
   "id": "20",
@@ -2636,14 +2786,18 @@
    "https://images.metmuseum.org/CRDImages/as/original/LC-10_211_59-004.jpg",
    "https://images.metmuseum.org/CRDImages/as/original/LC-10_211_59-005.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/LC-10_211_59-001.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/LC-10_211_59-001.jpg",
+  "story": "An elephant sits on top of a seal. It is a toggle only 3.2 cm tall, made to hang a pouch from a kimono sash.",
+  "material": {
+   "roughness": 0.4
+  }
  },
  {
   "id": "4",
   "g": "G",
   "name": "Elephant relief",
   "place": "China",
-  "date": "",
+  "date": "About 1600-1046 BCE",
   "mat": "Bronze",
   "museum": "The Metropolitan Museum of Art",
   "city": "New York, USA",
@@ -2655,7 +2809,12 @@
    "https://images.metmuseum.org/CRDImages/as/original/DP218285.jpg",
    "https://images.metmuseum.org/CRDImages/as/original/DP218287.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP218285.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP218285.jpg",
+  "story": "One of the oldest elephants here, from China's Shang dynasty more than 3,000 years ago. It is only 6 cm long.",
+  "material": {
+   "metalness": 0.3,
+   "roughness": 0.6
+  }
  },
  {
   "id": "59",
@@ -2673,7 +2832,8 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/1989_238_41_O.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1989_238_41_O.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1989_238_41_O.jpg",
+  "story": "A pot-bellied elephant with a rider on its neck. Its raised trunk is the spout."
  },
  {
   "id": "22",
@@ -2691,7 +2851,8 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/1984_474_237865.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1984_474_237865.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1984_474_237865.jpg",
+  "story": "Three riders sit on a harnessed war elephant while attendants guard its legs. The only photo is black and white, so the colours are missing."
  },
  {
   "id": "36",
@@ -2711,7 +2872,8 @@
    "https://images.metmuseum.org/CRDImages/as/original/1978_537_215772.jpg",
    "https://images.metmuseum.org/CRDImages/as/original/1978_537_215770.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1978_537_215771.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1978_537_215771.jpg",
+  "story": "Two riders sit above and four grooms stand by the elephant's feet. The only photos are black and white, so the colours are missing."
  },
  {
   "id": "10",
@@ -2730,7 +2892,8 @@
    "https://images.metmuseum.org/CRDImages/as/original/DP-18252-007.jpg",
    "https://images.metmuseum.org/CRDImages/as/original/DP-18252-008.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-18252-007.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-18252-007.jpg",
+  "story": "A group rides an elephant together. This small terracotta is about 2,000 years old and has lost parts of its legs."
  },
  {
   "id": "78",
@@ -2750,7 +2913,11 @@
    "https://images.metmuseum.org/CRDImages/as/original/29_100_672_d1.JPG",
    "https://images.metmuseum.org/CRDImages/as/original/29_100_672_d2.JPG"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/29_100_672_F.JPG"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/29_100_672_F.JPG",
+  "story": "The Buddhist figure Fugen sits on a resting elephant. Made by the lacquer artist Ogawa Haritsu.",
+  "material": {
+   "roughness": 0.35
+  }
  },
  {
   "id": "41",
@@ -2769,7 +2936,11 @@
    "https://images.metmuseum.org/CRDImages/as/original/1986_506_7.jpg",
    "https://images.metmuseum.org/CRDImages/as/original/264827_1986.506.1-10.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1986_506_7.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1986_506_7.jpg",
+  "story": "This little pot held lime for chewing betel. Look for the elephant's face and trunk on one side.",
+  "material": {
+   "roughness": 0.3
+  }
  },
  {
   "id": "102",
@@ -2787,7 +2958,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/1987_142_283.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1987_142_283.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1987_142_283.jpg",
+  "story": "Two royal riders on a walking elephant, less than 9 cm tall. The only photo is black and white, so the colours are missing.",
+  "material": {
+   "metalness": 0.3,
+   "roughness": 0.5
+  }
  },
  {
   "id": "94",
@@ -2805,7 +2981,11 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/32791.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/32791.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/32791.jpg",
+  "story": "A jade elephant less than 4 cm long. The only photo is black and white, so its sage green colour is missing.",
+  "material": {
+   "roughness": 0.25
+  }
  },
  {
   "id": "82",
@@ -2823,7 +3003,8 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/mi/original/midp2012.340-04.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/mi/web-large/midp2012.340-04.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/mi/web-large/midp2012.340-04.jpg",
+  "story": "A whistle from Congo with a carved elephant standing on top, 9.5 cm long."
  },
  {
   "id": "387",
@@ -2831,7 +3012,7 @@
   "name": "Ganesha",
   "place": "",
   "date": "800-900",
-  "mat": "",
+  "mat": "Bronze",
   "museum": "Rijksmuseum",
   "city": "Amsterdam, Netherlands",
   "lic": "CC0",
@@ -2841,7 +3022,8 @@
   "photos": [
    "https://iiif.micr.io/FXEKn/full/max/0/default.jpg"
   ],
-  "thumb": "https://iiif.micr.io/FXEKn/full/400,/0/default.jpg"
+  "thumb": "https://iiif.micr.io/FXEKn/full/400,/0/default.jpg",
+  "story": "A bronze Ganesha from Java, only 10.8 cm tall."
  },
  {
   "id": "393",
@@ -2849,7 +3031,7 @@
   "name": "Ganesha",
   "place": "",
   "date": "800-950",
-  "mat": "",
+  "mat": "Stone",
   "museum": "Rijksmuseum",
   "city": "Amsterdam, Netherlands",
   "lic": "CC0",
@@ -2859,7 +3041,8 @@
   "photos": [
    "https://iiif.micr.io/JGVoX/full/max/0/default.jpg"
   ],
-  "thumb": "https://iiif.micr.io/JGVoX/full/400,/0/default.jpg"
+  "thumb": "https://iiif.micr.io/JGVoX/full/400,/0/default.jpg",
+  "story": "Ganesha holds an axe in one upper hand and a rosary in the other."
  },
  {
   "id": "401",
@@ -2867,7 +3050,7 @@
   "name": "Ganesha",
   "place": "",
   "date": "850-930",
-  "mat": "",
+  "mat": "Bronze",
   "museum": "Rijksmuseum",
   "city": "Amsterdam, Netherlands",
   "lic": "CC0",
@@ -2877,7 +3060,8 @@
   "photos": [
    "https://iiif.micr.io/ekmNO/full/max/0/default.jpg"
   ],
-  "thumb": "https://iiif.micr.io/ekmNO/full/400,/0/default.jpg"
+  "thumb": "https://iiif.micr.io/ekmNO/full/400,/0/default.jpg",
+  "story": "A small Ganesha, 10.9 cm tall, framed by a ring of flames."
  },
  {
   "id": "381",
@@ -2885,7 +3069,7 @@
   "name": "Ganesha on a double lotus",
   "place": "",
   "date": "About 1600-1699",
-  "mat": "",
+  "mat": "Bronze",
   "museum": "Rijksmuseum",
   "city": "Amsterdam, Netherlands",
   "lic": "CC0",
@@ -2895,13 +3079,14 @@
   "photos": [
    "https://iiif.micr.io/ZgCLT/full/max/0/default.jpg"
   ],
-  "thumb": "https://iiif.micr.io/ZgCLT/full/400,/0/default.jpg"
+  "thumb": "https://iiif.micr.io/ZgCLT/full/400,/0/default.jpg",
+  "story": "Ganesha sits on a double lotus cushion, with four arms and an axe among his attributes."
  },
  {
   "id": "184",
   "g": "S",
   "name": "Painted Ganesha",
-  "place": "India",
+  "place": "Benares, India",
   "date": "",
   "mat": "Painted figure",
   "museum": "Museum of Ethnography",
@@ -2913,7 +3098,8 @@
   "photos": [
    "https://collections.smvk.se/carlotta-em/web/image/zoom/1557123/image.jpg"
   ],
-  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1557123%2Fimage.jpg&type=IMAGE"
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1557123%2Fimage.jpg&type=IMAGE",
+  "story": "A brightly painted Ganesha from Benares. He is said to be the beginning of everything and to remove all obstacles."
  },
  {
   "id": "158",
@@ -2932,7 +3118,12 @@
   "photos": [
    "https://2.api.artsmia.org/full/8147.jpg"
   ],
-  "thumb": "https://1.api.artsmia.org/400/8147.jpg"
+  "thumb": "https://1.api.artsmia.org/400/8147.jpg",
+  "story": "A Ganesha small enough to take on a journey. He was called on before any new undertaking.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.55
+  }
  },
  {
   "id": "159",
@@ -2951,7 +3142,8 @@
   "photos": [
    "https://2.api.artsmia.org/full/81675.jpg"
   ],
-  "thumb": "https://1.api.artsmia.org/400/81675.jpg"
+  "thumb": "https://1.api.artsmia.org/400/81675.jpg",
+  "skip": "a true 3D scan of the same statue is used"
  },
  {
   "id": "166",
@@ -2973,7 +3165,12 @@
    "https://openaccess-cdn.clevelandart.org/1970.62/1970.62_alt2_print.jpg",
    "https://openaccess-cdn.clevelandart.org/1970.62/1970.62_alt3_print.jpg"
   ],
-  "thumb": "https://openaccess-cdn.clevelandart.org/1970.62/1970.62_web.jpg"
+  "thumb": "https://openaccess-cdn.clevelandart.org/1970.62/1970.62_web.jpg",
+  "story": "Ganesha stands on a lotus with four arms. He lost his human head to his father Shiva and was given an elephant's head instead.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "37",
@@ -2991,7 +3188,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/1987_142_351_O1.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1987_142_351_O1.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1987_142_351_O1.jpg",
+  "story": "A dancing Ganesha only 10 cm tall, from Nepal. The only photo is black and white, so the colours are missing.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "101",
@@ -3009,7 +3211,8 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DP158921.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP158921.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP158921.jpg",
+  "story": "Ganesha dances in red sandstone, almost life-size at 91 cm."
  },
  {
   "id": "26",
@@ -3027,7 +3230,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/1977_187_38.JPG"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1977_187_38.JPG"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1977_187_38.JPG",
+  "story": "A small bronze Ganesha for worship at home. The only photo is black and white, so the colours are missing.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "52",
@@ -3045,7 +3253,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/26_33_2.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/26_33_2.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/26_33_2.jpg",
+  "story": "A pocket-sized Ganesha, 6.7 cm tall. The only photo is black and white, so the colours are missing.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "46",
@@ -3063,7 +3276,8 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DT8235.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT8235.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT8235.jpg",
+  "story": "Ganesha sits on a throne held up by lions, carved in dark stone."
  },
  {
   "id": "42",
@@ -3081,7 +3295,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/1980_529_1.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1980_529_1.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1980_529_1.jpg",
+  "story": "A rare Ganesha with silver inlay, seated on two lions.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "0",
@@ -3099,7 +3318,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DT5243.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT5243.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT5243.jpg",
+  "story": "Ganesha as he was imagined in northern Thailand: calm, slim and upright.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "65",
@@ -3118,7 +3342,8 @@
    "https://images.metmuseum.org/CRDImages/as/original/DP-23993-001.jpg",
    "https://images.metmuseum.org/CRDImages/as/original/DP-23993-002.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-23993-001.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-23993-001.jpg",
+  "story": "A stone Ganesha from Kashmir, 15 cm tall."
  },
  {
   "id": "81",
@@ -3136,7 +3361,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/1987_142_167.JPG"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1987_142_167.JPG"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1987_142_167.JPG",
+  "story": "A bronze Ganesha about 1,200 years old. The only photo is black and white, so the colours are missing.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "5",
@@ -3157,7 +3387,12 @@
    "https://images.metmuseum.org/CRDImages/as/original/DP-23781-003.jpg",
    "https://images.metmuseum.org/CRDImages/as/original/DP-23781-004.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-23781-001.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-23781-001.jpg",
+  "story": "A tiny four-armed Ganesha from Java, 7.9 cm tall.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "19",
@@ -3175,7 +3410,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/1982_471_2_229566.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1982_471_2_229566.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1982_471_2_229566.jpg",
+  "story": "A Ganesha from the Chola kingdom, famous for its bronzes. The only photo is black and white, so the colours are missing.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "66",
@@ -3193,7 +3433,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DT8682.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT8682.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT8682.jpg",
+  "story": "A Ganesha from the Chola kingdom, famous for its bronzes. It is 7.3 cm tall.",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.45
+  }
  },
  {
   "id": "50",
@@ -3211,7 +3456,12 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DP148767.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP148767.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP148767.jpg",
+  "story": "A standing Ganesha from the Chola kingdom. At 65 cm it was made to be carried in temple processions.",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
  },
  {
   "id": "100",
@@ -3229,6 +3479,7 @@
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DT7384.jpg"
   ],
-  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT7384.jpg"
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT7384.jpg",
+  "story": "One of the earliest Ganeshas from Cambodia, about 1,350 years old. His arms have broken off."
  }
 ]

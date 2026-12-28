@@ -222,7 +222,7 @@ def main():
         side = np.hstack([photo, shade, photo * 0.5 + shade * 0.5])
         Image.fromarray(side.astype(np.uint8)).save(args.folder / path.name.replace("cut_", "match_").replace("png", "jpg"))
         if iou >= args.min_match or not photos and path.name == "cut_0.png":
-            photos.append((img, pose))
+            photos.append((img, pose, iou))
         else:
             print(f"{path.name}: skipped, it does not fit the shape well enough")
 
@@ -256,7 +256,8 @@ def main():
 
     rays = RayMeshIntersector(mesh)
     colour, weight = np.zeros((len(where), 3), np.float32), np.zeros(len(where), np.float32)
-    for img, pose in photos:
+    share = np.zeros(len(where), np.float32)
+    for img, pose, iou in photos:
         full = np.asarray(img).astype(np.float32) / 255
         _, (x0, y0, side) = framed(img, 64)
         xy, _z = project(points, pose)
@@ -292,16 +293,19 @@ def main():
         if weight.any():
             both = (weight > 0.1) & good
             if both.sum() > 500:  # match exposure and white balance to the earlier photos
-                gain = np.median(colour[both] / weight[both, None], 0) / np.median(rgb[both], 0)
+                gain = np.median(colour[both] / share[both, None], 0) / np.median(rgb[both], 0)
                 rgb = np.clip(rgb * np.clip(gain, 0.5, 2), 0, 1)
-        amount = amount**1.5
-        colour += rgb * amount[:, None]
-        weight += amount
+        # Where photos overlap, let the one that sees the spot best win. Averaging would smear
+        # small features such as eyes, because no two photos line up perfectly.
+        vote = (amount * (iou / 0.9) ** 2) ** 5 + 1e-9 * (amount > 0)
+        colour += rgb * vote[:, None]
+        share += vote
+        weight = np.maximum(weight, amount**1.5)
 
     # Fill what no photo shows from the nearest painted surface that faces a similar way,
     # trying the mirror side first because elephants are roughly symmetrical.
     seen = weight > 0.02
-    colour[seen] /= weight[seen, None]
+    colour[seen] /= share[seen, None]
     print(f"photos cover {seen.mean():.0%} of the surface", flush=True)
     rng = np.random.default_rng(1)
     solid = np.where(weight > np.percentile(weight[seen], 40))[0]
