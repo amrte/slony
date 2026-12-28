@@ -15,6 +15,21 @@
   }
  },
  {
+  "id": "small-brown-elephant",
+  "scan": false,
+  "name": "Small brown elephant",
+  "place": "Germany",
+  "mat": "Ceramic",
+  "museum": "LVR Open-Air Museum",
+  "city": "Kommern, Germany",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/1176/item_6L3EEGUL56WJ7WOB2LEKTSH5AR6CYLRW",
+  "story": "The figure leans its head slightly to the right. Its glaze is streaked brown and beige like wood.",
+  "material": {
+   "roughness": 0.35
+  }
+ },
+ {
   "id": "joss-stick-holder-elephant-with-a-vase",
   "scan": false,
   "name": "Joss-stick holder, elephant with a vase",

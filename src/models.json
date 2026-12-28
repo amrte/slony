@@ -329,6 +329,21 @@
     "floorSize": 1.0973,
     "gridStep": 0.000015385524375261202
   },
+  "small-brown-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 105580,
+    "watertight": true,
+    "gridStep": 0.00001610490549943419,
+    "size": [
+      1.0468,
+      0.7029,
+      1.0001
+    ],
+    "volume": 0.28826,
+    "area": 3.4951,
+    "minHeight": 20,
+    "floorSize": 1.3957
+  },
   "teapot-elephant": {
     "viewTriangles": 182530,
     "printTriangles": 96220,
