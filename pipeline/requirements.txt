@@ -1,0 +1,23 @@
+# CPU build of PyTorch: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+diffusers==0.32.2
+transformers==4.49.0
+peft==0.14.0
+huggingface_hub<1
+accelerate
+einops
+jaxtyping
+typeguard
+onnxruntime
+opencv-python-headless
+pillow
+numpy
+scipy
+scikit-image
+trimesh
+embreex
+xatlas
+pymeshlab
+manifold3d
+libigl

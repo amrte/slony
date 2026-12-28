@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Slony, a gallery of small elephants</title>
+    <meta name="description" content="Small elephant figures in 3D. Turn them under studio light and download them for 3D printing." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <div id="stage">
+        <canvas id="view" tabindex="0" role="img" aria-describedby="how"></canvas>
+        <p id="how" class="hidden">Drag or use the arrow keys to turn the elephant. Scroll, pinch or press + and - to zoom.</p>
+        <p id="status" role="status"></p>
+      </div>
+
+      <header>
+        <p class="brand">Slony</p>
+      </header>
+
+      <section id="about" aria-live="polite">
+        <h1 id="name"></h1>
+        <p id="origin"></p>
+        <p id="story"></p>
+        <p id="credit"></p>
+      </section>
+
+      <aside id="tools" aria-label="Viewing and printing">
+        <fieldset id="looks">
+          <legend>Surface</legend>
+          <label><input type="radio" name="look" value="colour" checked /><span>Real</span></label>
+          <label><input type="radio" name="look" value="clay" /><span>Clay</span></label>
+          <label><input type="radio" name="look" value="print" /><span>Print</span></label>
+        </fieldset>
+        <label class="slide" for="light">Light direction
+          <input id="light" type="range" min="-180" max="180" value="-52" step="1" />
+        </label>
+        <button id="picture" type="button">Save picture</button>
+
+        <form id="print">
+          <h2>3D print</h2>
+          <label class="slide" for="height"><span>Height</span> <output id="heightText" for="height"></output>
+            <input id="height" type="range" min="30" max="250" step="5" value="100" />
+          </label>
+          <p id="size"></p>
+          <p id="advice"></p>
+          <div class="pair">
+            <button type="button" class="main" data-format="3mf">Download 3MF</button>
+            <button type="button" data-format="stl">STL</button>
+          </div>
+        </form>
+      </aside>
+
+      <nav id="shelf" aria-label="All elephants"></nav>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

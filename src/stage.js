@@ -1,0 +1,460 @@
+// The photo studio: a paper backdrop, one large softbox, a studio environment map and a turntable.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+
+const SAMPLES = 96; // light samples averaged into a finished still
+const LIGHT_SIZE = 0.62; // softbox radius; the elephant is 1 unit tall
+const LIGHT_DISTANCE = 4.6;
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+/** Darken only the sky light (not the lamp) with occlusion baked into the model. */
+function useBakedOcclusion(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float _ao;\nvarying float vBakedAo;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBakedAo = _ao;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vBakedAo;')
+      .replace(
+        '#include <aomap_fragment>',
+        `float bakedAo = clamp(vBakedAo, 0.0, 1.0);
+         reflectedLight.indirectDiffuse *= bakedAo;
+         float aoNV = saturate(dot(geometryNormal, geometryViewDir));
+         reflectedLight.indirectSpecular *= saturate(pow(aoNV + bakedAo, exp2(-16.0 * material.roughness - 1.0)) - 1.0 + bakedAo);`,
+      );
+  };
+  material.customProgramCacheKey = () => 'baked-ao';
+}
+
+function studioPaper(uniforms) {
+  // Flat floor that curves up into a wall, like a paper roll in a studio.
+  const profile = [new THREE.Vector2(0.0001, 0)];
+  for (let r = 0.5; r <= 5; r += 0.5) profile.push(new THREE.Vector2(r, 0));
+  for (let a = 0; a <= 24; a++) {
+    const t = (a / 24) * (Math.PI / 2);
+    profile.push(new THREE.Vector2(5 + Math.sin(t) * 4, 4 - Math.cos(t) * 4));
+  }
+  profile.push(new THREE.Vector2(9, 16));
+  const material = new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide, envMapIntensity: 0.9 });
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFloor;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFloor = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vFloor;\nuniform sampler2D floorAo;\nuniform float floorSize;\nuniform float floorTurn;',
+      )
+      .replace(
+        '#include <aomap_fragment>',
+        `float c = cos(floorTurn), s = sin(floorTurn);
+         vec2 q = vec2(c * vFloor.x - s * vFloor.z, s * vFloor.x + c * vFloor.z);
+         vec2 fuv = q / (2.0 * floorSize) + 0.5;
+         float edge = smoothstep(1.0, 0.8, length(q) / floorSize);
+         float sky = mix(1.0, texture2D(floorAo, fuv).r, edge * step(vFloor.y, 0.001));
+         reflectedLight.indirectDiffuse *= sky;
+         reflectedLight.indirectSpecular *= sky;`,
+      );
+  };
+  const geometry = new THREE.LatheGeometry(profile, 128);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+export class Stage {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer = renderer;
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
+    this.turntable = new THREE.Group();
+    this.scene.add(this.turntable);
+
+    const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    white.needsUpdate = true;
+    this.blankFloor = white;
+    this.floor = { floorAo: { value: white }, floorSize: { value: 1 }, floorTurn: { value: 0 } };
+    this.paper = studioPaper(this.floor);
+    this.scene.add(this.paper);
+
+    this.lamp = new THREE.SpotLight(0xfff3e2, 110, 0, 0.42, 0.9, 2);
+    this.lamp.castShadow = true;
+    const mapSize = Math.min(renderer.capabilities.maxTextureSize, matchMedia('(pointer: coarse)').matches ? 2048 : 4096);
+    this.lamp.shadow.mapSize.set(mapSize, mapSize);
+    this.lamp.shadow.camera.near = 1.5;
+    this.lamp.shadow.camera.far = 9;
+    this.lamp.shadow.bias = -0.0002;
+    this.lamp.shadow.normalBias = 0.004;
+    this.lamp.shadow.radius = 5;
+    this.lamp.target.position.set(0, 0.4, 0);
+    this.bounce = new THREE.HemisphereLight(0x000000, 0xffffff, 0.35);
+    this.scene.add(this.lamp, this.lamp.target, this.bounce);
+
+    this.view = { yaw: 0.55, pitch: 0.16, zoom: 1 };
+    this.goal = { ...this.view };
+    this.lightAngle = -0.9;
+    this.lightHeight = 0.85;
+    this.look = 'colour';
+    this.filament = new THREE.MeshPhysicalMaterial({ color: '#d9d4c8', roughness: 0.45, sheen: 0.2 });
+    this.clay = new THREE.MeshStandardMaterial({ color: '#b9b2a9', roughness: 0.85 });
+    useBakedOcclusion(this.clay);
+
+    this.makeBuffers();
+    this.bindInput();
+    this.count = 0;
+    new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
+    this.resize();
+    renderer.setAnimationLoop(() => this.tick());
+  }
+
+  makeBuffers() {
+    const options = { type: THREE.HalfFloatType, samples: 4 };
+    this.frame = new THREE.WebGLRenderTarget(4, 4, options);
+    const store = { type: THREE.FloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
+    this.sum = [new THREE.WebGLRenderTarget(4, 4, store), new THREE.WebGLRenderTarget(4, 4, store)];
+    const vertexShader = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+    this.blend = new FullScreenQuad(
+      new THREE.ShaderMaterial({
+        uniforms: { fresh: { value: null }, old: { value: null }, share: { value: 1 } },
+        vertexShader,
+        fragmentShader: `varying vec2 vUv; uniform sampler2D fresh, old; uniform float share;
+          void main(){ gl_FragColor = mix(texture2D(old, vUv), min(texture2D(fresh, vUv), vec4(40.0)), share); }`,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    );
+    this.show = new FullScreenQuad(
+      new THREE.ShaderMaterial({
+        uniforms: { picture: { value: null } },
+        vertexShader,
+        fragmentShader: `varying vec2 vUv; uniform sampler2D picture;
+          float noise(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+          void main(){
+            gl_FragColor = vec4(texture2D(picture, vUv).rgb, 1.0);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+            gl_FragColor.rgb += (noise(gl_FragCoord.xy) - 0.5) / 255.0; // hides banding on the backdrop
+          }`,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    );
+  }
+
+  async lightFrom(url) {
+    const hdr = await new HDRLoader().loadAsync(url);
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
+    this.scene.environmentIntensity = 0.55;
+    hdr.dispose();
+    pmrem.dispose();
+    this.restart();
+  }
+
+  setPaper(colour) {
+    this.paper.material.color.set(colour);
+    this.bounce.groundColor.set(colour);
+    this.scene.background = new THREE.Color(colour);
+    this.restart();
+  }
+
+  /** Load a view model. Returns false if another elephant was chosen meanwhile. */
+  async load(item, onProgress) {
+    const ticket = (this.ticket = Symbol(item.id));
+    const [gltf, floorAo] = await Promise.all([
+      loader.loadAsync(`${item.path}view.glb`, onProgress),
+      new THREE.TextureLoader().loadAsync(`${item.path}floor.webp`),
+    ]);
+    if (ticket !== this.ticket) {
+      dispose(gltf.scene);
+      floorAo.dispose();
+      return false;
+    }
+    this.clear();
+    floorAo.flipY = false;
+    this.floor.floorAo.value = floorAo;
+    this.floor.floorSize.value = item.info.floorSize;
+    const maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = o.receiveShadow = true;
+      const m = o.material;
+      m.side = THREE.DoubleSide;
+      m.shadowSide = THREE.DoubleSide;
+      if (item.material) {
+        const { color, ...rest } = item.material;
+        if (color) m.color.set(color);
+        Object.assign(m, rest);
+      }
+      for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) if (m[key]) m[key].anisotropy = maxAnisotropy;
+      m.aoMap = null; // replaced by occlusion baked from the full shape
+      if (o.geometry.attributes._ao) useBakedOcclusion(m);
+      o.userData.colour = m;
+    });
+    this.model = gltf.scene;
+    this.turntable.add(this.model);
+    this.item = item;
+    this.fit();
+    this.setLook('colour');
+    Object.assign(this.goal, { yaw: item.yaw ?? 0.5, pitch: item.pitch ?? 0.16, zoom: 1 });
+    this.view.yaw = this.goal.yaw - 0.5;
+    this.view.pitch = this.goal.pitch;
+    this.view.zoom = 1;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) this.view.yaw = this.goal.yaw;
+    return true;
+  }
+
+  async loadPrint(item) {
+    if (this.printMesh?.userData.id === item.id) return this.printMesh;
+    const gltf = await loader.loadAsync(`${item.path}print.glb`);
+    let mesh;
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((o) => o.isMesh && (mesh = o));
+    // Bake the decompression scale so exports get plain coordinates (z up, 1 unit tall).
+    const source = mesh.geometry.attributes.position;
+    const points = new Float32Array(source.count * 3);
+    const v = new THREE.Vector3();
+    for (let i = 0; i < source.count; i++) v.fromBufferAttribute(source, i).applyMatrix4(mesh.matrixWorld).toArray(points, i * 3);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(points, 3));
+    geometry.setIndex(mesh.geometry.index);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    const { max } = geometry.boundingBox;
+    dispose(gltf.scene);
+    const solid = new THREE.Mesh(geometry, this.filament);
+    solid.castShadow = solid.receiveShadow = true;
+    solid.rotation.x = -Math.PI / 2;
+    solid.position.set(-max.x / 2, 0, max.y / 2);
+    solid.userData.id = item.id;
+    if (this.printMesh) dispose(this.printMesh);
+    this.printMesh = solid;
+    return solid;
+  }
+
+  async setLook(look) {
+    if (!this.model) return;
+    this.look = look;
+    if (look === 'print') {
+      const item = this.item;
+      const mesh = await this.loadPrint(item);
+      if (this.item !== item || this.look !== 'print') return;
+      this.turntable.add(mesh);
+      this.model.visible = false;
+    } else {
+      this.printMesh?.removeFromParent();
+      this.model.visible = true;
+      this.model.traverse((o) => o.isMesh && (o.material = look === 'clay' ? this.clay : o.userData.colour));
+    }
+    this.restart();
+  }
+
+  clear() {
+    this.printMesh?.removeFromParent();
+    if (this.printMesh) dispose(this.printMesh);
+    this.printMesh = null;
+    if (this.model) {
+      this.model.traverse((o) => o.isMesh && (o.material = o.userData.colour));
+      this.model.removeFromParent();
+      dispose(this.model);
+    }
+    if (this.floor.floorAo.value !== this.blankFloor) this.floor.floorAo.value.dispose();
+  }
+
+  fit() {
+    const box = new THREE.Box3().setFromObject(this.turntable);
+    const size = box.getSize(new THREE.Vector3());
+    this.reach = Math.hypot(size.x, size.z) / 2;
+    this.restart();
+  }
+
+  resize() {
+    const { clientWidth: w, clientHeight: h } = this.canvas.parentElement;
+    if (!w || !h) return;
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setSize(w, h, false);
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    for (const t of [this.frame, ...this.sum]) t.setSize(size.x, size.y);
+    this.restart();
+  }
+
+  /** Leave room for panels: fractions of the canvas covered on each side. */
+  setMargins(margins) {
+    this.margins = margins;
+    this.restart();
+  }
+
+  restart() {
+    this.count = 0;
+  }
+
+  get finished() {
+    return this.count >= SAMPLES;
+  }
+
+  bindInput() {
+    const pointers = new Map();
+    let spread = 0;
+    const el = this.canvas;
+    el.addEventListener('pointerdown', (e) => {
+      el.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      spread = 0;
+    });
+    const drop = (e) => pointers.delete(e.pointerId);
+    el.addEventListener('pointerup', drop);
+    el.addEventListener('pointercancel', drop);
+    el.addEventListener('pointermove', (e) => {
+      const last = pointers.get(e.pointerId);
+      if (!last) return;
+      const dx = e.clientX - last[0];
+      const dy = e.clientY - last[1];
+      pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pointers.size === 1) this.nudge(dx * 0.008, dy * 0.005, 1);
+      else {
+        const [a, b] = [...pointers.values()];
+        const now = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (spread) this.nudge(0, 0, now / spread);
+        spread = now;
+      }
+    });
+    el.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        this.nudge(0, 0, Math.exp(-e.deltaY * 0.0012));
+      },
+      { passive: false },
+    );
+    el.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: [-0.2, 0, 1], ArrowRight: [0.2, 0, 1], ArrowUp: [0, 0.1, 1], ArrowDown: [0, -0.1, 1], '+': [0, 0, 1.15], '=': [0, 0, 1.15], '-': [0, 0, 1 / 1.15] }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      this.nudge(...step);
+    });
+  }
+
+  nudge(yaw, pitch, zoom) {
+    this.goal.yaw += yaw;
+    this.goal.pitch = THREE.MathUtils.clamp(this.goal.pitch + pitch, 0.02, 1.25);
+    this.goal.zoom = THREE.MathUtils.clamp(this.goal.zoom * zoom, 0.7, 5);
+  }
+
+  placeCamera() {
+    const { width, height } = this.sum[0];
+    const m = { left: 0, right: 0, top: 0, bottom: 0, ...this.margins };
+    const freeW = 1 - m.left - m.right;
+    const freeH = 1 - m.top - m.bottom;
+    const aspect = width / height;
+    const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const reach = this.reach ?? 0.6;
+    const distance = Math.max(0.6 / (tan * freeH), (reach * 1.02) / (tan * aspect * freeW)) + reach * 0.35;
+    const d = Math.min(distance, 8.2) / this.view.zoom;
+    const { pitch } = this.view;
+    // When zoomed in, look at the head rather than the belly.
+    const aim = THREE.MathUtils.lerp(0.5, 0.58, Math.min(this.view.zoom - 1, 1));
+    this.camera.aspect = aspect;
+    this.camera.position.set(0, aim + Math.sin(pitch) * d, Math.cos(pitch) * d);
+    this.camera.lookAt(0, aim, 0);
+    this.offset = [((m.right - m.left) / 2) * width, ((m.bottom - m.top) / 2) * height];
+  }
+
+  tick() {
+    const { view, goal } = this;
+    let moving = false;
+    for (const key of ['yaw', 'pitch', 'zoom']) {
+      const gap = goal[key] - view[key];
+      if (Math.abs(gap) > 4e-4) {
+        view[key] += gap * 0.16;
+        moving = true;
+      } else view[key] = goal[key];
+    }
+    if (moving) this.restart();
+    if (this.finished || !this.scene.environment) return;
+    this.sample(moving);
+  }
+
+  sample(moving) {
+    const { renderer, lamp } = this;
+    const n = this.count;
+    this.turntable.rotation.y = this.view.yaw;
+    this.floor.floorTurn.value = this.view.yaw;
+    this.placeCamera();
+
+    // Move the lamp across the face of the softbox, one point per frame.
+    const r = moving || n === 0 ? 0 : LIGHT_SIZE * Math.sqrt((n % SAMPLES) / SAMPLES);
+    const phi = n * 2.399963;
+    const dir = new THREE.Vector3(
+      Math.sin(this.lightAngle) * Math.cos(this.lightHeight),
+      Math.sin(this.lightHeight),
+      Math.cos(this.lightAngle) * Math.cos(this.lightHeight),
+    );
+    const side = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
+    const up = dir.clone().cross(side);
+    lamp.position
+      .copy(lamp.target.position)
+      .addScaledVector(dir, LIGHT_DISTANCE)
+      .addScaledVector(side, r * Math.cos(phi))
+      .addScaledVector(up, r * Math.sin(phi));
+    // While turning, blur a single shadow; when still, the average is the blur.
+    lamp.shadow.radius = n < 6 ? 5 : 1.5;
+
+    const { width, height } = this.sum[0];
+    const jx = n ? halton(n, 2) - 0.5 : 0;
+    const jy = n ? halton(n, 3) - 0.5 : 0;
+    this.camera.setViewOffset(width, height, this.offset[0] + jx, this.offset[1] + jy, width, height);
+
+    renderer.setRenderTarget(this.frame);
+    renderer.render(this.scene, this.camera);
+    const { uniforms } = this.blend.material;
+    uniforms.fresh.value = this.frame.texture;
+    uniforms.old.value = this.sum[1].texture;
+    // The first frames have a rough shadow, so they fade out of the average quickly.
+    uniforms.share.value = n < 6 ? 1 : 1 / (n - 5);
+    renderer.setRenderTarget(this.sum[0]);
+    this.blend.render(renderer);
+    this.show.material.uniforms.picture.value = this.sum[0].texture;
+    renderer.setRenderTarget(null);
+    this.show.render(renderer);
+    this.sum.reverse();
+    this.count++;
+  }
+
+  /** Finish the still right now and return it as a PNG blob. */
+  picture(type = 'image/png', quality) {
+    Object.assign(this.view, this.goal);
+    if (!this.finished) this.restart();
+    while (!this.finished) this.sample(false);
+    this.show.material.uniforms.picture.value = this.sum[1].texture;
+    this.renderer.setRenderTarget(null);
+    this.show.render(this.renderer);
+    return new Promise((done) => this.canvas.toBlob(done, type, quality));
+  }
+}
+
+function halton(i, base) {
+  let f = 1;
+  let r = 0;
+  for (; i > 0; i = Math.floor(i / base)) r += (f /= base) * (i % base);
+  return r;
+}
+
+function dispose(root) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.dispose();
+    for (const m of [o.material].flat()) for (const v of Object.values(m)) if (v?.isTexture) v.dispose();
+  });
+}
