@@ -166,8 +166,14 @@ def main():
     import trimesh
 
     images = cut_out(args.photos, args.out)
-    latents = generate(images[0], args.steps, args.guidance, args.seed)
-    np.save(args.out / "latents.npy", latents.numpy())
+    saved = args.out / f"latents_{args.seed}.npy"
+    if saved.exists():  # an earlier run was interrupted after the slow part
+        import torch
+
+        latents = torch.from_numpy(np.load(saved))
+    else:
+        latents = generate(images[0], args.steps, args.guidance, args.seed)
+        np.save(saved, latents.numpy())
     verts, faces = extract(latents, args.resolution)
     mesh = trimesh.Trimesh(verts, faces, process=False)
     parts = mesh.split(only_watertight=False)

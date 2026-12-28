@@ -54,7 +54,7 @@ await writeFile('src/models.json', JSON.stringify(index, null, 2) + '\n');
 
 // The part of the museum queue that the page needs, for elephants that are finished.
 const queue = JSON.parse(await readFile('pipeline/museum.json'));
-const keys = ['name', 'place', 'date', 'mat', 'museum', 'city', 'lic', 'url', 'story', 'paper', 'yaw', 'pitch', 'material'];
+const keys = ['name', 'place', 'date', 'mat', 'museum', 'city', 'lic', 'url', 'author', 'story', 'paper', 'yaw', 'pitch', 'material'];
 const museum = queue
   .filter((q) => index[q.slug] && !q.skip)
   .map((q) => ({ id: q.slug, scan: Boolean(q.scan), ...Object.fromEntries(keys.filter((k) => q[k] !== undefined && q[k] !== '').map((k) => [k, q[k]])) }));

@@ -1,4 +1,34 @@
 {
+  "african-forest-elephant-skull": {
+    "viewTriangles": 402256,
+    "printTriangles": 121102,
+    "watertight": true,
+    "gridStep": 0.000015385361653786206,
+    "size": [
+      0.864,
+      0.9308,
+      1
+    ],
+    "volume": 0.09184,
+    "area": 2.3997,
+    "minHeight": 145,
+    "floorSize": 1.2409
+  },
+  "carved-bone-elephant": {
+    "viewTriangles": 349996,
+    "printTriangles": 163230,
+    "watertight": true,
+    "gridStep": 0.000015385300258416325,
+    "size": [
+      0.6044,
+      0.5412,
+      1
+    ],
+    "volume": 0.08733,
+    "area": 2.343,
+    "minHeight": 50,
+    "floorSize": 0.8055
+  },
   "carved-elephant": {
     "viewTriangles": 45184,
     "printTriangles": 115342,
@@ -13,6 +43,21 @@
     "minHeight": 35,
     "floorSize": 0.8947,
     "gridStep": 0.000015385777154006065
+  },
+  "dancing-ganesha": {
+    "viewTriangles": 510100,
+    "printTriangles": 112240,
+    "watertight": true,
+    "gridStep": 0.000015385706744900046,
+    "size": [
+      0.4207,
+      0.3289,
+      1.0001
+    ],
+    "volume": 0.06454,
+    "area": 1.5194,
+    "minHeight": 50,
+    "floorSize": 0.665
   },
   "elephant-riders": {
     "viewTriangles": 488228,
@@ -43,6 +88,21 @@
     "area": 4.6926,
     "minHeight": 25,
     "floorSize": 1.8024
+  },
+  "ganesha": {
+    "viewTriangles": 26573,
+    "printTriangles": 125482,
+    "watertight": true,
+    "gridStep": 0.000015385599671236166,
+    "size": [
+      0.8048,
+      0.6208,
+      1.0001
+    ],
+    "volume": 0.12703,
+    "area": 2.7151,
+    "minHeight": 60,
+    "floorSize": 1.0728
   },
   "garden-stool": {
     "viewTriangles": 118674,
@@ -194,6 +254,21 @@
     "minHeight": 30,
     "floorSize": 1.2378
   },
+  "seated-ganesha-2": {
+    "viewTriangles": 63950,
+    "printTriangles": 145746,
+    "watertight": true,
+    "gridStep": 0.00001538579183073195,
+    "size": [
+      0.5953,
+      0.4945,
+      1.0001
+    ],
+    "volume": 0.11316,
+    "area": 2.068,
+    "minHeight": 50,
+    "floorSize": 0.7933
+  },
   "sitting-elephant": {
     "viewTriangles": 291384,
     "printTriangles": 97898,
@@ -238,5 +313,20 @@
     "minHeight": 35,
     "floorSize": 1.6417,
     "gridStep": 0.000018931315328567367
+  },
+  "woolly-mammoth-skeleton": {
+    "viewTriangles": 149999,
+    "printTriangles": 339126,
+    "watertight": true,
+    "gridStep": 0.000023032529537494365,
+    "size": [
+      0.576,
+      1.4971,
+      1
+    ],
+    "volume": 0.03592,
+    "area": 2.8311,
+    "minHeight": 70,
+    "floorSize": 1.9916
   }
 }

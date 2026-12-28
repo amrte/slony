@@ -9,6 +9,7 @@
 Optional keys in the queue: skip (reason), first (photo to build the shape from), drop (photos to
 ignore), seed, thicken.
 """
+import fcntl
 import json
 import subprocess
 import sys
@@ -74,7 +75,9 @@ def main():
 
                 folder, files = fetch(q)
                 if not all((folder / f"cut_{i}.png").exists() for i in range(len(files))):
-                    cut_out(files, folder)
+                    with open(ROOT / "work" / "cutting.lock", "w") as lock:
+                        fcntl.flock(lock, fcntl.LOCK_EX)  # needs 7 GB, so only one at a time
+                        cut_out(files, folder)
                 note = f"{len(files)} photos"
             elif task == "shapes":
                 if (folder / "shape.ply").exists():

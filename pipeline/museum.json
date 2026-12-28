@@ -1257,13 +1257,14 @@
   "city": "Jakarta, Indonesia",
   "lic": "CC BY 4.0",
   "url": "https://sketchfab.com/3d-models/none-c7756afa5980497f82c3dc81df62a3b8",
-  "note": "Elephant-headed god; scanned by a visitor",
+  "note": "",
   "slug": "ganesha",
   "scan": "c7756afa",
   "now": true,
   "story": "Ganesha sits with the soles of his feet together, a pose typical of old Javanese sculpture.",
   "paper": "#c27c3a",
-  "yaw": 0.4
+  "yaw": 0.4,
+  "author": "alanmsyarif"
  },
  {
   "id": "4ce45634",
@@ -1295,13 +1296,14 @@
   "city": "London, UK",
   "lic": "CC BY 4.0",
   "url": "https://sketchfab.com/3d-models/none-408ac4696cdf4a4d9aec6257f568872b",
-  "note": "Elephant-headed god; scanned by Thomas Flynn",
+  "note": "",
   "slug": "dancing-ganesha",
   "scan": "408ac469",
   "now": true,
   "story": "Ganesha dances. He usually carries one of his own tusks and a bowl of sweets; here he also has a rosary and an axe.",
   "paper": "#27463f",
-  "yaw": 0.35
+  "yaw": 0.35,
+  "author": "Thomas Flynn"
  },
  {
   "id": "ddea7135",
@@ -1368,7 +1370,8 @@
   "note": "",
   "slug": "elephant-and-lion-pot",
   "scan": "eddaf1d6",
-  "now": false
+  "now": false,
+  "author": "Meredyth Yorek"
  },
  {
   "id": "5457e055",

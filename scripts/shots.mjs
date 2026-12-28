@@ -10,7 +10,7 @@ const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(J
 const server = await preview({ preview: { port: 0 } });
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 400, height: 700 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+const page = await browser.newPage({ viewport: { width: 400, height: 700 }, deviceScaleFactor: 1, reducedMotion: 'reduce', hasTouch: true, isMobile: true });
 page.on('pageerror', (e) => console.error('page error:', e.message));
 for (const id of ids) {
   await page.goto(`${url}?${id}#${id}`);

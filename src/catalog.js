@@ -184,9 +184,9 @@ const fromMuseums = museum.map((m, i) => {
     material: m.material,
     place: `${m.museum}, ${m.city}`,
     credit: {
-      author: m.scan ? m.museum : `Slony, after a photograph by ${m.museum}`,
+      author: m.scan ? (m.author ?? m.museum) : `Slony, after a photograph by ${m.museum}`,
       text: m.scan
-        ? `${m.museum}, ${m.city}. 3D scan, straightened and repaired for printing.`
+        ? `${m.museum}, ${m.city}. 3D scan by ${m.author ?? 'the museum'}, straightened and repaired for printing.`
         : `${m.museum}, ${m.city}. Shape made by AI from the museum's photograph. Sides that the photo does not show are guesses.`,
       source: m.scan ? 'Original scan' : 'See the object',
       url: m.url,
