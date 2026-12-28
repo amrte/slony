@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Work through pipeline/museum.json, the queue of museum elephants. Safe to stop and restart.
+
+  python pipeline/museum.py photos            download and cut out every photo (check the cut-outs!)
+  python pipeline/museum.py shapes [slug ..]  make the 3D shapes
+  python pipeline/museum.py finish [slug ..]  colour them, make print files, compress
+  python pipeline/museum.py next 8            print the next 8 slugs that are not in the gallery
+
+Optional keys in the queue: skip (reason), first (photo to build the shape from), drop (photos to
+ignore), seed, thicken.
+"""
+import json
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+QUEUE = json.loads((HERE / "museum.json").read_text())
+
+
+def pending():
+    return [q for q in QUEUE if not q.get("skip") and not (ROOT / "public/models" / q["slug"] / "view.glb").exists()]
+
+
+def chosen(names):
+    return [q for q in QUEUE if q["slug"] in names] if names else pending()
+
+
+def fetch(q):
+    folder = ROOT / "work" / q["slug"]
+    folder.mkdir(parents=True, exist_ok=True)
+    files = []
+    for i, url in enumerate(q["photos"]):
+        path = folder / f"photo_{i}.jpg"
+        for source in filter(None, [url, url, i == 0 and q.get("fallback"), i == 0 and q.get("thumb")]):
+            if path.exists() and path.stat().st_size > 3000:
+                break
+            try:
+                request = urllib.request.Request(source, headers={"User-Agent": "elephant-gallery/1.0"})
+                path.write_bytes(urllib.request.urlopen(request, timeout=60).read())
+            except Exception as err:  # noqa: BLE001
+                print(f"  {q['slug']} photo {i}: {err}", flush=True)
+                time.sleep(1)
+        if path.exists() and path.stat().st_size > 3000:
+            files.append(path)
+    return folder, files
+
+
+def run(*command):
+    done = subprocess.run([str(c) for c in command], cwd=ROOT, capture_output=True, text=True)
+    lines = [x for x in (done.stdout + done.stderr).splitlines() if x.strip()]
+    if done.returncode:
+        raise RuntimeError("\n".join(lines[-4:]))
+    return lines
+
+
+def main():
+    task, names = sys.argv[1], sys.argv[2:]
+    if task == "next":
+        print(*[q["slug"] for q in pending() if q.get("photos")][: int(names[0])])
+        return
+    for q in chosen(names):
+        if not q.get("photos"):
+            continue
+        start = time.time()
+        folder = ROOT / "work" / q["slug"]
+        try:
+            if task == "photos":
+                from photo_to_3d import cut_out
+
+                folder, files = fetch(q)
+                if not all((folder / f"cut_{i}.png").exists() for i in range(len(files))):
+                    cut_out(files, folder)
+                note = f"{len(files)} photos"
+            elif task == "shapes":
+                if (folder / "shape.ply").exists():
+                    continue
+                order = [folder / f"cut_{q.get('first', 0)}.png"]
+                note = run(sys.executable, HERE / "photo_to_3d.py", *order, "--out", folder / "shape", "--steps", 20, "--seed", q.get("seed", 1))[-1]
+                (folder / "shape" / "shape.ply").rename(folder / "shape.ply")
+            elif task == "finish":
+                from PIL import Image
+
+                size = max(Image.open(folder / "photo_0.jpg").size)
+                for i in q.get("drop", []):
+                    (folder / f"cut_{i}.png").unlink(missing_ok=True)
+                run(sys.executable, HERE / "texture.py", folder, "--size", 4096 if size >= 2000 else 2048)
+                note = run(sys.executable, HERE / "publish.py", folder / "model.glb", q["slug"], "--level", "--thicken", q.get("thicken", 0))[-1]
+                run("node", "scripts/pack.mjs", q["slug"])
+            print(f"{time.strftime('%H:%M')} {task} {q['slug']} ({time.time() - start:.0f}s) {note[:200]}", flush=True)
+        except (Exception, SystemExit) as err:  # noqa: BLE001
+            print(f"{time.strftime('%H:%M')} FAILED {task} {q['slug']}: {str(err)[-400:]}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

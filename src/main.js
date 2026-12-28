@@ -39,6 +39,45 @@ $('shelf').append(
   }),
 );
 
+// The overview: every elephant, with search.
+const cards = elephants.map((e) => {
+  const li = document.createElement('li');
+  const a = document.createElement('a');
+  a.href = `#${e.id}`;
+  const img = new Image(320, 320);
+  img.src = `${e.path}thumb.webp`;
+  img.alt = '';
+  img.loading = 'lazy';
+  img.style.background = e.paper;
+  const name = document.createElement('strong');
+  name.textContent = e.name;
+  const from = document.createElement('span');
+  from.textContent = e.origin;
+  a.append(img, name, from);
+  li.append(a);
+  a.addEventListener('click', () => $('hall').close());
+  return { li, words: [e.name, e.origin, e.story, e.place, e.credit.text].join(' ').toLowerCase() };
+});
+$('grid').append(...cards.map((c) => c.li));
+function search() {
+  const words = $('find').value.toLowerCase().split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const c of cards) {
+    c.li.hidden = !words.every((w) => c.words.includes(w));
+    if (!c.li.hidden) count++;
+  }
+  $('found').textContent = count ? `${count} of ${cards.length}` : 'Nothing matches. Try another word.';
+}
+$('find').addEventListener('input', search);
+$('all').textContent = `See all ${elephants.length}`;
+$('all').addEventListener('click', () => {
+  search();
+  stage.paused = true;
+  $('hall').showModal();
+});
+$('hall').addEventListener('close', () => (stage.paused = false));
+$('shut').addEventListener('click', () => $('hall').close());
+
 async function open(item) {
   current?.link.removeAttribute('aria-current');
   current = item;
@@ -149,7 +188,7 @@ function margins() {
     left: ($('about').offsetWidth + 40) / box.width,
     right: ($('tools').offsetWidth + 24) / box.width,
     top: 0.06,
-    bottom: ($('shelf').offsetHeight + 12) / box.height,
+    bottom: ($('strip').offsetHeight + 12) / box.height,
   });
 }
 new ResizeObserver(margins).observe($('stage'));

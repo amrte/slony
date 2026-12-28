@@ -51,3 +51,11 @@ for (const id of ids) {
 const index = {};
 for (const id of await readdir('public/models')) index[id] = JSON.parse(await readFile(`public/models/${id}/info.json`));
 await writeFile('src/models.json', JSON.stringify(index, null, 2) + '\n');
+
+// The part of the museum queue that the page needs, for elephants that are finished.
+const queue = JSON.parse(await readFile('pipeline/museum.json'));
+const keys = ['name', 'place', 'date', 'mat', 'museum', 'city', 'lic', 'url', 'story', 'paper', 'yaw', 'pitch', 'material'];
+const museum = queue
+  .filter((q) => index[q.slug] && !q.skip)
+  .map((q) => ({ id: q.slug, scan: Boolean(q.scan), ...Object.fromEntries(keys.filter((k) => q[k] !== undefined && q[k] !== '').map((k) => [k, q[k]])) }));
+await writeFile('src/museum.json', JSON.stringify(museum, null, 1) + '\n');

@@ -1,6 +1,7 @@
 // Every elephant in the gallery. Sizes and triangle counts come from models.json (made by `npm run pack`).
 // yaw and pitch (radians) set the opening view; paper is the backdrop colour.
 import models from './models.json';
+import museum from './museum.json';
 
 const CC = {
   by: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
@@ -159,4 +160,40 @@ const list = [
   },
 ];
 
-export const elephants = list.filter((e) => models[e.id]).map((e) => ({ ...e, info: models[e.id] }));
+const LICENCES = {
+  CC0: CC.cc0,
+  'Public domain': ['Public domain', 'https://creativecommons.org/publicdomain/mark/1.0/'],
+  'CC BY 4.0': CC.by,
+  'CC BY-SA 4.0': CC['by-sa'],
+};
+const PAPERS = ['#1f4e6e', '#b8462c', '#d6a32b', '#124a4b', '#d9939a', '#4b2847', '#8db4bd', '#7a2422', '#c27c3a', '#27463f', '#cfc3ae', '#2d5f91'];
+
+const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Entries from the museum queue, written by `npm run pack`. */
+const fromMuseums = museum.map((m, i) => {
+  const [licence, licenceUrl] = LICENCES[m.lic];
+  return {
+    id: m.id,
+    name: m.name,
+    origin: capital([[m.place, m.date].filter(Boolean).join(', '), m.mat].filter(Boolean).join('. ')),
+    story: m.story ?? '',
+    paper: m.paper ?? PAPERS[i % PAPERS.length],
+    yaw: m.yaw ?? 0.2,
+    pitch: m.pitch,
+    material: m.material,
+    place: `${m.museum}, ${m.city}`,
+    credit: {
+      author: m.scan ? m.museum : `Slony, after a photograph by ${m.museum}`,
+      text: m.scan
+        ? `${m.museum}, ${m.city}. 3D scan, straightened and repaired for printing.`
+        : `${m.museum}, ${m.city}. Shape made by AI from the museum's photograph. Sides that the photo does not show are guesses.`,
+      source: m.scan ? 'Original scan' : 'See the object',
+      url: m.url,
+      licence,
+      licenceUrl,
+    },
+  };
+});
+
+export const elephants = [...list, ...fromMuseums].filter((e) => models[e.id]).map((e) => ({ ...e, info: models[e.id] }));

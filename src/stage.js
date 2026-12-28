@@ -417,6 +417,7 @@ export class Stage {
   }
 
   tick() {
+    if (this.paused) return;
     const { view, goal } = this;
     let moving = false;
     for (const key of ['yaw', 'pitch', 'zoom']) {

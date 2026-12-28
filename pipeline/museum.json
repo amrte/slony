@@ -1,0 +1,2998 @@
+[
+ {
+  "id": "87",
+  "g": "R",
+  "name": "Elephant in mottled glaze",
+  "place": "",
+  "date": "ca. 1750",
+  "mat": "Lead-glazed earthenware",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/199448",
+  "note": "Three photos",
+  "slug": "elephant-in-mottled-glaze",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/es/original/DP-17961-025.jpg",
+   "https://images.metmuseum.org/CRDImages/es/original/DP-17961-026.jpg",
+   "https://images.metmuseum.org/CRDImages/es/original/DP-17961-058.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/es/web-large/DP-17961-025.jpg"
+ },
+ {
+  "id": "318",
+  "g": "R",
+  "name": "Small brown elephant",
+  "place": "Germany",
+  "date": "",
+  "mat": "Ceramic",
+  "museum": "LVR Open-Air Museum",
+  "city": "Kommern, Germany",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/1176/item_6L3EEGUL56WJ7WOB2LEKTSH5AR6CYLRW",
+  "note": "",
+  "slug": "small-brown-elephant",
+  "photos": [
+   "https://mab.digicult-verbund.de/digicult/rsc/iiif/image/Iview/digicult_derivate_00009585%2FLVR_DFG-Alltagskultur_0000097904.tif/full/1600/0/default.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fmab.digicult-verbund.de%2Fdigicult%2Frsc%2Fiiif%2Fimage%2FIview%2Fdigicult_derivate_00009585%252FLVR_DFG-Alltagskultur_0000097904.tif%2Ffull%2F1600%2F0%2Fdefault.jpg&type=IMAGE"
+ },
+ {
+  "id": "234",
+  "g": "R",
+  "name": "Elephant holding a branch, perhaps a chess piece",
+  "place": "",
+  "date": "About 1760-1780",
+  "mat": "Ivory",
+  "museum": "Rijksmuseum",
+  "city": "Netherlands",
+  "lic": "Public domain",
+  "url": "https://www.europeana.eu/item/90402/AK_NM_7003",
+  "note": "",
+  "slug": "elephant-holding-a-branch-perhaps-a-ches",
+  "photos": [
+   "https://lh3.ggpht.com/YzRQnvm_zt2LvCLWUfacXv8arhucFyObD3LK3WksLaZ3Sz0oABYgUCUa0sK_g2Pl83fi-9UqzUynAoTO6Hmyj7mnqtBd=s0"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Flh3.ggpht.com%2FYzRQnvm_zt2LvCLWUfacXv8arhucFyObD3LK3WksLaZ3Sz0oABYgUCUa0sK_g2Pl83fi-9UqzUynAoTO6Hmyj7mnqtBd%3Ds0&type=IMAGE"
+ },
+ {
+  "id": "404",
+  "g": "R",
+  "name": "Lamp, man seated on an elephant",
+  "place": "Java, Indonesia",
+  "date": "About 1300-1500",
+  "mat": "Bronze",
+  "museum": "Rijksmuseum",
+  "city": "Amsterdam, Netherlands",
+  "lic": "CC0",
+  "url": "https://www.rijksmuseum.nl/en/collection/AK-MAK-268",
+  "note": "",
+  "slug": "lamp-man-seated-on-an-elephant",
+  "photos": [
+   "https://iiif.micr.io/NlCtP/full/max/0/default.jpg"
+  ],
+  "thumb": "https://iiif.micr.io/NlCtP/full/400,/0/default.jpg"
+ },
+ {
+  "id": "306",
+  "g": "R",
+  "name": "Elephant pulling a log",
+  "place": "Laos",
+  "date": "1978",
+  "mat": "Wood",
+  "museum": "National Museum of Romanian History",
+  "city": "Bucharest, Romania",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://www.europeana.eu/item/951/Culturalia_783caa50_6e71_4b20_b287_e1ff69a17d15",
+  "note": "State gift to Nicolae Ceausescu",
+  "slug": "elephant-pulling-a-log",
+  "photos": [
+   "https://resource.culturalia.ro/public/2000/01/01/_B-MNIR_2020_05_mai2020_P4_docpatv495/Imagini/1E2A0242437F449D8D7602D3CA91DC17.tif"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fresource.culturalia.ro%2Fpublic%2F2000%2F01%2F01%2F_B-MNIR_2020_05_mai2020_P4_docpatv495%2FImagini%2F1E2A0242437F449D8D7602D3CA91DC17.tif&type=IMAGE"
+ },
+ {
+  "id": "189",
+  "g": "R",
+  "name": "Black clay elephant",
+  "place": "Rorke's Drift, South Africa",
+  "date": "",
+  "mat": "Low-fired clay",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1936357",
+  "note": "",
+  "slug": "black-clay-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1958350/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1958350%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "190",
+  "g": "R",
+  "name": "Elephant on a square plate",
+  "place": "India",
+  "date": "Collected 1883-1885",
+  "mat": "Metal",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1303123",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "elephant-on-a-square-plate",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1822812/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1822812%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "181",
+  "g": "R",
+  "name": "Elephant with saddle",
+  "place": "India",
+  "date": "Collected 1883-1885",
+  "mat": "Brass",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1303061",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "elephant-with-saddle",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1822828/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1822828%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "183",
+  "g": "R",
+  "name": "Elephant with stretched trunk",
+  "place": "India",
+  "date": "Collected 1883-1885",
+  "mat": "Metal",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1856394",
+  "note": "",
+  "slug": "elephant-with-stretched-trunk",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/25505771/1887.08.5740.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F25505771%2F1887.08.5740.jpg&type=IMAGE"
+ },
+ {
+  "id": "182",
+  "g": "R",
+  "name": "Elephant, mount of Indra",
+  "place": "South India",
+  "date": "",
+  "mat": "Brass",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1303068",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "elephant-mount-of-indra",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1590490/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1590490%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "205",
+  "g": "R",
+  "name": "Long-tusked elephant",
+  "place": "Congo",
+  "date": "",
+  "mat": "Wood",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1307891",
+  "note": "",
+  "slug": "long-tusked-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1952351/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1952351%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "186",
+  "g": "R",
+  "name": "Painted brass elephant",
+  "place": "India",
+  "date": "Collected 1883-1885",
+  "mat": "Brass, painted red and yellow",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1204661",
+  "note": "",
+  "slug": "painted-brass-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1591031/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1591031%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "188",
+  "g": "R",
+  "name": "Saddled elephant",
+  "place": "Sri Lanka",
+  "date": "",
+  "mat": "Lacquered wood",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1024006",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "saddled-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1541586/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1541586%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "198",
+  "g": "R",
+  "name": "Soapstone elephant",
+  "place": "China",
+  "date": "",
+  "mat": "Soapstone",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1059633",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "soapstone-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1134664/1999.27.0099.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1134664%2F1999.27.0099.jpg&type=IMAGE"
+ },
+ {
+  "id": "185",
+  "g": "R",
+  "name": "Wooden elephant with ivory tusks",
+  "place": "Ghana",
+  "date": "",
+  "mat": "Wood",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1621506",
+  "note": "",
+  "slug": "wooden-elephant-with-ivory-tusks",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1988316/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1988316%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "207",
+  "g": "R",
+  "name": "Elephant with a lidded bowl on its back",
+  "place": "",
+  "date": "",
+  "mat": "",
+  "museum": "Museum of Far Eastern Antiquities",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91643/SMVK_OM_objekt_119757",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "elephant-with-a-lidded-bowl-on-its-back",
+  "photos": [
+   "https://collections.smvk.se/carlotta-om/web/image/zoom/396050/representation"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-om%2Fweb%2Fimage%2Fzoom%2F396050%2Frepresentation&type=IMAGE"
+ },
+ {
+  "id": "195",
+  "g": "R",
+  "name": "Reclining elephant",
+  "place": "China",
+  "date": "Probably Song dynasty",
+  "mat": "Jade",
+  "museum": "Museum of Far Eastern Antiquities",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91643/SMVK_OM_objekt_113662",
+  "note": "",
+  "slug": "reclining-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-om/web/image/zoom/604166/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-om%2Fweb%2Fimage%2Fzoom%2F604166%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "240",
+  "g": "R",
+  "name": "Woman riding an elephant, netsuke",
+  "place": "Japan",
+  "date": "19th century",
+  "mat": "",
+  "museum": "Museum of Far Eastern Antiquities",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91643/SMVK_OM_objekt_111551",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "woman-riding-an-elephant-netsuke",
+  "photos": [
+   "https://collections.smvk.se/carlotta-om/web/image/zoom/375603/representation"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-om%2Fweb%2Fimage%2Fzoom%2F375603%2Frepresentation&type=IMAGE"
+ },
+ {
+  "id": "219",
+  "g": "R",
+  "name": "Dolls' house elephant",
+  "place": "",
+  "date": "",
+  "mat": "",
+  "museum": "Museum of Gothenburg",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/91674/GSM_delobjekt_864117",
+  "note": "",
+  "slug": "dolls-house-elephant",
+  "photos": [
+   "https://samlingar.goteborgsstadsmuseum.se/carlotta/web/image/zoom/2180185/GM_18683_15.bild1.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsamlingar.goteborgsstadsmuseum.se%2Fcarlotta%2Fweb%2Fimage%2Fzoom%2F2180185%2FGM_18683_15.bild1.jpg&type=IMAGE"
+ },
+ {
+  "id": "224",
+  "g": "R",
+  "name": "Painted composition elephant",
+  "place": "",
+  "date": "",
+  "mat": "",
+  "museum": "Museum of Gothenburg",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/91674/GSM_delobjekt_1111822",
+  "note": "",
+  "slug": "painted-composition-elephant",
+  "photos": [
+   "https://samlingar.goteborgsstadsmuseum.se/carlotta/web/image/zoom/1113434/GM_22688_a.bild1.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsamlingar.goteborgsstadsmuseum.se%2Fcarlotta%2Fweb%2Fimage%2Fzoom%2F1113434%2FGM_22688_a.bild1.jpg&type=IMAGE"
+ },
+ {
+  "id": "247",
+  "g": "R",
+  "name": "Elephant standing on a ball",
+  "place": "Brazzaville, Congo",
+  "date": "Collected 1938",
+  "mat": "Ivory",
+  "museum": "Museum of World Culture",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91608/SMVK_VKM_objekt_28656",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "elephant-standing-on-a-ball",
+  "photos": [
+   "https://collections.smvk.se/carlotta-vkm/web/image/zoom/1082649/zoom"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F1082649%2Fzoom&type=IMAGE"
+ },
+ {
+  "id": "251",
+  "g": "R",
+  "name": "Red clay toy elephant",
+  "place": "Bengal, India",
+  "date": "",
+  "mat": "Fired clay",
+  "museum": "Museum of World Culture",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91608/SMVK_VKM_objekt_7208",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "red-clay-toy-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-vkm/web/image/zoom/601634/zoom"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F601634%2Fzoom&type=IMAGE"
+ },
+ {
+  "id": "246",
+  "g": "R",
+  "name": "Wooden toy elephant",
+  "place": "Inle Lake, Myanmar",
+  "date": "Collected 1935",
+  "mat": "Wood",
+  "museum": "Museum of World Culture",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91608/SMVK_VKM_objekt_6352",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "wooden-toy-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-vkm/web/image/zoom/1079398/zoom"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F1079398%2Fzoom&type=IMAGE"
+ },
+ {
+  "id": "241",
+  "g": "R",
+  "name": "Elephant and old man, netsuke",
+  "place": "Japan",
+  "date": "",
+  "mat": "",
+  "museum": "Vänersborg Museum",
+  "city": "Vänersborg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/916106/vbg_object_VM15368_073",
+  "note": "",
+  "slug": "elephant-and-old-man-netsuke",
+  "photos": [
+   "http://mm.dimu.org/image/032uL366oEHX?dimension=1200x1200"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fmm.dimu.org%2Fimage%2F032uL366oEHX%3Fdimension%3D1200x1200&type=IMAGE"
+ },
+ {
+  "id": "222",
+  "g": "R",
+  "name": "Pull-along elephant with nodding head",
+  "place": "",
+  "date": "",
+  "mat": "",
+  "museum": "Vänersborg Museum",
+  "city": "Vänersborg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/916106/vbg_object_VM22513",
+  "note": "",
+  "slug": "pull-along-elephant-with-nodding-head",
+  "photos": [
+   "http://mm.dimu.org/image/032uLX4mjA8i?dimension=1200x1200"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fmm.dimu.org%2Fimage%2F032uLX4mjA8i%3Fdimension%3D1200x1200&type=IMAGE"
+ },
+ {
+  "id": "220",
+  "g": "R",
+  "name": "Toy elephant, trunk raised",
+  "place": "",
+  "date": "",
+  "mat": "",
+  "museum": "Vänersborg Museum",
+  "city": "Vänersborg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/916106/vbg_object_VM16562",
+  "note": "One tusk is missing",
+  "slug": "toy-elephant-trunk-raised",
+  "photos": [
+   "http://mm.dimu.org/image/042uLWxChfyT?dimension=1200x1200"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fmm.dimu.org%2Fimage%2F042uLWxChfyT%3Fdimension%3D1200x1200&type=IMAGE"
+ },
+ {
+  "id": "218",
+  "g": "R",
+  "name": "Toy elephant, walking",
+  "place": "",
+  "date": "",
+  "mat": "",
+  "museum": "Vänersborg Museum",
+  "city": "Vänersborg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/916106/vbg_object_VM16563",
+  "note": "",
+  "slug": "toy-elephant-walking",
+  "photos": [
+   "http://mm.dimu.org/image/012uLWxChfyV?dimension=1200x1200"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fmm.dimu.org%2Fimage%2F012uLWxChfyV%3Fdimension%3D1200x1200&type=IMAGE"
+ },
+ {
+  "id": "110",
+  "g": "R",
+  "name": "Elephant and rider",
+  "place": "Thailand",
+  "date": "Sukhothai period, 14th–15th century or later",
+  "mat": "Stoneware with brown glaze",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/41665",
+  "note": "",
+  "slug": "elephant-and-rider",
+  "photos": [
+   "https://www.artic.edu/iiif/2/a13f345e-191e-5223-8c46-eac52fdc849d/full/1686,/0/default.jpg"
+  ],
+  "thumb": "https://www.artic.edu/iiif/2/a13f345e-191e-5223-8c46-eac52fdc849d/full/400,/0/default.jpg"
+ },
+ {
+  "id": "118",
+  "g": "R",
+  "name": "Joss-stick holder, elephant with a vase",
+  "place": "China",
+  "date": "Yuan dynasty (1271–1368)",
+  "mat": "Qingbai ware",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/195395",
+  "note": "",
+  "slug": "joss-stick-holder-elephant-with-a-vase",
+  "photos": [
+   "https://www.artic.edu/iiif/2/4ee4c740-df0c-66c5-5634-d18cb6698d5c/full/1686,/0/default.jpg"
+  ],
+  "thumb": "https://www.artic.edu/iiif/2/4ee4c740-df0c-66c5-5634-d18cb6698d5c/full/400,/0/default.jpg"
+ },
+ {
+  "id": "111",
+  "g": "R",
+  "name": "Kneeling elephant",
+  "place": "Thailand",
+  "date": "Sukhothai period, 14th–15th century or later",
+  "mat": "Bronze",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/103276",
+  "note": "",
+  "slug": "kneeling-elephant",
+  "photos": [
+   "https://www.artic.edu/iiif/2/c74ab8f2-fdda-2f07-ef0c-f528ffd17607/full/1686,/0/default.jpg"
+  ],
+  "thumb": "https://www.artic.edu/iiif/2/c74ab8f2-fdda-2f07-ef0c-f528ffd17607/full/400,/0/default.jpg"
+ },
+ {
+  "id": "115",
+  "g": "R",
+  "name": "Staffordshire elephant with a tree",
+  "place": "Staffordshire, England",
+  "date": "c. 1820/30",
+  "mat": "Lead-glazed earthenware",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/40560",
+  "note": "",
+  "slug": "staffordshire-elephant-with-a-tree",
+  "photos": [
+   "https://www.artic.edu/iiif/2/da936b08-a952-9bf6-8ac6-707afcc777e3/full/1686,/0/default.jpg"
+  ],
+  "thumb": "https://www.artic.edu/iiif/2/da936b08-a952-9bf6-8ac6-707afcc777e3/full/400,/0/default.jpg"
+ },
+ {
+  "id": "109",
+  "g": "R",
+  "name": "Walking elephant",
+  "place": "Deccan",
+  "date": "17th century",
+  "mat": "Ivory",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/148353",
+  "note": "",
+  "slug": "walking-elephant",
+  "photos": [
+   "https://www.artic.edu/iiif/2/b5b99292-33bb-d79b-7677-99c4de926bdc/full/1686,/0/default.jpg"
+  ],
+  "thumb": "https://www.artic.edu/iiif/2/b5b99292-33bb-d79b-7677-99c4de926bdc/full/400,/0/default.jpg"
+ },
+ {
+  "id": "406",
+  "g": "R",
+  "name": "Elephant with raised trunk",
+  "place": "",
+  "date": "16th century",
+  "mat": "Metal",
+  "museum": "J. Paul Getty Museum",
+  "city": "Los Angeles, USA",
+  "lic": "CC0",
+  "url": "https://www.getty.edu/art/collection/object/103RQ6",
+  "note": "",
+  "slug": "elephant-with-raised-trunk",
+  "photos": [
+   "https://media.getty.edu/iiif/image/c946f826-4a9a-4ca2-b891-9f791d38092b/full/!2000,2000/0/default.jpg"
+  ],
+  "thumb": "https://media.getty.edu/iiif/image/c946f826-4a9a-4ca2-b891-9f791d38092b/full/!400,400/0/default.jpg"
+ },
+ {
+  "id": "407",
+  "g": "R",
+  "name": "Seated elephant",
+  "place": "China",
+  "date": "1736-1795",
+  "mat": "Porcelain",
+  "museum": "J. Paul Getty Museum",
+  "city": "Los Angeles, USA",
+  "lic": "CC0",
+  "url": "https://www.getty.edu/art/collection/object/103SE9",
+  "note": "",
+  "slug": "seated-elephant",
+  "photos": [
+   "https://media.getty.edu/iiif/image/8183aac9-a1ed-432b-8918-4d1a48453dca/full/!2000,2000/0/default.jpg"
+  ],
+  "thumb": "https://media.getty.edu/iiif/image/8183aac9-a1ed-432b-8918-4d1a48453dca/full/!400,400/0/default.jpg"
+ },
+ {
+  "id": "143",
+  "g": "R",
+  "name": "Art Deco elephant bank",
+  "place": "United States",
+  "date": "c. 1930s",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90499",
+  "note": "",
+  "slug": "art-deco-elephant-bank",
+  "fallback": "https://1.api.artsmia.org/800/90499.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/90499.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/90499.jpg"
+ },
+ {
+  "id": "136",
+  "g": "R",
+  "name": "Black iron elephant bank",
+  "place": "United States",
+  "date": "late 19th–early 20th century",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90472",
+  "note": "",
+  "slug": "black-iron-elephant-bank",
+  "fallback": "https://1.api.artsmia.org/800/90472.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/90472.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/90472.jpg"
+ },
+ {
+  "id": "132",
+  "g": "R",
+  "name": "Brass elephant bank",
+  "place": "United States",
+  "date": "c. 1900",
+  "mat": "Brass",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/81735",
+  "note": "",
+  "slug": "brass-elephant-bank",
+  "fallback": "https://1.api.artsmia.org/800/81735.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/81735.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/81735.jpg"
+ },
+ {
+  "id": "135",
+  "g": "R",
+  "name": "Delft-style elephant bank",
+  "place": "Netherlands",
+  "date": "20th century",
+  "mat": "Ceramic, rubber",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90389",
+  "note": "",
+  "slug": "delft-style-elephant-bank",
+  "fallback": "https://1.api.artsmia.org/800/90389.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/90389.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/90389.jpg"
+ },
+ {
+  "id": "137",
+  "g": "R",
+  "name": "Elephant and rider",
+  "place": "Thailand",
+  "date": "1st century BCE–1st century CE",
+  "mat": "Glazed ceramic",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/99959",
+  "note": "",
+  "slug": "elephant-and-rider-2",
+  "fallback": "https://1.api.artsmia.org/800/99959.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/99959.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/99959.jpg"
+ },
+ {
+  "id": "149",
+  "g": "R",
+  "name": "Elephant bead, blue-grey stone",
+  "place": "Myanmar (Burma)",
+  "date": "c. 6th–8th century",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33170",
+  "note": "Simple shape, prints very easily",
+  "slug": "elephant-bead-blue-grey-stone",
+  "fallback": "https://1.api.artsmia.org/800/33170.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/33170.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/33170.jpg"
+ },
+ {
+  "id": "155",
+  "g": "R",
+  "name": "Elephant bead, bright green stone",
+  "place": "Myanmar (Burma)",
+  "date": "c. 6th–8th century",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33172",
+  "note": "Simple shape, prints very easily",
+  "slug": "elephant-bead-bright-green-stone",
+  "fallback": "https://1.api.artsmia.org/800/33172.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/33172.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/33172.jpg"
+ },
+ {
+  "id": "151",
+  "g": "R",
+  "name": "Elephant bead, dark stone",
+  "place": "Myanmar (Burma)",
+  "date": "c. 6th–8th century",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33171",
+  "note": "Simple shape, prints very easily",
+  "slug": "elephant-bead-dark-stone",
+  "fallback": "https://1.api.artsmia.org/800/33171.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/33171.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/33171.jpg"
+ },
+ {
+  "id": "154",
+  "g": "R",
+  "name": "Elephant bead, green stone",
+  "place": "Myanmar (Burma)",
+  "date": "c. 6th–8th century",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33173",
+  "note": "Simple shape, prints very easily",
+  "slug": "elephant-bead-green-stone",
+  "fallback": "https://1.api.artsmia.org/800/33173.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/33173.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/33173.jpg"
+ },
+ {
+  "id": "150",
+  "g": "R",
+  "name": "Elephant bead, olive stone",
+  "place": "Myanmar (Burma)",
+  "date": "c. 6th–8th century",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33168",
+  "note": "Simple shape, prints very easily",
+  "slug": "elephant-bead-olive-stone",
+  "fallback": "https://1.api.artsmia.org/800/33168.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/33168.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/33168.jpg"
+ },
+ {
+  "id": "156",
+  "g": "R",
+  "name": "Elephant bead, pale stone",
+  "place": "Myanmar (Burma)",
+  "date": "600–900",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33167",
+  "note": "Simple shape, prints very easily",
+  "slug": "elephant-bead-pale-stone",
+  "fallback": "https://1.api.artsmia.org/800/33167.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/33167.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/33167.jpg"
+ },
+ {
+  "id": "152",
+  "g": "R",
+  "name": "Elephant on wheels, bell toy",
+  "place": "United States",
+  "date": "c. 1905",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/81076",
+  "note": "Thin wheel spokes need a large print",
+  "slug": "elephant-on-wheels-bell-toy",
+  "fallback": "https://1.api.artsmia.org/800/81076.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/81076.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/81076.jpg"
+ },
+ {
+  "id": "145",
+  "g": "R",
+  "name": "Elephant with howdah, mechanical bank",
+  "place": "United States",
+  "date": "c. 1880",
+  "mat": "Iron, pigment, wood, fabric",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/81734",
+  "note": "",
+  "slug": "elephant-with-howdah-mechanical-bank",
+  "fallback": "https://1.api.artsmia.org/800/81734.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/81734.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/81734.jpg"
+ },
+ {
+  "id": "153",
+  "g": "R",
+  "name": "Elephant with howdah, pull-tail bank",
+  "place": "United States",
+  "date": "c. 1934",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/81710",
+  "note": "",
+  "slug": "elephant-with-howdah-pull-tail-bank",
+  "fallback": "https://1.api.artsmia.org/800/81710.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/81710.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/81710.jpg"
+ },
+ {
+  "id": "147",
+  "g": "R",
+  "name": "Elephant with locked howdah, bank",
+  "place": "United States",
+  "date": "c. 1900",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/82198",
+  "note": "",
+  "slug": "elephant-with-locked-howdah-bank",
+  "fallback": "https://1.api.artsmia.org/800/82198.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/82198.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/82198.jpg"
+ },
+ {
+  "id": "148",
+  "g": "R",
+  "name": "Elephant with tucked trunk, bank",
+  "place": "United States",
+  "date": "c. 1910–32",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90474",
+  "note": "",
+  "slug": "elephant-with-tucked-trunk-bank",
+  "fallback": "https://1.api.artsmia.org/800/90474.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/90474.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/90474.jpg"
+ },
+ {
+  "id": "138",
+  "g": "R",
+  "name": "Iron elephant bank",
+  "place": "United States",
+  "date": "c. 1906",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90270",
+  "note": "",
+  "slug": "iron-elephant-bank",
+  "fallback": "https://1.api.artsmia.org/800/90270.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/90270.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/90270.jpg"
+ },
+ {
+  "id": "139",
+  "g": "R",
+  "name": "Orange ceramic elephant bank",
+  "place": "United States",
+  "date": "20th century",
+  "mat": "Ceramic",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90399",
+  "note": "",
+  "slug": "orange-ceramic-elephant-bank",
+  "fallback": "https://1.api.artsmia.org/800/90399.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/90399.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/90399.jpg"
+ },
+ {
+  "id": "141",
+  "g": "R",
+  "name": "Turquoise elephant bank",
+  "place": "United States",
+  "date": "c. 1900",
+  "mat": "Aluminum, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/82202",
+  "note": "",
+  "slug": "turquoise-elephant-bank",
+  "fallback": "https://1.api.artsmia.org/800/82202.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/82202.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/82202.jpg"
+ },
+ {
+  "id": "371",
+  "g": "R",
+  "name": "Boy with reclining elephant",
+  "place": "China",
+  "date": "1600-1911",
+  "mat": "Jade",
+  "museum": "National Museum of Asian Art",
+  "city": "Washington, USA",
+  "lic": "CC0",
+  "url": "https://asia.si.edu/object/F1916.178/",
+  "note": "",
+  "slug": "boy-with-reclining-elephant",
+  "photos": [
+   "https://ids.si.edu/ids/deliveryService?id=FS-7607_29"
+  ],
+  "thumb": "https://ids.si.edu/ids/deliveryService?id=FS-7607_29&max=400"
+ },
+ {
+  "id": "372",
+  "g": "R",
+  "name": "Elephant and attendants",
+  "place": "China",
+  "date": "Ming dynasty, 17th century",
+  "mat": "Jade",
+  "museum": "National Museum of Asian Art",
+  "city": "Washington, USA",
+  "lic": "CC0",
+  "url": "https://asia.si.edu/object/F1916.627/",
+  "note": "Two photos",
+  "slug": "elephant-and-attendants",
+  "photos": [
+   "https://ids.si.edu/ids/deliveryService?id=FS-7534_27"
+  ],
+  "thumb": "https://ids.si.edu/ids/deliveryService?id=FS-7534_27&max=400"
+ },
+ {
+  "id": "169",
+  "g": "R",
+  "name": "Elephant bell push",
+  "place": "Russia, St. Petersburg",
+  "date": "after 1903",
+  "mat": "jade, gold, rubies, emeralds, diamonds, enamel",
+  "museum": "The Cleveland Museum of Art",
+  "city": "Cleveland, USA",
+  "lic": "CC0",
+  "url": "https://clevelandart.org/art/1966.474",
+  "note": "Four photos",
+  "slug": "elephant-bell-push",
+  "photos": [
+   "https://openaccess-cdn.clevelandart.org/1966.474/1966.474_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1966.474/1966.474_alt0_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1966.474/1966.474_alt1_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1966.474/1966.474_alt2_print.jpg"
+  ],
+  "thumb": "https://openaccess-cdn.clevelandart.org/1966.474/1966.474_web.jpg"
+ },
+ {
+  "id": "171",
+  "g": "R",
+  "name": "Opal elephant",
+  "place": "Russia, St. Petersburg",
+  "date": "late 1800s-early 1900s",
+  "mat": "opal",
+  "museum": "The Cleveland Museum of Art",
+  "city": "Cleveland, USA",
+  "lic": "CC0",
+  "url": "https://clevelandart.org/art/1966.452",
+  "note": "Four photos; glowing opal colours will look flat",
+  "slug": "opal-elephant",
+  "photos": [
+   "https://openaccess-cdn.clevelandart.org/1966.452/1966.452_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1966.452/1966.452_alt0_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1966.452/1966.452_alt1_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1966.452/1966.452_alt2_print.jpg"
+  ],
+  "thumb": "https://openaccess-cdn.clevelandart.org/1966.452/1966.452_web.jpg"
+ },
+ {
+  "id": "40",
+  "g": "R",
+  "name": "Blind men and the elephant, netsuke",
+  "place": "Japan",
+  "date": "19th century",
+  "mat": "Ivory",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/60194",
+  "note": "Five photos; small figures climb all over it",
+  "slug": "blind-men-and-the-elephant-netsuke",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DT4926.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/10_211_900_203069.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DT4927.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/10_211_900_O1_sf.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/10_211_900_O2_sf.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT4926.jpg"
+ },
+ {
+  "id": "32",
+  "g": "R",
+  "name": "Elephant and monkey, netsuke",
+  "place": "Japan",
+  "date": "19th century",
+  "mat": "Ivory",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/59773",
+  "note": "",
+  "slug": "elephant-and-monkey-netsuke",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/10_211_37_O1_sf.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/10_211_37_O1_sf.jpg"
+ },
+ {
+  "id": "13",
+  "g": "R",
+  "name": "Elephant and two boys",
+  "place": "China",
+  "date": "19th century",
+  "mat": "Kosmochlor (green stone)",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/43285",
+  "note": "",
+  "slug": "elephant-and-two-boys",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DP267539.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP267527.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/21_175_113_O2_sf.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/21_175_113_O4_sf.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP267539.jpg"
+ },
+ {
+  "id": "43",
+  "g": "R",
+  "name": "Elephant carrying a vase",
+  "place": "China",
+  "date": "18th–19th century",
+  "mat": "Jade with semi-precious stones",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/44023",
+  "note": "",
+  "slug": "elephant-carrying-a-vase",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DP267494.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP267638.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP267494.jpg"
+ },
+ {
+  "id": "105",
+  "g": "R",
+  "name": "Elephant carrying two figures and a mahout",
+  "place": "Iran",
+  "date": "late 11th–12th century, with 20th century fills",
+  "mat": "Stonepaste with blue glaze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/451803",
+  "note": "Three photos",
+  "slug": "elephant-carrying-two-figures-and-a-maho",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/is/original/DP299962.jpg",
+   "https://images.metmuseum.org/CRDImages/is/original/sf65-109-1a.jpg",
+   "https://images.metmuseum.org/CRDImages/is/original/sf65-109-1b.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/is/web-large/DP299962.jpg"
+ },
+ {
+  "id": "30",
+  "g": "R",
+  "name": "Elephant figurine from ancient Egypt",
+  "place": "Egypt",
+  "date": "ca. 3700–3450 B.C.",
+  "mat": "Pottery (Nile clay)",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/547205",
+  "note": "",
+  "slug": "elephant-figurine-from-ancient-egypt",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/eg/original/DP245775.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/eg/web-large/DP245775.jpg"
+ },
+ {
+  "id": "60",
+  "g": "R",
+  "name": "Elephant teapot",
+  "place": "",
+  "date": "second half 18th century",
+  "mat": "Lead-glazed earthenware",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/201400",
+  "note": "Three photos",
+  "slug": "elephant-teapot",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/es/original/DP-14759-041.jpg",
+   "https://images.metmuseum.org/CRDImages/es/original/DP-14759-042.jpg",
+   "https://images.metmuseum.org/CRDImages/es/original/DP-14759-062.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/es/web-large/DP-14759-041.jpg"
+ },
+ {
+  "id": "64",
+  "g": "R",
+  "name": "Elephant with a saddle seat",
+  "place": "",
+  "date": "18th–19th century",
+  "mat": "Painted terracotta and ivory",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/205490",
+  "note": "",
+  "slug": "elephant-with-a-saddle-seat",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/es/original/LC-1972_282_4.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/es/web-large/LC-1972_282_4.jpg"
+ },
+ {
+  "id": "47",
+  "g": "R",
+  "name": "Ewer in the form of an elephant",
+  "place": "Vietnam",
+  "date": "11th–12th century",
+  "mat": "Glazed pottery with incised and inlaid decoration",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/73810",
+  "note": "Six photos",
+  "slug": "ewer-in-the-form-of-an-elephant",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DP153214.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP153215.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP153216.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP153217.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP153218.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP153214.jpg"
+ },
+ {
+  "id": "84c94065",
+  "g": "X",
+  "name": "Kakiemon elephant",
+  "place": "Arita, Japan",
+  "date": "1680-1700",
+  "mat": "Painted porcelain",
+  "museum": "Dresden Porcelain Collection",
+  "city": "Dresden, Germany",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://sketchfab.com/3d-models/none-84c940653d654b76a8909a366909faa4",
+  "note": "",
+  "slug": "kakiemon-elephant",
+  "scan": "84c94065",
+  "now": false
+ },
+ {
+  "id": "c7756afa",
+  "g": "X",
+  "name": "Ganesha",
+  "place": "Indonesia",
+  "date": "",
+  "mat": "Stone",
+  "museum": "National Museum of Indonesia",
+  "city": "Jakarta, Indonesia",
+  "lic": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/none-c7756afa5980497f82c3dc81df62a3b8",
+  "note": "Elephant-headed god; scanned by a visitor",
+  "slug": "ganesha",
+  "scan": "c7756afa",
+  "now": true,
+  "story": "Ganesha sits with the soles of his feet together, a pose typical of old Javanese sculpture.",
+  "paper": "#c27c3a",
+  "yaw": 0.4
+ },
+ {
+  "id": "4ce45634",
+  "g": "X",
+  "name": "Carved bone elephant face",
+  "place": "",
+  "date": "",
+  "mat": "Bone",
+  "museum": "The Hunt Museum",
+  "city": "Limerick, Ireland",
+  "lic": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/none-4ce456342c674cea85ee619e0f335069",
+  "note": "",
+  "slug": "carved-bone-elephant",
+  "scan": "4ce45634",
+  "now": true,
+  "story": "A bone mount carved as an elephant's head wearing some kind of harness.",
+  "paper": "#2d5f91",
+  "yaw": 0.3
+ },
+ {
+  "id": "408ac469",
+  "g": "X",
+  "name": "Dancing Ganesha",
+  "place": "Uttar Pradesh, India",
+  "date": "About 750",
+  "mat": "Sandstone",
+  "museum": "British Museum",
+  "city": "London, UK",
+  "lic": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/none-408ac4696cdf4a4d9aec6257f568872b",
+  "note": "Elephant-headed god; scanned by Thomas Flynn",
+  "slug": "dancing-ganesha",
+  "scan": "408ac469",
+  "now": true,
+  "story": "Ganesha dances. He usually carries one of his own tusks and a bowl of sweets; here he also has a rosary and an axe.",
+  "paper": "#27463f",
+  "yaw": 0.35
+ },
+ {
+  "id": "ddea7135",
+  "g": "X",
+  "name": "Pashley elephant",
+  "place": "",
+  "date": "Roman",
+  "mat": "Marble relief",
+  "museum": "Fitzwilliam Museum",
+  "city": "Cambridge, UK",
+  "lic": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/none-ddea7135986e463798b3aac7f2392a2e",
+  "note": "Relief from a sarcophagus, flat on the back",
+  "slug": "pashley-elephant",
+  "scan": "ddea7135",
+  "now": true
+ },
+ {
+  "id": "d982240e",
+  "g": "X",
+  "name": "African forest elephant skull",
+  "place": "",
+  "date": "20th century",
+  "mat": "Bone",
+  "museum": "University of Dundee Museums",
+  "city": "Dundee, UK",
+  "lic": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/none-d982240ed37d429bbcf5953f0212cf70",
+  "note": "72 cm wide in life",
+  "slug": "african-forest-elephant-skull",
+  "scan": "d982240e",
+  "now": true,
+  "story": "The skull of a young bull. The large opening in the middle is where the trunk was attached.",
+  "paper": "#7a2422",
+  "yaw": 0.5
+ },
+ {
+  "id": "5e6f4f89",
+  "g": "X",
+  "name": "Seated Ganesha",
+  "place": "",
+  "date": "",
+  "mat": "Dark brown carving",
+  "museum": "Grand Rapids Public Museum",
+  "city": "Grand Rapids, USA",
+  "lic": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/none-5e6f4f890e7d47dfac1f3c687e874a42",
+  "note": "Elephant-headed god",
+  "slug": "seated-ganesha",
+  "scan": "5e6f4f89",
+  "now": false
+ },
+ {
+  "id": "eddaf1d6",
+  "g": "X",
+  "name": "Elephant and lion pot",
+  "place": "",
+  "date": "",
+  "mat": "Ivory",
+  "museum": "LSU Museum of Art",
+  "city": "Baton Rouge, USA",
+  "lic": "CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/none-eddaf1d687ae4c78b850412010ef1a9a",
+  "note": "",
+  "slug": "elephant-and-lion-pot",
+  "scan": "eddaf1d6",
+  "now": false
+ },
+ {
+  "id": "5457e055",
+  "g": "X",
+  "name": "Elephant-shaped jar",
+  "place": "Thailand",
+  "date": "13th century",
+  "mat": "Stoneware",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "CC0",
+  "url": "https://sketchfab.com/3d-models/none-5457e055974041c28b24edd77c29b0fe",
+  "note": "Same jar as the photo entry with this name",
+  "slug": "elephant-shaped-jar",
+  "scan": "5457e055",
+  "now": true,
+  "story": "The potter turned a round jar into an elephant with four stubby feet, a small face and a tail that curls round the back.",
+  "paper": "#d6a32b",
+  "yaw": 0.6
+ },
+ {
+  "id": "895292ec",
+  "g": "X",
+  "name": "Khmer elephant jar",
+  "place": "Thailand",
+  "date": "About 1230",
+  "mat": "Stoneware",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "CC0",
+  "url": "https://sketchfab.com/3d-models/none-895292eca3c1442990bfcceb59c0a2b1",
+  "note": "Same jar as \"Lime jar in the form of an elephant\"",
+  "slug": "khmer-elephant-jar",
+  "scan": "895292ec",
+  "now": true,
+  "story": "This jar held lime for chewing betel. The elephant's trunk hangs down one side and its tail curls round the other. The scan has no colour, so the brown glaze is approximate.",
+  "paper": "#8db4bd",
+  "yaw": 0.6,
+  "material": {
+   "color": "#4a3022",
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "375c6705",
+  "g": "X",
+  "name": "Seated Ganesha",
+  "place": "Java, Indonesia",
+  "date": "10th-11th century",
+  "mat": "Volcanic stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "CC0",
+  "url": "https://sketchfab.com/3d-models/none-375c670515684977b6ec05be115366ac",
+  "note": "Elephant-headed god",
+  "slug": "seated-ganesha-2",
+  "scan": "375c6705",
+  "now": true,
+  "story": "Ganesha eats sweets from a bowl with his trunk. In his other hands he holds a broken tusk, a rosary and a battle-axe.",
+  "paper": "#124a4b",
+  "yaw": 0.35
+ },
+ {
+  "id": "229976b3",
+  "g": "X",
+  "name": "Woolly mammoth skeleton",
+  "place": "",
+  "date": "Ice Age",
+  "mat": "Fossil bones",
+  "museum": "Smithsonian Institution",
+  "city": "Washington, USA",
+  "lic": "CC0",
+  "url": "https://sketchfab.com/3d-models/none-229976b3db4646b39c44e57a7e3d8744",
+  "note": "Thin bones: needs a large print with many supports",
+  "slug": "woolly-mammoth-skeleton",
+  "scan": "229976b3",
+  "now": true,
+  "story": "The elephant's Ice Age cousin, with tusks that curl almost into circles.",
+  "paper": "#1f4e6e",
+  "yaw": 0.9,
+  "material": {
+   "color": "#cbb48f",
+   "roughness": 0.7
+  }
+ },
+ {
+  "id": "e07f3804",
+  "g": "X",
+  "name": "Elephant beer warmer",
+  "place": "Tibet",
+  "date": "",
+  "mat": "Copper and brass",
+  "museum": "St. Cloud State University",
+  "city": "St. Cloud, USA",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://sketchfab.com/3d-models/none-e07f38043533432997432de8f4f521ff",
+  "note": "",
+  "slug": "elephant-beer-warmer",
+  "scan": "e07f3804",
+  "now": false
+ },
+ {
+  "id": "83f15d05",
+  "g": "X",
+  "name": "Standing Ganesha",
+  "place": "South India",
+  "date": "About 1070",
+  "mat": "Bronze",
+  "museum": "The Cleveland Museum of Art",
+  "city": "Cleveland, USA",
+  "lic": "CC0",
+  "url": "https://sketchfab.com/3d-models/none-83f15d05e6c4463d875bd7bf2717fd9e",
+  "note": "Elephant-headed god",
+  "slug": "standing-ganesha",
+  "scan": "83f15d05",
+  "now": false
+ },
+ {
+  "id": "208",
+  "g": "G",
+  "name": "Elephant teapot",
+  "place": "",
+  "date": "18th century",
+  "mat": "White porcelain",
+  "museum": "Royal Museums of Art and History",
+  "city": "Brussels, Belgium",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://www.europeana.eu/item/376/photography_ProvidedCHO_Royal_Institute_for_Cultural_Heritage__KIK_IRPA___Brussels__Belgium__KIK_IRPA_n__11061467",
+  "note": "Black and white photo, so no colour; only a small photo is available automatically",
+  "slug": "elephant-teapot-2",
+  "photos": [
+   "http://balat.kikirpa.be/image/B216633"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fbalat.kikirpa.be%2Fimage%2FB216633%2Fsmall&type=IMAGE"
+ },
+ {
+  "id": "217",
+  "g": "G",
+  "name": "Painted African toy elephant",
+  "place": "Africa",
+  "date": "",
+  "mat": "Light wood",
+  "museum": "Náprstek Museum",
+  "city": "Prague, Czechia",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/488/https___www_esbirky_cz_detail_7446882",
+  "note": "Only a small photo is available automatically",
+  "slug": "painted-african-toy-elephant",
+  "photos": [
+   "https://www.esbirky.cz/img.php?id=7446887"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.esbirky.cz%2Fimg.php%3Fid%3D7446887&type=IMAGE"
+ },
+ {
+  "id": "215",
+  "g": "G",
+  "name": "Faberge elephant cup",
+  "place": "St Petersburg",
+  "date": "Before 1917",
+  "mat": "Silver",
+  "museum": "Art Museum of Estonia",
+  "city": "Tallinn, Estonia",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/401/item_2FLY5OOPTGSURABI7KRHFKXJ4ZSQP7P4",
+  "note": "A cup shaped like an elephant's head; only a small photo is available automatically",
+  "slug": "faberge-elephant-cup",
+  "photos": [
+   "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=a7701762-c9bd-4865-9bfe-d83d9bb19991"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3Da7701762-c9bd-4865-9bfe-d83d9bb19991&type=IMAGE"
+ },
+ {
+  "id": "206",
+  "g": "G",
+  "name": "Small white elephant",
+  "place": "Estonia",
+  "date": "",
+  "mat": "",
+  "museum": "Ruhnu Museum",
+  "city": "Ruhnu, Estonia",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/401/item_LCUWIH4HYXLAN5MOWT5FHPTJHKT63TEU",
+  "note": "Only a small photo is available automatically",
+  "slug": "small-white-elephant",
+  "photos": [
+   "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=0bc439ee-b167-4855-8421-28974d16e8d4"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3D0bc439ee-b167-4855-8421-28974d16e8d4&type=IMAGE"
+ },
+ {
+  "id": "210",
+  "g": "G",
+  "name": "Cream toy elephant with a red blanket",
+  "place": "Estonia",
+  "date": "About 1940",
+  "mat": "",
+  "museum": "Tallinn City Museum",
+  "city": "Tallinn, Estonia",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/401/item_VCLDMCH3RFICHWTXWYIILM3DPF3PZASF",
+  "note": "Only a small photo is available automatically",
+  "slug": "cream-toy-elephant-with-a-red-blanket",
+  "photos": [
+   "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=3cae7c49-668f-4a19-a324-95065a26414d"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3D3cae7c49-668f-4a19-a324-95065a26414d&type=IMAGE"
+ },
+ {
+  "id": "211",
+  "g": "G",
+  "name": "Grey walking elephant on a stand",
+  "place": "Estonia",
+  "date": "About 1950",
+  "mat": "Plastic",
+  "museum": "Tallinn City Museum",
+  "city": "Tallinn, Estonia",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/401/item_SJE3BJZDGXO7QTTPT32BAP54KLKNR25J",
+  "note": "Only a small photo is available automatically",
+  "slug": "grey-walking-elephant-on-a-stand",
+  "photos": [
+   "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=b334919e-3b5c-4191-91f0-8e049a043416"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3Db334919e-3b5c-4191-91f0-8e049a043416&type=IMAGE"
+ },
+ {
+  "id": "257",
+  "g": "G",
+  "name": "Guanyin riding an elephant",
+  "place": "China",
+  "date": "",
+  "mat": "White porcelain",
+  "museum": "Dresden Porcelain Collection",
+  "city": "Dresden, Germany",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://www.europeana.eu/item/669/item_PEPXMAQBSOALBHZHRKSDZNIWX3TGBAVX",
+  "note": "The figure is larger than the elephant",
+  "slug": "guanyin-riding-an-elephant",
+  "photos": [
+   "http://skd-online-collection.skd.museum/mediencreate/2972291?type=gross"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fskd-online-collection.skd.museum%2Fmediencreate%2F2972291%3Ftype%3Dgross&type=IMAGE"
+ },
+ {
+  "id": "343",
+  "g": "G",
+  "name": "Black elephant-shaped container",
+  "place": "Khmer",
+  "date": "Angkor period, 12th-13th century",
+  "mat": "Glazed stoneware",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/TG-2723",
+  "note": "Small photo; round jar with a small head",
+  "slug": "black-elephant-shaped-container",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/TG-2723/image/slideshow_s/TG-2723_C0098004.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/TG-2723/image/slideshow_s/TG-2723_C0098004.jpg"
+ },
+ {
+  "id": "358",
+  "g": "G",
+  "name": "Carved elephant, netsuke",
+  "place": "Japan",
+  "date": "Edo period, 19th century",
+  "mat": "Ivory",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/H-749",
+  "note": "Small photo",
+  "slug": "carved-elephant-netsuke",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/H-749/image/slideshow_s/H-749_C0059837.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/H-749/image/slideshow_s/H-749_C0059837.jpg"
+ },
+ {
+  "id": "347",
+  "g": "G",
+  "name": "Decorated elephant, netsuke",
+  "place": "Japan",
+  "date": "Edo period, 19th century",
+  "mat": "Ivory",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/H-4186",
+  "note": "Small photo",
+  "slug": "decorated-elephant-netsuke",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/H-4186/image/slideshow_s/H-4186_C0060310.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/H-4186/image/slideshow_s/H-4186_C0060310.jpg"
+ },
+ {
+  "id": "341",
+  "g": "G",
+  "name": "Gilded incense burner, elephant with pagoda",
+  "place": "Japan",
+  "date": "Meiji period, 19th century",
+  "mat": "Painted and gilded ceramic",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/G-4377",
+  "note": "Small photo; pagoda details will soften",
+  "slug": "gilded-incense-burner-elephant-with-pago",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/G-4377/image/slideshow_s/G-4377_C0075311.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/G-4377/image/slideshow_s/G-4377_C0075311.jpg"
+ },
+ {
+  "id": "363",
+  "g": "G",
+  "name": "Incense box, rider on an elephant",
+  "place": "Japan",
+  "date": "Edo period, 19th century",
+  "mat": "Glazed ceramic",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/G-4672-6",
+  "note": "Small photo",
+  "slug": "incense-box-rider-on-an-elephant",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/G-4672-6/image/slideshow_s/G-4672-6_E0183135.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/G-4672-6/image/slideshow_s/G-4672-6_E0183135.jpg"
+ },
+ {
+  "id": "356",
+  "g": "G",
+  "name": "Incense burner, Chinese boy on an elephant",
+  "place": "Japan",
+  "date": "Meiji period, 19th century",
+  "mat": "Painted and gilded ceramic",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/G-650",
+  "note": "Small photo",
+  "slug": "incense-burner-chinese-boy-on-an-elephan",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/G-650/image/slideshow_s/G-650_E0182570.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/G-650/image/slideshow_s/G-650_E0182570.jpg"
+ },
+ {
+  "id": "340",
+  "g": "G",
+  "name": "Lying elephant incense burner",
+  "place": "Japan",
+  "date": "19th century",
+  "mat": "Metal",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/E-12740",
+  "note": "Small photo",
+  "slug": "lying-elephant-incense-burner",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/E-12740/image/slideshow_s/E-12740_C0079601.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/E-12740/image/slideshow_s/E-12740_C0079601.jpg"
+ },
+ {
+  "id": "344",
+  "g": "G",
+  "name": "Mahout and elephant vessel",
+  "place": "",
+  "date": "15th-16th century",
+  "mat": "Brown-glazed ceramic",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/TG-2722",
+  "note": "Small photo",
+  "slug": "mahout-and-elephant-vessel",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/TG-2722/image/slideshow_s/TG-2722_E0193349.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/TG-2722/image/slideshow_s/TG-2722_E0193349.jpg"
+ },
+ {
+  "id": "360",
+  "g": "G",
+  "name": "Painted elephant, netsuke",
+  "place": "Japan",
+  "date": "Edo period, 18th century",
+  "mat": "Ceramic",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/H-4102",
+  "note": "Small photo",
+  "slug": "painted-elephant-netsuke",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/H-4102/image/slideshow_s/H-4102_E0136252.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/H-4102/image/slideshow_s/H-4102_E0136252.jpg"
+ },
+ {
+  "id": "339",
+  "g": "G",
+  "name": "Painted incense burner, elephant with pavilion",
+  "place": "Japan",
+  "date": "17th-18th century",
+  "mat": "Porcelain with coloured enamels",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/G-188",
+  "note": "Small photo",
+  "slug": "painted-incense-burner-elephant-with-pav",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/G-188/image/slideshow_s/G-188_C0088087.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/G-188/image/slideshow_s/G-188_C0088087.jpg"
+ },
+ {
+  "id": "349",
+  "g": "G",
+  "name": "Samantabhadra riding an elephant",
+  "place": "China",
+  "date": "Song dynasty, 12th-13th century",
+  "mat": "",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/TJ-4834-4",
+  "note": "Small photo; the elephant is the lower half",
+  "slug": "samantabhadra-riding-an-elephant",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/TJ-4834-4/image/slideshow_s/TJ-4834-4_E0135032.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/TJ-4834-4/image/slideshow_s/TJ-4834-4_E0135032.jpg"
+ },
+ {
+  "id": "334",
+  "g": "G",
+  "name": "White incense burner, elephant with pagoda",
+  "place": "Japan",
+  "date": "19th century",
+  "mat": "White porcelain",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/G-725",
+  "note": "Small photo; pagoda details will soften",
+  "slug": "white-incense-burner-elephant-with-pagod",
+  "photos": [
+   "https://colbase.nich.go.jp/media/tnm/G-725/image/slideshow_s/G-725_E0180842.jpg"
+  ],
+  "thumb": "https://colbase.nich.go.jp/media/tnm/G-725/image/slideshow_s/G-725_E0180842.jpg"
+ },
+ {
+  "id": "213",
+  "g": "G",
+  "name": "Souvenir elephant",
+  "place": "",
+  "date": "",
+  "mat": "Wood",
+  "museum": "National Museum of Antiquities",
+  "city": "Leiden, Netherlands",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/2021606/resource_document_rijksmuseum_van_oudheden_U2022_7_1",
+  "note": "Photographed in a bag, with a label on it",
+  "slug": "souvenir-elephant",
+  "photos": [
+   "http://img.rmo.nl/imageproxy/proxy.aspx?maxwidth=500&cache=yes&filename=275749.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fimg.rmo.nl%2Fimageproxy%2Fproxy.aspx%3Fmaxwidth%3D500%26cache%3Dyes%26filename%3D275749.jpg&type=IMAGE"
+ },
+ {
+  "id": "228",
+  "g": "G",
+  "name": "Elephant altar ornament",
+  "place": "China",
+  "date": "",
+  "mat": "Brass",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1012969",
+  "note": "Photo shows it beside a horse, which I would crop out",
+  "slug": "elephant-altar-ornament",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1193443/1935.50.1208.A-B.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1193443%2F1935.50.1208.A-B.jpg&type=IMAGE"
+ },
+ {
+  "id": "203",
+  "g": "G",
+  "name": "Elephant on a plinth",
+  "place": "Lower Congo",
+  "date": "",
+  "mat": "Ivory",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1225597",
+  "note": "Seen from behind, so the face is a guess",
+  "slug": "elephant-on-a-plinth",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1227907/1954.01.1824_alt.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1227907%2F1954.01.1824_alt.jpg&type=IMAGE"
+ },
+ {
+  "id": "178",
+  "g": "G",
+  "name": "Elephant on wheels with a god on its back",
+  "place": "India",
+  "date": "Collected 1883-1885",
+  "mat": "Metal",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1175055",
+  "note": "Tall and very detailed",
+  "slug": "elephant-on-wheels-with-a-god-on-its-bac",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1590856/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1590856%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "187",
+  "g": "G",
+  "name": "Elephant pulling a canopied carriage",
+  "place": "India",
+  "date": "",
+  "mat": "Bronze",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1303176",
+  "note": "Two parts joined by a thin bar",
+  "slug": "elephant-pulling-a-canopied-carriage",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1590703/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1590703%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "204",
+  "g": "G",
+  "name": "Indra seated on an elephant",
+  "place": "China",
+  "date": "",
+  "mat": "Blackened, partly gilded bronze",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1303197",
+  "note": "Tall and narrow; the elephant is the lower half",
+  "slug": "indra-seated-on-an-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1584712/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1584712%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "299",
+  "g": "G",
+  "name": "Royal stool carried by an elephant",
+  "place": "Cameroon",
+  "date": "",
+  "mat": "Wood",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1305210",
+  "note": "",
+  "slug": "royal-stool-carried-by-an-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/2383892/bild-1947.20.0008_2.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F2383892%2Fbild-1947.20.0008_2.jpg&type=IMAGE"
+ },
+ {
+  "id": "192",
+  "g": "G",
+  "name": "Glazed elephant figurine",
+  "place": "Thailand",
+  "date": "",
+  "mat": "Stoneware",
+  "museum": "Museum of Far Eastern Antiquities",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91643/SMVK_OM_objekt_163115",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "glazed-elephant-figurine",
+  "photos": [
+   "https://collections.smvk.se/carlotta-om/web/image/zoom/386937/representation"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-om%2Fweb%2Fimage%2Fzoom%2F386937%2Frepresentation&type=IMAGE"
+ },
+ {
+  "id": "193",
+  "g": "G",
+  "name": "Two-tone elephant figurine",
+  "place": "Thailand",
+  "date": "",
+  "mat": "Stoneware",
+  "museum": "Museum of Far Eastern Antiquities",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91643/SMVK_OM_objekt_163114",
+  "note": "Medium-size photo, so softer colours",
+  "slug": "two-tone-elephant-figurine",
+  "photos": [
+   "https://collections.smvk.se/carlotta-om/web/image/zoom/386933/representation"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-om%2Fweb%2Fimage%2Fzoom%2F386933%2Frepresentation&type=IMAGE"
+ },
+ {
+  "id": "312",
+  "g": "G",
+  "name": "Mechanical elephant pulling a cart",
+  "place": "",
+  "date": "",
+  "mat": "",
+  "museum": "Museum of Gothenburg",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/91668/GSM_objekt_21752",
+  "note": "Very small photo and thin wheels",
+  "slug": "mechanical-elephant-pulling-a-cart",
+  "photos": [
+   "https://samlingar.goteborgsstadsmuseum.se/carlotta/web/image/zoom/262781/GM_30188.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsamlingar.goteborgsstadsmuseum.se%2Fcarlotta%2Fweb%2Fimage%2Fzoom%2F262781%2FGM_30188.jpg&type=IMAGE"
+ },
+ {
+  "id": "262",
+  "g": "G",
+  "name": "Dhokra elephant",
+  "place": "Bengal, India",
+  "date": "",
+  "mat": "Cast brass",
+  "museum": "Museum of World Culture",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91608/SMVK_VKM_objekt_7334",
+  "note": "Small and dark in the photo",
+  "slug": "dhokra-elephant",
+  "photos": [
+   "https://collections.smvk.se/carlotta-vkm/web/image/zoom/612417/zoom"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F612417%2Fzoom&type=IMAGE"
+ },
+ {
+  "id": "216",
+  "g": "G",
+  "name": "Elephant with a howdah",
+  "place": "",
+  "date": "",
+  "mat": "Ceramic",
+  "museum": "Wellcome Collection",
+  "city": "London, UK",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/9200579/krmfypm7",
+  "note": "Black and white photo, so no colour",
+  "slug": "elephant-with-a-howdah",
+  "photos": [
+   "https://iiif.wellcomecollection.org/image/L0012963.jpg/full/512,/0/default.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fiiif.wellcomecollection.org%2Fimage%2FL0012963.jpg%2Ffull%2F500%2C%2F0%2Fdefault.jpg&type=IMAGE"
+ },
+ {
+  "id": "123",
+  "g": "G",
+  "name": "Gandharan elephant",
+  "place": "Gandhara",
+  "date": "Kushan period, c. 3rd century",
+  "mat": "Schist",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/149095",
+  "note": "Part of a building, so the back is flat",
+  "slug": "gandharan-elephant",
+  "photos": [
+   "https://www.artic.edu/iiif/2/2bd2792e-d23f-abb6-a4e6-7a62501d5522/full/1686,/0/default.jpg"
+  ],
+  "thumb": "https://www.artic.edu/iiif/2/2bd2792e-d23f-abb6-a4e6-7a62501d5522/full/400,/0/default.jpg"
+ },
+ {
+  "id": "124",
+  "g": "G",
+  "name": "Gandharan elephant",
+  "place": "Gandhara",
+  "date": "Kushan period, 2nd century",
+  "mat": "Schist",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/146464",
+  "note": "Part of a building, so the back is flat",
+  "slug": "gandharan-elephant-2",
+  "photos": [
+   "https://www.artic.edu/iiif/2/56d7f210-ae23-de8e-d67d-9a0b60cf0a2a/full/1686,/0/default.jpg"
+  ],
+  "thumb": "https://www.artic.edu/iiif/2/56d7f210-ae23-de8e-d67d-9a0b60cf0a2a/full/400,/0/default.jpg"
+ },
+ {
+  "id": "108",
+  "g": "G",
+  "name": "Kneeling elephant",
+  "place": "Thailand",
+  "date": "Bangkok period, 19th century",
+  "mat": "Gilded and lacquered bronze",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/86913",
+  "note": "The photo cuts off one side slightly",
+  "slug": "kneeling-elephant-2",
+  "photos": [
+   "https://www.artic.edu/iiif/2/97ac1e65-1e54-f9c6-dbc3-7e1025e975f3/full/1686,/0/default.jpg"
+  ],
+  "thumb": "https://www.artic.edu/iiif/2/97ac1e65-1e54-f9c6-dbc3-7e1025e975f3/full/400,/0/default.jpg"
+ },
+ {
+  "id": "126",
+  "g": "G",
+  "name": "Tile with elephant",
+  "place": "Sri Lanka",
+  "date": "12th century",
+  "mat": "Terracotta",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/62048",
+  "note": "Relief, flat on the back",
+  "slug": "tile-with-elephant",
+  "photos": [
+   "https://www.artic.edu/iiif/2/5aa666af-832a-d53c-7bf5-c9b96d76e51c/full/1686,/0/default.jpg"
+  ],
+  "thumb": "https://www.artic.edu/iiif/2/5aa666af-832a-d53c-7bf5-c9b96d76e51c/full/400,/0/default.jpg"
+ },
+ {
+  "id": "113",
+  "g": "G",
+  "name": "Toy cart with elephant",
+  "place": "West Bengal",
+  "date": "1st century B.C.E.-1st century C.E.",
+  "mat": "Terracotta with red slip",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/100016",
+  "note": "Worn fragment",
+  "slug": "toy-cart-with-elephant",
+  "photos": [
+   "https://www.artic.edu/iiif/2/a628f00e-ccf7-d719-c8a7-81db81bece67/full/1686,/0/default.jpg"
+  ],
+  "thumb": "https://www.artic.edu/iiif/2/a628f00e-ccf7-d719-c8a7-81db81bece67/full/400,/0/default.jpg"
+ },
+ {
+  "id": "370",
+  "g": "G",
+  "name": "Porcelain elephant candlestick",
+  "place": "Germany; France",
+  "date": "Mid 18th century",
+  "mat": "Hard-paste porcelain and gilt bronze",
+  "museum": "Cooper Hewitt",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://collection.cooperhewitt.org/view/objects/asitem/id/136659",
+  "note": "Tall and very ornate",
+  "slug": "porcelain-elephant-candlestick",
+  "photos": [
+   "https://ids.si.edu/ids/deliveryService?id=CHSDM-3B264222301E2-000001"
+  ],
+  "thumb": "https://ids.si.edu/ids/deliveryService?id=CHSDM-3B264222301E2-000001&max=400"
+ },
+ {
+  "id": "408",
+  "g": "G",
+  "name": "Roman relief with an elephant",
+  "place": "",
+  "date": "A.D. 80-100",
+  "mat": "Stone",
+  "museum": "J. Paul Getty Museum",
+  "city": "Los Angeles, USA",
+  "lic": "CC0",
+  "url": "https://www.getty.edu/art/collection/object/103SV5",
+  "note": "Relief, flat on the back",
+  "slug": "roman-relief-with-an-elephant",
+  "photos": [
+   "https://media.getty.edu/iiif/image/438dee35-7ff0-46df-a181-f8dc1226a245/full/!2000,2000/0/default.jpg"
+  ],
+  "thumb": "https://media.getty.edu/iiif/image/438dee35-7ff0-46df-a181-f8dc1226a245/full/!400,400/0/default.jpg"
+ },
+ {
+  "id": "131",
+  "g": "G",
+  "name": "Elephant and three clowns, mechanical bank",
+  "place": "United States",
+  "date": "c. 1882",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/80418",
+  "note": "Many thin parts",
+  "slug": "elephant-and-three-clowns-mechanical-ban",
+  "fallback": "https://1.api.artsmia.org/800/80418.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/80418.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/80418.jpg"
+ },
+ {
+  "id": "146",
+  "g": "G",
+  "name": "Elephant with Shiva and Parvati",
+  "place": "India",
+  "date": "",
+  "mat": "Ivory",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/27858",
+  "note": "Tiny lace-like carving will soften",
+  "slug": "elephant-with-shiva-and-parvati",
+  "fallback": "https://1.api.artsmia.org/800/27858.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/27858.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/27858.jpg"
+ },
+ {
+  "id": "140",
+  "g": "G",
+  "name": "Elephant-shaped jar",
+  "place": "Thailand",
+  "date": "13th century",
+  "mat": "Stoneware",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/25562",
+  "note": "Round jar with a small head. A 3D scan also exists",
+  "slug": "elephant-shaped-jar-2",
+  "fallback": "https://1.api.artsmia.org/800/25562.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/25562.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/25562.jpg",
+  "skip": "a true 3D scan of the same jar is used"
+ },
+ {
+  "id": "133",
+  "g": "G",
+  "name": "Lime jar in the form of an elephant",
+  "place": "Thailand",
+  "date": "11th–12th century",
+  "mat": "Khmer ware Stoneware with molded decor under brown glaze",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/4456",
+  "note": "Round jar with a small head",
+  "slug": "lime-jar-in-the-form-of-an-elephant",
+  "fallback": "https://1.api.artsmia.org/800/4456.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/4456.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/4456.jpg",
+  "skip": "a true 3D scan of the same jar is used"
+ },
+ {
+  "id": "144",
+  "g": "G",
+  "name": "Lime jar with an elephant head",
+  "place": "Thailand",
+  "date": "1st century BCE–1st century CE",
+  "mat": "Glazed ceramic",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/99998",
+  "note": "Mostly a jar",
+  "slug": "lime-jar-with-an-elephant-head",
+  "fallback": "https://1.api.artsmia.org/800/99998.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/99998.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/99998.jpg"
+ },
+ {
+  "id": "142",
+  "g": "G",
+  "name": "Vessel with an elephant head",
+  "place": "Cambodia",
+  "date": "1st century BCE–1st century CE",
+  "mat": "Glazed ceramic",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/99908",
+  "note": "Mostly a bottle",
+  "slug": "vessel-with-an-elephant-head",
+  "fallback": "https://1.api.artsmia.org/800/99908.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/99908.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/99908.jpg"
+ },
+ {
+  "id": "369",
+  "g": "G",
+  "name": "Throne leg with elephant and lion",
+  "place": "Orissa, India",
+  "date": "13th century",
+  "mat": "Ivory",
+  "museum": "National Museum of Asian Art",
+  "city": "Washington, USA",
+  "lic": "CC0",
+  "url": "https://asia.si.edu/object/F1907.8/",
+  "note": "A pillar shape with deep carving",
+  "slug": "throne-leg-with-elephant-and-lion",
+  "photos": [
+   "https://ids.si.edu/ids/deliveryService?id=FS-7498_01"
+  ],
+  "thumb": "https://ids.si.edu/ids/deliveryService?id=FS-7498_01&max=400"
+ },
+ {
+  "id": "174",
+  "g": "G",
+  "name": "Bull and elephant in combat",
+  "place": "South India or Ceylon, 16th-17th century",
+  "date": "1500s-1600s",
+  "mat": "ivory",
+  "museum": "The Cleveland Museum of Art",
+  "city": "Cleveland, USA",
+  "lic": "CC0",
+  "url": "https://clevelandart.org/art/1962.242",
+  "note": "Carved as a flat panel",
+  "slug": "bull-and-elephant-in-combat",
+  "photos": [
+   "https://openaccess-cdn.clevelandart.org/1962.242/1962.242_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1962.242/1962.242_alt0_print.jpg"
+  ],
+  "thumb": "https://openaccess-cdn.clevelandart.org/1962.242/1962.242_web.jpg"
+ },
+ {
+  "id": "73",
+  "g": "G",
+  "name": "Clock carried by an elephant",
+  "place": "",
+  "date": "ca. 1750, watch dial a later 18th century replacement",
+  "mat": "Agate, heliotrope, gold and diamonds",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/207042",
+  "note": "Very fine clock details will soften; four photos",
+  "slug": "clock-carried-by-an-elephant",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/es/original/DP-44942-001.jpg",
+   "https://images.metmuseum.org/CRDImages/es/original/DP-44942-002.jpg",
+   "https://images.metmuseum.org/CRDImages/es/original/DP-44942-003.jpg",
+   "https://images.metmuseum.org/CRDImages/es/original/DP-44942-004.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/es/web-large/DP-44942-001.jpg"
+ },
+ {
+  "id": "83",
+  "g": "G",
+  "name": "Demons on an elephant",
+  "place": "Cambodia",
+  "date": "late 12th–early 13th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39773",
+  "note": "Flat, crowded bronze",
+  "slug": "demons-on-an-elephant",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DT4235.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT4235.jpg"
+ },
+ {
+  "id": "34",
+  "g": "G",
+  "name": "Demons on an elephant with a worshipper",
+  "place": "Cambodia",
+  "date": "late 12th–early 13th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/44965",
+  "note": "Flat, crowded bronze",
+  "slug": "demons-on-an-elephant-with-a-worshipper",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DT4331.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT4331.jpg"
+ },
+ {
+  "id": "20",
+  "g": "G",
+  "name": "Elephant on a seal, netsuke",
+  "place": "Japan",
+  "date": "18th century",
+  "mat": "Ivory",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/59783",
+  "note": "Very small detail, but six photos",
+  "slug": "elephant-on-a-seal-netsuke",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/LC-10_211_59-001.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/LC-10_211_59-002.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/LC-10_211_59-003.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/LC-10_211_59-004.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/LC-10_211_59-005.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/LC-10_211_59-001.jpg"
+ },
+ {
+  "id": "4",
+  "g": "G",
+  "name": "Elephant relief",
+  "place": "China",
+  "date": "",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/61193",
+  "note": "Flat on the back",
+  "slug": "elephant-relief",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DP218285.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP218287.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP218285.jpg"
+ },
+ {
+  "id": "59",
+  "g": "G",
+  "name": "Elephant vessel with rider",
+  "place": "Thailand",
+  "date": "14th–mid-16th century",
+  "mat": "Earthenware with underglaze iron-brown decoration (Sawankhalok ware)",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/37499",
+  "note": "Rope around the body will be part of the shape",
+  "slug": "elephant-vessel-with-rider",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/1989_238_41_O.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1989_238_41_O.jpg"
+ },
+ {
+  "id": "22",
+  "g": "G",
+  "name": "Elephant with three riders and two attendants",
+  "place": "Thailand (Si Satchanalai)",
+  "date": "15th century",
+  "mat": "Earthenware",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/37522",
+  "note": "Black and white photo, so no colour",
+  "slug": "elephant-with-three-riders-and-two-atten",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/1984_474_237865.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1984_474_237865.jpg"
+ },
+ {
+  "id": "36",
+  "g": "G",
+  "name": "Elephant with two riders and four grooms",
+  "place": "Thailand (Si Satchanalai)",
+  "date": "14th century",
+  "mat": "Earthenware",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/37521",
+  "note": "Black and white photos, so no colour",
+  "slug": "elephant-with-two-riders-and-four-grooms",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/1978_537_215771.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/1978_537_215772.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/1978_537_215770.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1978_537_215771.jpg"
+ },
+ {
+  "id": "10",
+  "g": "G",
+  "name": "Figures riding an elephant",
+  "place": "India (Uttar Pradesh, Kaushambi)",
+  "date": "1st century BCE",
+  "mat": "Terracotta",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38091",
+  "note": "Broken legs would be printed as they are",
+  "slug": "figures-riding-an-elephant",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DP-18252-007.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP-18252-008.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-18252-007.jpg"
+ },
+ {
+  "id": "78",
+  "g": "G",
+  "name": "Fugen Bosatsu seated on an elephant",
+  "place": "Japan",
+  "date": "",
+  "mat": "Lacquered ceramic",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/47405",
+  "note": "The elephant lies down under a robed figure",
+  "slug": "fugen-bosatsu-seated-on-an-elephant",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/29_100_672_F.JPG",
+   "https://images.metmuseum.org/CRDImages/as/original/29_100_672_d1.JPG",
+   "https://images.metmuseum.org/CRDImages/as/original/29_100_672_d2.JPG"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/29_100_672_F.JPG"
+ },
+ {
+  "id": "41",
+  "g": "G",
+  "name": "Lime pot in the form of an elephant",
+  "place": "Thailand (Buriram Province)",
+  "date": "late 11th–12th century",
+  "mat": "Stoneware",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/37441",
+  "note": "Round pot with only a small head and trunk",
+  "slug": "lime-pot-in-the-form-of-an-elephant",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/1986_506_7.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/264827_1986.506.1-10.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1986_506_7.jpg"
+ },
+ {
+  "id": "102",
+  "g": "G",
+  "name": "Royal riders on an elephant",
+  "place": "India (Tamil Nadu)",
+  "date": "ca. 11th century",
+  "mat": "Copper alloy",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38936",
+  "note": "Black and white photo, so no colour",
+  "slug": "royal-riders-on-an-elephant",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/1987_142_283.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1987_142_283.jpg"
+ },
+ {
+  "id": "94",
+  "g": "G",
+  "name": "Standing jade elephant",
+  "place": "China",
+  "date": "",
+  "mat": "Nephrite, light sage-green with a light bluish tint",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/43781",
+  "note": "Black and white photo, so no colour",
+  "slug": "standing-jade-elephant",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/32791.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/32791.jpg"
+ },
+ {
+  "id": "82",
+  "g": "G",
+  "name": "Whistle with an elephant on top",
+  "place": "Kongo peoples",
+  "date": "late 19th century",
+  "mat": "Wood, wire",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/506809",
+  "note": "The elephant is only the top part",
+  "slug": "whistle-with-an-elephant-on-top",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/mi/original/midp2012.340-04.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/mi/web-large/midp2012.340-04.jpg"
+ },
+ {
+  "id": "387",
+  "g": "S",
+  "name": "Ganesha",
+  "place": "",
+  "date": "800-900",
+  "mat": "",
+  "museum": "Rijksmuseum",
+  "city": "Amsterdam, Netherlands",
+  "lic": "CC0",
+  "url": "https://www.rijksmuseum.nl/en/collection/AK-MAK-1200",
+  "note": "",
+  "slug": "ganesha-2",
+  "photos": [
+   "https://iiif.micr.io/FXEKn/full/max/0/default.jpg"
+  ],
+  "thumb": "https://iiif.micr.io/FXEKn/full/400,/0/default.jpg"
+ },
+ {
+  "id": "393",
+  "g": "S",
+  "name": "Ganesha",
+  "place": "",
+  "date": "800-950",
+  "mat": "",
+  "museum": "Rijksmuseum",
+  "city": "Amsterdam, Netherlands",
+  "lic": "CC0",
+  "url": "https://www.rijksmuseum.nl/en/collection/AK-MAK-237",
+  "note": "Relief, flat on the back",
+  "slug": "ganesha-3",
+  "photos": [
+   "https://iiif.micr.io/JGVoX/full/max/0/default.jpg"
+  ],
+  "thumb": "https://iiif.micr.io/JGVoX/full/400,/0/default.jpg"
+ },
+ {
+  "id": "401",
+  "g": "S",
+  "name": "Ganesha",
+  "place": "",
+  "date": "850-930",
+  "mat": "",
+  "museum": "Rijksmuseum",
+  "city": "Amsterdam, Netherlands",
+  "lic": "CC0",
+  "url": "https://www.rijksmuseum.nl/en/collection/AK-MAK-251",
+  "note": "",
+  "slug": "ganesha-4",
+  "photos": [
+   "https://iiif.micr.io/ekmNO/full/max/0/default.jpg"
+  ],
+  "thumb": "https://iiif.micr.io/ekmNO/full/400,/0/default.jpg"
+ },
+ {
+  "id": "381",
+  "g": "S",
+  "name": "Ganesha on a double lotus",
+  "place": "",
+  "date": "About 1600-1699",
+  "mat": "",
+  "museum": "Rijksmuseum",
+  "city": "Amsterdam, Netherlands",
+  "lic": "CC0",
+  "url": "https://www.rijksmuseum.nl/en/collection/AK-RAK-2013-1",
+  "note": "",
+  "slug": "ganesha-on-a-double-lotus",
+  "photos": [
+   "https://iiif.micr.io/ZgCLT/full/max/0/default.jpg"
+  ],
+  "thumb": "https://iiif.micr.io/ZgCLT/full/400,/0/default.jpg"
+ },
+ {
+  "id": "184",
+  "g": "S",
+  "name": "Painted Ganesha",
+  "place": "India",
+  "date": "",
+  "mat": "Painted figure",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1541019",
+  "note": "",
+  "slug": "painted-ganesha",
+  "photos": [
+   "https://collections.smvk.se/carlotta-em/web/image/zoom/1557123/image.jpg"
+  ],
+  "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1557123%2Fimage.jpg&type=IMAGE"
+ },
+ {
+  "id": "158",
+  "g": "S",
+  "name": "Ganesha",
+  "place": "Cambodia",
+  "date": "12th-13th century",
+  "mat": "Bronze",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/8147",
+  "note": "",
+  "slug": "ganesha-5",
+  "fallback": "https://1.api.artsmia.org/800/8147.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/8147.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/8147.jpg"
+ },
+ {
+  "id": "159",
+  "g": "S",
+  "name": "Ganesha",
+  "place": "Indonesia",
+  "date": "10th–11th century",
+  "mat": "Volcanic stone (andesite)",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/81675",
+  "note": "",
+  "slug": "ganesha-6",
+  "fallback": "https://1.api.artsmia.org/800/81675.jpg",
+  "photos": [
+   "https://2.api.artsmia.org/full/81675.jpg"
+  ],
+  "thumb": "https://1.api.artsmia.org/400/81675.jpg"
+ },
+ {
+  "id": "166",
+  "g": "S",
+  "name": "Ganesha",
+  "place": "South India, Medieval period, Chola dynasty(10th-13th centur",
+  "date": "c. 1070",
+  "mat": "bronze",
+  "museum": "The Cleveland Museum of Art",
+  "city": "Cleveland, USA",
+  "lic": "CC0",
+  "url": "https://clevelandart.org/art/1970.62",
+  "note": "Five photos. A 3D scan also exists",
+  "slug": "ganesha-7",
+  "photos": [
+   "https://openaccess-cdn.clevelandart.org/1970.62/1970.62_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1970.62/1970.62_alt0_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1970.62/1970.62_alt1_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1970.62/1970.62_alt2_print.jpg",
+   "https://openaccess-cdn.clevelandart.org/1970.62/1970.62_alt3_print.jpg"
+  ],
+  "thumb": "https://openaccess-cdn.clevelandart.org/1970.62/1970.62_web.jpg"
+ },
+ {
+  "id": "37",
+  "g": "S",
+  "name": "Dancing Ganesha",
+  "place": "Nepal (Licchav)",
+  "date": "13th century(?)",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39220",
+  "note": "Black and white photo",
+  "slug": "dancing-ganesha-2",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/1987_142_351_O1.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1987_142_351_O1.jpg"
+ },
+ {
+  "id": "101",
+  "g": "S",
+  "name": "Dancing Ganesha",
+  "place": "India, Madhya Pradesh",
+  "date": "ca. 10th century",
+  "mat": "Red sandstone",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/74100",
+  "note": "Relief, flat on the back",
+  "slug": "dancing-ganesha-3",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DP158921.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP158921.jpg"
+ },
+ {
+  "id": "26",
+  "g": "S",
+  "name": "Ganesha",
+  "place": "India (South India)",
+  "date": "16th–17th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39782",
+  "note": "Black and white photo",
+  "slug": "ganesha-8",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/1977_187_38.JPG"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1977_187_38.JPG"
+ },
+ {
+  "id": "52",
+  "g": "S",
+  "name": "Ganesha",
+  "place": "India (South India)",
+  "date": "17th–18th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39256",
+  "note": "Black and white photo",
+  "slug": "ganesha-9",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/26_33_2.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/26_33_2.jpg"
+ },
+ {
+  "id": "46",
+  "g": "S",
+  "name": "Ganesha on a lion throne",
+  "place": "India",
+  "date": "ca. 10th century",
+  "mat": "Schist",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38463",
+  "note": "Relief, flat on the back",
+  "slug": "ganesha-on-a-lion-throne",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DT8235.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT8235.jpg"
+ },
+ {
+  "id": "42",
+  "g": "S",
+  "name": "Ganesha seated on two lions",
+  "place": "Pakistan (Northwest Frontier Province, probably Swat Valley)",
+  "date": "9th–early 10th century",
+  "mat": "Bronze with silver inlay",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38985",
+  "note": "Displayed behind glass; busy background",
+  "slug": "ganesha-seated-on-two-lions",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/1980_529_1.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1980_529_1.jpg"
+ },
+ {
+  "id": "0",
+  "g": "S",
+  "name": "Seated Ganesha",
+  "place": "Thailand",
+  "date": "ca. 15th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39111",
+  "note": "",
+  "slug": "seated-ganesha-3",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DT5243.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT5243.jpg"
+ },
+ {
+  "id": "65",
+  "g": "S",
+  "name": "Seated Ganesha",
+  "place": "India, Kashmir",
+  "date": "mid-9th century",
+  "mat": "Stone",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38404",
+  "note": "Relief, flat on the back",
+  "slug": "seated-ganesha-4",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DP-23993-001.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP-23993-002.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-23993-001.jpg"
+ },
+ {
+  "id": "81",
+  "g": "S",
+  "name": "Seated Ganesha",
+  "place": "Indonesia",
+  "date": "9th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39004",
+  "note": "Black and white photo",
+  "slug": "seated-ganesha-5",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/1987_142_167.JPG"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1987_142_167.JPG"
+ },
+ {
+  "id": "5",
+  "g": "S",
+  "name": "Seated four-armed Ganesha",
+  "place": "Indonesia, Java",
+  "date": "9th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39003",
+  "note": "Four photos",
+  "slug": "seated-four-armed-ganesha",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DP-23781-001.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP-23781-002.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP-23781-003.jpg",
+   "https://images.metmuseum.org/CRDImages/as/original/DP-23781-004.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-23781-001.jpg"
+ },
+ {
+  "id": "19",
+  "g": "S",
+  "name": "Seated four-armed Ganesha",
+  "place": "India (Tamil Nadu)",
+  "date": "11th–12th century",
+  "mat": "Copper alloy",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39333",
+  "note": "Black and white photo",
+  "slug": "seated-four-armed-ganesha-2",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/1982_471_2_229566.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1982_471_2_229566.jpg"
+ },
+ {
+  "id": "66",
+  "g": "S",
+  "name": "Seated four-armed Ganesha",
+  "place": "India (Tamil Nadu)",
+  "date": "late 12th–13th century",
+  "mat": "Copper alloy",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39390",
+  "note": "",
+  "slug": "seated-four-armed-ganesha-3",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DT8682.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT8682.jpg"
+ },
+ {
+  "id": "50",
+  "g": "S",
+  "name": "Standing Ganesha",
+  "place": "India, Tamil Nadu",
+  "date": "12th century",
+  "mat": "Copper alloy",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/37397",
+  "note": "",
+  "slug": "standing-ganesha-2",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DP148767.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP148767.jpg"
+ },
+ {
+  "id": "100",
+  "g": "S",
+  "name": "Standing Ganesha",
+  "place": "Cambodia",
+  "date": "second half 7th century",
+  "mat": "Stone",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38159",
+  "note": "Arms are broken off",
+  "slug": "standing-ganesha-3",
+  "photos": [
+   "https://images.metmuseum.org/CRDImages/as/original/DT7384.jpg"
+  ],
+  "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT7384.jpg"
+ }
+]

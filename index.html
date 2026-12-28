@@ -53,8 +53,21 @@
         </form>
       </aside>
 
-      <nav id="shelf" aria-label="All elephants"></nav>
+      <div id="strip">
+        <button id="all" type="button">See all</button>
+        <nav id="shelf" aria-label="Elephants"></nav>
+      </div>
     </main>
+
+    <dialog id="hall" aria-labelledby="hallTitle">
+      <div class="top">
+        <h2 id="hallTitle">All elephants</h2>
+        <input id="find" type="search" placeholder="Search jade, Thailand, toy" aria-label="Search the elephants" />
+        <button id="shut" type="button">Close</button>
+      </div>
+      <p id="found" role="status"></p>
+      <ul id="grid"></ul>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

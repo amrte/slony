@@ -1,0 +1,36 @@
+[
+ {
+  "id": "elephant-shaped-jar",
+  "scan": true,
+  "name": "Elephant-shaped jar",
+  "place": "Thailand",
+  "date": "13th century",
+  "mat": "Stoneware",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "CC0",
+  "url": "https://sketchfab.com/3d-models/none-5457e055974041c28b24edd77c29b0fe",
+  "story": "The potter turned a round jar into an elephant with four stubby feet, a small face and a tail that curls round the back.",
+  "paper": "#d6a32b",
+  "yaw": 0.6
+ },
+ {
+  "id": "khmer-elephant-jar",
+  "scan": true,
+  "name": "Khmer elephant jar",
+  "place": "Thailand",
+  "date": "About 1230",
+  "mat": "Stoneware",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "CC0",
+  "url": "https://sketchfab.com/3d-models/none-895292eca3c1442990bfcceb59c0a2b1",
+  "story": "This jar held lime for chewing betel. The elephant's trunk hangs down one side and its tail curls round the other. The scan has no colour, so the brown glaze is approximate.",
+  "paper": "#8db4bd",
+  "yaw": 0.6,
+  "material": {
+   "color": "#4a3022",
+   "roughness": 0.35
+  }
+ }
+]
