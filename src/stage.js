@@ -363,10 +363,25 @@ export class Stage {
         // In the stacked phone layout a plain wheel scrolls the page.
         if (!e.ctrlKey && innerWidth < 900) return;
         e.preventDefault();
-        this.nudge(0, 0, Math.exp(-e.deltaY * 0.0012));
+        // Mice send big steps, touchpads many small ones, and a pinch (marked with ctrlKey) tiny ones.
+        const delta = e.deltaY * [1, 33, 400][e.deltaMode];
+        const speed = e.ctrlKey ? 0.014 : Math.abs(delta) < 60 ? 0.006 : 0.0028;
+        this.nudge(0, 0, Math.exp(-THREE.MathUtils.clamp(delta * speed, -0.6, 0.6)));
       },
       { passive: false },
     );
+    // Safari reports a touchpad pinch in its own way.
+    let pinch = 1;
+    el.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+      pinch = 1;
+    });
+    el.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+      if (pointers.size) return; // fingers on a touchscreen are handled above
+      this.nudge(0, 0, (e.scale / pinch) ** 1.4);
+      pinch = e.scale;
+    });
     el.addEventListener('keydown', (e) => {
       const step = { ArrowLeft: [-0.2, 0, 1], ArrowRight: [0.2, 0, 1], ArrowUp: [0, 0.1, 1], ArrowDown: [0, -0.1, 1], '+': [0, 0, 1.15], '=': [0, 0, 1.15], '-': [0, 0, 1 / 1.15] }[e.key];
       if (!step) return;
@@ -420,10 +435,14 @@ export class Stage {
     if (this.paused) return;
     const { view, goal } = this;
     let moving = false;
+    // Follow the hand at the same speed on fast and slow screens; zoom follows more closely.
+    const now = performance.now();
+    const frames = Math.min((now - (this.lastMove ?? now - 16)) / 16.7, 6);
+    this.lastMove = now;
     for (const key of ['yaw', 'pitch', 'zoom']) {
       const gap = goal[key] - view[key];
       if (Math.abs(gap) > 4e-4) {
-        view[key] += gap * 0.16;
+        view[key] += gap * (1 - (key === 'zoom' ? 0.62 : 0.84) ** frames);
         moving = true;
       } else view[key] = goal[key];
     }
