@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { STUFF } from './stuff.js';
 
 export const FINISH = { matt: { roughness: 0.82, metalness: 0, clearcoat: 0 }, glaze: { roughness: 0.35, metalness: 0, clearcoat: 0.6 }, metal: { roughness: 0.32, metalness: 1, clearcoat: 0 } };
 
@@ -33,6 +34,8 @@ export function geometry(mesh) {
   g.setAttribute('thin', new THREE.BufferAttribute(mesh.thin ? Float32Array.from(mesh.thin) : new Float32Array(n), 1));
   g.setAttribute('normal', new THREE.BufferAttribute(mesh.normal, 3));
   g.setAttribute('tint', new THREE.BufferAttribute(mesh.tint ?? new Float32Array(4 * n).fill(-1), 4));
+  g.setAttribute('glow', new THREE.BufferAttribute(mesh.glow ?? new Float32Array(n), 1));
+  mesh.mats?.forEach((m, i) => g.addGroup(m.start, m.count, i));
   g.setAttribute('shade', new THREE.BufferAttribute(mesh.shade ?? new Float32Array(n).fill(1), 1));
   return g;
 }
@@ -67,20 +70,44 @@ function paint(scene, ground, material, doc, flat) {
 }
 
 /** Adds the highlight, the thin places and the soft shade between parts to the standard surface. */
-const shader = (uniforms) => (s) => {
-  Object.assign(s.uniforms, uniforms);
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float thin; attribute float shade; attribute vec4 tint; varying vec4 vTint; flat varying float vPart; varying float vThin; varying float vShade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vThin = thin; vShade = shade; vTint = tint;');
+const shader = (uniforms, micro = [0, 0, 0, 0], own = 0) => (s) => {
+  Object.assign(s.uniforms, uniforms, { micro: { value: new THREE.Vector4(...micro) }, own: { value: own } });
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float thin; attribute float shade; attribute vec4 tint; attribute float glow; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; flat varying float vPart; varying float vThin; varying float vShade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vThin = thin; vShade = shade; vTint = tint; vGlow = glow; vAt = position; vFace = normal;');
   s.fragmentShader = s.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform float hot; uniform float showThin; flat varying float vPart; varying float vThin; varying float vShade; varying vec4 vTint;')
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vTint.w >= 0.0) roughnessFactor = mix(0.86, 0.3, vTint.w);')
+    .replace('#include <common>', '#include <common>\nuniform float hot; uniform float showThin; flat varying float vPart; varying float vThin; varying float vShade; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; uniform vec4 micro; uniform float own;\nfloat h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }')
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if (micro.w > 0.0) { vec3 p = vAt * micro.xyz; float a = n3(p); vec3 g = vec3(n3(p + vec3(0.6, 0, 0)), n3(p + vec3(0, 0.6, 0)), n3(p + vec3(0, 0, 0.6))) - a; g -= vFace * dot(g, vFace); float near = clamp(1.6 - fwidth(p.x + p.y + p.z) * 0.55, 0.0, 1.0); normal = normalize(normal - mat3(viewMatrix) * g * micro.w * 2.2 * near); }`)
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vTint.rgb * vGlow * 2.6;')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vTint.w >= 0.0 && own < 0.5) roughnessFactor = mix(0.86, 0.3, vTint.w);')
     .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (vTint.w >= 0.0) metalnessFactor = vTint.w;')
     .replace('#include <color_fragment>', `#include <color_fragment>
-      if (vTint.w >= 0.0) diffuseColor.rgb = vTint.rgb;
+      if (vTint.w >= 0.0) { diffuseColor.rgb = vTint.rgb; if (micro.w > 0.0) diffuseColor.rgb *= 1.0 + (n3(vAt * micro.xyz * 0.7) - 0.5) * micro.w * 1.4; }
       float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1));
       diffuseColor.rgb = mix(diffuseColor.rgb, lum > 0.45 ? diffuseColor.rgb * 0.72 : diffuseColor.rgb + 0.16, step(abs(vPart - hot), 0.5));
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.32, 0.02), showThin * smoothstep(0.3, 0.9, vThin));`)
     .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vShade; reflectedLight.indirectSpecular *= mix(vShade, 1.0, 0.25); reflectedLight.directDiffuse *= mix(1.0, vShade, 0.35);');
 };
+
+/** Fine grain that is only seen from near, by family. */
+const GRAIN = { Glass: [0, 0, 0, 0], Metal: [120, 120, 120, 0.05], Wood: [26, 240, 240, 0.34], Stone: [150, 150, 150, 0.2], Ceramic: [60, 60, 60, 0.02], Plastic: [170, 170, 170, 0.04], Soft: [230, 230, 230, 0.55], Food: [130, 130, 130, 0.12], Alive: [210, 90, 210, 0.35], Strange: [90, 90, 90, 0.03] };
+const OWN = { silver: [30, 300, 300, 0.12], rust: [170, 170, 170, 0.7], concrete: [180, 180, 180, 0.6], sandstone: [240, 240, 240, 0.7], moon: [200, 200, 200, 0.25], lava: [150, 150, 150, 0.6], terracotta: [200, 200, 200, 0.4], dragon: [120, 120, 120, 0.06], strawberry: [0, 0, 0, 0], watermelon: [90, 90, 90, 0.05], donut: [90, 90, 90, 0.04], candy: [0, 0, 0, 0], brain: [160, 160, 160, 0.25] };
+/** One real material for each thing the elephant is made of. */
+function dressed(owner, mesh, base) {
+  if (!mesh.mats) return base;
+  owner.shelf ??= new Map();
+  return mesh.mats.map(({ id }) => {
+    if (!id) return base;
+    if (!owner.shelf.has(id)) {
+      const { pbr, of } = STUFF[id], m = new THREE.MeshPhysicalMaterial({ ...pbr, ...(pbr.transmission ? {} : {}) });
+      m.onBeforeCompile = shader(owner.uniforms, OWN[id] ?? GRAIN[of], 1);
+      m.customProgramCacheKey = () => `stuff${m.flatShading}`;
+      owner.shelf.set(id, m);
+    }
+    const m = owner.shelf.get(id), flat = Boolean(mesh.flat);
+    if (m.flatShading !== flat) (m.flatShading = flat), (m.needsUpdate = true);
+    return m;
+  });
+}
 
 export class View {
   constructor(canvas) {
@@ -187,6 +214,7 @@ export class View {
   show(mesh, doc) {
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
+    this.mesh.material = dressed(this, mesh, this.material);
     this.flat = mesh.flat;
     this.paint(doc);
   }
@@ -302,7 +330,8 @@ export class Portraits {
     light(this.scene, 1024);
     this.ground = floor(this.scene);
     this.material = new THREE.MeshPhysicalMaterial();
-    this.material.onBeforeCompile = shader({ hot: { value: -1 }, showThin: { value: 0 } });
+    this.uniforms = { hot: { value: -1 }, showThin: { value: 0 } };
+    this.material.onBeforeCompile = shader(this.uniforms);
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.scene.add(this.mesh);
@@ -312,6 +341,7 @@ export class Portraits {
   take(mesh, doc, canvas, from = [0.52, 0.3, 1], close = null) {
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
+    this.mesh.material = dressed(this, mesh, this.material);
     paint(this.scene, this.ground, this.material, doc, Boolean(mesh.flat));
     const box = new THREE.Box3().setFromBufferAttribute(this.mesh.geometry.attributes.position), c = box.getCenter(new THREE.Vector3());
     const way = new THREE.Vector3(...from).normalize(), corner = new THREE.Vector3();
