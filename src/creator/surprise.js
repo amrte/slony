@@ -1,10 +1,11 @@
 // New elephants by the dozen: from scratch, or as relatives of one you like.
-import { pose, TRUNKS } from './skeleton.js';
+import { pose, odd, PARTS, TRUNKS } from './skeleton.js';
 import { STYLES } from './styles.js';
 
 export const PAPERS = ['#1f4e6e', '#b8462c', '#d6a32b', '#124a4b', '#d9939a', '#4b2847', '#8db4bd', '#7a2422', '#c27c3a', '#27463f', '#cfc3ae', '#2d5f91'];
 export const CLAYS = ['#efe6d8', '#d9c6a5', '#b9764a', '#6f4a2f', '#c8372d', '#e0457b', '#d2a24a', '#5b8f7a', '#2f5d8a', '#8a8f94', '#4a4744', '#17130f'];
-const LUCKY = { clay: ['matt', 'glaze'], facet: ['matt'], deco: ['metal', 'matt'], stone: ['matt'], blocks: ['matt', 'glaze'], balloon: ['glaze'], bubbles: ['matt', 'glaze'], wire: ['metal'], slices: ['matt'], lattice: ['matt'], melted: ['metal', 'glaze'], line: ['metal', 'matt'] };
+const LUCKY = { clay: ['matt', 'glaze'], facet: ['matt'], deco: ['metal', 'matt'], stone: ['matt'], blocks: ['matt', 'glaze'], balloon: ['glaze'], bubbles: ['matt', 'glaze'], wire: ['metal'], slices: ['matt'], lattice: ['matt'], melted: ['metal', 'glaze'], line: ['metal', 'matt'], peel: ['matt', 'glaze'], cells: ['matt'], shatter: ['metal', 'matt'], terrace: ['matt'], spikes: ['matt', 'metal'], crystal: ['glaze'], pebbles: ['matt', 'glaze'], discs: ['metal', 'matt'], bones: ['matt'], roots: ['matt', 'metal'], temple: ['matt'], machine: ['metal'] };
+const IDS = Object.keys(STYLES);
 
 const R = Math.random, pick = (a) => a[Math.floor(R() * a.length)];
 const wave = (s) => (R() + R() + R() - 1.5) * s; // small steps often, big ones seldom
@@ -13,7 +14,7 @@ const bright = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.sl
 
 export function fresh() {
   return {
-    v: 1, name: '', style: 'clay', pose: pose(), both: true, shapes: [], base: null,
+    v: 1, name: '', style: 'clay', pose: pose(), odd: odd(), mix: {}, both: true, shapes: [], base: null,
     look: { likeness: 1, exaggerate: 0, chance: 0, seed: 1, detail: 0.5 },
     paper: '#1f4e6e', colour: '#d9c6a5', finish: 'matt',
   };
@@ -29,17 +30,45 @@ function colours(doc) {
 /** What makes two elephants look alike, as plain numbers. */
 function traits(d) {
   const t = d.pose.trunk.p.at(-1), l = d.look;
-  return [Object.keys(STYLES).indexOf(d.style) * 9, l.likeness * 2, l.exaggerate * 1.4, l.chance, t[0], t[1] * 1.5, d.pose.ears.s, d.pose.body.l * 1.5, d.pose.body.h * 2, d.pose.body.y];
+  const o = { ...odd(), ...d.odd };
+  return [IDS.indexOf(d.style) * 9, o.trunks, o.heads * 3, o.legs, o.ears, o.twist * 3, o.lean * 3, o.wave * 2, o.taper * 2, o.melt * 3, Object.keys(d.mix ?? {}).length, l.likeness * 2, l.exaggerate * 1.4, l.chance, t[0], t[1] * 1.5, d.pose.ears.s, d.pose.body.l * 1.5, d.pose.body.h * 2, d.pose.body.y];
 }
 const gap = (a, b) => { const x = traits(a), y = traits(b); return Math.hypot(...x.map((v, i) => v - y[i])); };
 
-function wild(from, keep) {
+/** Extra parts, bending and mixed styles. w runs from hardly any to all at once. */
+function strange(d, w, keep) {
+  const o = odd(), often = (p) => R() < p * w * 1.6;
+  if (often(0.2)) o.trunks = 1 + Math.ceil(R() * (1 + 3.4 * w));
+  if (often(0.14)) o.heads = R() < 0.6 ? 2 : 3;
+  if (often(0.24)) o.legs = pick([1, 3, 3, 4, 5, 6]);
+  if (often(0.16)) o.ears = pick([2, 2, 3, 4]);
+  if (often(0.14)) o.tusks = pick([2, 3, 4]);
+  if (often(0.2)) o.eyes = pick([0, 1, 1, 3, 5, 7, 9]);
+  const some = (k) => (R() * 2 - 1) * (0.35 + 0.65 * w) * k;
+  if (often(0.24)) o.twist = some(0.85);
+  if (often(0.2)) o.lean = some(0.9);
+  if (often(0.2)) o.wave = R() * w;
+  if (often(0.22)) o.taper = some(1);
+  if (often(0.2)) o.melt = 0.25 + 0.75 * R() * w;
+  d.odd = o;
+  if (keep.style) return;
+  d.mix = {};
+  if (often(0.42)) for (let n = 1 + Math.floor(R() * (1 + 3 * w)); n--; ) d.mix[pick(PARTS)] = pick(IDS.filter((i) => i !== 'facet'));
+  if (!keep.body && often(0.3)) {
+    // Something it should not have
+    const kind = pick(['star', 'heart', 'moon', 'gear', 'spring', 'bowl', 'gem', 'ring', 'cone', 'ball', 'pyramid']), b = d.pose.body, k = 0.16 + 0.22 * R(), ring = R() < 0.4;
+    d.shapes = [{ kind, op: R() < 0.8 || ring ? 'add' : 'cut', p: ring ? [b.l * 0.95, b.y, 0] : [wave(b.l * 0.8), b.y + b.h + k * 0.5, 0], r: [0, 0, ring ? -1.57 : wave(0.8)], s: ['ring', 'spring', 'bowl'].includes(kind) ? [k * 1.3, k * 1.3, k * 1.3] : [k, k * (0.8 + R()), k * (['star', 'heart', 'moon', 'gear'].includes(kind) ? 0.35 : 1)], soft: R() * 0.5, both: false, rep: ring ? { how: 'ring', n: 3 + Math.floor(R() * 9) } : null }];
+  }
+}
+
+function wild(from, keep, w) {
   const d = structuredClone(from), p = d.pose, n = pose();
-  if (!keep.style) { d.style = pick(Object.keys(STYLES)); d.look.detail = R(); d.shapes = keep.body ? d.shapes : []; }
+  if (!keep.style) { d.style = pick(IDS); d.look.detail = R(); d.shapes = keep.body ? d.shapes : []; }
   d.look.seed = Math.floor(R() * 1e6);
-  d.look.likeness = R() < 0.45 ? 0.75 + 0.25 * R() : R();
-  d.look.exaggerate = R() < 0.4 ? 0.15 * R() : R();
-  d.look.chance = R() < 0.4 ? 0.15 * R() : R() * 0.8;
+  d.look.likeness = R() < 0.65 - 0.3 * w ? 0.75 + 0.25 * R() : R();
+  d.look.exaggerate = R() < 0.6 - 0.4 * w ? 0.15 * R() : R() * (0.4 + 0.6 * w);
+  d.look.chance = R() < 0.4 ? 0.15 * R() : R() * (0.3 + 0.7 * w);
+  strange(d, w, keep);
   d.base = 'auto';
   if (!keep.body) {
     const s = 0.75 + R() * 0.75;
@@ -61,12 +90,17 @@ function wild(from, keep) {
   return d;
 }
 
-function relative(from, keep, step) {
+function relative(from, keep, step, odds) {
   const d = structuredClone(from), p = d.pose, w = (v, a, b, s) => lim(v + wave(s * step), a, b);
   const l = d.look;
   l.likeness = w(l.likeness, 0, 1, 0.5); l.exaggerate = w(l.exaggerate, 0, 1, 0.5); l.chance = w(l.chance, 0, 1, 0.3);
   if (R() < 0.35) l.seed = Math.floor(R() * 1e6);
-  if (!keep.style) { l.detail = w(l.detail ?? 0.5, 0, 1, 0.6); if (R() < 0.12 * step) d.style = pick(Object.keys(STYLES)); }
+  if (!keep.style) { l.detail = w(l.detail ?? 0.5, 0, 1, 0.6); if (R() < 0.12 * step) d.style = pick(IDS); }
+  const o = (d.odd = { ...odd(), ...d.odd });
+  for (const k of ['twist', 'lean', 'taper']) if (o[k] || R() < 0.12 * odds) o[k] = w(o[k], -1, 1, 0.5);
+  for (const k of ['wave', 'melt']) if (o[k] || R() < 0.1 * odds) o[k] = w(o[k], 0, 1, 0.5);
+  if (R() < 0.3 * odds) { const [k, a, b] = pick([['trunks', 1, 7], ['legs', 1, 7], ['ears', 0, 5], ['tusks', 0, 5], ['eyes', 0, 12], ['heads', 1, 3]]); o[k] = lim(o[k] + (R() < 0.5 ? -1 : 1), a, b); }
+  if (!keep.style && R() < 0.35 * odds) { d.mix = { ...d.mix }; const part = pick(PARTS); if (d.mix[part] && R() < 0.4) delete d.mix[part]; else d.mix[part] = pick(IDS.filter((i) => i !== 'facet')); }
   if (!keep.body) {
     const b = p.body;
     b.l = w(b.l, 0.35, 1.5, 0.3); b.h = w(b.h, 0.28, 1, 0.25); b.w = w(b.w, 0.25, 1, 0.2); b.y = w(b.y, 0.5, 1.8, 0.35);
@@ -80,12 +114,12 @@ function relative(from, keep, step) {
 }
 
 /** Nine that differ from each other and from what was made before. */
-export function nine(from, { keep = {}, relatives = false, before = [] } = {}) {
+export function nine(from, { keep = {}, relatives = false, before = [], odds = 0.5 } = {}) {
   const out = [];
   while (out.length < 9) {
     let best, far = -1;
     for (let i = 0; i < 6; i++) {
-      const d = relatives ? relative(from, keep, 0.6 + 0.8 * (out.length / 8)) : wild(from, keep);
+      const d = relatives ? relative(from, keep, 0.6 + 0.8 * (out.length / 8), odds) : wild(from, keep, odds);
       const near = Math.min(...[...out, ...before, ...(relatives ? [from] : [])].map((o) => gap(o, d)), 1e9);
       if (near > far) (best = d), (far = near);
       if (relatives) break;

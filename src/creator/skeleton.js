@@ -21,6 +21,26 @@ export const pose = () => ({
 });
 const HIPS = [[0.58, 1], [0.58, -1], [-0.59, 1], [-0.59, -1]];
 
+/** Everything that no real elephant has. */
+export const odd = () => ({ trunks: 1, heads: 1, legs: 2, ears: 1, tusks: 1, eyes: 2, twist: 0, lean: 0, wave: 0, taper: 0, melt: 0 });
+
+/** Bends space at each height, so that feet stay on the floor. `to` goes to the bent world, `from` back. */
+export function bend(o = {}, high = 1.7) {
+  const { twist = 0, lean = 0, wave = 0, taper = 0 } = o;
+  if (!twist && !lean && !wave && !taper) return null;
+  const at = (y) => {
+    const t = clamp(y / high, 0, 2.2), a = twist * 2.6 * t, s = Math.exp(taper * 0.75 * (t - 0.35));
+    return [Math.cos(a) * s, Math.sin(a) * s, lean * 0.75 * t * t + wave * 0.2 * Math.sin(y * 5.2), wave * 0.2 * (Math.cos(y * 5.2) - 1)];
+  };
+  return {
+    at,
+    // How much the bending can stretch a distance, for skipping empty space safely
+    stretch: (1 + Math.abs(twist) * 1.9 + Math.abs(lean) * 1.3 + wave * 1.1) * Math.exp(Math.abs(taper) * 0.7),
+    to(p) { const [c, s, x, z] = at(p[1]); return [p[0] * c - p[2] * s + x, p[1], p[0] * s + p[2] * c + z]; },
+    from(p) { const [c, s, x, z] = at(p[1]), q = c * c + s * s, u = p[0] - x, w = p[2] - z; return [(u * c + w * s) / q, p[1], (-u * s + w * c) / q]; },
+  };
+}
+
 export function random(seed) {
   let h = 1779033703 ^ String(seed).length;
   for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 3432918353), (h = (h << 13) | (h >>> 19));
@@ -74,48 +94,75 @@ export function factors({ likeness: l, exaggerate: e, chance: c, seed }) {
   return f;
 }
 
-/** The pose as it is drawn, in world positions. */
+const spin = (p, c, a) => { const x = p[0] - c[0], z = p[2] - c[2], k = Math.cos(a), s = Math.sin(a); return [c[0] + x * k - z * s, p[1], c[2] + x * s + z * k]; };
+
+/** The pose as it is drawn, in straight world positions (before any twisting). */
 export function derive(doc) {
-  const p = doc.pose, f = factors(doc.look);
+  const p = doc.pose, f = factors(doc.look), o = { ...odd(), ...doc.odd }, e = doc.look.exaggerate;
   const body = { l: p.body.l * f.bodyL, h: p.body.h * f.bodyH, w: p.body.w * f.bodyW };
   body.c = [p.body.x, Math.max(p.body.y * f.high, body.h + 0.12), 0];
   const s = p.head.s * f.head;
-  const head = { s, c: [body.c[0] + body.l + p.head.x, body.c[1] + p.head.y, 0] };
-  const root = add(head.c, p.trunk.p[0], s);
-  const r = p.trunk.r.map((v) => v * f.trunkR * s);
-  const trunk = {
-    root, r,
-    p: p.trunk.p.map((q, i) => {
-      const o = add(root, sub(q, p.trunk.p[0]), f.trunk * s);
-      if (i > 1) o[2] += f.sway[(i - 2) % 4] * (i / 5);
-      if (i && o[1] < r[i] * 0.9) (o[0] += (r[i] * 0.9 - o[1]) * 0.7), (o[1] = r[i] * 0.9); // slide along the floor
-      return o;
-    }),
-  };
-  const spread = clamp(p.ears.spread * f.spread, 0.15, 1.9);
-  const ears = [1, -1].map((z) => {
-    const dir = [-Math.cos(spread), 0, Math.sin(spread) * z];
-    const size = p.ears.s * f.ears * s;
-    const base = add(head.c, [-0.08, 0.05 + p.ears.lift, 0.24 * z], s);
-    return { base, dir, up: [0, 1, 0], n: [Math.sin(spread), 0, Math.cos(spread) * z], s: size, c: add(base, dir, 0.27 * size) };
+  const centre = [body.c[0] + body.l + p.head.x, body.c[1] + p.head.y, 0];
+  const root = add(centre, p.trunk.p[0], s), r = p.trunk.r.map((v) => v * f.trunkR * s);
+  const line = p.trunk.p.map((q, i) => {
+    const a = add(root, sub(q, p.trunk.p[0]), f.trunk * s);
+    if (i > 1) a[2] += f.sway[(i - 2) % 4] * (i / 5);
+    if (i && a[1] < r[i] * 0.9) (a[0] += (r[i] * 0.9 - a[1]) * 0.7), (a[1] = r[i] * 0.9); // slide along the floor
+    return a;
   });
-  const tusks = p.tusks.on && f.tusks > 0.05
-    ? [1, -1].map((z) => {
-        const a = add(head.c, [0.22, -0.2, 0.15 * z], s);
-        const d = p.tusks.tip.map((v, i) => (v - [0.22, -0.2, 0.15][i]) * s * f.tusks * (1 + 0.5 * doc.look.exaggerate));
-        const b = [a[0] + d[0], a[1] + d[1], a[2] + d[2] * z];
-        return { p: [a, [mix(a[0], b[0], 0.5), Math.min(a[1], b[1]) - 0.03 * s + (b[1] - a[1]) * 0.1, mix(a[2], b[2], 0.6)], b], r: p.tusks.r * s * f.tusks };
-      })
-    : [];
+  // More trunks spread like a fan. The first one is the one you drag.
+  const fan = [0, 0.85, -0.85, 1.6, -1.6, 2.3, -2.3].slice(0, o.trunks);
+  const trunks = fan.map((a, i) => ({ root, r: r.map((v) => v * (i ? 0.88 : 1)), p: line.map((q) => spin(q, root, a)) }));
+
+  const spread = clamp(p.ears.spread * f.spread, 0.15, 1.9), ears = [], tusks = [], eyes = [];
+  for (let i = 0; i < o.ears; i++) for (const z of [1, -1]) {
+    const w = clamp(spread + i * 0.34 * (i % 2 ? 1 : -1), 0.1, 2.3), size = p.ears.s * f.ears * s * (1 + 0.16 * i);
+    const dir = [-Math.cos(w), 0, Math.sin(w) * z], base = add(centre, [-0.08 - 0.13 * i, 0.05 + p.ears.lift + 0.05 * i, 0.24 * z], s);
+    ears.push({ base, dir, up: [0, 1, 0], n: [Math.sin(w), 0, Math.cos(w) * z], s: size, c: add(base, dir, 0.27 * size) });
+  }
+  if (p.tusks.on && f.tusks > 0.05) for (let i = 0; i < o.tusks; i++) for (const z of [1, -1]) {
+    const from = [0.22 - 0.05 * i, -0.2 + 0.06 * i, 0.15 + 0.045 * i], a = add(centre, [from[0], from[1], from[2] * z], s), k = s * f.tusks * (1 + 0.5 * e) * (1 - 0.1 * i);
+    const d = p.tusks.tip.map((v, n) => (v - [0.22, -0.2, 0.15][n]) * k), b = [a[0] + d[0], a[1] + d[1] + 0.13 * i * s, a[2] + (d[2] + 0.12 * i * s) * z];
+    tusks.push({ p: [a, [mix(a[0], b[0], 0.5), Math.min(a[1], b[1]) - 0.03 * s + (b[1] - a[1]) * 0.1, mix(a[2], b[2], 0.6)], b], r: p.tusks.r * s * f.tusks });
+  }
+  if (f.eyes > 0.1) for (let i = 0; i < o.eyes; i++) {
+    // Two sit where they belong; one looks from the middle; more of them go all around the head.
+    const u = o.eyes === 1 ? [0.31, 0.17, 0] : i < 2 ? [0.225, 0.06, i ? -0.225 : 0.225] : (() => { const g = i * 2.4, h = 0.05 + 0.28 * ((i * 0.618) % 1); return [0.2 * Math.cos(g) * 0.9 + 0.08, h, 0.27 * Math.sin(g) * (1 - h)]; })();
+    eyes.push({ c: add(centre, u, s), r: (o.eyes === 1 ? 0.085 : 0.054) * s * f.eyes });
+  }
+  // One head looks ahead, a second one back, three stand side by side as on Indra's elephant.
+  const turns = o.heads === 2 ? [[0, body.c], [Math.PI, body.c]] : o.heads === 3 ? [[0], [0.95], [-0.95]].map(([a]) => [a, add(body.c, [body.l * 0.45, 0, 0])]) : [[0, body.c]];
+  const heads = turns.map(([a, c]) => {
+    const t = (q) => (a ? spin(q, c, a) : q), v = (d) => (a ? spin(d, [0, 0, 0], a) : d);
+    return {
+      s, c: t(centre), turn: a, fwd: v([1, 0, 0]),
+      trunks: trunks.map((k) => ({ ...k, root: t(k.root), p: k.p.map(t) })),
+      ears: ears.map((k) => ({ ...k, base: t(k.base), c: t(k.c), dir: v(k.dir), n: v(k.n) })),
+      tusks: tusks.map((k) => ({ ...k, p: k.p.map(t) })),
+      eyes: eyes.map((k) => ({ ...k, c: t(k.c) })),
+    };
+  });
   const rump = add(body.c, [-body.l * 0.94, body.h * 0.18, 0]);
   const tail = { r: p.tail.r * f.tail, p: [rump, add(rump, [p.tail.tip[0] * 0.9, p.tail.tip[1] * 0.25, p.tail.tip[2] * 0.5]), add(rump, p.tail.tip)] };
-  const legs = HIPS.map(([x, z], i) => {
-    const hip = [body.c[0] + x * body.l, body.c[1] - body.h * 0.5, 0.27 * z * (body.w / 0.5) * f.pair];
-    const foot = p.legs.feet[i];
-    const rad = p.legs.r * f.legR;
-    return { a: hip, b: [hip[0] + foot[0], rad * 0.55, hip[2] + foot[1] * f.pair], r: rad };
-  });
-  return { f, body, head, trunk, ears, tusks, tail, legs };
+  const rad = p.legs.r * f.legR * (o.legs > 2 ? 2.4 / o.legs : 1);
+  const leg = (x, z, foot) => { const a = [body.c[0] + x * body.l, body.c[1] - body.h * 0.5, 0.27 * z * (body.w / 0.5) * f.pair]; return { a, b: [a[0] + foot[0], rad * 0.55, a[2] + foot[1] * f.pair], r: rad }; };
+  const F = p.legs.feet, corners = HIPS.map(([x, z], i) => leg(o.legs === 1 ? 0 : x, z, F[o.legs === 1 ? i % 2 : i]));
+  const legs = o.legs === 1 ? corners.slice(0, 2) : [...corners];
+  for (let i = 1; i < o.legs - 1; i++) { const t = i / (o.legs - 1); for (const k of [0, 1]) legs.push(leg(mix(0.58, -0.59, t), k ? -1 : 1, [0, 1].map((a) => mix(F[k][a], F[k + 2][a], t)))); }
+  const [head] = heads;
+  return {
+    f, odd: o, core: body, body, head, trunk: head.trunks[0], heads, tail: f.tail > 0.1 ? tail : null, rump, legs, corners,
+    trunks: heads.flatMap((h) => h.trunks), ears: heads.flatMap((h) => h.ears.map((k) => ({ ...k, from: h.c }))), tusks: heads.flatMap((h) => h.tusks.map((k) => ({ ...k, from: h.c }))), eyes: heads.flatMap((h) => h.eyes),
+  };
+}
+
+/** Only some of the parts, for elephants that mix styles. */
+export function only(s, parts) {
+  const has = (n) => parts.includes(n);
+  return {
+    ...s, allHeads: s.heads, body: has('body') ? s.core : null, heads: has('head') ? s.heads : [], eyes: has('head') ? s.eyes : [], trunks: has('trunk') ? s.trunks : [],
+    ears: has('ears') ? s.ears : [], tusks: has('tusks') ? s.tusks : [], legs: has('legs') ? s.legs : [], tail: has('tail') ? s.tail : null,
+  };
 }
 
 /** Moves a chain so that its end reaches the target; pulled past its reach, it grows. */

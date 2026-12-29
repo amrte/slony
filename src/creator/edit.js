@@ -5,10 +5,10 @@ import { add, sub, len, clamp, reach, derive } from './skeleton.js';
 export function handles(part, s) {
   const { body, head, trunk } = s;
   if (part === 'trunk') return trunk.p.slice(1).map((p, i) => ({ part, id: i + 1, p, tip: i === trunk.p.length - 2 }));
-  if (part === 'ears') return s.ears.filter((e) => e.s > 0.12).map((e, i) => ({ part, id: i, p: add(e.base, e.dir, 0.6 * e.s) }));
-  if (part === 'tusks') return s.tusks.map((t, i) => ({ part, id: i, p: t.p[2] }));
-  if (part === 'tail') return s.f.tail > 0.1 ? [{ part, id: 0, p: s.tail.p[2] }] : [];
-  if (part === 'legs') return s.legs.map((l, i) => ({ part, id: i, p: add(l.b, [0, l.r * 0.5, 0]), floor: true }));
+  if (part === 'ears') return s.head.ears.slice(0, 2).filter((e) => e.s > 0.12).map((e, i) => ({ part, id: i, p: add(e.base, e.dir, 0.6 * e.s) }));
+  if (part === 'tusks') return s.head.tusks.slice(0, 2).map((t, i) => ({ part, id: i, p: t.p[2] }));
+  if (part === 'tail') return s.tail ? [{ part, id: 0, p: s.tail.p[2] }] : [];
+  if (part === 'legs') return s.legs.slice(0, 4).map((l, i) => ({ part, id: i, p: add(l.b, [0, l.r * 0.5, 0]), floor: true }));
   if (part === 'head') return [{ part, id: 'move', p: add(head.c, [0, 0.37 * head.s, 0]) }];
   if (part === 'body')
     return [
@@ -48,16 +48,16 @@ export function drag(start, handle, target) {
     });
   }
   if (handle.part === 'ears') {
-    const e = s.ears[handle.id], v = sub(target, e.base), z = handle.id ? -1 : 1;
+    const e = s.head.ears[handle.id], v = sub(target, e.base), z = handle.id ? -1 : 1;
     p.ears.s = clamp(len([v[0], 0, v[2]]) / 0.6 / Math.max(0.1, f.ears * s.head.s), 0.25, 3);
     p.ears.spread = clamp(Math.atan2(v[2] * z, -v[0]) / f.spread, 0.15, 1.9);
     p.ears.lift = clamp(start.pose.ears.lift + (d[1] / s.head.s) * 0.7, -0.4, 0.5);
   }
   if (handle.part === 'tusks') {
-    const a = s.tusks[handle.id].p[0], z = handle.id ? -1 : 1, v = sub(target, a), k = s.head.s * f.tusks * (1 + 0.5 * doc.look.exaggerate);
+    const a = s.head.tusks[handle.id].p[0], z = handle.id ? -1 : 1, v = sub(target, a), k = s.head.s * f.tusks * (1 + 0.5 * doc.look.exaggerate);
     p.tusks.tip = [0.22 + v[0] / k, -0.2 + v[1] / k, 0.15 + (v[2] * z) / k];
   }
-  if (handle.part === 'tail') p.tail.tip = sub([target[0], Math.max(0.05, target[1]), target[2]], s.tail.p[0]);
+  if (handle.part === 'tail') p.tail.tip = sub([target[0], Math.max(0.05, target[1]), target[2]], s.rump);
   if (handle.part === 'legs') {
     const i = handle.id, foot = start.pose.legs.feet[i], next = [clamp(foot[0] + d[0], -0.9, 0.9), clamp(foot[1] + d[2] / Math.max(0.15, f.pair), -0.7, 0.7)];
     p.legs.feet[i] = next;

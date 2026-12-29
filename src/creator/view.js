@@ -6,6 +6,24 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 
 export const FINISH = { matt: { roughness: 0.82, metalness: 0, clearcoat: 0 }, glaze: { roughness: 0.35, metalness: 0, clearcoat: 0.6 }, metal: { roughness: 0.32, metalness: 1, clearcoat: 0 } };
 
+/** A see-through stand-in for a shape while it is being moved. */
+function standIn(shape) {
+  const slab = (points) => new THREE.ExtrudeGeometry(new THREE.Shape(points.map((q) => new THREE.Vector2(...q))), { depth: 2, bevelEnabled: false }).translate(0, 0, -1);
+  const round = (n, f) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2; return f(a, i); });
+  const kinds = {
+    ball: () => new THREE.SphereGeometry(1, 32, 20), box: () => new THREE.BoxGeometry(2, 2, 2), tube: () => new THREE.CylinderGeometry(1, 1, 2, 40), cone: () => new THREE.ConeGeometry(1, 2, 40),
+    ring: () => new THREE.TorusGeometry(1, 0.35, 16, 48).rotateX(Math.PI / 2), pyramid: () => new THREE.ConeGeometry(Math.SQRT2, 2, 4).rotateY(Math.PI / 4), bowl: () => new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+    gem: () => new THREE.LatheGeometry([[0, -1], [0.9, -0.1], [0.9, 0.1], [0, 1]].map((q) => new THREE.Vector2(...q)), 6),
+    spring: () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 97 }, (_, i) => { const a = (i / 96) * Math.PI * 8; return new THREE.Vector3(Math.cos(a), -1 + i / 48, Math.sin(a)); })), 160, 0.24, 8),
+    star: () => slab(round(10, (a, i) => { const r = i % 2 ? 0.46 : 1; return [Math.sin(a) * r, Math.cos(a) * r]; })),
+    heart: () => slab(round(40, (a) => [Math.sin(a) ** 3 * 0.92, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17])),
+    moon: () => slab([...Array.from({ length: 24 }, (_, i) => { const a = 0.85 + (i / 23) * 4.58; return [Math.cos(a), Math.sin(a)]; }), ...Array.from({ length: 14 }, (_, i) => { const a = -2.0 - (i / 13) * 2.28; return [0.5 + 0.82 * Math.cos(a), 0.82 * Math.sin(a)]; })]),
+    gear: () => slab(round(88, (a) => { const r = 0.88 + 0.12 * Math.max(-1, Math.min(1, Math.cos(a * 11) * 2.6)); return [Math.cos(a) * r, Math.sin(a) * r]; })),
+    drawn: () => (shape.round ? new THREE.LatheGeometry(shape.points.map((q) => new THREE.Vector2(Math.max(0, q[0]), q[1])), 36) : slab(shape.points)),
+  };
+  return kinds[shape.kind]();
+}
+
 export function geometry(mesh) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(mesh.position, 3));
@@ -35,7 +53,7 @@ function floor(scene) {
   f.receiveShadow = true;
   scene.add(f);
   scene.background = new THREE.Color();
-  scene.fog = new THREE.Fog(0xffffff, 9, 26);
+  scene.fog = new THREE.Fog(0xffffff, 14, 40);
   return f;
 }
 function paint(scene, ground, material, doc, flat) {
@@ -96,7 +114,7 @@ export class View {
     this.dot = new THREE.CanvasTexture(dot);
 
     // The box of tools around a shape: move, turn, size.
-    this.ghost = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false, depthTest: false }));
+    this.ghost = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.2, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
     this.ghost.visible = false;
     this.scene.add(this.ghost);
     this.gizmo = new TransformControls(this.camera, canvas);
@@ -209,10 +227,10 @@ export class View {
 
   setShape(shape, mode) {
     if (!shape) { this.gizmo.detach(); this.ghost.visible = false; return this.draw(); }
-    const kind = shape.kind;
+    const kind = shape.kind + (shape.points ?? '') + shape.round;
     if (this.ghost.userData.kind !== kind) {
       this.ghost.geometry.dispose();
-      this.ghost.geometry = { ball: () => new THREE.SphereGeometry(1, 32, 20), box: () => new THREE.BoxGeometry(2, 2, 2), tube: () => new THREE.CylinderGeometry(1, 1, 2, 40), cone: () => new THREE.ConeGeometry(1, 2, 40), ring: () => new THREE.TorusGeometry(1, 0.35, 16, 48).rotateX(Math.PI / 2) }[kind]();
+      this.ghost.geometry = standIn(shape);
       this.ghost.userData.kind = kind;
     }
     this.ghost.material.color.set({ add: '#5bd17a', cut: '#ff5a3c', keep: '#4aa8ff' }[shape.op]);
@@ -263,12 +281,12 @@ export class Portraits {
     this.camera = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
   }
   lightFrom(hdr) { const p = new THREE.PMREMGenerator(this.renderer); this.scene.environment = p.fromEquirectangular(hdr).texture; p.dispose(); }
-  take(mesh, doc, canvas) {
+  take(mesh, doc, canvas, from = [0.52, 0.3, 1]) {
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
     paint(this.scene, this.ground, this.material, doc, Boolean(mesh.flat));
     const box = new THREE.Box3().setFromBufferAttribute(this.mesh.geometry.attributes.position), c = box.getCenter(new THREE.Vector3());
-    const way = new THREE.Vector3(0.52, 0.3, 1).normalize(), corner = new THREE.Vector3();
+    const way = new THREE.Vector3(...from).normalize(), corner = new THREE.Vector3();
     let far = box.getSize(corner).length() * 2.4;
     // Step back until every corner is in the picture, with some paper around it.
     for (let round = 0; round < 3; round++) {

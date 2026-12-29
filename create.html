@@ -39,6 +39,7 @@
       <aside id="tools" aria-label="Shaping and printing">
         <div class="tabs" role="tablist">
           <button type="button" role="tab" data-tab="pose" aria-selected="true">Pose</button>
+          <button type="button" role="tab" data-tab="weird" aria-selected="false">Weird</button>
           <button type="button" role="tab" data-tab="build" aria-selected="false">Build</button>
           <button type="button" role="tab" data-tab="look" aria-selected="false">Look</button>
           <button type="button" role="tab" data-tab="print" aria-selected="false">Print</button>
@@ -50,8 +51,14 @@
           <label class="tick"><input id="both" type="checkbox" checked />Both sides together</label>
         </div>
 
+        <div id="weird" class="page" hidden>
+          <div id="counts"></div>
+          <div id="bends"></div>
+          <button id="calm" type="button">Back to normal</button>
+        </div>
+
         <div id="build" class="page" hidden>
-          <div id="adders" class="row"></div>
+          <div id="adders"></div>
           <ul id="shapes"></ul>
           <div id="shapeTools" hidden>
             <fieldset id="op"><legend>What it does</legend>
@@ -65,6 +72,8 @@
               <label><input type="radio" name="mode" value="rotate" /><span>Turn</span></label>
               <label><input type="radio" name="mode" value="scale" /><span>Size</span></label>
             </fieldset>
+            <label class="choice" for="rep">Repeat<select id="rep"><option value="">Once</option><option value="ring">In a circle</option><option value="trunk">Along the trunk</option></select></label>
+            <label class="slide" for="repN" id="repRow"><span>How many</span> <output id="repText" for="repN"></output><input id="repN" type="range" min="2" max="24" step="1" /></label>
             <label class="tick"><input id="mirror" type="checkbox" />On both sides</label>
             <div class="row"><button id="copyShape" type="button">Copy</button><button id="dropShape" type="button">Delete</button></div>
           </div>
@@ -113,7 +122,19 @@
         <label class="tick"><input type="checkbox" name="body" />Body</label>
         <label class="tick"><input type="checkbox" name="colours" />Colours</label>
       </fieldset>
+      <label class="slide" id="oddRow" for="oddness"><span>How weird</span><input id="oddness" type="range" min="0" max="1" step="0.01" value="0.5" /><small><i>Gentle</i><i>Completely mad</i></small></label>
       <ul id="nine"></ul>
+    </dialog>
+
+    <dialog id="draw" aria-labelledby="drawTitle">
+      <div class="top"><h2 id="drawTitle">Draw a shape</h2><button id="drawShut" type="button">Close</button></div>
+      <fieldset id="drawMode"><legend class="hidden">What becomes of the drawing</legend>
+        <label><input type="radio" name="drawMode" value="flat" checked /><span>Cut from a slab</span></label>
+        <label><input type="radio" name="drawMode" value="round" /><span>Turned like a vase</span></label>
+      </fieldset>
+      <p id="drawTip"></p>
+      <canvas id="paper" width="640" height="640" aria-label="Drawing area"></canvas>
+      <div class="row"><button id="wipe" type="button">Start again</button><button id="useDrawing" type="button" class="main" disabled>Use it</button></div>
     </dialog>
 
     <dialog id="kept" aria-labelledby="mineTitle">

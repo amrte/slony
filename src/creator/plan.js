@@ -1,0 +1,134 @@
+// Gathers everything a document asks for into one list of solids for the mesher.
+import { add, sub, unit, curve, random, bend, derive, only, PARTS } from './skeleton.js';
+import { STYLES, P, clay, bones, ell, box, cap, axes, upright } from './styles.js';
+import { ELL, BOX, CYL, TOR, CONE, FLAT, SPRING, BOWL, PYR, GEM, CAP, toAll, size, pack, far } from './solids.js';
+
+export const SHAPES = { ball: 'Ball', box: 'Box', tube: 'Tube', cone: 'Cone', ring: 'Ring', pyramid: 'Pyramid', bowl: 'Bowl', gem: 'Crystal', star: 'Star', heart: 'Heart', moon: 'Moon', gear: 'Gear', spring: 'Spring', drawn: 'Drawn' };
+export const FLATS = ['star', 'heart', 'moon', 'gear', 'drawn'];
+
+/** A shape that the user placed, as one or more solids. They stay out of the bending. */
+export function solids(shape, index, s, warp) {
+  const { kind, p, r = [0, 0, 0], both, rep } = shape;
+  const [cx, sx] = [Math.cos(r[0]), Math.sin(r[0])], [cy, sy] = [Math.cos(r[1]), Math.sin(r[1])], [cz, sz] = [Math.cos(r[2]), Math.sin(r[2])];
+  // Columns of the Euler XYZ rotation, which three.js uses, become rows here.
+  const rows = [[cy * cz, cx * sz + sx * sy * cz, sx * sz - cx * sy * cz], [-cy * sz, cx * cz - sx * sy * sz, sx * cz + cx * sy * sz], [sy, -sx * cy, cx * cy]];
+  const one = (c, [X, Y, Z], k = 1) => {
+    const base = { c, R: axes(X, Y, Z), k: shape.soft * 0.35, part: 100 + index, u: true, op: { add: 0, cut: 1, keep: 2 }[shape.op] };
+    const [a, b, d] = shape.s.map((v) => Math.max(0.02, Math.abs(v) * k)), m = Math.min(a, b, d);
+    if (kind === 'ball') return { ...base, t: ELL, a, b, d };
+    if (kind === 'box') return { ...base, t: BOX, a, b, d, q: m * 0.12 };
+    if (kind === 'tube') return { ...base, t: CYL, a: (a + d) / 2, b, q: m * 0.1 };
+    if (kind === 'cone') return { ...base, t: CONE, a: (a + d) / 2, b, d };
+    if (kind === 'pyramid') return { ...base, t: PYR, a: (a + d) / 2, b, d };
+    if (kind === 'bowl') return { ...base, t: BOWL, a, b, d };
+    if (kind === 'gem') return { ...base, t: GEM, a: (a + d) / 2.2, b, d };
+    if (kind === 'spring') return { ...base, t: SPRING, a: (a + d) / 2, b, d };
+    if (kind === 'ring') return { ...base, t: TOR, a: (a + d) / 2, b: b * 0.35 };
+    return { ...base, t: FLAT, kind, a, b, d, points: kind === 'drawn' ? shape.points : undefined, round: kind === 'drawn' && shape.round };
+  };
+  let list = [[p, rows, 1]];
+  if (rep?.n > 1 && rep.how === 'ring') {
+    const [x0, , z0] = s.core.c;
+    list = Array.from({ length: rep.n }, (_, i) => { const a = (i / rep.n) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), t = (v) => [v[0] * c - v[2] * q, v[1], v[0] * q + v[2] * c]; return [add([x0, 0, z0], t([p[0] - x0, p[1], p[2] - z0])), rows.map(t), 1]; });
+  }
+  if (rep?.n > 1 && rep.how === 'trunk') {
+    list = s.trunks.flatMap((trunk) => { const [c, rr] = curve(trunk.p, 60, trunk.r); return Array.from({ length: rep.n }, (_, i) => { const k = Math.round(4 + (56 * i) / (rep.n - 1)), to = warp?.to ?? ((v) => v), a = to(c[Math.max(0, k - 1)]), b = to(c[Math.min(60, k + 1)]), U = upright(sub(b, a)); const turn = (v) => add(add([U[0] * v[0], U[1] * v[0], U[2] * v[0]], [U[3], U[4], U[5]], v[1]), [U[6], U[7], U[8]], v[2]); return [to(c[k]), rows.map(turn), (rr[k] / trunk.r[1]) * 1.1]; }); });
+  }
+  const flip = (v) => [v[0], v[1], -v[2]], out = list.map(([c, R, k]) => one(c, R, k));
+  if (both && Math.abs(p[2]) > 0.01 && rep?.how !== 'trunk') out.push(...list.map(([c, R, k]) => one(flip(c), R.map(flip), k)));
+  return out;
+}
+
+/** Drips below everything, and puddles where they land. */
+function drips(s, amount, seed) {
+  const next = random(`${seed}m`), base = clay(s, 0.12), out = [], n = Math.round(8 + 26 * amount);
+  for (let i = 0; i < 400 && out.length < n * 3; i++) {
+    const from = base[Math.floor(next() * base.length)];
+    if (from.part === P.legs || from.part === P.tusks) continue;
+    const c = from.t === CAP ? add(from.c, sub(from.e, from.c), next()) : from.c, w = from.t === CAP ? from.a : from.a * 0.85, z = from.t === CAP ? from.a : from.d * 0.85;
+    const q = [c[0] + (next() - 0.5) * 2 * w, 0, c[2] + (next() - 0.5) * 2 * z];
+    // Up from the floor to the first skin above it
+    let y = 0.02;
+    while (y < 3 && toAll(base, [q[0], y, q[2]]) > 0.004) y += 0.03;
+    if (y >= 3 || y < 0.12) continue;
+    const long = Math.min(y, (0.12 + 0.95 * next() ** 1.7) * amount * 1.2), r = 0.03 + 0.03 * next() * (0.5 + amount);
+    const end = y - long;
+    out.push({ ...cap([q[0], y + 0.05, q[2]], [q[0], Math.max(0, end), q[2]], r * 1.5, r * 0.62, from.part, 0.11) });
+    if (end < 0.04) out.push(ell([q[0], 0, q[2]], [r * (3 + 4 * amount), 0.035 + 0.03 * amount, r * (3 + 3.4 * amount)], from.part, 0.09));
+    else out.push(ell([q[0], end, q[2]], [r, r * 1.35, r], from.part, 0.03));
+  }
+  for (const g of s.legs) out.push(ell([g.b[0], 0, g.b[2]], [g.r * (1 + 1.5 * amount), 0.05 + 0.09 * amount, g.r * (1 + 1.3 * amount)], P.legs, 0.13));
+  return out;
+}
+
+export const warpOf = (s) => bend(s.odd, s.core.c[1] + s.core.h + 0.25);
+
+export function plan(doc, help = {}) {
+  const s = derive(doc), style = STYLES[doc.style] ?? STYLES.clay, d = doc.look.detail ?? 0.5, warp = warpOf(s);
+  const mix = Object.entries(doc.mix ?? {}).filter(([part, id]) => PARTS.includes(part) && STYLES[id] && id !== doc.style && id !== 'facet');
+  const groups = [], rest = PARTS.filter((n) => !mix.some(([part]) => part === n));
+  const mark = (built, parts) => built.whole ? built.prims.map((q) => (q.part === undefined ? { ...q, part: undefined } : q)) : built.prims;
+  const include = (id, parts, detail) => {
+    const built = STYLES[id].build(parts.length === PARTS.length ? s : only(s, parts), detail, doc);
+    // A solid block needs its own way of drawing when it is only one part among others.
+    groups.push({ before: mark(built, parts), after: [...(built.after ?? [])], post: id === 'blocks' && !mix.length ? undefined : built.post });
+    return built;
+  };
+  const main = include(doc.style in STYLES ? doc.style : 'clay', rest, d);
+  const byStyle = new Map();
+  for (const [part, id] of mix) byStyle.set(id, [...(byStyle.get(id) ?? []), part]);
+  for (const [id, parts] of byStyle) include(id, parts, 0.45);
+  if (mix.length) for (const [part] of mix) {
+    // A soft joint, so that a part in another style is never loose.
+    if (part === 'head' || part === 'trunk') for (const h of s.heads) groups[0].before.push(part === 'head' ? ell(h.c, [0.2, 0.2, 0.2].map((v) => v * h.s), P.head) : cap(h.c, h.trunks[0].p[1], 0.12 * h.s, 0.09 * h.s, P.trunk));
+    if (part === 'legs') for (const g of s.legs) groups[0].before.push(cap(add(g.a, [0, 0.15, 0]), g.a, g.r * 0.6, g.r * 0.5, P.legs));
+    if (part === 'body') groups[0].before.push(...s.legs.map((g) => cap(g.a, s.core.c, g.r * 0.5, 0.1, P.body)), ...s.heads.map((h) => cap(s.core.c, h.c, 0.12, 0.12, P.body)));
+  }
+  if (s.odd.melt > 0.02) groups[0].before.push(...drips(s, s.odd.melt, doc.look.seed));
+  const after = [];
+  if (s.f.hole > 0.05 && !['melted', 'stone', 'line', 'bones', 'temple', 'machine'].includes(doc.style) && rest.includes('body')) {
+    const { c, l, h, w } = s.core;
+    groups[0].after.push({ ...ell(add(c, [-l * 0.1, 0.02, 0]), [l * 0.42 * s.f.hole, h * 0.42 * s.f.hole, w * 4], P.body, 0.12), op: 1 });
+  }
+  let cuts = false;
+  (doc.shapes ?? []).forEach((shape, i) => {
+    if (shape.off) return;
+    if (shape.op !== 'add') cuts = true;
+    (cuts ? after : groups[0].before).push(...solids(shape, i, s, warp));
+  });
+  if (help.bones) after.push(...bones(s, 0.05).map((q) => ({ ...q, join: true }))); // rods that join loose pieces
+
+  const lo = [1e9, 0, 1e9], hi = [-1e9, 0, -1e9];
+  for (const p of [...groups.flatMap((g) => [...g.before, ...g.after]), ...after]) {
+    if (p.op) continue;
+    const far = size(p);
+    for (const [c, r] of p.t === CAP ? [[p.c, p.a], [p.e, p.b]] : [[p.c, far]]) {
+      const k = warp && !p.u ? Math.exp(Math.abs(s.odd.taper) * 1.2) : 1;
+      for (const q of warp && !p.u ? [c, add(c, [0, r, 0]), add(c, [0, -r, 0])].map((v) => warp.to([v[0], Math.max(0, v[1]), v[2]])) : [c]) for (let a = 0; a < 3; a++) (lo[a] = Math.min(lo[a], q[a] - r * k)), (hi[a] = Math.max(hi[a], q[a] + r * (a === 1 ? 1 : k)));
+    }
+  }
+  const plate = doc.base === true || Boolean(help.com) || Boolean(main.base && doc.base !== false);
+  if (plate) {
+    // A low plate for elephants that would not stand by themselves.
+    const feet = s.legs.map((g) => (warp ? warp.to(g.b) : g.b)), mid = help.com?.[0] ?? (lo[0] + hi[0]) / 2;
+    const x0 = Math.min(mid - 0.3, ...feet.map((q) => q[0] - 0.2)), x1 = Math.max(mid + 0.3, ...feet.map((q) => q[0] + 0.24)), side = Math.max(0.36, ...feet.map((q) => Math.abs(q[2]) + 0.16), Math.abs(help.com?.[2] ?? 0) + 0.25);
+    after.push({ ...box([(x0 + x1) / 2, 0.025, 0], [(x1 - x0) / 2, 0.045, side], 0.03, P.legs), u: true });
+    lo[0] = Math.min(lo[0], x0 - 0.1); hi[0] = Math.max(hi[0], x1 + 0.1);
+    lo[2] = Math.min(lo[2], -side - 0.1); hi[2] = Math.max(hi[2], side + 0.1);
+  }
+  const bumps = doc.look.chance > 0.05 && ['clay', 'facet', 'melted'].includes(doc.style) ? doc.look.chance * 0.03 : 0;
+  const parts = clay(s, 0.1), shapes = [...groups[0].before, ...after].filter((p) => p.part >= 100);
+  return { plate, skeleton: s, warp, groups, after, bumps, lo, hi, parts, shapes, facets: style.facets?.(d), voxel: mix.length ? undefined : style.voxel?.(d) };
+}
+
+/** Tells which part is nearest to a point, and how far it is. Used for pointing. */
+export function finder(job) {
+  const parts = job.parts.map(pack), shapes = job.shapes.filter((p) => !p.op).map(pack), { warp } = job;
+  return (q) => {
+    const v = warp ? warp.from(q) : q;
+    let best = 1e9, part = 0;
+    for (const p of parts) { const d = far(p, v[0], v[1], v[2]); if (d < best) (best = d), (part = p.part); }
+    for (const p of shapes) { const d = far(p, q[0], q[1], q[2]); if (d < best) (best = d), (part = p.part); }
+    return { d: best / (warp?.stretch ?? 1), part };
+  };
+}
