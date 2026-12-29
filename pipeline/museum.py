@@ -139,7 +139,7 @@ def main():
                 size = max(Image.open(folder / "photo_0.jpg").size)
                 for i in q.get("drop", []):
                     (folder / f"cut_{i}.png").unlink(missing_ok=True)
-                run(sys.executable, HERE / "texture.py", folder, "--size", 4096 if size >= 2000 else 2048, "--grain", q.get("grain", 0.75), *([] if q.get("mirror", True) else ["--no-mirror"]))
+                run(sys.executable, HERE / "texture.py", folder, "--size", 4096 if size >= 2000 else 2048, "--grain", q.get("grain", 0.5), *([] if q.get("mirror", True) else ["--no-mirror"]))
                 note = run(sys.executable, HERE / "publish.py", folder / "model.glb", q["slug"], "--level", "--thicken", q.get("thicken", 0))[-1]
                 pictures(folder, q["slug"])
             print(f"{time.strftime('%H:%M')} {task} {q['slug']} ({time.time() - start:.0f}s) {note[:200]}", flush=True)

@@ -376,7 +376,7 @@ def main():
     ap.add_argument("--min-match", type=float, default=0.8, help="ignore photos whose outline fits worse than this")
     ap.add_argument("--delight", type=float, default=0.8, help="how much of the photo's own light to remove, 0 to 1")
     ap.add_argument("--no-mirror", dest="mirror", action="store_false", help="for figures that are not alike left and right")
-    ap.add_argument("--grain", type=float, default=0.75, help="how strong the material pattern is where nothing was photographed")
+    ap.add_argument("--grain", type=float, default=0.5, help="how strong the material pattern is where nothing was photographed")
     args = ap.parse_args()
     global STRENGTH
     STRENGTH = args.grain

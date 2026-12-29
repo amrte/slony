@@ -157,7 +157,8 @@
    "roughness": 0.5
   },
   "seed": 2,
-  "paper": "#8db4bd"
+  "paper": "#8db4bd",
+  "grain": 0.4
  },
  {
   "id": "181",
@@ -366,7 +367,8 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#8db4bd"
+  "paper": "#8db4bd",
+  "grain": 0.35
  },
  {
   "id": "195",
@@ -473,7 +475,7 @@
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F1082649%2Fzoom&type=IMAGE",
   "story": "A circus-like balancing act, carved from ivory and bought in Brazzaville.",
   "paper": "#27463f",
-  "seed": 1
+  "seed": 2
  },
  {
   "id": "251",
