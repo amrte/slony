@@ -126,6 +126,22 @@
     "floorSize": 1.9157,
     "made": 1798524675
   },
+  "bull-and-elephant-in-combat": {
+    "viewTriangles": 250000,
+    "printTriangles": 85078,
+    "watertight": true,
+    "gridStep": 0.000026333146828871507,
+    "size": [
+      1.7117,
+      0.171,
+      1.0001
+    ],
+    "volume": 0.1467,
+    "area": 3.6125,
+    "minHeight": 45,
+    "floorSize": 2.283,
+    "made": 1798570446
+  },
   "carved-bone-elephant": {
     "viewTriangles": 349996,
     "printTriangles": 163230,
@@ -171,6 +187,22 @@
     "minHeight": 15,
     "floorSize": 1.6617,
     "made": 1798551164
+  },
+  "clock-carried-by-an-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 86058,
+    "watertight": true,
+    "gridStep": 0.000015385142298216053,
+    "size": [
+      0.5992,
+      0.3091,
+      1
+    ],
+    "volume": 0.04041,
+    "area": 1.2143,
+    "minHeight": 70,
+    "floorSize": 0.7986,
+    "made": 1798571118
   },
   "cream-toy-elephant-with-a-red-blanket": {
     "viewTriangles": 249996,
@@ -234,6 +266,38 @@
     "minHeight": 10,
     "floorSize": 1.894,
     "made": 1798526156
+  },
+  "demons-on-an-elephant": {
+    "viewTriangles": 249992,
+    "printTriangles": 82384,
+    "watertight": true,
+    "gridStep": 0.00001538566585256306,
+    "size": [
+      0.8146,
+      0.2455,
+      1.0001
+    ],
+    "volume": 0.0312,
+    "area": 1.2731,
+    "minHeight": 55,
+    "floorSize": 1.0861,
+    "made": 1798571570
+  },
+  "demons-on-an-elephant-with-a-worshipper": {
+    "viewTriangles": 249996,
+    "printTriangles": 91300,
+    "watertight": true,
+    "gridStep": 0.000015385714047051107,
+    "size": [
+      0.9096,
+      0.3125,
+      1.0001
+    ],
+    "volume": 0.03634,
+    "area": 1.4009,
+    "minHeight": 95,
+    "floorSize": 1.2131,
+    "made": 1798572003
   },
   "dhokra-elephant": {
     "viewTriangles": 249992,
@@ -602,6 +666,22 @@
     "minHeight": 10,
     "floorSize": 1.8938,
     "made": 1798557928
+  },
+  "elephant-on-a-seal-netsuke": {
+    "viewTriangles": 249996,
+    "printTriangles": 109548,
+    "watertight": true,
+    "gridStep": 0.000015385413740799636,
+    "size": [
+      0.7622,
+      0.8478,
+      1.0001
+    ],
+    "volume": 0.29909,
+    "area": 4.2318,
+    "minHeight": 15,
+    "floorSize": 1.13,
+    "made": 1798574239
   },
   "elephant-on-a-square-plate": {
     "viewTriangles": 249946,
@@ -1253,6 +1333,22 @@
     "floorSize": 2.1199,
     "made": 1798525340
   },
+  "kneeling-elephant-2": {
+    "viewTriangles": 250000,
+    "printTriangles": 70350,
+    "watertight": true,
+    "gridStep": 0.000020852101766146145,
+    "size": [
+      1.3554,
+      0.5128,
+      1.0001
+    ],
+    "volume": 0.16149,
+    "area": 2.3567,
+    "minHeight": 50,
+    "floorSize": 1.8074,
+    "made": 1798569384
+  },
   "lamp-man-seated-on-an-elephant": {
     "viewTriangles": 250000,
     "printTriangles": 93272,
@@ -1821,6 +1917,22 @@
     "floorSize": 1.6417,
     "gridStep": 0.000018931315328567367
   },
+  "throne-leg-with-elephant-and-lion": {
+    "viewTriangles": 250000,
+    "printTriangles": 122606,
+    "watertight": true,
+    "gridStep": 0.000015385469177552016,
+    "size": [
+      0.5609,
+      0.5538,
+      1.0001
+    ],
+    "volume": 0.06621,
+    "area": 2.1215,
+    "minHeight": 105,
+    "floorSize": 0.7474,
+    "made": 1798569961
+  },
   "tile-with-elephant": {
     "viewTriangles": 250000,
     "printTriangles": 95274,
@@ -1916,6 +2028,22 @@
     "minHeight": 10,
     "floorSize": 1.7636,
     "made": 1798561590
+  },
+  "vessel-with-an-elephant-head": {
+    "viewTriangles": 249992,
+    "printTriangles": 86144,
+    "watertight": true,
+    "gridStep": 0.000016889331890986516,
+    "size": [
+      1.0978,
+      0.9994,
+      1.0001
+    ],
+    "volume": 0.44514,
+    "area": 3.4183,
+    "minHeight": 45,
+    "floorSize": 1.4636,
+    "made": 1798569020
   },
   "walking-elephant": {
     "viewTriangles": 249996,
