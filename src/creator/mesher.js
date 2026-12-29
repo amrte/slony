@@ -419,7 +419,7 @@ function inspect({ position, index, pieces }, field, mm) {
 /** Real materials for the screen: every corner takes the colour of the solid it belongs to. */
 function tints({ position }, job) {
   const n = position.length / 3, out = new Float32Array(n * 4), { warp } = job, list = [];
-  for (const g of job.groups) { for (const p of g.before) list.push({ q: pack(p), tone: p.tone, post: p.tone ? undefined : g.post, sharp: p.sharp }); for (const p of g.after) list.push({ q: pack(p), tone: p.tone, post: p.tone ? undefined : g.post, sharp: Boolean(p.tone) }); }
+  for (const g of job.groups) { const cuts = g.after.length ? g.after.map(pack) : null; for (const p of g.before) list.push({ q: pack(p), tone: p.tone, post: p.tone ? undefined : g.post, sharp: p.sharp, cuts }); const body = g.after.length ? g.before.map(pack) : null; for (const p of g.after) list.push({ q: pack(p), tone: p.tone, post: p.tone ? undefined : g.post, sharp: Boolean(p.tone), body }); }
   for (const p of job.after) list.push({ q: pack(p), tone: p.tone, sharp: p.soft ? false : true });
   // Only the solids near a corner are compared, box by box.
   const boxes = new Map(), size = 0.12;
@@ -431,7 +431,8 @@ function tints({ position }, job) {
     let best = 9, own = null, next = 9, other = null;
     const what = (o) => o?.post?.kind ?? o?.tone ?? 'stone', paint = (o) => { if (!o?.post?.frame) return colour(what(o), y, 0, 0.1, x, y, z); place(o.post.frame, x, y, z); return colour(what(o), S, T, fatness(o.post), x, y, z); };
     for (const o of near) {
-      const d = o.q.op ? (Math.abs(far(o.q, x, y, z)) < 0.0045 + 0.4 * o.q.k ? 0 : 9) : o.post ? Math.abs(far(o.q, x, y, z)) * 0.55 : Math.abs(far(o.q, x, y, z));
+      const d = o.q.op ? (Math.abs(far(o.q, x, y, z)) < 0.0045 + 0.4 * o.q.k && (!o.body || o.body.some((q) => far(q, x, y, z) < 0.006)) ? 0 : 9) : o.post ? Math.abs(far(o.q, x, y, z)) * 0.55 : Math.abs(far(o.q, x, y, z));
+      if (d < best && o.cuts && o.cuts.some((q) => far(q, x, y, z) < -0.015)) continue; // that piece is cut away here
       if (d < best) { if (what(o) !== what(own)) (next = best), (other = own); best = d; own = o; } else if (d < next && what(o) !== what(own)) (next = d), (other = o);
     }
     // Living skins run into each other where two kinds meet.

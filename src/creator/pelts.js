@@ -66,6 +66,68 @@ Object.assign(PELTS, {
   },
 });
 function wingVein(S, T, R) { const u = S / R, a = T * TAU, q = a * 3.2, m = Math.abs(q - Math.round(q)) / 3.2 * S, cell = Math.abs(u - 0.42 - 0.04 * Math.cos(a * 5)) * R; return u < 0.42 ? Math.min(cell, Math.abs(a - 0.1) * S + 0.004) : Math.min(m, cell); }
+const W = H({ o1: '#7d2c1c', o2: '#d4774a', o3: '#f0cfa8', w1: '#23323f', w2: '#4d6372', w3: '#dfe2dd', g1: '#e8621a', g2: '#ffb12e', g3: '#fff0d0', s1: '#c87a2a', s2: '#f1c04f', s3: '#6d3a18', c1: '#a62a16', c2: '#e2602c', c3: '#f3d3a6', j1: '#8f6fd0', j2: '#f2a9cf', j3: '#f7e2f0', m1: '#0b6b6b', m2: '#35c0a0', m3: '#b8e08a' });
+Object.assign(PELTS, {
+  octopus: {
+    h: (S, T, R, x, y, z) => { const e = cells(x * 13, y * 13, z * 13); return 0.007 * clamp(e * 2) + 0.011 * clamp(noise(x * 6, y * 6, z * 6) * 2.2 - 0.6) - 0.006; },
+    c: (S, T, R, x, y, z) => { const k = clamp(0.5 + 1.4 * rough(x * 2.6, y * 2.6, z * 2.6)), e = cells(x * 13, y * 13, z * 13), w = cells(x * 4.2, y * 4.2, z * 4.2); return dim(mix(mix(W.o1, W.o2, k), W.o3, ramp(0.34, 0.5, w) * 0.4 + 0.25 * ramp(0.35, 0.08, y)), 0.72 + 0.4 * clamp(e * 2.6), 0.14); },
+  },
+  whale: {
+    // Pleats along the throat, barnacles on the skin
+    h: (S, T, R, x, y, z) => { const low = ramp(0.26, 0.16, Math.abs(T)) * ramp(0.75, 1.3, S === undefined ? 0 : x + 1.2), a = Math.abs(Math.cos(T * TAU * 21)); cells(x * 5.5, y * 5.5, z * 5.5); const [n, i] = near(), b = n < 0.16 && hash(Math.round(i * 1e6)) > 0.6 ? 0.014 * (1 - (n / 0.16) ** 2) * (n < 0.055 ? 0.35 : 1) : 0; return 0.018 * low * (Math.sqrt(a) - 0.7) + 0.0025 * noise(x * 8, y * 8, z * 8) + b * (1 - low); },
+    c: (S, T, R, x, y, z) => { const low = ramp(0.27, 0.15, Math.abs(T) + 0.05 * noise(x * 4, y * 4, z * 4)), a = Math.abs(Math.cos(T * TAU * 21)); cells(x * 5.5, y * 5.5, z * 5.5); const [n, i] = near(), b = n < 0.17 && hash(Math.round(i * 1e6)) > 0.6 ? 0.8 : 0; return dim(mix(mix(mix(W.w1, W.w2, clamp(0.45 + rough(x * 2.4, y * 2.4, z * 2.4))), W.w3, low * (0.45 + 0.5 * a)), W.w3, b * (1 - low)), 1 + 0.12 * noise(x * 18, y * 18, z * 18), 0.3 * (1 - low)); },
+  },
+  goldfish: scaly(0.1, 0.0125, (v, k, x, y, z) => dim(mix(mix(W.g1, W.g2, clamp(v * 0.9 + 0.25 * (k - 0.5))), W.g3, ramp(0.86, 0.66, y) * 0.7), 0.62 + 0.5 * v, 0.5)),
+  seahorse: { h: (S, T, R) => { const w = S / 0.052, t = Math.abs(w - Math.round(w)) * 2; return 0.012 * clamp(1.4 * (1 - t)) - 0.007; }, c: (S, T, R, x, y, z) => { const w = S / 0.052, t = Math.abs(w - Math.round(w)) * 2; cells(x * 9, y * 9, z * 9); return dim(mix(mix(W.s1, W.s2, clamp(1.1 - t)), W.s3, near()[0] < 0.2 ? 0.75 : 0.25 * clamp(rough(x * 5, y * 5, z * 5) + 0.4)), 1, 0.06); } },
+  crab: { h: (S, T, R, x, y, z) => { cells(x * 15, y * 15, z * 15); const [n] = near(); return 0.008 * ramp(0.42, 0.1, n) + 0.006 * noise(x * 6, y * 6, z * 6) - 0.004; }, c: (S, T, R, x, y, z) => { cells(x * 15, y * 15, z * 15); const [n] = near(), low = ramp(0.52, 0.44, y) * ramp(0.62, 0.5, Math.abs(z)); return dim(mix(mix(W.c1, W.c2, clamp(0.45 + 1.1 * rough(x * 2.6, y * 2.6, z * 2.6))), W.c3, Math.max(low * 0.85, 0.35 * ramp(0.24, 0.1, n))), 0.95 + 0.2 * noise(x * 9, y * 9, z * 9), 0.22); } },
+  jelly: { h: (S, T, R) => 0.007 * Math.cos(T * TAU * 16) * ramp(0.1, 0.5, Math.abs(S)) , c: (S, T, R, x, y, z) => { const m = Math.abs(Math.cos(T * TAU * 8)) ** 8 * ramp(0.95, 1.3, y) + ramp(0.98, 0.88, y) * 0.6; return dim(mix(mix(W.j2, W.j3, ramp(1.0, 1.5, y)), W.j1, clamp(m)), 1.02, 0.32); } },
+  jellyarm: { h: (S, T, R, x, y, z) => 0.004 * noise(x * 30, y * 30, z * 30), c: (S, T, R, x, y, z) => dim(mix(W.j3, W.j2, clamp(0.5 + noise(x * 14, y * 14, z * 14))), 1, 0.2) },
+  merscale: scaly(0.078, 0.0115, (v, k, x, y, z, S) => dim(mix(mix(W.m1, W.m2, clamp(v)), W.m3, clamp(0.35 * Math.sin(S * 9) + 0.25 * k)), 0.6 + 0.55 * v, 0.6)),
+  merskin2: { h: (S, T, R, x, y, z) => 0.0028 * clamp(cells(x * 26, y * 26, z * 26) * 3), c: (S, T, R, x, y, z) => dim(mix(hex('#8a9c98'), hex('#c3cfc6'), clamp(0.5 + rough(x * 4, y * 4, z * 4))), 0.94 + 0.08 * clamp(cells(x * 26, y * 26, z * 26) * 3), 0.02) },
+});
+const V = H({ g1: '#2f6b34', g2: '#5f9a4a', g3: '#8fbf6a', b1: '#4a3626', b2: '#7d6247', b3: '#a99a80', moss: '#5f7a3c', p1: '#b1480e', p2: '#f08420', p3: '#ffb04a', a1: '#8a5a1e', a2: '#e3a32f', a3: '#6f8a3a', k1: '#e9a81e', k2: '#ffe08a', w1: '#e9dfca', w2: '#cbb894', r1: '#c21a16', r2: '#e2401f', m1: '#4a3423', m2: '#c7a06a', c1: '#e8941a', c2: '#ffc552' });
+Object.assign(PELTS, {
+  stem: { h: (S, T, R, x, y, z) => 0.0028 * Math.sin(T * TAU * 9) + 0.002 * noise(x * 40, y * 10, z * 40), c: (S, T, R, x, y, z) => dim(mix(V.g1, V.g2, clamp(0.5 + 0.35 * Math.sin(T * TAU * 9) + 0.4 * noise(x * 8, y * 8, z * 8))), 1) },
+  cactus: { h: (S, T, R) => { const n = R > 0.15 ? 13 : 9, a = T * n, m = Math.abs(a - Math.round(a)) * 2; return 0.04 * (R > 0.15 ? 1 : 0.6) * (Math.cos(m * 1.4) - 0.55); }, c: (S, T, R, x, y, z) => { const n = R > 0.15 ? 13 : 9, a = T * n, m = Math.abs(a - Math.round(a)) * 2; return dim(mix(mix(V.g3, V.g1, m ** 1.5), V.b3, ramp(0.5, 0.36, y) * 0.5), 0.94 + 0.14 * noise(x * 14, y * 14, z * 14)); } },
+  bark: {
+    h: (S, T, R, x, y, z) => 0.02 * barkAt(x, y, z) - 0.012,
+    c: (S, T, R, x, y, z) => { const b = barkAt(x, y, z), m = ramp(0.02, 0.3, noise(x * 2.4, y * 2.4, z * 2.4)) * ramp(0.75, 0.1, y); return dim(mix(mix(V.b1, V.b2, b), mix(V.b3, V.moss, m), 0.35 * b + 0.45 * m * b), 0.8 + 0.3 * b); },
+  },
+  pumpkinskin: { h: (S, T, R, x, y, z) => 0.0025 * noise(x * 26, y * 9, z * 26), c: (S, T, R, x, y, z) => { const a = Math.atan2(z, x) * 11, g = Math.abs(Math.cos(a / 2)); return dim(mix(mix(V.p2, V.p1, ramp(0.5, 0.08, g)), V.p3, clamp(0.15 + 0.5 * noise(x * 7, y * 3, z * 7))), 0.95 + 0.12 * noise(x * 30, y * 8, z * 30), 0.1); } },
+  pineapple2: { h: (S, T, R) => pine(S, T, R)[0], c: (S, T, R, x, y, z) => { const [, e, m] = pine(S, T, R); return dim(mix(mix(V.a1, V.a2, clamp(e * 1.8)), V.a3, clamp(0.55 - y * 0.35 + 0.4 * noise(x * 4, y * 4, z * 4)) * 0.7), m < 0.18 ? 0.55 : 0.75 + 0.35 * e, 0.04); } },
+  sweetcorn: { h: (S, T, R) => grain(S, T, R) * 0.027 - 0.014, c: (S, T, R) => { const n = Math.max(8, 2 * Math.round((TAU * R) / 0.15)), v = grain(S, T, R); return dim(mix(V.k1, V.k2, hash(Math.round(T * n), Math.round(S / 0.06)) * 0.7), 0.5 + 0.55 * v, 0.12); } },
+  strawberry2: { h: (S, T, R, x, y, z) => 0.003 * noise(x * 14, y * 14, z * 14), c: (S, T, R, x, y, z) => dim(mix(V.r1, V.r2, clamp(0.4 + 0.6 * noise(x * 5, y * 5, z * 5))), 1 + 0.1 * noise(x * 24, y * 24, z * 24), 0.3) },
+  agaricred: { h: (S, T, R, x, y, z) => 0.0015 * noise(x * 12, y * 12, z * 12), c: (S, T, R, x, y, z) => dim(mix(V.r1, V.r2, clamp(0.35 + noise(x * 3, y * 3, z * 3))), 1, 0.32) },
+  stem2: { h: (S, T, R, x, y, z) => 0.004 * noise(x * 30, y * 6, z * 30) + 0.003 * noise(x * 60, y * 14, z * 60), c: (S, T, R, x, y, z) => dim(mix(V.w1, V.w2, clamp(0.35 + 0.9 * noise(x * 22, y * 4, z * 22))), 1) },
+  morel: { h: (S, T, R, x, y, z) => { const e = cells(x * (y > 0.62 ? 9 : 16), y * (y > 0.62 ? 7 : 13), z * (y > 0.62 ? 9 : 16)); return 0.03 * ramp(0.24, 0.02, e) - 0.018; }, c: (S, T, R, x, y, z) => { const e = cells(x * (y > 0.62 ? 9 : 16), y * (y > 0.62 ? 7 : 13), z * (y > 0.62 ? 9 : 16)); return dim(mix(V.m2, V.m1, ramp(0.05, 0.3, e)), 0.95 + 0.2 * noise(x * 20, y * 20, z * 20)); } },
+  chanterelle: { h: (S, T, R, x, y, z) => { const a = Math.atan2(z, x) * 15 + 2 * noise(x * 4, y * 6, z * 4); return 0.008 * Math.sin(a) * ramp(0.1, 0.5, y); }, c: (S, T, R, x, y, z) => { const a = Math.atan2(z, x) * 15 + 2 * noise(x * 4, y * 6, z * 4); return dim(mix(V.c1, V.c2, clamp(0.5 + 0.35 * Math.sin(a) + 0.3 * noise(x * 6, y * 6, z * 6))), 0.92 + 0.12 * Math.sin(a)); } },
+});
+function barkAt(x, y, z) { const w = noise(x * 5, y * 3, z * 5) * 0.4, a = Math.abs(noise(x * 13 + w * 3, y * 2.4 + w, z * 13)), b = Math.abs(noise(x * 24, y * 5 + 7, z * 24)); return clamp(Math.min(a * 5, 0.35 + b * 5)); }
+function pine(S, T, R) { const n = 13, u = T * n, v = S / 0.125, a = u + v / 2 * 1, b = u - v / 2, i = a - Math.floor(a) - 0.5, j = b - Math.floor(b) - 0.5, e = 1 - 2 * Math.max(Math.abs(i), Math.abs(j)), m = Math.hypot(i, j); return [0.045 * Math.min(1, e * 1.5) - 0.024 + (m < 0.16 ? 0.02 * (1 - m / 0.16) : 0), e, m]; }
+function grain(S, T, R) { const n = Math.max(8, 2 * Math.round((TAU * R) / 0.15)), u = T * n, v = S / 0.06 + (Math.abs(Math.round(u)) & 1) * 0.5, a = (u - Math.round(u)) * 2, b = (v - Math.round(v)) * 2; return Math.sqrt(Math.max(0, 1 - Math.abs(a) ** 2.6)) * Math.sqrt(Math.max(0, 1 - Math.abs(b) ** 2.6)); }
+const M = H({ s1: '#8f887a', s2: '#c2b9a5', gap: '#5d574c', w: '#f2ede2', r: '#c22a1f', b1: '#a34a30', b2: '#c46a45', m: '#d9cbb2', pl: '#efe4cc', st: '#c6ccd1' });
+/** Courses of stones along a wall, whichever way it faces: how deep the joint is, and which stone. */
+function wall(x, y, z, high, long) { const v = y / high, row = Math.floor(v), u = (Math.abs(x) * 0 + x + z) / long + (row & 1) * 0.5 + hash(row) * 0.2, col = Math.floor(u), e = Math.min(Math.min(v - row, row + 1 - v) * high, Math.min(u - col, col + 1 - u) * long * 0.75); return [ramp(0.002, 0.0085, e), hash(row, col)]; }
+Object.assign(PELTS, {
+  ashlar: { h: (S, T, R, x, y, z) => 0.008 * wall(x, y, z, 0.072, 0.14)[0] - 0.006 + 0.003 * noise(x * 22, y * 22, z * 22), c: (S, T, R, x, y, z) => { const [j, k] = wall(x, y, z, 0.072, 0.14); return dim(mix(M.gap, mix(M.s1, M.s2, clamp(k * 0.8 + 0.4 * rough(x * 4, y * 4, z * 4))), j), 0.95 + 0.15 * noise(x * 26, y * 26, z * 26), 0.03); } },
+  redbrick: { h: (S, T, R, x, y, z) => 0.0055 * wall(x, y, z, 0.043, 0.1)[0] - 0.004, c: (S, T, R, x, y, z) => { const [j, k] = wall(x, y, z, 0.043, 0.1); return dim(mix(M.m, mix(M.b1, M.b2, k), j), 0.95 + 0.12 * noise(x * 18, y * 18, z * 18), 0.03); } },
+  brickwall: { h: (S, T, R, x, y, z) => { const a = Math.atan2(z, x) * 0.34; return 0.0055 * wall(a, y, 0, 0.043, 0.1)[0] - 0.004; }, c: (S, T, R, x, y, z) => { const a = Math.atan2(z, x) * 0.34, [j, k] = wall(a, y, 0, 0.043, 0.1); return dim(mix(M.m, mix(M.b1, M.b2, k), j), 0.95 + 0.12 * noise(x * 18, y * 18, z * 18), 0.03); } },
+  lightwall: { h: (S, T, R, x, y, z) => 0.002 * noise(x * 16, y * 16, z * 16), c: (S, T, R, x, y, z) => { const band = ((y - 0.12) / 0.235) % 2 >= 1; return dim(band ? M.r : M.w, 0.95 + 0.12 * rough(x * 8, y * 3, z * 8), 0.05); } },
+  plaster: { h: (S, T, R, x, y, z) => 0.0015 * noise(x * 24, y * 24, z * 24), c: (S, T, R, x, y, z) => dim(M.pl, 0.96 + 0.1 * rough(x * 7, y * 7, z * 7), 0.03) },
+  hull: { h: (S, T, R) => plates(S, T, R)[0], c: (S, T, R, x, y, z) => { const p = plates(S, T, R); return dim(M.st, p[0] < -0.001 ? 0.45 : 0.86 + 0.16 * p[1], 0.8); } },
+});
+function plates(S, T, R) { const v = S / 0.16, row = Math.floor(v), u = T * 10 + (row & 1) * 0.5, col = Math.floor(u), e = Math.min(Math.min(v - row, row + 1 - v) * 0.16, (Math.min(u - col, col + 1 - u) * TAU * R) / 10), t = ((v * 6) % 1 + 1) % 1, r = Math.abs(e - 0.018) < 0.007 && Math.abs(t - 0.5) < 0.22; return [e < 0.0055 ? -0.006 : r ? 0.0055 : 0, hash(row, col)]; }
+const N = H({ rose1: '#8f0d22', rose2: '#d31f37', sun1: '#ffc526', sun2: '#c9700e', iron: '#5b4a3e', red: '#a3241c', green: '#1f5a3c', gold: '#e2b13c', night: '#191d25', amber: '#f0a32a' });
+Object.assign(PELTS, {
+  kangarooface: { h: fur(0.004), c: coat('#b07a50', '#80512f', '#b07a50') },
+  // Coats for heads whose body is not an animal, or wears another colour on the head
+  rosepetal: { h: (S, T, R, x, y, z) => 0.002 * noise(x * 40, y * 40, z * 40), c: (S, T, R, x, y, z) => dim(mix(N.rose1, N.rose2, clamp(0.5 + 0.9 * rough(x * 4, y * 4, z * 4))), 1) },
+  sunskin: { h: (S, T, R, x, y, z) => 0.004 * noise(x * 30, y * 30, z * 30), c: (S, T, R, x, y, z) => { cells(x * 19, y * 19, z * 19); return dim(mix(N.sun1, N.sun2, 0.75 * ramp(0.34, 0.12, near()[0]) + 0.25 * noise(x * 5, y * 5, z * 5)), 1); } },
+  penguinhead: { h: (S, T, R, x, y, z) => 0.0022 * noise(x * 40, y * 26, z * 40), c: (S, T, R, x, y, z) => { const patch = ramp(0.14, 0.05, Math.hypot(x + 0.02, (y - 1.3) * 0.8) - 0.02 + 0.02 * noise(x * 9, y * 9, z * 9)); return dim(mix(N.night, N.amber, patch), 1 + 0.12 * noise(x * 40, y * 20, z * 40)); } },
+  ironskin: { h: (S, T, R) => plates(S, T, R)[0], c: (S, T, R, x, y, z) => dim(N.iron, plates(S, T, R)[0] < -0.001 ? 0.5 : 0.95 + 0.2 * noise(x * 7, y * 7, z * 7), 0.55) },
+  locoskin: { h: (S, T, R) => plates(S, T, R)[0], c: (S, T, R, x, y, z) => { const p = plates(S, T, R)[0]; return dim(p > 0.001 ? N.gold : N.green, p < -0.001 ? 0.5 : 1, 0.45); } },
+  lacquerskin: { h: (S, T, R, x, y, z) => 0.0015 * noise(x * 20, y * 20, z * 20), c: (S, T, R, x, y, z) => { const v = Math.abs((((S * 6) % 1) + 1) % 1 - 0.5); return dim(mix(N.red, N.gold, ramp(0.44, 0.47, v) * 0.9), 1, 0.25); } },
+});
 /** The plates of a tortoise: rings of growth around a centre, a deep line between them. */
 const PLATES = [...[-0.5, -0.17, 0.17, 0.5].map((x) => [x, 0.0]), ...[-0.38, -0.02, 0.35].flatMap((x) => [[x, 0.62], [x, -0.62]]), ...Array.from({ length: 20 }, (_, i) => { const a = ((i + 0.5) / 20) * TAU; return [Math.cos(a) * 1.02, Math.sin(a) * 1.18]; })];
 function scute(x, y, z) {

@@ -4,6 +4,7 @@ import { place, placeFrame, put } from './posing.js';
 import { extras, ALL } from './extras.js';
 import { frames } from './moments.js';
 import { CROSS } from './crossings.js';
+import { coated } from './nature.js';
 import { POSES, strike, bendTrunk } from './poses.js';
 import { STYLES, P, clay, bones, ell, box, cap, axes, upright } from './styles.js';
 import { ELL, BOX, CYL, TOR, CONE, FLAT, SPRING, BOWL, PYR, GEM, CAP, toAll, size, pack, far } from './solids.js';
@@ -120,7 +121,7 @@ export function plan(doc, help = {}) {
   const groups = [], rest = PARTS.filter((n) => !mix.some(([part]) => part === n));
   const mark = (built, parts) => built.whole ? built.prims.map((q) => (q.part === undefined ? { ...q, part: undefined } : q)) : built.prims;
   const include = (id, parts, detail) => {
-    const built = cross ? cross.build(s, doc.idea.d ?? 0.5, doc) : STYLES[id].build(parts.length === PARTS.length ? s : only(s, parts), detail, doc);
+    const built = cross ? coated(cross.build(s, doc.idea.d ?? 0.5, doc), cross.coat, doc.idea.head) : STYLES[id].build(parts.length === PARTS.length ? s : only(s, parts), detail, doc);
     // A solid block needs its own way of drawing when it is only one part among others.
     if (built.groups) {
       // Styles that treat every limb by itself. Rods that hold them together go to all of them.
@@ -164,7 +165,7 @@ export function plan(doc, help = {}) {
   // From the straight elephant to its pose
   for (const g of groups) {
     const part = g.before[0]?.part;
-    if (g.post?.frame) g.post = { ...g.post, frame: placeFrame(g.post.frame, s, part) };
+    if (g.post?.frame && !g.before[0]?.set) g.post = { ...g.post, frame: placeFrame(g.post.frame, s, part) };
     if (g.post?.lines) g.post = { ...g.post, lines: g.post.lines.map((l) => ({ ...l, ...placeFrame(l, s, P.trunk) })) };
     g.before = place(g.before, s); g.after = place(g.after, s);
   }

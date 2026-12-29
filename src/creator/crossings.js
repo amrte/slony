@@ -2,6 +2,12 @@
 // (forward, up, size) and a body with real skin, built on the skeleton that already has its pose.
 import { BEASTS } from './beasts.js';
 import { BIRDS } from './birds.js';
+import { SEA } from './sea.js';
+import { PLANTS, FUNGI } from './plants.js';
+import { PLACES } from './places.js';
 
-export const FAMILIES = { 'Land animals': BEASTS, 'Birds and insects': BIRDS };
+export const FAMILIES = { 'Land animals': BEASTS, 'Birds and insects': BIRDS, 'The sea': SEA, Plants: PLANTS, Mushrooms: FUNGI, 'Built by people': PLACES };
 export const CROSS = Object.assign({}, ...Object.values(FAMILIES));
+/** The skin that runs on over the head, where it has another name than the animal. */
+const COATS = { kangaroo: 'kangarooface', crocodile: 'croc', tortoise: 'leather', spider: 'spiderfur', butterfly: 'beefur', bee: 'beefur', penguin: 'penguinhead', jellyfish: 'jelly', mermaid: 'merskin2', boa: null, sunflower: 'sunskin', oak: 'bark', pumpkin: 'pumpkinskin', pineapple: 'pineapple2', corn: 'sweetcorn', rose: 'rosepetal', strawberry: 'strawberry2', agaric: 'stem2', castle: 'ashlar', eiffel: 'ironskin', lighthouse: 'lightwall', windmill: 'redbrick', pagoda: 'lacquerskin', cathedral: 'redbrick', locomotive: 'locoskin', rocket: 'hull' };
+for (const [id, kin] of Object.entries(CROSS)) kin.coat = id in COATS ? COATS[id] : id;
