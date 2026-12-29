@@ -20,36 +20,36 @@ export const CURVES = {
 // look: how high the head looks, whatever the body does.
 export const POSES = {
   standing: { name: 'Standing' },
-  walking: { name: 'Walking', look: 3, turn: 6, trunk: 'swing', feet: [[0.3, 0], [-0.24, 0, -0.6], [-0.24, 0], [0.26, 0]], tail: [-0.24, -0.45, -0.12] },
-  charging: { name: 'Charging', pitch: 5, up: 0.04, look: -4, trunk: 'forward', ears: [1.7, 0.02], feet: [[0.52, 0, -0.42], [0.06, 0], [-0.5, 0], [0.3, 0]], tail: [-0.44, 0.22, 0] },
-  trumpeting: { name: 'Trumpeting', pitch: 7, up: 0.03, look: 28, trunk: 'up', ears: [1.5, 0.05], feet: [[0.34, 0, -0.34], [0.06, 0], [-0.08, 0], [0.14, 0]], tail: [-0.36, 0.12, 0] },
-  proud: { name: 'Proud', pitch: 8, up: 0.03, look: 20, trunk: 'swan', ears: [1.15, 0.03], feet: [[0.05, 0], [0.05, 0], [-0.18, 0], [-0.18, 0]], tail: [-0.32, -0.2, 0] },
-  back: { name: 'Looking back', turn: 78, look: 4, trunk: 'sniff', ears: [1.25, 0], feet: [[0.1, 0], [-0.12, 0], [-0.1, 0], [0.12, 0]], tail: [-0.2, -0.45, 0.14] },
+  walking: { name: 'Walking', curl: 0.12, look: 3, turn: 6, trunk: 'swing', feet: [[0.3, 0], [-0.24, 0, -0.6], [-0.24, 0], [0.26, 0]], tail: [-0.24, -0.45, -0.12] },
+  charging: { name: 'Charging', arch: 0.15, pitch: 5, up: 0.04, look: -4, trunk: 'forward', ears: [1.7, 0.02], feet: [[0.52, 0, -0.42], [0.06, 0], [-0.5, 0], [0.3, 0]], tail: [-0.44, 0.22, 0] },
+  trumpeting: { name: 'Trumpeting', arch: -0.2, pitch: 7, up: 0.03, look: 28, trunk: 'up', ears: [1.5, 0.05], feet: [[0.34, 0, -0.34], [0.06, 0], [-0.08, 0], [0.14, 0]], tail: [-0.36, 0.12, 0] },
+  proud: { name: 'Proud', arch: -0.25, pitch: 8, up: 0.03, look: 20, trunk: 'swan', ears: [1.15, 0.03], feet: [[0.05, 0], [0.05, 0], [-0.18, 0], [-0.18, 0]], tail: [-0.32, -0.2, 0] },
+  back: { name: 'Looking back', curl: 0.5, turn: 78, look: 4, trunk: 'sniff', ears: [1.25, 0], feet: [[0.1, 0], [-0.12, 0], [-0.1, 0], [0.12, 0]], tail: [-0.2, -0.45, 0.14] },
   listening: { name: 'Listening', turn: 30, tilt: 16, look: 8, trunk: 'sniff', ears: [1.8, 0.06], feet: [[0.12, 0], [-0.06, 0], [0, 0], [0.1, 0]] },
   waving: { name: 'Waving hello', turn: 46, look: 10, trunk: 'wave', ears: [1.35, 0.03], feet: [[0.1, 0.05], [-0.05, 0], [-0.08, 0], [0.12, 0]], tail: [-0.3, -0.1, 0.2] },
-  grazing: { name: 'Grazing', pitch: -7, up: -0.04, look: -22, trunk: 'ground', ears: [0.7, 0], feet: [[0.2, 0], [-0.12, 0], [0.04, 0], [-0.1, 0]] },
+  grazing: { name: 'Grazing', arch: 0.2, pitch: -7, up: -0.04, look: -22, trunk: 'ground', ears: [0.7, 0], feet: [[0.2, 0], [-0.12, 0], [0.04, 0], [-0.1, 0]] },
   drinking: { name: 'Drinking', look: 14, trunk: 'mouth', ears: [0.75, 0], feet: [[0.08, 0], [0.14, 0], [0, 0], [-0.1, 0]] },
   shower: { name: 'Taking a shower', pitch: 4, look: 22, trunk: 'back', ears: [1.2, 0], feet: [[0.06, 0.04], [-0.1, 0.04], [0, 0.04], [0.1, 0.04]], tail: [-0.3, 0.05, 0.1] },
   shaking: { name: 'Shaking its ears', turn: -24, tilt: -26, look: -4, trunk: 'swing', ears: [1.9, 0.08], feet: [[0.06, 0.12], [0.06, 0.12], [-0.04, 0.12], [-0.04, 0.12]], tail: [-0.34, -0.1, 0.22] },
-  shy: { name: 'Shy', pitch: -6, up: -0.2, look: -24, turn: -18, trunk: 'mouth', ears: [0.3, 0], feet: [[-0.08, -0.05], [-0.08, -0.05], [0.16, -0.05], [0.16, -0.05]], tail: [0.02, -0.42, 0] },
-  stretching: { name: 'Stretching', up: -0.16, look: 8, trunk: 'forward', ears: [0.6, 0], feet: [[0.5, 0], [0.42, 0], [-0.5, 0], [-0.42, 0]], tail: [-0.46, 0.06, 0] },
-  bowing: { name: 'Bowing', pitch: -25, up: -0.24, look: -6, trunk: 'forward', ears: [1.0, 0], feet: [[0.62, 0], [0.62, 0], [-0.04, 0], [-0.04, 0]], tail: [-0.26, 0.42, 0] },
+  shy: { name: 'Shy', arch: 0.5, pitch: -6, up: -0.2, look: -24, turn: -18, trunk: 'mouth', ears: [0.3, 0], feet: [[-0.08, -0.05], [-0.08, -0.05], [0.16, -0.05], [0.16, -0.05]], tail: [0.02, -0.42, 0] },
+  stretching: { name: 'Stretching', arch: -0.35, up: -0.16, look: 8, trunk: 'forward', ears: [0.6, 0], feet: [[0.5, 0], [0.42, 0], [-0.5, 0], [-0.42, 0]], tail: [-0.46, 0.06, 0] },
+  bowing: { name: 'Bowing', arch: -0.35, pitch: -25, up: -0.24, look: -6, trunk: 'forward', ears: [1.0, 0], feet: [[0.62, 0], [0.62, 0], [-0.04, 0], [-0.04, 0]], tail: [-0.26, 0.42, 0] },
   kneeling: { name: 'Kneeling', pitch: -19, up: -0.19, look: 12, trunk: 'sniff', ears: [1.05, 0], feet: [[-0.5, 0], [-0.5, 0], [0.02, 0], [0.02, 0]], tail: [-0.24, -0.3, 0] },
-  sitting: { name: 'Sitting', rest: true, pitch: 50, look: 4, trunk: 'sniff', ears: [1.0, 0], feet: [[0.08, 0], [0.02, 0], [0.62, 0.14], [0.62, 0.14]], tail: [-0.46, -0.1, 0.06] },
-  begging: { name: 'Sitting up', rest: true, pitch: 66, look: 16, trunk: 'up', ears: [1.3, 0], feet: [[0.4, 0, -0.24], [0.34, 0, -0.4], [0.62, 0.16], [0.62, 0.16]], tail: [-0.5, -0.1, 0] },
-  teddy: { name: 'Teddy bear', rest: true, pitch: 80, look: -4, tilt: 10, trunk: 'curled', ears: [1.55, 0.04], feet: [[0.4, 0.2, -0.36], [0.4, 0.2, -0.36], [0.72, 0.26], [0.72, 0.26]], tail: [-0.4, -0.1, 0] },
-  lounging: { name: 'Lounging', rest: true, pitch: 24, roll: -30, look: 12, turn: 34, tilt: 24, trunk: 'swan', ears: [1.2, 0], feet: [[0.42, 0.34], [0.3, 0.42], [0.3, 0.5], [0.2, 0.62]], tail: [-0.44, -0.1, 0.1] },
+  sitting: { name: 'Sitting', arch: 0.35, rest: true, pitch: 50, look: 4, trunk: 'sniff', ears: [1.0, 0], feet: [[0.08, 0], [0.02, 0], [0.62, 0.14], [0.62, 0.14]], tail: [-0.46, -0.1, 0.06] },
+  begging: { name: 'Sitting up', arch: 0.25, rest: true, pitch: 66, look: 16, trunk: 'up', ears: [1.3, 0], feet: [[0.4, 0, -0.24], [0.34, 0, -0.4], [0.62, 0.16], [0.62, 0.16]], tail: [-0.5, -0.1, 0] },
+  teddy: { name: 'Teddy bear', arch: 0.45, rest: true, pitch: 80, look: -4, tilt: 10, trunk: 'curled', ears: [1.55, 0.04], feet: [[0.4, 0.2, -0.36], [0.4, 0.2, -0.36], [0.72, 0.26], [0.72, 0.26]], tail: [-0.4, -0.1, 0] },
+  lounging: { name: 'Lounging', arch: 0.2, curl: 0.35, rest: true, pitch: 24, roll: -30, look: 12, turn: 34, tilt: 24, trunk: 'swan', ears: [1.2, 0], feet: [[0.42, 0.34], [0.3, 0.42], [0.3, 0.5], [0.2, 0.62]], tail: [-0.44, -0.1, 0.1] },
   lying: { name: 'Lying down', rest: true, pitch: 5, look: 8, trunk: 'ground', ears: [0.95, 0], feet: [[0.68, 0.02], [0.6, 0.02], [0.44, 0.16], [0.44, 0.16]], tail: [-0.44, -0.2, 0.16] },
-  sleeping: { name: 'Asleep', rest: true, roll: -80, trunk: 'rest', ears: [0.4, 0], feet: [[0.12, 0.62, -0.4], [0.2, 0.7, -0.04], [-0.1, 0.62, -0.4], [0.06, 0.7, -0.04]], tail: [-0.34, -0.2, 0.34] },
+  sleeping: { name: 'Asleep', curl: 0.4, rest: true, roll: -80, trunk: 'rest', ears: [0.4, 0], feet: [[0.12, 0.62, -0.4], [0.2, 0.7, -0.04], [-0.1, 0.62, -0.4], [0.06, 0.7, -0.04]], tail: [-0.34, -0.2, 0.34] },
   rolling: { name: 'On its back', rest: true, roll: 164, nod: 10, trunk: 'up', ears: [1.1, 0], feet: [[0.22, 0.1, 0.56], [0.06, 0.04, 0.66], [-0.12, 0.1, 0.62], [0.12, 0.04, 0.5]], tail: [-0.44, 0.1, 0.1] },
   rearing: { name: 'Rearing up', pitch: 58, up: 0.2, look: 22, trunk: 'up', ears: [1.45, 0.03], feet: [[0.44, 0, -0.16], [0.34, 0, -0.38], [0.14, 0.04], [0.02, 0.04]], tail: [-0.34, -0.62, 0] },
-  reaching: { name: 'Reaching for leaves', pitch: 74, up: 0.26, look: 48, trunk: 'high', ears: [0.7, 0], feet: [[0.44, 0, 0.1], [0.36, 0, -0.12], [0.1, 0.05], [-0.04, 0.05]], tail: [-0.3, -0.66, 0] },
-  handstand: { name: 'Handstand', pitch: -60, up: 0.2, look: 6, trunk: 'ground', ears: [1.2, 0], feet: [[0.04, 0.05], [-0.06, 0.05], [-0.36, 0, 0.46], [-0.06, 0, 0.6]], tail: [-0.12, 0.5, 0] },
-  leaping: { name: 'Leaping', pitch: 26, up: 0.24, look: 10, trunk: 'forward', ears: [0.4, 0.04], feet: [[0.6, 0, -0.2], [0.5, 0, -0.38], [-0.46, 0], [-0.34, 0]], tail: [-0.48, 0.2, 0] },
+  reaching: { name: 'Reaching for leaves', arch: -0.3, pitch: 74, up: 0.26, look: 48, trunk: 'high', ears: [0.7, 0], feet: [[0.44, 0, 0.1], [0.36, 0, -0.12], [0.1, 0.05], [-0.04, 0.05]], tail: [-0.3, -0.66, 0] },
+  handstand: { name: 'Handstand', arch: -0.35, pitch: -60, up: 0.2, look: 6, trunk: 'ground', ears: [1.2, 0], feet: [[0.04, 0.05], [-0.06, 0.05], [-0.36, 0, 0.46], [-0.06, 0, 0.6]], tail: [-0.12, 0.5, 0] },
+  leaping: { name: 'Leaping', arch: -0.3, pitch: 26, up: 0.24, look: 10, trunk: 'forward', ears: [0.4, 0.04], feet: [[0.6, 0, -0.2], [0.5, 0, -0.38], [-0.46, 0], [-0.34, 0]], tail: [-0.48, 0.2, 0] },
   marching: { name: 'Marching', pitch: 3, look: 14, trunk: 'swan', ears: [1.0, 0], feet: [[0.44, 0, -0.2], [0, 0], [0.04, 0], [-0.3, 0]], tail: [-0.36, 0.1, 0] },
-  dancing: { name: 'Dancing', pitch: 8, roll: 9, up: 0.04, look: 14, turn: 26, tilt: 14, trunk: 'wave', ears: [1.6, 0.04], feet: [[0.36, 0.22, -0.3], [0.04, 0.1], [0, 0.06], [-0.4, 0.1, -0.44]], tail: [-0.34, 0.3, 0.12] },
+  dancing: { name: 'Dancing', curl: 0.3, pitch: 8, roll: 9, up: 0.04, look: 14, turn: 26, tilt: 14, trunk: 'wave', ears: [1.6, 0.04], feet: [[0.36, 0.22, -0.3], [0.04, 0.1], [0, 0.06], [-0.4, 0.1, -0.44]], tail: [-0.34, 0.3, 0.12] },
   ballet: { name: 'Ballet', pitch: -14, up: 0.05, look: 18, trunk: 'forward', ears: [1.3, 0.02], feet: [[0.06, -0.12], [0.56, 0, -0.1], [-0.68, 0.04, 0.02], [0.08, -0.14]], tail: [-0.36, 0.32, 0] },
-  tipsy: { name: 'Tipsy', roll: 13, up: -0.05, look: 6, turn: 20, tilt: -28, trunk: 'swing', ears: [0.85, -0.05], feet: [[0.22, 0.3], [-0.16, -0.1], [-0.12, 0.26], [0.18, 0.02]], tail: [-0.3, -0.2, -0.3] },
+  tipsy: { name: 'Tipsy', curl: -0.35, roll: 13, up: -0.05, look: 6, turn: 20, tilt: -28, trunk: 'swing', ears: [0.85, -0.05], feet: [[0.22, 0.3], [-0.16, -0.1], [-0.12, 0.26], [0.18, 0.02]], tail: [-0.3, -0.2, -0.3] },
 };
 
 const rad = Math.PI / 180;
@@ -66,9 +66,10 @@ export function bendTrunk(p, name) {
 export function strike(d, id, flip = false) {
   const q = POSES[id] ?? POSES.standing, p = d.pose, plain = pose();
   p.id = id;
-  const { pitch = 0, roll = 0, up = 0, rest = false, turn = 0, tilt = 0 } = q;
-  Object.assign(p.body, { pitch: pitch * rad, roll: roll * rad, up, rest });
-  Object.assign(p.head, { nod: (q.nod ?? (q.look ?? 0) - pitch) * rad, turn: turn * rad, tilt: tilt * rad });
+  const { pitch = 0, roll = 0, up = 0, rest = false, turn = 0, tilt = 0, arch = 0, curl = 0 } = q;
+  Object.assign(p.body, { pitch: pitch * rad, roll: roll * rad, up, rest, arch, curl });
+  Object.assign(p.head, { nod: (q.nod ?? (q.look ?? 0) - pitch) * rad + Math.atan(0.9 * arch), // a round back also lowers the head
+    turn: turn * rad, tilt: tilt * rad });
   const feet = q.feet ?? plain.legs.feet, side = roll ? (i) => 1 : (i) => (i % 2 ? -1 : 1);
   // Without a roll, sideways means outwards for both feet of a pair.
   p.legs.feet = feet.map((f, i) => [f[0], f[1] * side(i) || 0, ...f.slice(2)]);
@@ -84,7 +85,7 @@ export function strike(d, id, flip = false) {
 /** Swaps left and right. */
 export function mirror(d) {
   const p = d.pose, f = p.legs.feet, z = (q) => [q[0], q[1], -q[2]];
-  for (const [part, k] of [['body', 'roll'], ['head', 'turn'], ['head', 'tilt']]) p[part][k] = -(p[part][k] ?? 0);
+  for (const [part, k] of [['body', 'roll'], ['body', 'curl'], ['head', 'turn'], ['head', 'tilt']]) p[part][k] = -(p[part][k] ?? 0);
   p.legs.feet = [f[1], f[0], f[3], f[2]].map((q) => [q[0], -q[1], ...q.slice(2)]);
   p.trunk.p = p.trunk.p.map(z);
   p.tail.tip = z(p.tail.tip);
@@ -95,6 +96,7 @@ export function mirror(d) {
 export function vary(d, amount = 1) {
   const p = d.pose, by = (k) => (Math.random() + Math.random() - 1) * k * amount;
   const { body: b, head: h } = p;
+  b.arch = Math.max(-1, Math.min(1, (b.arch ?? 0) + by(0.2))); b.curl = Math.max(-1, Math.min(1, (b.curl ?? 0) + by(0.3)));
   if (b.pitch || b.roll) (b.pitch += by(0.16)), (b.roll += by(0.14));
   h.nod = (h.nod ?? 0) + by(0.3); h.turn = (h.turn ?? 0) + by(0.5); h.tilt = (h.tilt ?? 0) + by(0.25);
   p.legs.feet = p.legs.feet.map((f) => [f[0] + by(0.16), f[1] + by(0.08), ...(f.length > 2 ? [f[2] + by(0.14)] : [])]);

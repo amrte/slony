@@ -4,6 +4,7 @@ import { read, write } from '../store.js';
 import { PARTS, odd, derive, add, sub, len } from './skeleton.js';
 import { put } from './posing.js';
 import { STYLES } from './styles.js';
+import { KINDS, ALL, EXTRAS, more } from './extras.js';
 import { SHAPES, FLATS, plan, finder, warpOf } from './plan.js';
 import { handles, nearest, drag } from './edit.js';
 import { fresh, another, nine, PAPERS, CLAYS } from './surprise.js';
@@ -13,7 +14,7 @@ import { View, Portraits } from './view.js';
 const $ = (id) => document.getElementById(id);
 const all = (q, root = document) => [...root.querySelectorAll(q)];
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const NAMES = { body: 'Body', head: 'Head', trunk: 'Trunk', ears: 'Ears', tusks: 'Tusks', legs: 'Legs', tail: 'Tail' };
+const NAMES = { body: 'Body', head: 'Head', trunk: 'Trunk', ears: 'Ears', tusks: 'Tusks', legs: 'Legs', tail: 'Tail', eyes: 'Eyes', mouth: 'Mouth', feet: 'Feet', hair: 'Hair', wings: 'Wings', back: 'Back', hat: 'Hat', held: 'Holds' };
 
 const view = new View($('view'));
 window.maker = { view }; // used by the tests
@@ -30,7 +31,7 @@ let part = null, chosen = -1, tab = 'pose', stats = null;
 function valid(d) {
   try {
     if (d?.v !== 1 || !STYLES[d.style]) return null;
-    const out = { ...fresh(), ...d, look: { ...fresh().look, ...d.look }, pose: { ...fresh().pose, ...d.pose }, odd: { ...odd(), ...d.odd }, mix: { ...d.mix } };
+    const out = { ...fresh(), ...d, look: { ...fresh().look, ...d.look }, pose: { ...fresh().pose, ...d.pose }, more: Object.fromEntries(Object.entries(more()).map(([k, v]) => [k, { ...v, ...d.more?.[k] }])), odd: { ...odd(), ...d.odd }, mix: { ...d.mix } };
     plan(out); // throws when something essential is missing
     return out;
   } catch {
@@ -148,7 +149,7 @@ let stripRun = 0, stripWait = 0;
 function strip(wait = 500) { clearTimeout(stripWait); stripWait = setTimeout(fillStrip, wait); }
 async function fillStrip() {
   if (folded) return;
-  const look = JSON.stringify([doc.pose, doc.odd, doc.mix, doc.look, doc.shapes, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]), run = ++stripRun, v = work.version;
+  const look = JSON.stringify([doc.pose, doc.odd, doc.more, doc.mix, doc.look, doc.shapes, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]), run = ++stripRun, v = work.version;
   const shelf = $('styles').getBoundingClientRect(), inSight = (t) => { const b = t.b.getBoundingClientRect(); return b.right > shelf.left && b.left < shelf.right && b.top < innerHeight && b.bottom > 0; };
   for (const t of tiles) {
     if (t.look === look || !inSight(t)) continue;
@@ -189,43 +190,99 @@ function slider(label, value, min, max, set, ends) {
 const reachOf = (p) => p.slice(1).reduce((n, q, i) => n + len(sub(q, p[i])), 0);
 /** A posed elephant gets a plate by itself when it would fall over. */
 const steady = (d) => { d.base ??= 'auto'; };
+/** A slider for one number of the pose; `rest` is what it is when nothing was changed. */
+const dial = (label, part, key, min, max, rest = 0, ends) => slider(label, doc.pose[part][key] ?? rest, min, max, (d, v) => { d.pose[part][key] = Math.abs(v - rest) < (max - min) * 0.012 ? rest : v; steady(d); }, ends);
+const choice = (label, options, value, set) => {
+  const pick = el('select', {}, ...Object.entries(options).map(([k, t]) => new Option(t, k, false, k === value)));
+  pick.addEventListener('change', () => commit(edit((d) => { set(d, pick.value); steady(d); })));
+  return el('label', { className: 'choice' }, label, pick);
+};
+const tick = (label, value, set) => { const i = el('input', { type: 'checkbox', checked: value }); i.addEventListener('change', () => commit(edit((d) => { set(d, i.checked); steady(d); }))); return el('label', { className: 'tick' }, i, label); };
+/** Extra parts: which kind, and the sliders that go with it. */
+const extra = (part, label, ...dials) => {
+  const m = doc.more[part], none = ['none', 'plain'].includes(m.kind) && part !== 'eyes';
+  return [choice(label, KINDS[part], m.kind, (d, v) => { d.more[part].kind = v; }), ...(none ? [] : [['Size', 's', 0.4, 2], ...dials]).map(([name, key, min, max, ends, whole]) => slider(name, m[key], min, max, (d, v) => { d.more[part][key] = whole ? Math.round(v) : v; steady(d); }, ends))];
+};
 const PANELS = {
   trunk: () => [
-    (() => { const pick = el('select', {}, new Option('Choose a curve', ''), ...Object.entries({ down: 'Down', up: 'Up', forward: 'Forward', curled: 'Curled', back: 'Over the back', high: 'High up', ground: 'On the ground', mouth: 'To the mouth', sniff: 'Sniffing', swan: 'Like a swan', swing: 'Swinging', wave: 'Waving', rest: 'At rest' }).map(([k, t]) => new Option(t, k))); pick.addEventListener('change', () => CURVES[pick.value] && commit(edit((d) => bendTrunk(d.pose, pick.value)))); return el('label', { className: 'choice' }, 'Curve of the trunk', pick); })(),
+    choice('Curve', { '': 'As it is', down: 'Down', up: 'Up', forward: 'Forward', curled: 'Curled', back: 'Over the back', high: 'High up', ground: 'On the ground', mouth: 'To the mouth', sniff: 'Sniffing', swan: 'Like a swan', swing: 'Swinging', wave: 'Waving', rest: 'At rest' }, '', (d, v) => CURVES[v] && bendTrunk(d.pose, v)),
     slider('Length', reachOf(doc.pose.trunk.p), 0.5, 4, (d, v) => { const p = d.pose.trunk.p, k = v / reachOf(p); d.pose.trunk.p = p.map((q) => add(p[0], sub(q, p[0]), k)); }),
     slider('Thickness', doc.pose.trunk.r[2], 0.05, 0.36, (d, v) => { const k = v / d.pose.trunk.r[2]; d.pose.trunk.r = d.pose.trunk.r.map((r) => r * k); }),
-    slider('Tip', doc.pose.trunk.r[5] / doc.pose.trunk.r[1], 0.15, 1.8, (d, v) => { const r = d.pose.trunk.r; d.pose.trunk.r = r.map((q, i) => (i < 2 ? q : r[1] * (1 + (v - 1) * ((i - 1) / 4)))); }, ['Pointed', 'Wide']),
+    slider('Root', doc.pose.trunk.r[0] / doc.pose.trunk.r[2], 0.6, 2.4, (d, v) => { const r = d.pose.trunk.r; r[0] = r[2] * v; r[1] = r[2] * (1 + (v - 1) * 0.5); }, ['Slim', 'Broad']),
+    slider('Tip', doc.pose.trunk.r[5] / doc.pose.trunk.r[2], 0.2, 2, (d, v) => { const r = d.pose.trunk.r; for (const i of [3, 4, 5]) r[i] = r[2] * (1 + (v - 1) * ((i - 2) / 3)); }, ['Pointed', 'Wide']),
+    choice('End of the trunk', { '': 'As the style has it', plain: 'Two nostrils', finger: 'One finger (Asian)', fingers: 'Two fingers (African)', bell: 'Trumpet' }, doc.pose.trunk.end ?? '', (d, v) => { d.pose.trunk.end = v; }),
   ],
   ears: () => [
+    choice('Shape', { african: 'African', asian: 'Asian', round: 'Round', butterfly: 'Butterfly', leaf: 'Leaf', bat: 'Bat' }, doc.pose.ears.shape ?? 'african', (d, v) => { d.pose.ears.shape = v; }),
     slider('Size', doc.pose.ears.s, 0.25, 3, (d, v) => { d.pose.ears.s = v; }),
+    dial('Height', 'ears', 'tall', 0.4, 2.2, 1, ['Low', 'Tall']),
+    dial('Width', 'ears', 'wide', 0.4, 2.2, 1, ['Narrow', 'Wide']),
     slider('Open', doc.pose.ears.spread, 0.15, 1.9, (d, v) => { d.pose.ears.spread = v; }, ['Folded back', 'Wide open']),
+    dial('Droop', 'ears', 'droop', -1.3, 1.3, 0, ['Perked up', 'Hanging']),
     slider('Place', doc.pose.ears.lift, -0.4, 0.5, (d, v) => { d.pose.ears.lift = v; }, ['Low', 'High']),
   ],
   tusks: () => [
-    (() => { const i = el('input', { type: 'checkbox', checked: doc.pose.tusks.on }); i.addEventListener('change', () => commit(edit((d) => { d.pose.tusks.on = i.checked; }))); return el('label', { className: 'tick' }, i, 'With tusks'); })(),
+    tick('With tusks', doc.pose.tusks.on, (d, v) => { d.pose.tusks.on = v; }),
+    slider('Length', len(sub(doc.pose.tusks.tip, TUSK)), 0.12, 1.8, (d, v) => { const g = sub(d.pose.tusks.tip, TUSK); d.pose.tusks.tip = add(TUSK, g, v / (len(g) || 1)); }),
     slider('Thickness', doc.pose.tusks.r, 0.03, 0.14, (d, v) => { d.pose.tusks.r = v; }),
+    dial('Curve', 'tusks', 'bow', -1, 1, 0, ['Bent down', 'Bent up']),
+    slider('Direction', doc.pose.tusks.tip[1], -0.9, 0.6, (d, v) => { d.pose.tusks.tip[1] = v; }, ['Down', 'Up']),
+    slider('Spread', doc.pose.tusks.tip[2], -0.1, 0.9, (d, v) => { d.pose.tusks.tip[2] = v; }, ['Crossed', 'Wide']),
   ],
   head: () => [
-    slider('Size', doc.pose.head.s, 0.4, 2.2, (d, v) => { d.pose.head.s = v; }), slider('Height', doc.pose.head.y, -0.7, 1.4, (d, v) => { d.pose.head.y = v; }),
-    slider('Nod', doc.pose.head.nod ?? 0, -1.6, 1.6, (d, v) => { d.pose.head.nod = v; }, ['Down', 'Up']),
-    slider('Turn', doc.pose.head.turn ?? 0, -1.7, 1.7, (d, v) => { d.pose.head.turn = v; }, ['Away', 'Towards you']),
-    slider('Tilt', doc.pose.head.tilt ?? 0, -1, 1, (d, v) => { d.pose.head.tilt = v; }),
+    slider('Size', doc.pose.head.s, 0.4, 2.2, (d, v) => { d.pose.head.s = v; }),
+    dial('Length', 'head', 'long', 0.6, 1.8, 1, ['Short face', 'Long face']),
+    dial('Width', 'head', 'wide', 0.6, 1.8, 1, ['Narrow', 'Broad']),
+    slider('Neck', doc.pose.head.x, -0.4, 1.1, (d, v) => { d.pose.head.x = v; }, ['Short', 'Long']),
+    slider('Height', doc.pose.head.y, -0.7, 1.4, (d, v) => { d.pose.head.y = v; }, ['Low', 'High']),
+    dial('Nod', 'head', 'nod', -1.6, 1.6, 0, ['Down', 'Up']),
+    dial('Turn', 'head', 'turn', -1.7, 1.7, 0, ['Away', 'Towards you']),
+    dial('Tilt', 'head', 'tilt', -1, 1),
   ],
   body: () => [
     slider('Length', doc.pose.body.l, 0.3, 1.9, (d, v) => { d.pose.body.l = v; }),
     slider('Height', doc.pose.body.h, 0.2, 1.3, (d, v) => { d.pose.body.h = v; }),
     slider('Width', doc.pose.body.w, 0.16, 1.3, (d, v) => { d.pose.body.w = v; }),
-    slider('Tilt', doc.pose.body.pitch ?? 0, -1.4, 1.5, (d, v) => { d.pose.body.pitch = Math.abs(v) < 0.02 ? 0 : v; steady(d); }, ['Head down', 'Head up']),
-    slider('Roll', doc.pose.body.roll ?? 0, -Math.PI, Math.PI, (d, v) => { d.pose.body.roll = Math.abs(v) < 0.04 ? 0 : v; steady(d); }),
-    (() => { const i = el('input', { type: 'checkbox', checked: Boolean(doc.pose.body.rest) }); i.addEventListener('change', () => commit(edit((d) => { d.pose.body.rest = i.checked; steady(d); }))); return el('label', { className: 'tick' }, i, 'Rests on the floor'); })(),
+    dial('Belly', 'body', 'belly', -1, 1, 0, ['Lean', 'Round']),
+    dial('Weight', 'body', 'chest', -1, 1, 0, ['Big rump', 'Big chest']),
+    dial('Back', 'body', 'arch', -1, 1, 0, ['Hollow', 'Round']),
+    dial('Curl', 'body', 'curl', -1, 1, 0, ['Away', 'Towards you']),
+    dial('Tilt', 'body', 'pitch', -1.4, 1.5, 0, ['Head down', 'Head up']),
+    dial('Roll', 'body', 'roll', -Math.PI, Math.PI),
+    tick('Rests on the floor', Boolean(doc.pose.body.rest), (d, v) => { d.pose.body.rest = v; }),
   ],
   legs: () => [
     slider('Length', doc.pose.body.y, 0.35, 2.2, (d, v) => { d.pose.body.y = v; }),
     slider('Thickness', doc.pose.legs.r, 0.06, 0.36, (d, v) => { d.pose.legs.r = v; }),
+    dial('Shape', 'legs', 'flare', -1, 1, 0, ['Slim ankles', 'Bell feet']),
+    dial('Stance', 'legs', 'stance', 0.4, 2, 1, ['Narrow', 'Wide']),
     (() => { const b = el('button', { type: 'button', textContent: 'Straighten the legs' }); b.addEventListener('click', () => commit(edit((d) => { d.pose.legs.feet = [[0, 0], [0, 0], [0, 0], [0, 0]]; }))); return b; })(),
   ],
-  tail: () => [slider('Thickness', doc.pose.tail.r, 0.03, 0.14, (d, v) => { d.pose.tail.r = v; })],
+  tail: () => [
+    slider('Length', len(doc.pose.tail.tip), 0.12, 1.6, (d, v) => { const t = d.pose.tail.tip, k = v / (len(t) || 1); d.pose.tail.tip = t.map((q) => q * k); }),
+    slider('Thickness', doc.pose.tail.r, 0.03, 0.14, (d, v) => { d.pose.tail.r = v; }),
+    dial('Bend', 'tail', 'bend', -1, 1, 0, ['Inwards', 'Outwards']),
+    choice('End of the tail', { '': 'As the style has it', tuft: 'Tuft', ball: 'Ball', heart: 'Heart', star: 'Star', fish: 'Fish tail' }, doc.pose.tail.end ?? '', (d, v) => { d.pose.tail.end = v; }),
+    ...(doc.pose.tail.end ? [dial('Size of the end', 'tail', 'big', 0.5, 2.2, 1)] : []),
+  ],
+  eyes: () => extra('eyes', 'Kind of eyes', ['Place', 'x', -1, 0.6, ['Back', 'Front']], ['Height', 'y', -1, 1, ['Low', 'High']]),
+  mouth: () => extra('mouth', 'Mouth', ['How far open', 'open', 0, 1]),
+  feet: () => extra('feet', 'Kind of feet', ...(['toes', 'claws'].includes(doc.more.feet.kind) ? [['Number of toes', 'n', 2, 7, null, true]] : [])),
+  hair: () => extra('hair', 'Hair'),
+  wings: () => extra('wings', 'Wings', ['Raised', 'up', 0, 1, ['Flat', 'Up']], ['Swept', 'back', 0, 1, ['Forward', 'Back']]),
+  back: () => extra('back', 'On the back', ...(['plates', 'spikes'].includes(doc.more.back.kind) ? [['Number', 'n', 2, 12, null, true]] : [])),
+  hat: () => extra('hat', 'On the head'),
+  held: () => extra('held', 'In the trunk'),
 };
+const TUSK = [0.22, -0.2, 0.15]; // where a tusk starts
+/** Puts one part back to what it is in its pose, or takes an extra part away. */
+function resetPart(d) {
+  if (EXTRAS.includes(part)) return (d.more[part] = more()[part]);
+  d.pose[part] = strike(fresh(), d.pose.id ?? 'standing').pose[part];
+  if (part === 'legs') d.pose.body.y = fresh().pose.body.y;
+  delete d.mix[part];
+}
+
 /** Any part can be built in another style than the rest. */
 function partStyle() {
   const pick = el('select', {}, new Option('Same as the rest', ''), ...Object.entries(STYLES).filter(([id]) => id !== 'facet' && id !== doc.style).map(([id, s]) => new Option(s.name, id, false, doc.mix[part] === id)));
@@ -256,10 +313,10 @@ const benders = BENDS.map(([key, name, min, ends]) => {
 });
 $('calm').addEventListener('click', () => commit(edit((d) => { d.odd = odd(); d.mix = {}; })));
 
-for (const p of PARTS) {
+for (const p of ALL) {
   const input = el('input', { type: 'radio', name: 'part', value: p });
   input.addEventListener('change', () => choose(p));
-  $('parts').append(el('label', {}, input, el('span', { textContent: NAMES[p] })));
+  $(EXTRAS.includes(p) ? 'more' : 'parts').append(el('label', {}, input, el('span', { textContent: NAMES[p] })));
 }
 for (const [id, { name }] of Object.entries(POSES)) {
   const b = el('button', { type: 'button', title: name }, el('img', { src: `${import.meta.env.BASE_URL}poses/${id}.webp`, alt: '', loading: 'lazy', width: 160, height: 140 }), el('span', { textContent: name }));
@@ -281,7 +338,7 @@ function choose(p) {
 function refreshPart() {
   for (const r of all('[name=part]')) r.checked = r.value === part;
   $('both').parentElement.hidden = part !== 'legs';
-  $('partTools').replaceChildren(...(part ? [...PANELS[part](), partStyle()] : [el('p', { className: 'tip', textContent: 'Drag the trunk, an ear or a foot. Drag beside the elephant to turn it.' })]));
+  $('partTools').replaceChildren(...(part ? [...PANELS[part](), ...(PARTS.includes(part) ? [partStyle()] : []), (() => { const b = el('button', { type: 'button', textContent: EXTRAS.includes(part) ? 'Take it away' : 'Reset this part' }); b.addEventListener('click', () => commit(edit(resetPart))); return b; })()] : [el('p', { className: 'tip', textContent: 'Drag the trunk, an ear or a foot. Drag beside the elephant to turn it.' })]));
 }
 
 for (const [kind, name] of Object.entries(SHAPES)) {
@@ -594,7 +651,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (!h) {
     const hit = touch(e);
     if (!hit || hit.part >= 100) return;
-    const name = PARTS[hit.part];
+    const name = ALL[hit.part];
     if (tab !== 'pose') return;
     if (name !== part) choose(name);
     const s = derive(doc), warp = warpOf(s);

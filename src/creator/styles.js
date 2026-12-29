@@ -10,7 +10,7 @@ const I = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 export const axes = (x, y, z) => [...x, ...y, ...z];
 const side = (d, near) => { const x = unit(d); let z = sub(near, x.map((v) => v * (x[0] * near[0] + x[1] * near[1] + x[2] * near[2]))); if (len(z) < 1e-3) z = Math.abs(x[1]) < 0.9 ? cross(x, [0, 1, 0]) : [1, 0, 0]; return unit(z); };
 /** The first axis runs along d. */
-const along = (d, near = [0, 0, 1]) => { const x = unit(d), z = side(d, near); return axes(x, unit(cross(z, x)), z); };
+export const along = (d, near = [0, 0, 1]) => { const x = unit(d), z = side(d, near); return axes(x, unit(cross(z, x)), z); };
 /** The second axis runs along d: for tubes, discs and crystals. */
 export const upright = (d, near = [0, 0, 1]) => { const y = unit(d), z = side(d, near); return axes(unit(cross(y, z)), y, z); };
 
@@ -18,11 +18,11 @@ export const ell = (c, r, part, k = 0, R = I) => ({ t: ELL, c, R, a: r[0], b: r[
 const ball = (c, r, part, k = 0) => ell(c, [r, r, r], part, k);
 export const cap = (a, b, ra, rb, part, k = 0) => ({ t: CAP, c: a, e: b, a: ra, b: rb, k, part, op: 0 });
 export const box = (c, h, round, part, k = 0, R = I) => ({ t: BOX, c, R, a: h[0], b: h[1], d: h[2], q: Math.min(round, ...h.map((v) => v * 0.95)), k, part, op: 0 });
-const cyl = (c, r, h, part, R = I, round = 0.018, k = 0) => ({ t: CYL, c, R, a: r, b: h, q: Math.min(round, r * 0.9, h * 0.9), k, part, op: 0 });
-const hoop = (c, r, t, part, R = I) => ({ t: TOR, c, R, a: r, b: t, k: 0, part, op: 0 });
+export const cyl = (c, r, h, part, R = I, round = 0.018, k = 0) => ({ t: CYL, c, R, a: r, b: h, q: Math.min(round, r * 0.9, h * 0.9), k, part, op: 0 });
+export const hoop = (c, r, t, part, R = I) => ({ t: TOR, c, R, a: r, b: t, k: 0, part, op: 0 });
 const gem = (c, r, h, part, R) => ({ t: GEM, c, R, a: r, b: h, d: r, k: 0, part, op: 0 });
-const flat = (kind, c, w, h, d, part, R) => ({ t: FLAT, kind, c, R, a: w, b: h, d, k: 0, part, op: 0 });
-const cut = (p) => ({ ...p, op: 1 });
+export const flat = (kind, c, w, h, d, part, R) => ({ t: FLAT, kind, c, R, a: w, b: h, d, k: 0, part, op: 0 });
+export const cut = (p) => ({ ...p, op: 1 });
 export const tube = (p, r, n, part, k = 0) => { const [c, rr] = curve(p, n, Array.isArray(r) ? r : p.map(() => r)); return c.slice(1).map((q, i) => cap(c[i], q, rr[i], rr[i + 1], part, i ? 0 : k)); };
 const mixp = (a, b, t) => add(a, sub(b, a), t);
 /** Stations along a curve at a distance that depends on the thickness there. */
@@ -36,8 +36,13 @@ const seen = (e) => e.s > 0.12;
 /** An African ear: broad above, drawn out to a point below. */
 function ear(e, k) {
   const R = axes(e.dir, e.up, e.n), t = Math.max(0.045, 0.052 * e.s) * (e.fat ?? 1), at = (x, y) => add(add(e.c, e.dir, x * e.s), [0, y * e.s, 0]);
-  return [ell(at(0, 0.07), [0.34 * e.s, 0.35 * e.s, t], P.ears, k, R), ell(at(-0.05, -0.17), [0.23 * e.s, 0.27 * e.s, t * 0.95], P.ears, 0.1, R)];
+  return EARS[e.shape ?? 'african'].map(([x, y, a, b], i) => ell(at(x, y), [a * e.s, b * e.s, t * (1 - 0.05 * i)], P.ears, i ? 0.1 : k, R));
 }
+/** Ear shapes as ovals: place, half width, half height. */
+export const EARS = {
+  african: [[0, 0.07, 0.34, 0.35], [-0.05, -0.17, 0.23, 0.27]], asian: [[-0.03, 0.1, 0.27, 0.22], [-0.06, -0.12, 0.17, 0.24]], round: [[0.02, 0, 0.35, 0.35]],
+  leaf: [[0.0, 0.0, 0.3, 0.19], [0.24, 0.02, 0.26, 0.11]], butterfly: [[0.02, 0.2, 0.31, 0.23], [0, -0.2, 0.25, 0.22]], bat: [[-0.04, 0.05, 0.23, 0.26], [0.06, 0.34, 0.1, 0.24]],
+};
 
 // Each limb with its own direction, so that wire, slices and peel can run around it.
 const lineOf = (p, r) => { const [c] = curve(p, 16, r), run = [0]; for (let i = 1; i < c.length; i++) run.push(run[i - 1] + len(sub(c[i], c[i - 1]))); return { points: c.flat(), run }; };
@@ -58,7 +63,7 @@ function limbs(s, melt = 0.14) {
 /** A rounded edge all the way around each ear, for styles with holes. */
 const rims = (s) => s.ears.filter(seen).flatMap((e) => {
   const oval = (x0, y0, a, b, u, v) => { const A = (u / a) ** 2 + (v / b) ** 2, B = (-2 * x0 * u) / a ** 2 - (2 * y0 * v) / b ** 2, C = (x0 / a) ** 2 + (y0 / b) ** 2 - 1, D = B * B - 4 * A * C; return D > 0 ? (-B + Math.sqrt(D)) / (2 * A) : 0; };
-  const p = Array.from({ length: 21 }, (_, i) => { const a = (i / 20) * Math.PI * 2, u = Math.cos(a), v = Math.sin(a), r = Math.max(oval(0, 0.07, 0.34, 0.35, u, v), oval(-0.05, -0.17, 0.23, 0.27, u, v)) * 0.95 * e.s; return add(add(e.c, e.dir, u * r), [0, v * r, 0]); });
+  const p = Array.from({ length: 21 }, (_, i) => { const a = (i / 20) * Math.PI * 2, u = Math.cos(a), v = Math.sin(a), r = Math.max(0.1, ...EARS[e.shape ?? 'african'].map((o) => oval(...o, u, v))) * 0.95 * e.s; return add(add(e.c, e.dir, u * r), [0, v * r, 0]); });
   return tube(p, 0.034, 40, P.ears);
 });
 
@@ -73,7 +78,7 @@ export function clay(s, melt = s.f.melt) {
   for (const g of s.legs) out.push(cap(g.a, g.b, g.r, g.r * 0.98, P.legs, s.odd.legs > 3 ? Math.min(melt, 0.07) : melt), ell([g.b[0], 0.05, g.b[2]], [g.r * 1.16, 0.1, g.r * 1.16], P.legs, 0.07));
   for (const t of s.trunks) out.push(...tube(t.p, t.r, 28, P.trunk, Math.min(melt, 0.3) * 0.8));
   for (const e of s.ears) if (seen(e)) out.push(...ear(e, Math.min(melt * 0.35, 0.14)));
-  for (const t of s.tusks) out.push(...tube(t.p, [t.r, t.r * 0.8, t.r * 0.42], 7, P.tusks, 0.04));
+  for (const t of s.tusks) out.push(...tube(t.p, [t.r, t.r * 0.8, t.r * 0.42], 14, P.tusks, 0.04));
   if (s.tail) out.push(...tube(s.tail.p, [s.tail.r * 1.15, s.tail.r * 0.8, s.tail.r * 0.6], 10, P.tail, 0.08), ell(s.tail.p[2], [s.tail.r * 1.15, s.tail.r * 2, s.tail.r * 1.15], P.tail, 0.05));
   for (const e of s.eyes) out.push(ball(e.c, e.r, P.head, 0.012));
   return out;
@@ -118,11 +123,11 @@ function flesh(s, toes = true) {
   const out = [], { c, l, h, w } = s.core;
   if (s.body) out.push(ell(add(c, [-l * 0.62, h * 0.12, 0]), [l * 0.42, h * 0.86, w * 0.86], P.body, 0.2), ell(add(c, [l * 0.42, h * 0.16, 0]), [l * 0.4, h * 0.9, w * 0.84], P.body, 0.2), ell(add(c, [-l * 0.05, -h * 0.3, 0]), [l * 0.72, h * 0.78, w * 0.8], P.body, 0.2));
   for (const n of s.heads) { const z = cross(n.fwd, [0, 1, 0]), at = (x, y, k) => add(add(add(n.c, n.fwd, x * n.s), [0, y * n.s, 0]), z, k * n.s); for (const k of [1, -1]) out.push(ell(at(-0.02, 0.24, 0.1 * k), [0.17, 0.17, 0.14].map((v) => v * n.s), P.head, 0.1)); out.push(cap(at(0.12, -0.26, 0), at(0.31, -0.4, 0), 0.1 * n.s, 0.05 * n.s, P.head, 0.07)); }
-  if (toes) for (const g of s.legs) for (const a of [-0.75, 0, 0.75]) out.push(ell([g.b[0] + Math.cos(a) * g.r * 1.08, 0.055, g.b[2] + Math.sin(a) * g.r * 1.08], [0.032, 0.05, 0.036], P.legs, 0.012));
+  if (toes && s.feet === 'plain') for (const g of s.legs) for (const a of [-0.75, 0, 0.75]) out.push(ell([g.b[0] + Math.cos(a) * g.r * 1.08, 0.055, g.b[2] + Math.sin(a) * g.r * 1.08], [0.032, 0.05, 0.036], P.legs, 0.012));
   return out;
 }
 /** A shallow hollow in the front of each ear. */
-const dish = (s) => s.ears.filter(seen).map((e) => cut(ell(add(add(e.c, e.n, 0.125 * Math.max(0.8, e.s)), [0, 0.03 * e.s, 0]), [0.25 * e.s, 0.29 * e.s, 0.1 * Math.max(0.8, e.s)], P.ears, 0.04, axes(e.dir, e.up, e.n))));
+const dish = (s) => s.ears.filter((e) => seen(e) && ['african', 'round'].includes(e.shape ?? 'african')).map((e) => cut(ell(add(add(e.c, e.n, 0.125 * Math.max(0.8, e.s)), [0, 0.03 * e.s, 0]), [0.25 * e.s, 0.29 * e.s, 0.1 * Math.max(0.8, e.s)], P.ears, 0.04, axes(e.dir, e.up, e.n))));
 
 export const STYLES = {
   clay: { name: 'Clay', detail: ['Smooth', 'Wrinkled'], build: (s, d) => ({ prims: [...clay(s), ...flesh(s)], after: dish(s), post: d > 0.03 ? { type: 'skin', w: 0.085, amp: 0.024 * d, lines: s.trunks.map((t) => ({ ...lineOf(t.p, t.r), fat: Math.max(...t.r) })) } : undefined }) },
@@ -151,7 +156,7 @@ export const STYLES = {
   },
   stone: {
     name: 'Monolith', detail: ['Sharp', 'Round'],
-    build(s, d) {
+    build(s, d, doc) {
       const q = 0.02 + 0.2 * d, { c, l, h, w } = s.core, top = c[1] + h * 1.02, out = [], after = [];
       // In a pose the block needs legs of its own
       if (s.body && s.posed) out.push(box(c, [l * 0.92, h * 0.98, w * 0.7], q, P.body));
@@ -167,7 +172,7 @@ export const STYLES = {
       else for (const n of s.heads) { const from = [c[0], n.c[1], 0], g = sub(n.c, from); out.push(box(add(from, g, 0.6), [len(g) * 0.45 + 0.24 * n.s, 0.3 * n.s, w * 0.62], q, P.head, 0, along(g))); }
       // A square trunk with the same edges as the block
       for (const t of s.trunks) { const r = Math.max(...t.r) * 0.9, [p, rr] = curve(t.p, 40, t.r.map((v) => (v + r) / 2)); for (let i = 0; i < 40; i++) { const g = sub(p[i + 1], p[i]); out.push(box(add(p[i], g, 0.5), [len(g) * 0.5 + rr[i] * 0.2, rr[i], rr[i]], Math.min(q, rr[i] * 0.7), P.trunk, i ? 0.012 : 0.05, along(g))); } }
-      for (const n of s.heads) for (const e of n.eyes) after.push(cut(cyl(add(e.c, n.fwd, -0.13 * n.s), Math.max(0.055, e.r), 0.1, P.head, upright(cross(n.fwd, [0, 1, 0])), 0.004)));
+      if ((doc.more?.eyes?.kind ?? 'plain') === 'plain') for (const n of s.heads) for (const e of n.eyes) after.push(cut(cyl(add(e.c, n.fwd, -0.13 * n.s), Math.max(0.055, e.r), 0.1, P.head, upright(cross(n.fwd, [0, 1, 0])), 0.004)));
       for (const e of s.ears) if (seen(e)) out.push(cap(e.from, add(e.base, e.dir, 0.05), 0.12, 0.05, P.ears), box(add(e.c, e.dir, 0.03), [0.32 * e.s, 0.37 * e.s, 0.055], Math.min(q, 0.1), P.ears, 0, axes(e.dir, e.up, e.n)));
       return { prims: out, after };
     },

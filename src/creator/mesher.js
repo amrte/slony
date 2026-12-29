@@ -120,6 +120,7 @@ function sample(job, cell, lo, hi) {
     return d > -y ? d : -y; // flat feet
   };
 
+  const kept = groups.map((g) => Math.max(0, ...[...g.after, ...after].map((p) => p.k)));
   /** Which solids matter inside a box, and whether any surface can pass through it. */
   const at = [];
   const look = (from, into, x, y, z, half) => {
@@ -138,6 +139,8 @@ function sample(job, cell, lo, hi) {
       const { post } = groups[g], slack = (SLACK[post?.type] ?? 0) * (post?.w ?? 0) * stretch, list = from.near[g], to = into.near[g];
       let least = 1e9, kmax = 0;
       for (let i = 0; i < list.length; i++) { const p = list[i], d = (at[i] = p.u ? far(p, x, y, z) : far(p, a, y, c)); if (d < least) least = d; if (p.k > kmax) kmax = p.k; }
+      // A group that is too far away to touch anything in this box can be left out altogether.
+      if (least > 1.45 * half + 1.5 * slack + margin + 1.5 * kmax + kept[g] + bumps * 1.5 + 0.06) { to.length = 0; sort(from.late[g], into.late[g], slack); continue; }
       const reach0 = least + 2.4 * half + 2 * slack;
       // Only a solid that is close enough itself can melt into its neighbours.
       let k = 0;

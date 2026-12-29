@@ -39,7 +39,7 @@
 #poses span { display: grid; place-items: center; height: 36px; padding: 2px 4px; }
 #poses [aria-checked='true'] { background: var(--panel-ink); color: var(--panel); font-weight: 600; outline: 3px solid var(--panel-ink); }
 .even { display: grid; grid-template-columns: 1fr 1fr; }
-#parts { grid-template-columns: repeat(4, 1fr); }
+#parts, #more { grid-template-columns: repeat(4, 1fr); }
 #partTools, #shapeTools { display: grid; gap: 14px; }
 .tip { font-size: 15px; }
 .tick { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }

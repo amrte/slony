@@ -2,7 +2,8 @@
 import { pose, odd, derive, PARTS } from './skeleton.js';
 import { put } from './posing.js';
 import { POSES, CURVES, strike, bendTrunk, vary } from './poses.js';
-import { STYLES } from './styles.js';
+import { STYLES, EARS } from './styles.js';
+import { KINDS, more } from './extras.js';
 
 export const PAPERS = ['#1f4e6e', '#b8462c', '#d6a32b', '#124a4b', '#d9939a', '#4b2847', '#8db4bd', '#7a2422', '#c27c3a', '#27463f', '#cfc3ae', '#2d5f91'];
 export const CLAYS = ['#efe6d8', '#d9c6a5', '#b9764a', '#6f4a2f', '#c8372d', '#e0457b', '#d2a24a', '#5b8f7a', '#2f5d8a', '#8a8f94', '#4a4744', '#17130f'];
@@ -21,7 +22,7 @@ export const another = (not) => strike(fresh(), pick(FIRST.filter((id) => id !==
 
 export function fresh() {
   return {
-    v: 1, name: '', style: 'clay', pose: pose(), odd: odd(), mix: {}, both: true, shapes: [], base: null,
+    v: 1, name: '', style: 'clay', pose: pose(), odd: odd(), more: more(), mix: {}, both: true, shapes: [], base: null,
     look: { likeness: 1, exaggerate: 0, chance: 0, seed: 1, detail: 0.5 },
     paper: '#1f4e6e', colour: '#d9c6a5', finish: 'matt',
   };
@@ -38,9 +39,22 @@ function colours(doc) {
 function traits(d) {
   const t = d.pose.trunk.p.at(-1), l = d.look;
   const o = { ...odd(), ...d.odd };
-  return [IDS.indexOf(d.style) * 9, o.trunks, o.heads * 3, o.legs, o.ears, o.twist * 3, o.lean * 3, o.wave * 2, o.taper * 2, o.melt * 3, Object.keys(d.mix ?? {}).length, l.likeness * 2, l.exaggerate * 1.4, l.chance, t[0], t[1] * 1.5, d.pose.ears.s, d.pose.body.l * 1.5, d.pose.body.h * 2, d.pose.body.y, (d.pose.body.pitch ?? 0) * 4, (d.pose.body.roll ?? 0) * 3, d.pose.body.rest ? 2 : 0, (d.pose.head.turn ?? 0) * 1.5, ...(d.pose.id ? [Object.keys(POSES).indexOf(d.pose.id) * 1.3] : [0])];
+  return [IDS.indexOf(d.style) * 9, o.trunks, o.heads * 3, o.legs, o.ears, o.twist * 3, o.lean * 3, o.wave * 2, o.taper * 2, o.melt * 3, Object.keys(d.mix ?? {}).length, l.likeness * 2, l.exaggerate * 1.4, l.chance, t[0], t[1] * 1.5, d.pose.ears.s, d.pose.body.l * 1.5, d.pose.body.h * 2, d.pose.body.y, (d.pose.body.pitch ?? 0) * 4, (d.pose.body.roll ?? 0) * 3, d.pose.body.rest ? 2 : 0, ...Object.values(KINDS).map((k, i) => (Object.keys(k).indexOf(Object.values(d.more ?? more())[i].kind) > 0 ? 1.5 : 0)), (d.pose.head.turn ?? 0) * 1.5, ...(d.pose.id ? [Object.keys(POSES).indexOf(d.pose.id) * 1.3] : [0])];
 }
 const gap = (a, b) => { const x = traits(a), y = traits(b); return Math.hypot(...x.map((v, i) => v - y[i])); };
+
+/** Other forms and extra parts, now and then. */
+function dress(d, w, keep) {
+  const p = d.pose, m = (d.more = more()), often = (c) => R() < c * (0.35 + w), some = (k) => (R() * 2 - 1) * k;
+  if (!keep.body) Object.assign(p.body, { chest: often(0.4) ? some(0.9) : 0, belly: often(0.45) ? some(1) : 0 }), Object.assign(p.head, { long: often(0.35) ? 0.7 + 0.9 * R() : 1, wide: often(0.35) ? 0.75 + 0.8 * R() : 1 }), Object.assign(p.legs, { flare: often(0.4) ? some(0.9) : 0, stance: often(0.3) ? 0.7 + 0.8 * R() : 1 });
+  if (!keep.ears) Object.assign(p.ears, { shape: often(0.7) ? pick(Object.keys(EARS)) : undefined, tall: often(0.35) ? 0.7 + R() : 1, wide: often(0.35) ? 0.7 + R() : 1, droop: often(0.4) ? some(0.9) : 0 });
+  p.tusks.bow = often(0.5) ? some(1) : 0;
+  p.tail.end = often(0.4) ? pick(['tuft', 'ball', 'heart', 'star', 'fish']) : undefined;
+  if (!keep.trunk) p.trunk.end = often(0.4) ? pick(['finger', 'fingers', 'bell', 'plain']) : undefined;
+  for (const [k, c] of [['eyes', 0.35], ['mouth', 0.3], ['feet', 0.35], ['hair', 0.22], ['wings', 0.16], ['back', 0.28], ['hat', 0.28], ['held', 0.26]]) if (often(c)) (m[k].kind = pick(Object.keys(KINDS[k]).slice(1))), (m[k].s = 0.75 + 0.7 * R());
+  if (m.wings.kind !== 'none') (m.wings.up = R()), (m.wings.back = R() * 0.8);
+  m.back.n = 4 + Math.floor(R() * 6);
+}
 
 /** Extra parts, bending and mixed styles. w runs from hardly any to all at once. */
 function strange(d, w, keep) {
@@ -97,6 +111,7 @@ function wild(from, keep, w) {
   if (keep.trunk) p.trunk = trunk;
   if (keep.ears) p.ears = ears;
   else p.ears.s = 0.6 + R() * 0.9;
+  dress(d, w, keep);
   strange(d, w, keep);
   if (!keep.colours) colours(d);
   return d;
@@ -108,6 +123,7 @@ function relative(from, keep, step, odds) {
   l.likeness = w(l.likeness, 0, 1, 0.5); l.exaggerate = w(l.exaggerate, 0, 1, 0.5); l.chance = w(l.chance, 0, 1, 0.3);
   if (R() < 0.35) l.seed = Math.floor(R() * 1e6);
   if (!keep.style) { l.detail = w(l.detail ?? 0.5, 0, 1, 0.6); if (R() < 0.12 * step) d.style = pick(IDS); }
+  if (!keep.style && R() < 0.3) { const m = (d.more = { ...more(), ...structuredClone(d.more) }), k = pick(Object.keys(KINDS)); m[k].kind = pick(Object.keys(KINDS[k])); }
   const o = (d.odd = { ...odd(), ...d.odd });
   for (const k of ['twist', 'lean', 'taper']) if (o[k] || R() < 0.12 * odds) o[k] = w(o[k], -1, 1, 0.5);
   for (const k of ['wave', 'melt']) if (o[k] || R() < 0.1 * odds) o[k] = w(o[k], 0, 1, 0.5);
