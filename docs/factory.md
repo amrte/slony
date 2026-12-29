@@ -29,6 +29,10 @@ It skips every elephant that is already in `public/models`. Cut-outs corrected b
    and `work/publish/<slug>`, and leave it for a later batch.
 4. `pipeline/factory.sh publish "Add eight elephants" slug1 slug2 ...`. It refuses models with holes or missing files.
 
+5. For breeding in the workshop: `node pipeline/shapes.mjs work/shapes slug1 slug2 ...`, then `python pipeline/shapes.py work/shapes slug1 slug2 ...`.
+   Look at `work/shapes/facing0.png` and add each elephant to `src/creator/gallery.json`: name, which way it faces
+   (`R` right, `L` left, `F` towards you, `B` away in the left picture), and author and licence of a scan.
+
 ## What the owner decided
 
 - Make every elephant in the queue, publish after each 8, and do not ask before publishing.

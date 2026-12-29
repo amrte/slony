@@ -40,6 +40,29 @@
 #meter { display: block; width: 100%; height: 120px; margin: 12px 0; border-radius: 10px; background: #ffffff14; }
 #sounds { grid-template-columns: 1fr 1fr; margin-top: 14px; }
 #sounds legend { grid-column: 1 / -1; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin: 10px 0 22px; padding: 0; list-style: none; }
+.cards li { display: grid; gap: 6px; align-content: start; font-size: 14px; }
+.cards li[hidden] { display: none; }
+.cards img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+#parents { width: min(980px, 100vw - 24px); }
+#parents h3 { margin: 14px 0 0; font-size: 16px; }
+#parentFind { flex: 1 1 160px; min-width: 0; width: auto; }
+.couple { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.couple button { display: grid; gap: 6px; padding: 8px; min-width: 0; text-align: left; font-size: 14px; line-height: 1.25; align-content: start; justify-items: stretch; }
+.couple img, .couple canvas { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.couple small { opacity: 0.75; }
+#tree { width: min(1100px, 100vw - 24px); }
+#family, #family ul { display: flex; justify-content: center; gap: 14px; margin: 0; padding: 18px 0 0; list-style: none; }
+#family { overflow-x: auto; justify-content: safe center; }
+#family li { display: grid; justify-items: center; align-content: start; }
+#family ul { position: relative; border-top: 2px solid #ffffff40; margin-top: 16px; }
+.kin { display: grid; gap: 4px; justify-items: center; width: 130px; text-align: center; font-size: 14px; }
+.kin img, .kin canvas { width: 110px; height: 110px; object-fit: cover; border-radius: 12px; }
+.kin small { opacity: 0.75; }
+#dream { position: fixed; z-index: 30; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: #17130f; color: #fff; }
+#dream[hidden] { display: none; }
+#dream p { margin: 0 8px; }
+.dreaming main > *:not(#stage), .dreaming header { visibility: hidden; }
 #draw { width: min(520px, 100vw - 24px); }
 #drawMode { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
 #paper { display: block; width: 100%; height: auto; max-height: calc(100dvh - 330px); aspect-ratio: 1; object-fit: contain; margin: 10px 0; border-radius: 10px; background: #f6f1ea; touch-action: none; cursor: crosshair; }
