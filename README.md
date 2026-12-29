@@ -84,6 +84,6 @@ The studio light is [Studio Small 09](https://polyhaven.com/a/studio_small_09) f
 
 ## Make your own elephant
 
-`create.html` is a small workshop in the browser: drag the parts of an elephant, add and cut shapes, choose one of twelve
-styles or let it surprise you, and download the result as 3MF or STL. The code is in `src/creator`, the idea behind it in
+`create.html` is a small workshop in the browser: drag the parts of an elephant, bend and twist it, add, cut
+and draw shapes, choose from 24 styles (also one per part) or let it surprise you, and download the result as 3MF or STL. The code is in `src/creator`, the idea behind it in
 [docs/creator/concept.md](docs/creator/concept.md).

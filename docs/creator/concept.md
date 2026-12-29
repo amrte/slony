@@ -1,0 +1,138 @@
+# Elephant creator: concept
+
+A page next to the gallery where you build your own elephant and print it.
+
+**Built so far:** `create.html` with posing, 24 styles, a different style per part, several heads, trunks or legs, bending,
+twisting and melting, the three sliders, "Surprise me" with relatives, shapes to add, cut, overlap, repeat and draw, undo, keeping, print check, 3MF and STL.
+**Not yet:** chunks from gallery elephants, brushes, saved styles, own figures.
+
+## The main idea: digital clay that knows what an elephant is
+
+Everything is one soft solid. Parts melt together where they touch, a cut leaves a clean hollow, and the
+result is always one closed body that can be printed. On top of that, the parts know what they are: a trunk
+is a trunk, with a curve, a length and a thickness, and not just a lump of triangles.
+
+Everything stays editable. A hole made an hour ago can still be moved, because the creator remembers the
+steps and not only the result.
+
+## Starting points
+
+1. **A ready elephant** that you reshape: African, Asian, calf, sitting, lying.
+2. **Any elephant from the gallery**, as a whole.
+3. **Chunks:** heads, trunks, ears, tusks, bodies, legs, tails, saddles, towers, riders, bases, cut from gallery elephants.
+4. **An empty table** with simple shapes.
+
+Later: your own photographed figures.
+
+## Three depths, one elephant
+
+| Depth | What you do | For |
+| --- | --- | --- |
+| Pose | Drag the parts of the elephant | The first minute |
+| Build | Add, cut and join shapes and chunks | Making something new |
+| Sculpt | Brushes for skin, folds and ornament | Finishing |
+
+You move freely between them; nothing has to be "converted".
+
+### Pose: drag the elephant itself
+
+Point at a part and it lights up. Only the handles that make sense for it appear.
+
+- **Trunk:** drag the tip and the rest follows. Pull past the end to make it longer. Drag the middle to bend it.
+  A ring on the trunk makes it thicker or thinner at that spot. One slider curls the tip.
+- **Ears:** drag the edge to make them bigger, turn them to spread or fold.
+- **Legs:** drag a foot, the knee follows. Feet stick to the floor.
+- **Tusks and tail:** the same curve as the trunk.
+- **Body and head:** pull a side for longer, fatter, higher.
+- **Both sides together** is on by default, with one switch to turn it off.
+
+### Build: add and take away
+
+- Shapes: ball, egg, tube, box, cone, ring, and an outline you draw that gets thickness.
+- Each one can **Add**, **Cut** or **Keep only the overlap**.
+- **Softness**, from a sharp edge to melted together. This one slider makes the difference between
+  machine part and clay.
+- Chunks from the gallery work in the same way. A head snaps to the neck, ears snap to the head.
+- A list of parts to hide, reorder, copy, mirror and lock.
+- Repeat along a line or around the body, for beads, fringes and blankets.
+
+### Sculpt
+
+- Grab, inflate, smooth, flatten, crease.
+- Elephant brushes: skin wrinkles, trunk rings, toenails, carved ornament, hammered metal, wood grain.
+- Paint a mask to protect what is finished.
+
+## Styles: ways of building, not filters
+
+A filter on one standard elephant would make them all look related. Here a style is a **way of building** that
+starts from the same few joints and curves: where the body is, the head, how the trunk runs. The same pose
+becomes folded paper, wire, bubbles or a stone block. Tested with one skeleton and sixteen styles:
+
+![Sixteen styles from one skeleton](styles.jpg)
+
+(Made by [styles.py](styles.py). It is a rough test: some of these are not one printable piece yet.)
+
+**Families**
+
+- Soft: clay, balloon, inflated, melted, pebble
+- Planes: low poly, folded paper, Art Deco, cubist, crystal
+- Pieces: blocks, bubbles, slices, slot together, puzzle, stacked stones
+- Lines: one line, wire rings, wire-wound dhokra, basket, scribble
+- Open: lattice, bone structure, cells, lace
+- Crafts from the gallery: netsuke, Khmer jar, porcelain, carved wood, folk toy, temple relief
+- Abstract: monolith, soft abstract with holes, twisted, totem, arches, pure geometry
+
+**Three sliders decide how original it gets**
+
+1. **Likeness**, from a real elephant to only a hint of one. An elephant is still recognised by very little:
+   the hanging trunk, large ears, a heavy body on pillars, tusks. Towards the abstract end these signs drop out
+   one after another, until one or two are left.
+2. **Exaggeration**: a trunk three times as long, ears like sails, a body like a ball.
+3. **Order or chance**, from strict and symmetrical to wild.
+
+**Mixing.** Each part can have its own style: a stone body with a wire trunk, a porcelain head on blocks.
+
+**Surprise me.** Nine new elephants at a time. Pick one and get nine relatives of it, or lock what you like
+(this trunk, these ears) and roll the rest. It looks at what you made before and stays away from repeats.
+
+**Your own style.** The settings of any elephant can be saved as a style and used on another one.
+
+## Printing is watched all the time
+
+- Thin places turn orange while you work, with a button to thicken them.
+- A small mark shows the balance: will it stand, or tip over?
+- Flat feet, estimated size, weight and overhangs.
+- Optional: hollow, or split into parts with pegs for a small printer.
+- The same 3MF and STL export as the gallery.
+
+## Keeping things
+
+- Unlimited undo, saved automatically in the browser, and as a file.
+- "My creations" in the gallery, with the same light and paper.
+- Chunks bring their credits along. Three gallery scans are CC BY-SA: work that uses them must be shared
+  under the same licence, and the creator says so.
+
+## How it works inside
+
+- Shapes, parts and chunks are stored as distance fields. Joining, cutting and melting are simple there,
+  and the surface is always closed.
+- Trunk, tusks and tail are curves with a thickness along them; legs have joints.
+- While dragging, a coarse version is shown at once; the fine one follows when the hand stops.
+- At 10 cm height the finest detail is about 0.3 mm, a little finer than a 0.4 mm nozzle prints.
+- It runs in the visitor's browser, without a server and without cost. Pose and simple building on a phone,
+  sculpting on a computer.
+
+## Order of work
+
+1. **Playground:** one skeleton to pose, the first eight styles with the three sliders and "Surprise me",
+   shapes to add, cut and melt, undo, save, print check, export.
+2. **Chunks:** 20 to 30 good parts from gallery elephants, with snapping.
+3. **Sculpt**, more styles, mixing styles per part.
+4. **Own figures** as starting points, and creations in the gallery.
+
+## Risks
+
+- Dragging must feel immediate. This is the first thing to prove, in step 1.
+- AI-made gallery elephants are softer in detail than scans, so chunks are picked by hand.
+- Loose pieces: bubbles, slices and wire must be joined to one printable body. The creator adds the links itself.
+- Too many buttons would spoil it. A part shows its own few controls and nothing else.

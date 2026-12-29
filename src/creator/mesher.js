@@ -21,20 +21,53 @@ function scatter(x, y, z) {
   }
   near1 = Math.sqrt(near1); near2 = Math.sqrt(near2);
 }
-const DEEP = { lattice: 9, slices: 9, core: 0.16, wire: 0.1, peel: 0.18, cells: 0.24, shatter: 0.26 };
-const SLACK = { wire: 1, terrace: 1, blocks: 1.6, shatter: 0.3 };
+const DEEP = { lattice: 9, slices: 9, core: 0.16, wire: 0.1, peel: 0.18, cells: 0.24, shatter: 0.26, skin: 0.05 };
+const SLACK = { wire: 1, terrace: 1, blocks: 1.6, shatter: 0.3, skin: 1 };
+
+// Where a point is on a limb: how far along it, and how far around it (0 to 1)
+let S = 0, T = 0, R2 = 0;
+function place(f, x, y, z) {
+  if (f.points) {
+    const p = f.points, n = p.length / 3 - 1;
+    let best = 1e9, k = 0, u = 0;
+    for (let i = 0; i < n; i++) {
+      const a = 3 * i, ex = p[a + 3] - p[a], ey = p[a + 4] - p[a + 1], ez = p[a + 5] - p[a + 2], wx = x - p[a], wy = y - p[a + 1], wz = z - p[a + 2];
+      let t = (wx * ex + wy * ey + wz * ez) / (ex * ex + ey * ey + ez * ez);
+      const h = t < 0 ? 0 : t > 1 ? 1 : t, dx = wx - ex * h, dy = wy - ey * h, dz = wz - ez * h, d = dx * dx + dy * dy + dz * dz;
+      if (d < best) (best = d), (k = i), (u = (i === 0 && t < 0) || (i === n - 1 && t > 1) ? t : h);
+    }
+    const a = 3 * k, ex = p[a + 3] - p[a], ey = p[a + 4] - p[a + 1], l = Math.hypot(ex, ey) || 1, wx = x - p[a], wy = y - p[a + 1];
+    S = f.run[k] + (f.run[k + 1] - f.run[k]) * u; R2 = best;
+    T = Math.atan2(z - p[a + 2] - (p[a + 5] - p[a + 2]) * Math.min(1, Math.max(0, u)), (wx * ey - wy * ex) / l) / TAU;
+    return;
+  }
+  const X = x - f.c[0], Y = y - f.c[1], Z = z - f.c[2], a = X * f.u[0] + Y * f.u[1] + Z * f.u[2], b = X * f.v[0] + Y * f.v[1] + Z * f.v[2];
+  T = Math.atan2(b, a) / TAU;
+  S = f.point ? Math.sqrt(a * a + b * b) : X * f.d[0] + Y * f.d[1] + Z * f.d[2];
+}
+const both = (a, b, k) => -soft(-a, -b, k); // what two shapes share, with a soft edge
 
 /** What a style does with the soft shape: rings, slices, holes, cracks. */
 function treat(post, d, x, y, z) {
   const w = post.w;
   switch (post.type) {
     case 'core': return d + post.depth;
-    case 'wire': { const c = (y / w - Math.floor(y / w) - 0.5) * w; return soft(Math.sqrt(d * d + c * c) - w * 0.46, d + w * 0.16, 0.012); }
-    case 'slices': return Math.max(d, Math.abs(x / w - Math.floor(x / w) - 0.5) * w - w * 0.29);
-    case 'lattice': { const k = TAU / w, a = x * k, b = y * k, c = z * k; return Math.max(d, Math.abs(Math.sin(a) * Math.cos(b) + Math.sin(b) * Math.cos(c) + Math.sin(c) * Math.cos(a)) / (k * 1.2) - w * 0.13); }
-    case 'peel': { const t = y / w + Math.atan2(z - post.c[2], x - post.c[0]) / TAU, c = Math.abs(t - Math.floor(t) - 0.5) * w - w * 0.31; return Math.max(d, -(d + 0.085), c * 0.8); }
-    case 'cells': { scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5; return Math.max(d, -(d + 0.11), e - w * 0.115); }
-    case 'shatter': { scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5, t = d + (((cellId >>> 5) & 255) / 255 - 0.5) * w * 0.32; return Math.max(t, Math.min(0.02 - e, d + 0.17)); }
+    // Rings, cracks and holes are only worked out close to the skin.
+    case 'wire': { if (d > w * 0.7) return d - w * 0.46; if (d < -w * 0.9) return d + w * 0.16; place(post.frame, x, y, z); const t = S / w + (post.frame.point ? 0 : T), c = (t - Math.floor(t) - 0.5) * w; return soft(Math.sqrt(d * d + c * c) - w * 0.46, d + w * 0.16, 0.012); }
+    case 'slices': { if (d > 0.06) return d; place(post.frame, x, y, z); const t = S / w; return both(d, Math.abs(t - Math.floor(t) - 0.5) * w - w * 0.29, 0.012); }
+    case 'lattice': { const k = TAU / w, a = x * k, b = y * k, c = z * k; return both(d, Math.abs(Math.sin(a) * Math.cos(b) + Math.sin(b) * Math.cos(c) + Math.sin(c) * Math.cos(a)) / (k * 1.2) - w * 0.13 - Math.max(0, 0.1 - y), 0.02); }
+    case 'peel': { const shell = Math.max(d, -(d + 0.075)); if (shell > 0.05) return shell; place(post.frame, x, y, z); const t = S / w + T, c = Math.abs(t - Math.floor(t) - 0.5) * w - w * 0.32; return both(shell, c * 0.8, 0.015); }
+    case 'cells': { if (d > 0.06 || d < -0.16) return Math.max(d, -(d + 0.1)); scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5; return both(Math.max(d, -(d + 0.1)), e - w * 0.125 - Math.max(0, 0.1 - y), 0.022); }
+    case 'shatter': { if (d > 0.13 || d < -0.2) return d; scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5, t = d + (((cellId >>> 5) & 255) / 255 - 0.62) * Math.min(0.075, w * 0.3); return both(t, Math.min(0.015 - e, d + 0.15), 0.012); }
+    case 'skin': {
+      if (d > 0.05 || d < -0.07) return d;
+      // Rings on the trunk, fine creases everywhere else
+      let ring = 0;
+      for (const f of post.lines) { place(f, x, y, z); const near = 1 - Math.min(1, Math.max(0, (Math.sqrt(R2) / f.fat - 1.1) * 3)); if (near > 0 && S > f.fat * 0.9) ring = Math.max(ring, near * Math.min(1, (S - f.fat * 0.9) * 6) * (0.5 + 0.5 * Math.cos((S / w) * TAU)) ** 3); }
+      // Long folds that hang down and wander, crossed by a few faint ones
+      const a = x * 15 + 1.9 * Math.sin(y * 5.3 + z * 3) + 1.1 * Math.sin(y * 11 - x * 6) + z * 3, b = y * 13 + 2.2 * Math.sin(x * 5 - z * 4) + 0.9 * Math.sin(x * 12 + y * 4), fold = (1 - Math.abs(Math.sin(a))) ** 2.6 + 0.55 * (1 - Math.abs(Math.sin(b))) ** 2.6;
+      return d + post.amp * (ring > 0 ? ring * 0.9 : Math.min(1, fold) * 0.5) * Math.min(1, Math.max(0, y * 7 - 0.6));
+    }
     default: return d;
   }
 }
@@ -44,7 +77,8 @@ function sample(job, cell, lo, hi) {
   const { bumps, warp } = job, groups = job.groups.map((g) => ({ before: g.before.map(pack), after: g.after.map(pack), post: g.post })), after = job.after.map(pack), many = groups.length;
   const n = lo.map((v, a) => Math.ceil((hi[a] - v) / cell) + 1);
   const [nx, ny, nz] = n, grid = new Float32Array(nx * ny * nz);
-  const stretch = warp?.stretch ?? 1, margin = 2.5 * cell * stretch;
+  let stretch = 1, margin = 2.5 * cell;
+  const within = (y0, y1) => { if (warp) (stretch = warp.between(y0 - 2 * cell, y1 + 2 * cell)), (margin = 2.5 * cell * stretch); };
   // The bending depends on the height only, so it is worked out once per layer.
   const bend = new Float64Array(ny * 5);
   if (warp) for (let j = 0; j < ny; j++) { const [c, s, x, z] = warp.at(lo[1] + j * cell); bend.set([c, s, x, z, 1 / (c * c + s * s)], j * 5); }
@@ -68,9 +102,13 @@ function sample(job, cell, lo, hi) {
       if (post.type === 'terrace') { y = Math.max(0.01, (Math.floor(y / w) + 0.5) * w); straight(x, y, z); a = A; c = C; }
       else if (post.type === 'blocks') { x = (Math.floor(x / w) + 0.5) * w; y = (Math.floor(y / w) + 0.5) * w; z = (Math.floor(z / w) + 0.5) * w; straight(x, y, z); a = A; c = C; }
     }
+    if (!list.length) { raw = 9; return use.late[g].length ? join(use.late[g], 9, x, y, z, a, c) : 9; }
+    // Layers are set back a little in turn, so that they show on straight legs too.
+    const inset = post?.type === 'terrace' && Math.floor(y / post.w) & 1 ? 0.016 : 0;
     let d = 1e9;
     for (let i = 0; i < list.length; i++) { const p = list[i], s = p.u ? far(p, x, y, z) : far(p, a, y, c), k = p.k; if (k > 0) { const h = k - Math.abs(d - s); d = (d < s ? d : s) - (h > 0 ? (h * h) / (4 * k) : 0); } else if (s < d) d = s; }
     if (bumps && !g) d += bumps * (Math.sin(a * 7.1 + 1.3 * Math.sin(c * 5)) * Math.sin(y * 6.3 + 2) * Math.sin(c * 7.7 + 1) + 0.45 * Math.sin(a * 15 + y * 9) * Math.sin(c * 14 - y * 11));
+    d += inset;
     raw = d;
     if (post) d = treat(post, d, a, y, c);
     return use.late[g].length ? join(use.late[g], d, x, y, z, a, c) : d;
@@ -120,15 +158,17 @@ function sample(job, cell, lo, hi) {
     for (let k = bz; k < ez; k++) for (let j = by; j < ey; j++) grid.fill(v, bx + nx * (j + ny * k), ex + nx * (j + ny * k));
   };
   const everything = { near: groups.map((g) => g.before), late: groups.map((g) => g.after), last: after };
-  const S = 16, half1 = ((S - 1) / 2) * cell * Math.sqrt(3) * stretch, half2 = ((B - 1) / 2) * cell * Math.sqrt(3) * stretch;
+  const S = 16, half1 = ((S - 1) / 2) * cell * Math.sqrt(3), half2 = ((B - 1) / 2) * cell * Math.sqrt(3);
   for (let sz = 0; sz < nz; sz += S) for (let sy = 0; sy < ny; sy += S) for (let sx = 0; sx < nx; sx += S) {
     const Ex = Math.min(sx + S, nx), Ey = Math.min(sy + S, ny), Ez = Math.min(sz + S, nz), m = (S - 1) / 2;
     const X = lo[0] + (sx + m) * cell, Y = lo[1] + (sy + m) * cell, Z = lo[2] + (sz + m) * cell;
-    if (!look(everything, wide, X, Y, Z, half1)) { plain(wide, X, Y, Z, sx, sy, sz, Ex, Ey, Ez); continue; }
+    within(lo[1] + sy * cell, lo[1] + Ey * cell);
+    if (!look(everything, wide, X, Y, Z, half1 * stretch)) { plain(wide, X, Y, Z, sx, sy, sz, Ex, Ey, Ez); continue; }
     for (let bz = sz; bz < Ez; bz += B) for (let by = sy; by < Ey; by += B) for (let bx = sx; bx < Ex; bx += B) {
       const ex = Math.min(bx + B, Ex), ey = Math.min(by + B, Ey), ez = Math.min(bz + B, Ez), h = (B - 1) / 2;
       const x = lo[0] + (bx + h) * cell, y = lo[1] + (by + h) * cell, z = lo[2] + (bz + h) * cell;
-      if (!look(wide, slim, x, y, z, half2)) { plain(slim, x, y, z, bx, by, bz, ex, ey, ez); continue; }
+      within(lo[1] + by * cell, lo[1] + ey * cell);
+      if (!look(wide, slim, x, y, z, half2 * stretch)) { plain(slim, x, y, z, bx, by, bz, ex, ey, ez); continue; }
       use = slim;
       for (let k = bz; k < ez; k++) for (let j = by; j < ey; j++) for (let i = bx, q = bx + nx * (j + ny * k); i < ex; i++, q++) {
         const px = lo[0] + i * cell, py = lo[1] + j * cell, pz = lo[2] + k * cell;
@@ -227,9 +267,36 @@ function cubes(job, size) {
   for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
     const q = i + nx * (j + ny * k);
     if (!on[q]) continue;
-    for (const [x, y, z, ...c] of faces) if (!on[q + x + nx * (y + ny * z)]) { const [a, b, d, e] = c.map((o) => corner(i + o[0], j + o[1], k + o[2])); index.push(a, b, d, a, d, e); }
+    for (const [x, y, z, ...c] of faces) if (!on[q + x + nx * (y + ny * z)]) {
+      // Every face is a little cushion, so that single blocks can be told apart.
+      const outer = c.map((o) => corner(i + o[0], j + o[1], k + o[2])), rise = 0.075 * size, m = [x, y, z];
+      const inner = c.map((o) => { const v = [i, j, k].map((s, a) => lo[a] + (s + (m[a] ? o[a] - 0.5 : (o[a] - 0.5) * 0.8)) * size + m[a] * rise); if (y < 0) v[1] = lo[1] + (j - 0.5) * size; pos.push(...v); return pos.length / 3 - 1; });
+      for (let e = 0; e < 4; e++) { const n = (e + 1) % 4; index.push(outer[e], outer[n], inner[n], outer[e], inner[n], inner[e]); }
+      index.push(inner[0], inner[1], inner[2], inner[0], inner[2], inner[3]);
+    }
   }
   return { position: new Float32Array(pos), index: new Uint32Array(index), grid: null };
+}
+
+/** The shortest rods that tie every loose piece to the largest one. */
+function links({ position, index }, r) {
+  const n = position.length / 3, up = new Uint32Array(n).map((_, i) => i);
+  const root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let t = 0; t < index.length; t += 3) { const a = root(index[t]); up[root(index[t + 1])] = a; up[root(index[t + 2])] = root(a); }
+  const bodies = new Map();
+  for (let i = 0; i < n; i++) { const a = root(i); if (!bodies.has(a)) bodies.set(a, []); bodies.get(a).push(i); }
+  const [main, ...rest] = [...bodies.values()].sort((a, b) => b.length - a.length), out = [];
+  const some = (list, m) => list.filter((_, i) => i % Math.ceil(list.length / m) === 0), at = (i) => [position[3 * i], position[3 * i + 1], position[3 * i + 2]];
+  let near = some(main, 3000).map(at);
+  for (const list of rest.slice(0, 24)) {
+    let best = 1e9, a = null, b = null;
+    for (const p of some(list, 400).map(at)) for (const q of near) { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2; if (d < best) (best = d), (a = p), (b = q); }
+    // Reach well into both sides.
+    const v = [0, 1, 2].map((k) => b[k] - a[k]), l = Math.hypot(...v) || 1, k = 0.09 / l;
+    out.push({ c: a.map((x, i) => x - v[i] * k), e: b.map((x, i) => x + v[i] * k), r });
+    near = near.concat(some(list, 200).map(at));
+  }
+  return out;
 }
 
 /** Splits into connected bodies and drops crumbs and closed-in hollows. */
@@ -262,18 +329,23 @@ export function closed(index, loose = false) {
   return index.length > 0;
 }
 
-async function facets(mesh, count) {
+async function facets(mesh, count, stands) {
   await MeshoptSimplifier.ready;
   const want = count * 3;
   if (mesh.index.length <= want) return mesh;
-  for (const [target, loose] of [[want], [want * 1.35], [want * 1.9], [want, true], [want * 2.6], [want * 1.9, true]]) {
+  let spare = null;
+  for (const [target, loose] of [[want], [want * 1.35], [want * 1.9], [want, true], [want * 2.6], [want * 1.9, true], [want * 4, true], [want * 7, true]]) {
     const [index] = MeshoptSimplifier.simplify(mesh.index, mesh.position, 3, Math.round(target / 3) * 3, 1);
     const id = new Map(), pos = [], out = new Uint32Array(index.length);
     index.forEach((i, t) => { let k = id.get(i); if (k === undefined) { k = pos.length / 3; id.set(i, k); pos.push(mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]); } out[t] = k; });
     for (let i = 1; i < pos.length; i += 3) if (pos[i] < 0.045) pos[i] = 0; // keep the feet flat
-    if (closed(out, loose)) return { position: new Float32Array(pos), index: out, pieces: mesh.pieces };
+    if (!closed(out, loose)) continue;
+    // Few corners can also mean too few feet: then try again with more of them.
+    const made = { position: new Float32Array(pos), index: out, pieces: mesh.pieces };
+    if (stands(made)) return made;
+    spare ??= made;
   }
-  return mesh;
+  return spare ?? mesh;
 }
 
 /** Volume, balance and thin places, for a print of the given height in millimetres. */
@@ -372,11 +444,12 @@ export async function build(doc, options = {}, help = {}) {
   let mesh, field;
   if (job.voxel) mesh = tidy(cubes(job, job.voxel), 0.05);
   else {
-    const c = job.facets ? Math.max(cell, 0.028) : cell;
+    // An elephant that bending has blown up is measured with a coarser step, as it is shown smaller.
+    const c = (job.facets ? Math.max(cell, 0.028) : cell) * Math.max(1, job.hi[1] / 2.5, (job.hi[0] - job.lo[0]) / 5);
     const lo = [job.lo[0] - c * 2.5, -c * 1.5, job.lo[2] - c * 2.5], hi = [job.hi[0] + c * 3, job.hi[1] + c * 3, job.hi[2] + c * 3];
     field = sample(job, c, lo, hi);
     mesh = tidy(wrap(field), help.bones ? 0.03 : 0.004);
-    if (job.facets) mesh = await facets(mesh, job.facets);
+    if (job.facets) mesh = await facets(mesh, job.facets, (m) => inspect(m).stats.margin > 0.015);
   }
   const flat = Boolean(job.facets || job.voxel);
   const out = { position: mesh.position, index: mesh.index, flat, normal: (!flat && mesh.normal) || normals(mesh.position, mesh.index) };
@@ -388,8 +461,12 @@ export async function build(doc, options = {}, help = {}) {
     const joined = await build(doc, options, { ...help, bones: true });
     if (joined.stats?.pieces < out.stats.pieces) return joined;
   }
+  if (out.stats.pieces > 1 && !help.links) {
+    const joined = await build(doc, options, { ...help, bones: !job.voxel, links: links(mesh, Math.max(0.045, (job.voxel ?? 0) * 0.62)) });
+    if (joined.stats?.pieces < out.stats.pieces) return joined;
+  }
   if (out.stats.margin < 0.015 && !help.com && (doc.base === true || (doc.base === 'auto' && !job.plate))) return build(doc, options, { ...help, com: out.stats.com });
-  if (shade) out.shade = corners(out, job);
+  if (shade && !flat) out.shade = corners(out, job);
   if (parts) {
     const ask = finder(job);
     // Which part of the elephant each corner belongs to, so that the page knows what you point at.
