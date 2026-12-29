@@ -147,30 +147,47 @@ def extract(lat, resolution):
             log(f"refining to {n}: {len(ijk) / 1e6:.1f}M points")
             fine[pick] = field(ijk, n)
             grid = fine
-    grid = close_thin_walls(grid)
+    if grid[0, 0, 0] > 0:  # the corner of the box is always outside; make outside negative
+        grid = -grid
     verts, faces, _, _ = marching_cubes(grid, 0.0)
+    holes = -euler(faces, len(verts)) // 2
+    if holes > 75:
+        grid = mend(grid)
+        verts, faces, _, _ = marching_cubes(grid, 0.0)
+        log(f"thin shell with {holes} holes mended, {max(-euler(faces, len(verts)) // 2, 0)} left")
     return verts / n * 2 * BOUND - BOUND, faces
 
 
-def close_thin_walls(grid, reach=5):
-    """Metal figures sometimes come out as a hollow shell, thinner than a voxel in places, which leaves
-    pinholes. Close the shell, fill the inside, and keep that core just beneath the real surface."""
-    from scipy.ndimage import binary_dilation, binary_erosion, binary_fill_holes, gaussian_filter
+def euler(faces, points):
+    edges = np.sort(faces[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1).astype(np.int64)
+    return points - len(np.unique(edges[:, 0] * points + edges[:, 1])) + len(faces)
+
+
+def mend(grid):
+    """Some metal figures come out as they were really cast: legs and plates as open tubes and sheets,
+    here thinner than a voxel and full of pinholes. Close the walls and fill the tubes, level by level."""
+    from scipy.ndimage import binary_closing, binary_fill_holes, distance_transform_edt, gaussian_filter
 
     solid = grid > 0
-    spots = np.argwhere(solid)
-    lo, hi = np.maximum(spots.min(0) - reach - 3, 0), spots.max(0) + reach + 4
+    # Even where a wall is too thin to register, the field rises towards it.
+    hint = grid > -0.45 * abs(float(grid.min()))
+    spots = np.argwhere(hint)
+    reach = max(2, grid.shape[0] // 128)
+    lo, hi = np.maximum(spots.min(0) - 2, 0), spots.max(0) + 3
     box = tuple(slice(a, b) for a, b in zip(lo, hi))
-    part = np.pad(solid[box], reach)
-    core = binary_erosion(binary_fill_holes(binary_dilation(part, iterations=reach)), iterations=reach + 1)
-    core = core[(slice(reach, -reach),) * 3]
-    added = (core & ~solid[box]).sum() / solid.sum()
-    if added < 0.02:
-        return grid
-    log(f"hollow shell filled, {added:.0%} added")
-    inner = gaussian_filter(core.astype(np.float32), 0.8) - 0.5
+    whole = binary_closing(np.pad(hint[box], reach + 1), iterations=reach)[(slice(reach + 1, -reach - 1),) * 3]
+    for y in range(whole.shape[1]):  # y is up: a leg is a ring in each level
+        whole[:, y] = binary_fill_holes(whole[:, y])
+    # The hinted surface lies a little outside the real one: measure how far, and step back.
+    depth = distance_transform_edt(whole).astype(np.float32)
+    from scipy.ndimage import binary_erosion
+
+    skin = solid[box] & ~binary_erosion(solid[box])
+    outer = skin & (depth < 6 * reach)
+    back = float(np.percentile(depth[outer], 35))
+    soft = gaussian_filter(np.clip(depth - back, -3, 3), 0.9)
     grid = grid.copy()
-    grid[box] = np.maximum(grid[box], np.minimum(inner, 0.5))
+    grid[box] = np.maximum(grid[box], soft)
     return grid
 
 

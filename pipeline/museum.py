@@ -94,7 +94,7 @@ def main():
         for q in pending():
             folder = ROOT / "work" / q["slug"]
             ready = (folder / f"cut_{q.get('first', 0)}.png").exists() and not (folder / "failed").exists()
-            if q.get("photos") and ready and not (folder / "shape.ply").exists():
+            if q.get("photos") and ready and not q.get("wait") and not (folder / "shape.ply").exists():
                 print(q["slug"])
                 return
         return
