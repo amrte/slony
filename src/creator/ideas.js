@@ -1,7 +1,8 @@
 // Ideas: other answers to the question what an elephant is. This is the panel; the solids are made elsewhere.
 import { FILMS } from './moments.js';
 import { FIGURES } from './faces.js';
-import { HOLES, PLACES } from './remake.js';
+import { HOLES, PLACES, BELLIES } from './remake.js';
+import { THINGS } from './things.js';
 
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
@@ -9,6 +10,8 @@ export const IDEAS = {
   faces: { name: 'Two faces', tip: 'From the side it is your elephant, from the front something else.', start: { front: 'cat', carve: 1 } },
   missing: { name: 'The missing elephant', tip: 'Everything is there except the elephant. You only see it because it is not there.', start: { form: 'half' } },
   aged: { name: 'After a very long time', tip: 'Wind, rain and roots have had their way with it.', start: { place: 'jungle', years: 0.6 } },
+  eaten: { name: 'It ate something', tip: 'The belly is hollow, and you can see what is in it.', start: { thing: 'piano', belly: 'window', s: 1 } },
+  sung: { name: 'A voice', tip: 'Time runs from tail to trunk, high notes on its back, low ones below. For another sound choose “Use my voice”.', hidden: true, start: {} },
 };
 const names = (list) => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, f.name]));
 
@@ -45,6 +48,8 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
     },
     missing: () => [choice('What is left', names(HOLES), doc().idea.form, (d, v) => { d.idea.form = v; })],
     aged: () => [choice('Where it stood', names(PLACES), doc().idea.place, (d, v) => { d.idea.place = v; }), tune('Time', 'years', 0, 1, ['Yesterday', '3000 years'])],
+    eaten: () => [choice('What it ate', names(THINGS), doc().idea.thing, (d, v) => { d.idea.thing = v; }), choice('The belly', names(BELLIES), doc().idea.belly, (d, v) => { d.idea.belly = v; d.stuff ??= { all: null, parts: {} }; if (v === 'glass') d.stuff.all ??= 'glass'; else if (d.stuff.all === 'glass') d.stuff.all = null; }), tune('How big', 's', 0.5, 1.15, ['A bite', 'Too much'])],
+    sung: () => [tune('How loud', 'loud', 0.1, 1, ['Whisper', 'Shout'])],
     faces: () => {
       const { front, text } = doc().idea, extra = [];
       if (front === 'text') {

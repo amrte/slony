@@ -34,6 +34,12 @@
 #adders button { min-height: 40px; padding: 0 4px; font-size: 15px; }
 #adders .main { grid-column: span 2; }
 #oddRow { max-width: 420px; margin-bottom: 14px; }
+#say { display: contents; }
+#why { margin: 0; }
+#voice { width: min(560px, 100vw - 24px); }
+#meter { display: block; width: 100%; height: 120px; margin: 12px 0; border-radius: 10px; background: #ffffff14; }
+#sounds { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+#sounds legend { grid-column: 1 / -1; }
 #draw { width: min(520px, 100vw - 24px); }
 #drawMode { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
 #paper { display: block; width: 100%; height: auto; max-height: calc(100dvh - 330px); aspect-ratio: 1; object-fit: contain; margin: 10px 0; border-radius: 10px; background: #f6f1ea; touch-action: none; cursor: crosshair; }

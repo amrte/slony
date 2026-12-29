@@ -12,6 +12,8 @@ import { POSES, CURVES, strike, bendTrunk, vary, mirror } from './poses.js';
 import { View, Portraits } from './view.js';
 import { IDEAS, ideaTools } from './ideas.js';
 import { STUFF, KINDS_OF } from './stuff.js';
+import { fromWords, fromVoice, sample } from './origins.js';
+import { voices } from './voice.js';
 
 const $ = (id) => document.getElementById(id);
 const all = (q, root = document) => [...root.querySelectorAll(q)];
@@ -357,7 +359,9 @@ const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on ||
 for (const [id, k] of Object.entries(IDEAS)) {
   const input = el('input', { type: 'radio', name: 'idea', value: id });
   input.addEventListener('change', () => { theatre = false; commit(edit((d) => { d.idea = id === 'one' ? null : { kind: id, ...structuredClone(k.start) }; if (id !== 'one') steady(d); }), true); });
-  $('ideaKind').append(el('label', {}, input, el('span', { textContent: k.name })));
+  const label = el('label', {}, input, el('span', { textContent: k.name }));
+  if (k.hidden) label.dataset.only = id; // only there while the elephant is one
+  $('ideaKind').append(label);
 }
 const IDEA_TOOLS = ideaTools({
   el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
@@ -366,6 +370,7 @@ const IDEA_TOOLS = ideaTools({
 function refreshIdeas() {
   const kind = doc.idea?.kind ?? 'one';
   for (const r of all('[name=idea]')) r.checked = r.value === kind;
+  for (const l of all('#ideaKind [data-only]')) l.hidden = l.dataset.only !== kind;
   $('ideaTip').textContent = IDEAS[kind].tip;
   $('ideaTools').replaceChildren(...(IDEA_TOOLS[kind]?.() ?? []));
 }
@@ -653,6 +658,13 @@ $('file').addEventListener('change', async () => {
   $('kept').close();
   commit(d, true);
 });
+// From a word or a voice
+
+let whyFor = null;
+const born = ({ doc: d, why }) => { chosen = -1; part = null; theatre = false; $('why').textContent = why; whyFor = JSON.stringify(d.pose); $('why').hidden = false; commit(valid(d) ?? d, true); };
+$('say').addEventListener('submit', (e) => { e.preventDefault(); if ($('word').value.trim()) { born(fromWords($('word').value)); $('word').blur(); } });
+voices(born);
+
 $('new').addEventListener('click', () => { chosen = -1; part = null; commit(another(doc.pose.id), true); });
 $('centre').addEventListener('click', () => stats && view.fit(stats));
 $('undo').addEventListener('click', undo);
@@ -770,7 +782,7 @@ function refresh() {
   $('detail').hidden = !detail;
   if (detail) { $('detail').querySelector('span').textContent = STYLES[doc.style].name; const [a, b] = all('#detail i'); a.textContent = detail[0]; b.textContent = detail[1]; $('detailRange').value = doc.look.detail; }
   $('both').checked = doc.both !== false;
-  $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged'].includes(doc.idea.kind) : STYLES[doc.style].natural);
+  $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung'].includes(doc.idea.kind) : STYLES[doc.style].natural);
   $('natural').checked = doc.natural !== false;
   for (const b of all('#poses button')) b.setAttribute('aria-checked', b.dataset.pose === (doc.pose.id ?? 'standing'));
   $('title').value = doc.name;
@@ -780,6 +792,7 @@ function refresh() {
   document.documentElement.style.setProperty('--ink', dark ? '#ffffff' : '#17130f');
   document.title = `${doc.name || 'Make an elephant'} | Slony`;
   for (const f of [...counters, ...benders]) f();
+  if (whyFor && whyFor !== JSON.stringify(doc.pose)) { whyFor = null; $('why').hidden = true; }
   refreshPart();
   refreshIdeas();
   refreshShapes();
@@ -799,6 +812,8 @@ new ResizeObserver(margins).observe($('stage'));
 new ResizeObserver(margins).observe($('strip'));
 Object.defineProperties(window.maker, { doc: { get: () => doc, set: (d) => commit(d) }, stats: { get: () => stats }, work: { value: work } });
 // A picture of any document from any side, for reviewing styles.
+window.maker.word = (t) => fromWords(t).doc;
+window.maker.voice = (id) => fromVoice(sample(id)).doc;
 window.maker.pose = (d, id, flip) => strike({ ...fresh(), ...d }, id, flip);
 window.maker.snap = async (d, from, size = 512, cell = 0.018, close = null) => { const c = el('canvas', { width: size, height: size }); portraits.renderer.setSize(size, size, false); portraits.take(await quick.ask({ ...fresh(), ...d }, { cell, parts: false }), { ...fresh(), ...d }, c, from, close); return c.toDataURL('image/jpeg', 0.92); };
 open('pose');

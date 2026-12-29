@@ -1,13 +1,14 @@
 // Turns a plan into a closed triangle mesh. Runs in a worker, and in Node for the tests.
 import { edgeTable, triTable } from 'three/examples/jsm/objects/MarchingCubes.js';
 import { MeshoptSimplifier } from 'meshoptimizer';
-import { soft, pack, far } from './solids.js';
+import { soft, pack, far, TWIN } from './solids.js';
 import { plan, finder } from './plan.js';
-import { put } from './posing.js';
+import { put, place as posed } from './posing.js';
 import { height, colour, TONES } from './relief.js';
 import { rule } from './stuff.js';
 import { ALL } from './extras.js';
-import { missing, aged } from './remake.js';
+import { missing, aged, eaten, sung } from './remake.js';
+import { THINGS } from './things.js';
 import { TWINS, redistance } from './volume.js';
 import { fresh } from './fresh.js';
 import { strike } from './poses.js';
@@ -323,7 +324,7 @@ function links({ position, index }, r) {
 }
 
 /** Splits into connected bodies and drops crumbs and closed-in hollows. */
-function tidy({ position, normal, index }, share = 0.004) {
+function tidy({ position, normal, index }, share = 0.004, hollow = false) {
   const n = position.length / 3, up = new Uint32Array(n).map((_, i) => i);
   const root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
   for (let t = 0; t < index.length; t += 3) { const a = root(index[t]); up[root(index[t + 1])] = a; up[root(index[t + 2])] = root(a); }
@@ -333,11 +334,11 @@ function tidy({ position, normal, index }, share = 0.004) {
     const [a, b, c] = [at(index[t]), at(index[t + 1]), at(index[t + 2])], r = root(index[t]);
     volume.set(r, (volume.get(r) ?? 0) + (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6);
   }
-  const most = Math.max(...volume.values(), 0), keep = new Set([...volume].filter(([, v]) => v > most * share).map(([r]) => r));
-  if (keep.size === volume.size) return { position, normal, index, pieces: keep.size };
+  const most = Math.max(...volume.values(), 0), keep = new Set([...volume].filter(([, v]) => (hollow ? Math.abs(v) : v) > most * share).map(([r]) => r)), pieces = [...keep].filter((r) => volume.get(r) > 0).length;
+  if (keep.size === volume.size) return { position, normal, index, pieces };
   const id = new Int32Array(n).fill(-1), pos = [], nor = [], out = [];
   for (const i of index) { if (!keep.has(root(i))) continue; if (id[i] < 0) (id[i] = pos.length / 3), pos.push(position[3 * i], position[3 * i + 1], position[3 * i + 2]), normal && nor.push(normal[3 * i], normal[3 * i + 1], normal[3 * i + 2]); out.push(id[i]); }
-  return { position: new Float32Array(pos), normal: normal && new Float32Array(nor), index: new Uint32Array(out), pieces: keep.size };
+  return { position: new Float32Array(pos), normal: normal && new Float32Array(nor), index: new Uint32Array(out), pieces };
 }
 
 /** True when every edge belongs to exactly two triangles that run it in opposite directions. */
@@ -505,7 +506,7 @@ async function kept(key, make) { if (!drawer.has(key)) { if (drawer.size > 12) d
 async function volume(doc, cell) {
   return kept(JSON.stringify(['map', { ...doc, idea: 0, stuff: 0, paper: 0, colour: 0, finish: 0, name: 0 }, cell]), async () => {
     const d = { ...doc, idea: null, stuff: null, natural: false, base: false, ...(doc.style === 'blocks' ? { style: 'clay' } : {}) }, m = await build(d, { cell, parts: false, shade: false, keep: true });
-    return { map: redistance(m.field), ...m.stats, skeleton: m.job.skeleton, warp: m.job.warp };
+    return { map: redistance(m.field), ...m.stats, skeleton: m.job.skeleton, warp: m.job.warp, job: m.job };
   });
 }
 /** The small elephants that styles are made of: sturdy, so that they can still be printed. */
@@ -521,26 +522,59 @@ async function little(pose) {
 }
 const LITTLE = ['walking', 'trumpeting', 'proud', 'standing', 'listening', 'sitting'];
 
+/** The smaller elephant that was eaten, which has itself eaten a smaller one. */
+async function meal() {
+  if (TWINS.has('little eaten')) return;
+  await little('standing');
+  const d = strike({ ...fresh(), idea: { kind: 'eaten', thing: 'last', belly: 'window', s: 1 }, look: { ...fresh().look, detail: 0 } }, 'standing');
+  d.pose.ears.fat = 2; d.pose.trunk.r = d.pose.trunk.r.map((r, i) => r * (1 + 0.08 * i)); d.pose.tusks.r = 0.07; d.pose.tail.r = 0.07; d.more.eyes = { kind: 'big', s: 1, x: 0, y: 0 };
+  const m = await remade(d, { cell: 0.022, shade: false, keep: true }), map = redistance(m.field);
+  map.reach = 4;
+  TWINS.set('little eaten', map);
+}
+const LAST = [{ t: TWIN, twin: 'little standing', c: [-0.04, 0, 0], R: [1, 0, 0, 0, 1, 0, 0, 0, 1], a: 0.4, b: 0.4, d: 0.4, k: 0.004, part: 0, op: 0, tone: 'pink' }];
+
 /** Ideas that make something else of a finished elephant. */
-async function remade(doc, { cell = 0.03, mm = 0, shade = true }) {
+async function remade(doc, { cell = 0.03, mm = 0, shade = true, keep = false }) {
+  if (doc.idea.kind === 'eaten' && (doc.idea.thing ?? 'elephant') === 'elephant') await meal();
   // Thin things would be gone after a few hundred years, so old stone starts out a little stouter.
   const old = doc.idea.kind === 'aged' ? structuredClone(doc) : doc, y = doc.idea.years ?? 0;
   if (old !== doc) (old.pose.ears.fat = 1.5 + 1.6 * y), (old.pose.tusks.r *= 1 + 0.5 * y), (old.pose.tail.r *= 1 + 0.6 * y);
-  const rough = cell > 0.03, { map, lo, hi, skeleton: s, warp } = await volume(old, rough ? 0.036 : Math.max(0.0125, Math.min(0.02, cell)));
+  const rough = cell > 0.03, { map, lo, hi, skeleton: s, warp, job: source } = await volume(old, rough ? 0.036 : Math.max(0.0125, Math.min(0.02, cell)));
   const at = (q, part) => { const w = put(s, part, q); return warp ? warp.to(w) : w; };
-  const made = await kept(JSON.stringify(['made', { ...doc, stuff: 0, paper: 0, colour: 0, finish: 0, name: 0 }, rough, cell]), () => (doc.idea.kind === 'missing' ? missing(map, { lo, hi }, doc.idea) : aged(map, { lo, hi }, doc.idea, doc.look.seed, { core: s.core, trunk: s.trunk, head: s.head, tusks: s.tusks, at })));
+  const made = await kept(JSON.stringify(['made', { ...doc, stuff: 0, paper: 0, colour: 0, finish: 0, name: 0 }, rough, cell]), () => {
+    const shape = { core: s.core, trunk: s.trunk, head: s.head, tusks: s.tusks, at, back: (w) => { const v = warp ? warp.from(w) : w; return s.posed ? s.joint.take(v) : v; } }, { kind } = doc.idea;
+    if (kind === 'missing') return missing(map, { lo, hi }, doc.idea);
+    if (kind === 'sung') return sung(map, { lo, hi }, doc.idea, shape);
+    if (kind === 'aged') return aged(map, { lo, hi }, doc.idea, doc.look.seed, shape);
+    // What was eaten stands on the floor of the belly, as large as there is room for.
+    const { c, l, h, w } = s.core, k = (doc.idea.s ?? 1) * Math.min(l * 1.2, (h * 1.24) / 0.7, (w * 1.5) / 0.56), list = doc.idea.thing === 'last' ? LAST : (THINGS[doc.idea.thing] ?? THINGS.elephant).make(), to = (p) => [c[0] + p[0] * k, c[1] - h * 0.6 + p[1] * k, c[2] + p[2] * k];
+    const things = list.map((p) => ({ ...p, c: to(p.c), ...(p.e ? { e: to(p.e) } : {}), a: p.a * k, b: p.b * k, ...(p.d !== undefined ? { d: p.d * k } : {}), ...(p.q !== undefined ? { q: p.q * k } : {}), k: (p.k ?? 0) * k, part: 0 }));
+    return eaten(map, { lo, hi }, doc.idea, posed(things, { ...s, form: { ...s.form, body: { ...s.form.body, chest: 0, belly: 0 } } }), shape);
+  });
   const c = Math.max(cell, 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
-  let value = made.value, field = shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), mesh = tidy(wrap(field), 0.0008);
+  let value = made.value, field = shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), closedIn = doc.idea.kind === 'eaten' && doc.idea.belly === 'glass', mesh = tidy(wrap(field), 0.0008, closedIn);
   if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
   let seen = inspect(mesh, field, mm);
-  if (seen.stats.pieces > 1) {
+  if (seen.stats.pieces > 1 && !closedIn) {
     const rods = links(mesh, 0.03).map((q) => pack({ t: 1, c: q.c, e: q.e, a: q.r, b: q.r, k: 0.01, part: 0, op: 0 })), before = value;
     value = (x, y, z) => { let d = before(x, y, z); for (const q of rods) d = soft(d, far(q, x, y, z), 0.01); return Math.max(d, -y); };
     field = shaped(value, field.lo, field.lo.map((v, i) => v + (field.n[i] - 1) * c), c); mesh = tidy(wrap(field), 0.004); seen = inspect(mesh, field, mm);
   }
+  if (seen.stats.margin < 0.015 && doc.base !== false && ['eaten', 'sung'].includes(doc.idea.kind)) {
+    // A low plate under the feet and under the middle of its weight
+    const { com } = seen.stats, p = mesh.position; let [x0, x1, z] = [com[0] - 0.3, com[0] + 0.3, Math.abs(com[2]) + 0.26];
+    for (let i = 0; i < p.length; i += 3) if (p[i + 1] < 0.03) (x0 = Math.min(x0, p[i] - 0.04)), (x1 = Math.max(x1, p[i] + 0.04)), (z = Math.max(z, Math.abs(p[i + 2]) + 0.04));
+    const before = value, mid = (x0 + x1) / 2, wide = (x1 - x0) / 2;
+    value = (X, Y, Z) => soft(before(X, Y, Z), Math.max(Math.abs(X - mid) - wide, Math.abs(Z) - z, Y - 0.06, -Y), 0.02);
+    const lo = field.lo, hi = lo.map((v, i) => v + (field.n[i] - 1) * c);
+    field = shaped(value, [Math.min(lo[0], x0 - 3 * c), lo[1], Math.min(lo[2], -z - 3 * c)], [Math.max(hi[0], x1 + 3 * c), hi[1], Math.max(hi[2], z + 3 * c)], c); mesh = tidy(wrap(field), 0.0008, closedIn); seen = inspect(mesh, field, mm); seen.stats.plate = true;
+  }
   const out = { position: mesh.position, index: mesh.index, normal: mesh.normal, flat: false, ...seen, part: new Float32Array(mesh.position.length / 3) };
+  if (keep) out.field = field;
   if (shade) out.shade = gloom(out, value);
-  if (doc.natural !== false && made.tint) { const { position: p, normal: n } = out; out.tint = new Float32Array((p.length / 3) * 4); for (let i = 0; i < p.length / 3; i++) out.tint.set(made.tint(p[3 * i], p[3 * i + 1], p[3 * i + 2], [n[3 * i], n[3 * i + 1], n[3 * i + 2]]), 4 * i); }
+  if (partly(doc) && doc.idea.kind !== 'missing') { const ask = finder(source); for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part; }
+  if (doc.natural !== false && made.tint) { const { position: p, normal: n } = out; out.tint = new Float32Array((p.length / 3) * 4); for (let i = 0; i < p.length / 3; i++) { const c = made.tint(p[3 * i], p[3 * i + 1], p[3 * i + 2], [n[3 * i], n[3 * i + 1], n[3 * i + 2]]); if (c) { out.tint.set(c, 4 * i); if (doc.idea.kind === 'eaten') out.part[i] = 200; } else out.tint[4 * i + 3] = -1; } }
   return out;
 }
 
@@ -595,14 +629,15 @@ const partly = (doc) => Object.keys(doc.stuff?.parts ?? {}).length > 0;
 /** Gives the skin its material: relief that is really there, colours, and one group of triangles for each material. */
 function made(out, doc, cell) {
   const { all = null, parts = {} } = doc.stuff ?? {}, ids = [null, ...new Set([all, ...Object.values(parts)].filter(Boolean))];
-  if (ids.length < 2 || !out.position?.length) return out;
+  if ((ids.length < 2 && !out.tint) || !out.position?.length) return out;
   const { position: P, normal: N, index: I, part, flat } = out, n = P.length / 3, of = new Uint8Array(n), rules = ids.map((id) => id && rule(id, doc.colour)), byPart = ALL.map((name) => ids.indexOf(parts[name] || all));
-  for (let i = 0; i < n; i++) of[i] = part && part[i] < byPart.length ? byPart[part[i]] : ids.indexOf(all);
+  for (let i = 0; i < n; i++) of[i] = part && part[i] < byPart.length ? byPart[part[i]] : part?.[i] === 200 ? 0 : Math.max(0, ids.indexOf(all));
   // Where two materials meet, and on the floor, the skin stays where it was.
   const calm = new Float32Array(n).fill(1);
   if (ids.length > 2 || !all) for (let round = 0; round < 2; round++) { const was = calm.slice(); for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], edge = of[a] !== of[b] || of[b] !== of[c], low = round ? Math.min(was[a], was[b], was[c]) + 0.5 : edge ? 0 : 1; for (const v of [a, b, c]) calm[v] = Math.min(calm[v], low); } }
   const tint = new Float32Array(4 * n), glow = new Float32Array(n), e = Math.max(0.0035, cell * 0.45), v = [0, 0, 0];
   if (out.tint) tint.set(out.tint); else tint.fill(-1);
+  for (let i = 0; i < n; i++) if (tint[4 * i + 3] >= 2) (glow[i] = tint[4 * i + 3] - 2), (tint[4 * i + 3] = 0);
   const moved = flat ? P : P.slice(), turned = flat ? N : N.slice();
   for (let i = 0; i < n; i++) {
     const f = rules[of[i]];
@@ -640,7 +675,7 @@ export async function build(doc, options = {}) { const out = await solid(doc, op
 async function solid(doc, options = {}, help = {}) {
   const { cell = 0.03, mm = 0, shade = true } = options, parts = (options.parts ?? true) || partly(doc);
   if (doc.idea?.kind === 'faces') return faces(doc, options);
-  if (['missing', 'aged'].includes(doc.idea?.kind)) return remade(doc, options);
+  if (['missing', 'aged', 'eaten', 'sung'].includes(doc.idea?.kind)) return remade(doc, options);
   if (doc.style === 'herd' || Object.values(doc.mix ?? {}).includes('herd')) for (const p of LITTLE) await little(p);
   const job = plan(doc, help);
   let mesh, field;
