@@ -143,7 +143,12 @@ def extract(lat, resolution):
             n *= 2
             ratio = (n + 1) / (n // 2 + 1)
             fine = zoom(grid, ratio, order=1)
-            pick = zoom(near.astype(np.uint8), ratio, order=0).astype(bool)
+            # Every fine point next to a chosen coarse one, on both sides alike: rounding to the nearest
+            # coarse point skipped some on one side, which left rows of tiny dents.
+            pick = np.zeros((n + 1,) * 3, bool)
+            pick[::2, ::2, ::2] = near
+            for axis in range(3):
+                pick |= np.roll(pick, 1, axis) | np.roll(pick, -1, axis)
             ijk = np.argwhere(pick)
             log(f"refining to {n}: {len(ijk) / 1e6:.1f}M points")
             fine[pick] = field(ijk, n)

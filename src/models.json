@@ -30,6 +30,22 @@
     "floorSize": 1.6684,
     "made": 1798512159
   },
+  "black-iron-elephant-bank": {
+    "viewTriangles": 249992,
+    "printTriangles": 89604,
+    "watertight": true,
+    "gridStep": 0.000020363094256474423,
+    "size": [
+      1.3236,
+      0.4537,
+      1.0001
+    ],
+    "volume": 0.28364,
+    "area": 3.2841,
+    "minHeight": 15,
+    "floorSize": 1.7649,
+    "made": 1798522949
+  },
   "carved-bone-elephant": {
     "viewTriangles": 349996,
     "printTriangles": 163230,

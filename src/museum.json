@@ -432,6 +432,23 @@
   "paper": "#2d5f91"
  },
  {
+  "id": "black-iron-elephant-bank",
+  "scan": false,
+  "name": "Black iron elephant bank",
+  "place": "United States",
+  "date": "late 19th–early 20th century",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90472",
+  "story": "A plain, heavy money box in black painted iron.",
+  "paper": "#d6a32b",
+  "material": {
+   "roughness": 0.35
+  }
+ },
+ {
   "id": "ewer-in-the-form-of-an-elephant",
   "scan": false,
   "name": "Ewer in the form of an elephant",
