@@ -180,3 +180,66 @@ export function aged(V0, { lo, hi }, idea, seed, shape) {
     },
   };
 }
+
+/** A list of solids that is quick to ask, with the nearest one's material. */
+function crowd(list, S = 0.13) {
+  const all = list.map((p) => ({ q: pack(p), tone: p.tone })), boxes = new Map();
+  const near = (x, y, z) => { const a = Math.floor(x / S), b = Math.floor(y / S), c = Math.floor(z / S), key = a + 64 + 256 * (b + 64 + 256 * (c + 64)); let g = boxes.get(key); if (!g) { const m = [a, b, c].map((v) => (v + 0.5) * S); boxes.set(key, (g = all.filter((o) => far(o.q, ...m) < S * 0.87 + 0.08))); } return g; };
+  return {
+    value: (x, y, z) => { let d = 0.08; for (const { q } of near(x, y, z)) { const f = far(q, x, y, z); d = q.op ? Math.max(d, -f) : soft(d, f, q.k); } return d; },
+    tone: (x, y, z) => { let best = 0.02, tone = 'stone'; for (const o of near(x, y, z)) { const f = Math.abs(far(o.q, x, y, z)); if (f < best) (best = f), (tone = o.tone); } return tone; },
+  };
+}
+const material = (tone, x, y, z) => { const c = TONES[tone] ?? TONES.stone; if (tone === 'glow') return [c[0], c[1], c[2], 2.35]; if (tone === 'wave') return tint(dim(c, 0.8), [0.75, 0.88, 0.9, 0.2], clamp(noise(x * 30, y * 40, z * 30) * 2 - 0.5, 0, 1) * 0.6); return dim(c, 1 + (c[3] ? 0.1 : 0.2) * noise(x * 26, y * 26, z * 26) + (tone === 'wood' ? 0.18 * noise(x * 8, y * 90, z * 90) : 0)); };
+
+export const BELLIES = { window: { name: 'A window in its side' }, glass: { name: 'Clear all around' } };
+/** It ate something. The belly is hollow and lit from within by what stands in it. */
+export function eaten(V, { lo, hi }, idea, things, shape) {
+  const { c, l, h, w } = shape.core, shell = 0.048, ground = c[1] - h * 0.6, open = (idea.belly ?? 'window') === 'window', T = crowd(things), m = Math.min(l, h, w), E = (x, y, z) => look(V, x, y, z);
+  const ask = (x, y, z) => { const q = shape.back([x, y, z]), a = (q[0] - c[0]) / (l * 0.6), b = (q[1] - c[1] - 0.02) / (h * 0.6); return { q, win: (Math.hypot(a, b) - 1) * h * 0.56, turn: Math.atan2(b, a), inside: (Math.hypot((q[0] - c[0]) / l, (q[1] - c[1]) / h, (q[2] - c[2]) / w) - 0.985) * m }; };
+  const ring = (d, win) => Math.hypot(Math.max(Math.abs(win - 0.012) - 0.017, 0), Math.max(Math.abs(d + 0.012) - 0.026, 0)) - 0.011;
+  const bolt = (d, win, t) => { const n = 26, a = (t / 6.28318) * n, arc = Math.abs(a - Math.round(a)) / n * 6.283 * h * 0.62; return Math.hypot(win - 0.012, d - 0.022, arc) - 0.0125; };
+  const value = (x, y, z) => {
+    const d = E(x, y, z);
+    if (d > 0.07) return Math.max(d, -y);
+    const { q, win, turn, inside } = ask(x, y, z), side = Math.abs(q[2] - c[2]);
+    let v = d;
+    if (inside < 0.1) {
+      const hollow = both(both(d + shell, inside, 0.03), ground - q[1], 0.02);
+      v = both(v, -hollow, 0.008);
+      if (open && side > w * 0.25) { v = both(v, -win, 0.006); if (Math.abs(d) < 0.09 && Math.abs(win) < 0.09) v = Math.min(v, ring(d, win), bolt(d, win, turn)); }
+      if (inside < 0) v = Math.min(v, T.value(x, y, z));
+    }
+    return Math.max(v, -y);
+  };
+  return {
+    lo: lo.map((v, i) => (i === 1 ? 0 : v - 0.05)), hi: hi.map((v) => v + 0.05), value,
+    tint: (x, y, z) => {
+      const d = E(x, y, z);
+      if (d > 0.05) return null;
+      const { q, win, turn, inside } = ask(x, y, z);
+      if (inside < 0 && T.value(x, y, z) < 0.009) return material(T.tone(x, y, z), x, y, z);
+      if (open && Math.abs(q[2] - c[2]) > w * 0.25 && Math.min(ring(d, win), bolt(d, win, turn)) < 0.006) return dim(TONES.brass, 0.9 + 0.2 * noise(x * 20, y * 20, z * 20));
+      if (inside < 0.02 && d < -shell * 0.7) { if (q[1] < ground + 0.012) { const s = q[2] * 13, k = Math.abs(s - Math.round(s)); return dim(tint([0.36, 0.19, 0.085, 0], [0.16, 0.075, 0.035, 0], hash(Math.round(s)) * 0.8), (k > 0.46 ? 0.35 : 1) * (1 + 0.25 * noise(q[0] * 9, 1, q[2] * 90))); } return open ? dim([0.4, 0.085, 0.07, 0], 0.9 + 0.35 * rough(x * 6, y * 6, z * 6)) : null; }
+      return null;
+    },
+  };
+}
+
+/** The sound of a voice, wound around the elephant from tail to trunk: time runs along it, high notes on its back, low ones below. */
+export function sung(V, { lo, hi }, idea, shape) {
+  const path = [shape.at(add(shape.core.c, [-shape.core.l * 0.95, shape.core.h * 0.1, 0]), 0), shape.at(add(shape.core.c, [-shape.core.l * 0.4, 0.03, 0]), 0), shape.at(add(shape.core.c, [shape.core.l * 0.3, 0.05, 0]), 0), shape.at(shape.head.c, 1), ...shape.trunk.p.slice(1).map((q) => shape.at(q, 2))], [line] = curve(path, 72), run = [0];
+  for (let i = 1; i < line.length; i++) run.push(run[i - 1] + len(sub(line[i], line[i - 1])));
+  const L = run.at(-1), E = (x, y, z) => look(V, x, y, z), { n, m, data, mean = 0.4 } = idea.sound, bytes = typeof data === 'string' ? Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0)) : data, amp = idea.loud ?? 0.6;
+  // How thick the elephant is around the path, measured in twelve directions
+  const fat = line.map((p, i) => { const g = unit(sub(line[Math.min(line.length - 1, i + 1)], line[Math.max(0, i - 1)])), a = unit(cross(g, [0, 0, 1])), b = cross(g, a), r = []; for (let k = 0; k < 12; k++) { const t = k * 0.5236, v = add(a.map((q) => q * Math.cos(t)), b, Math.sin(t)); let s = 0; while (s < 0.8 && E(p[0] + v[0] * s, p[1] + v[1] * s, p[2] + v[2] * s) < 0) s += 0.02; r.push(s); } r.sort((p1, p2) => p1 - p2); return Math.max(0.05, r[6]); });
+  const level = (t, f) => { const x = clamp(t, 0, 1) * (n - 1.001), y = clamp(f, 0, 1) * (m - 1.001), i = x | 0, j = y | 0, u = x - i, v = y - j, g = (a, b) => bytes[a * m + b] / 255; return (1 - u) * ((1 - v) * g(i, j) + v * g(i, j + 1)) + u * ((1 - v) * g(i + 1, j) + v * g(i + 1, j + 1)); };
+  const find = (x, y, z) => { let best = 1e9, k = 0, t = 0; for (let i = 0; i < line.length - 1; i++) { const p = line[i], q = line[i + 1], ex = q[0] - p[0], ey = q[1] - p[1], ez = q[2] - p[2], wx = x - p[0], wy = y - p[1], wz = z - p[2], s = clamp((wx * ex + wy * ey + wz * ez) / (ex * ex + ey * ey + ez * ez), 0, 1), d = (wx - ex * s) ** 2 + (wy - ey * s) ** 2 + (wz - ez * s) ** 2; if (d < best) (best = d), (k = i), (t = s); } const p = line[k], q = line[k + 1], R = Math.sqrt(best), g = unit(sub(q, p)), a = unit(cross([0, 0, 1], g)), v = sub([x, y, z], add(p, sub(q, p), t)); return { s: (run[k] + (run[k + 1] - run[k]) * t) / L, R, f: 0.5 + 0.5 * clamp((v[0] * a[0] + v[1] * a[1] + v[2] * a[2]) / (R || 1), -1, 1), r: mix(fat[k], fat[k + 1], t) }; };
+  const waves = Math.round(n * 0.75);
+  const wave = (x, y, z) => { const { s, R, f, r } = find(x, y, z), on = 1 - ramp(1.12, 1.5, R / r); if (on <= 0) return 0; const v = level(s, f), ring = 0.5 + 0.5 * Math.cos(s * waves * 6.28318); return on * amp * Math.min(0.24, 0.62 * r) * (v * (0.35 + 0.65 * ring) * 1.25 - mean * 0.22) * ramp(0, 0.03, s); };
+  return {
+    lo: lo.map((v, i) => (i === 1 ? 0 : v - 0.24)), hi: hi.map((v) => v + 0.24),
+    value: (x, y, z) => { const d = E(x, y, z); if (d > 0.27 || d < -0.12) return Math.max(d, -y); return Math.max((d - wave(x, y, z)) * 0.8, -y); },
+    tint: (x, y, z) => { const { s, f, r, R } = find(x, y, z), v = level(s, f) * (1 - ramp(1.12, 1.55, R / r)), steps = [[0.05, 0.03, 0.2], [0.45, 0.04, 0.35], [0.95, 0.25, 0.1], [1, 0.85, 0.35]], t = clamp(v * 1.15, 0, 0.999) * 3, k = t | 0; return [...[0, 1, 2].map((i) => mix(steps[k][i], steps[k + 1][i], t - k)), 0.12]; },
+  };
+}

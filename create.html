@@ -30,6 +30,9 @@
 
       <section id="ideas" aria-label="Ideas">
         <button id="surprise" type="button" class="main">Surprise me</button>
+        <form id="say"><input id="word" class="word" type="text" maxlength="60" placeholder="Type anything" aria-label="Type anything and get its elephant" autocomplete="off" enterkeyhint="go" /></form>
+        <button id="sing" type="button">Use my voice</button>
+        <p id="why" class="tip" role="status" hidden></p>
         <label class="slide" for="likeness"><span>Likeness</span><input id="likeness" type="range" min="0" max="1" step="0.01" /><small><i>A hint</i><i>Real elephant</i></small></label>
         <label class="slide" for="exaggerate"><span>Exaggeration</span><input id="exaggerate" type="range" min="0" max="1" step="0.01" /><small><i>Natural</i><i>Extreme</i></small></label>
         <label class="slide" for="chance"><span>Chance</span><input id="chance" type="range" min="0" max="1" step="0.01" /><small><i>Strict</i><i>Wild</i></small></label>
@@ -153,6 +156,15 @@
       <p id="drawTip"></p>
       <canvas id="paper" width="640" height="640" aria-label="Drawing area"></canvas>
       <div class="row"><button id="wipe" type="button">Start again</button><button id="useDrawing" type="button" class="main" disabled>Use it</button></div>
+    </dialog>
+
+    <dialog id="voice" aria-labelledby="voiceTitle">
+      <div class="top"><h2 id="voiceTitle">An elephant from a voice</h2><button id="voiceShut" type="button">Close</button></div>
+      <p>Trumpet, sing, laugh or say a name. The sound is wound around the elephant from tail to trunk: high notes on its back, low ones below. Nothing is sent anywhere.</p>
+      <canvas id="meter" width="640" height="150" aria-hidden="true"></canvas>
+      <div class="row"><button id="record" type="button" class="main">Start recording</button><button id="soundFile" type="button">Use a sound file</button><input id="soundPick" type="file" accept="audio/*" hidden /></div>
+      <p id="voiceSay" role="status"></p>
+      <fieldset id="sounds"><legend>Or try one of these</legend></fieldset>
     </dialog>
 
     <dialog id="kept" aria-labelledby="mineTitle">
