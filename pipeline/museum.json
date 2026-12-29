@@ -1457,7 +1457,8 @@
   "material": {
    "roughness": 0.3
   },
-  "paper": "#8db4bd"
+  "paper": "#8db4bd",
+  "grain": 0.7
  },
  {
   "id": "30",

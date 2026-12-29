@@ -942,6 +942,103 @@
   }
  },
  {
+  "id": "elephant-and-two-boys",
+  "scan": false,
+  "name": "Elephant and two boys",
+  "place": "China",
+  "date": "19th century",
+  "mat": "Kosmochlor (green stone)",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/43285",
+  "story": "Two boys ride a trumpeting elephant carved from vivid green stone.",
+  "paper": "#c27c3a",
+  "material": {
+   "roughness": 0.2
+  }
+ },
+ {
+  "id": "elephant-carrying-a-vase",
+  "scan": false,
+  "name": "Elephant carrying a vase",
+  "place": "China",
+  "date": "18th–19th century",
+  "mat": "Jade with semi-precious stones",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/44023",
+  "story": "An elephant with a vase on its back is a wish for peace, because the words sound alike in Chinese.",
+  "paper": "#cfc3ae",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "elephant-carrying-two-figures-and-a-maho",
+  "scan": false,
+  "name": "Elephant carrying two figures and a mahout",
+  "place": "Iran",
+  "date": "late 11th–12th century, with 20th century fills",
+  "mat": "Stonepaste with blue glaze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/451803",
+  "story": "Two people sit in a seat on the elephant's back while the driver sits on its neck. It is only 11 cm tall.",
+  "paper": "#8db4bd",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
+  "id": "elephant-figurine-from-ancient-egypt",
+  "scan": false,
+  "name": "Elephant figurine from ancient Egypt",
+  "place": "Egypt",
+  "date": "ca. 3700–3450 B.C.",
+  "mat": "Pottery (Nile clay)",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/547205",
+  "story": "More than 5,000 years old, shaped from Nile mud before the first pharaohs. Elephants still lived in Egypt then.",
+  "paper": "#124a4b"
+ },
+ {
+  "id": "elephant-teapot",
+  "scan": false,
+  "name": "Elephant teapot",
+  "date": "second half 18th century",
+  "mat": "Lead-glazed earthenware",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/201400",
+  "story": "A teapot from the workshop of Ralph Wood the Younger in England. The trunk is the spout, the tail is the handle, and a small rider sits on the lid.",
+  "paper": "#d9939a",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
+  "id": "elephant-with-a-saddle-seat",
+  "scan": false,
+  "name": "Elephant with a saddle seat",
+  "date": "18th–19th century",
+  "mat": "Painted terracotta and ivory",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/205490",
+  "story": "A painted terracotta elephant with real ivory tusks, dressed for a procession. It is about 56 cm long.",
+  "paper": "#b8462c",
+  "material": {
+   "roughness": 0.6
+  }
+ },
+ {
   "id": "ewer-in-the-form-of-an-elephant",
   "scan": false,
   "name": "Ewer in the form of an elephant",
@@ -1082,5 +1179,34 @@
    "color": "#cbb48f",
    "roughness": 0.7
   }
+ },
+ {
+  "id": "elephant-teapot-2",
+  "scan": false,
+  "name": "Elephant teapot",
+  "date": "18th century",
+  "mat": "White porcelain",
+  "museum": "Royal Museums of Art and History",
+  "city": "Brussels, Belgium",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://www.europeana.eu/item/376/photography_ProvidedCHO_Royal_Institute_for_Cultural_Heritage__KIK_IRPA___Brussels__Belgium__KIK_IRPA_n__11061467",
+  "story": "A white porcelain teapot in a colourful harness. The raised trunk is the spout. The only photo is black and white, so the colours are missing.",
+  "paper": "#4b2847",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "painted-african-toy-elephant",
+  "scan": false,
+  "name": "Painted African toy elephant",
+  "place": "Africa",
+  "mat": "Light wood",
+  "museum": "Náprstek Museum",
+  "city": "Prague, Czechia",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/488/https___www_esbirky_cz_detail_7446882",
+  "story": "A toy cut from light wood, painted black with red ears and white dots.",
+  "paper": "#cfc3ae"
  }
 ]

@@ -267,6 +267,22 @@
     "floorSize": 1.1897,
     "made": 1798525787
   },
+  "elephant-and-two-boys": {
+    "viewTriangles": 249996,
+    "printTriangles": 106524,
+    "watertight": true,
+    "gridStep": 0.000015385590719793423,
+    "size": [
+      0.8166,
+      0.5891,
+      1.0001
+    ],
+    "volume": 0.14511,
+    "area": 2.3936,
+    "minHeight": 50,
+    "floorSize": 1.0887,
+    "made": 1798547793
+  },
   "elephant-bead-blue-grey-stone": {
     "viewTriangles": 249996,
     "printTriangles": 69022,
@@ -378,6 +394,54 @@
     "minHeight": 20,
     "floorSize": 1.6041,
     "made": 1798539748
+  },
+  "elephant-carrying-a-vase": {
+    "viewTriangles": 249988,
+    "printTriangles": 110180,
+    "watertight": true,
+    "gridStep": 0.00001538582941653798,
+    "size": [
+      0.7168,
+      0.3536,
+      1.0001
+    ],
+    "volume": 0.10018,
+    "area": 1.848,
+    "minHeight": 40,
+    "floorSize": 0.9553,
+    "made": 1798543931
+  },
+  "elephant-carrying-two-figures-and-a-maho": {
+    "viewTriangles": 249988,
+    "printTriangles": 120228,
+    "watertight": true,
+    "gridStep": 0.000015385962009895592,
+    "size": [
+      0.9335,
+      0.603,
+      1.0001
+    ],
+    "volume": 0.20121,
+    "area": 2.8782,
+    "minHeight": 25,
+    "floorSize": 1.2443,
+    "made": 1798548318
+  },
+  "elephant-figurine-from-ancient-egypt": {
+    "viewTriangles": 250000,
+    "printTriangles": 79388,
+    "watertight": true,
+    "gridStep": 0.000015927444971524754,
+    "size": [
+      1.0353,
+      0.9629,
+      1.0001
+    ],
+    "volume": 0.25124,
+    "area": 2.9301,
+    "minHeight": 15,
+    "floorSize": 1.3805,
+    "made": 1798545299
   },
   "elephant-in-mottled-glaze": {
     "viewTriangles": 249992,
@@ -505,6 +569,38 @@
     "floorSize": 0.9003,
     "made": 1798530542
   },
+  "elephant-teapot": {
+    "viewTriangles": 249988,
+    "printTriangles": 105982,
+    "watertight": true,
+    "gridStep": 0.000017263177724984978,
+    "size": [
+      1.1221,
+      0.4742,
+      1.0001
+    ],
+    "volume": 0.1545,
+    "area": 2.8823,
+    "minHeight": 65,
+    "floorSize": 1.4961,
+    "made": 1798545905
+  },
+  "elephant-teapot-2": {
+    "viewTriangles": 249988,
+    "printTriangles": 67662,
+    "watertight": true,
+    "gridStep": 0.000016035993282611555,
+    "size": [
+      1.0423,
+      0.4673,
+      1.0001
+    ],
+    "volume": 0.16457,
+    "area": 2.0047,
+    "minHeight": 20,
+    "floorSize": 1.3898,
+    "made": 1798546741
+  },
   "elephant-with-a-branch": {
     "viewTriangles": 249996,
     "printTriangles": 151884,
@@ -536,6 +632,22 @@
     "minHeight": 35,
     "floorSize": 1.5256,
     "made": 1798525813
+  },
+  "elephant-with-a-saddle-seat": {
+    "viewTriangles": 249996,
+    "printTriangles": 98242,
+    "watertight": true,
+    "gridStep": 0.000018752281482403097,
+    "size": [
+      1.2189,
+      0.5723,
+      1.0001
+    ],
+    "volume": 0.10238,
+    "area": 2.2412,
+    "minHeight": 115,
+    "floorSize": 1.6254,
+    "made": 1798546322
   },
   "elephant-with-howdah-mechanical-bank": {
     "viewTriangles": 249996,
@@ -913,6 +1025,22 @@
     "minHeight": 10,
     "floorSize": 2.0127,
     "made": 1798535445
+  },
+  "painted-african-toy-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 54868,
+    "watertight": true,
+    "gridStep": 0.00001538584876420478,
+    "size": [
+      0.7558,
+      0.6338,
+      1.0001
+    ],
+    "volume": 0.22666,
+    "area": 2.3077,
+    "minHeight": 25,
+    "floorSize": 1.0074,
+    "made": 1798548464
   },
   "painted-brass-elephant": {
     "viewTriangles": 249996,

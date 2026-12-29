@@ -318,10 +318,28 @@ def fill(colour, weight, points, normals, mesh, w, corner, photo):
         sample = sample[~accent]
     key = lambda p, n: np.c_[p, n * 0.35]  # noqa: E731
     d, i = cKDTree(key(points[sample], normals[sample])).query(
-        key(np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)), k=48, eps=0.3, workers=-1
+        key(np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)), k=160, eps=0.3, workers=-1
     )
-    near = 1 / (d + 0.03) ** 3
-    smooth = (colour[sample][i] * near[..., None]).sum(1) / near.sum(1, keepdims=True)
+    # The most typical colour, not the average: blue glaze with tan patches would average to grey.
+    near = colour[sample][i]
+    heavy = 1 / (d + 0.08) ** 2 * weight[sample][i] ** 2
+    middle = np.median(near, axis=1, keepdims=True)
+    apart = np.linalg.norm(near / (near.sum(2, keepdims=True) + 1e-2) - middle / (middle.sum(2, keepdims=True) + 1e-2), axis=2)
+    lively = near.max(2) - near.min(2)
+    heavy *= np.exp(-((apart / 0.08) ** 2)) * (lively + 0.1)
+    smooth = (near * heavy[..., None]).sum(1) / np.maximum(heavy.sum(1, keepdims=True), 1e-9)
+    del near, heavy, apart, lively
+    # Taking the nearest spots leaves borders where the nearest changes: let the colours run together.
+    from scipy.sparse import coo_matrix, diags
+
+    pair, n = mesh.edges_unique, len(smooth)
+    link = coo_matrix((np.ones(len(pair)), pair.T), (n, n))
+    link = (link + link.T).tocsr()
+    link = diags(1 / np.maximum(np.asarray(link.sum(1)).ravel(), 1)) @ link
+    smooth = np.log(np.maximum(smooth, 1e-3))
+    for _ in range(400):
+        smooth = 0.3 * smooth + 0.7 * (link @ smooth)
+    smooth = np.exp(smooth)
     # The rim of a photo is often greyer than the figure. If it is all one material, lean towards the
     # colour where the photo sees best; leave figures in several colours alone.
     best = np.argsort(weight[sample])[-len(sample) // 3 :]
