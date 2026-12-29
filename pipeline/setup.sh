@@ -2,7 +2,11 @@
 # Creates pipeline/.venv and downloads the open models (about 8 GB) to pipeline/.cache.
 set -euo pipefail
 cd "$(dirname "$0")"
-python3 -m venv .venv
+PYTHON=$(command -v python3.12 || command -v python3)
+if [ "$(id -u)" = 0 ] && command -v apt-get >/dev/null && ! ldconfig -p | grep -q libOpenGL.so.0; then
+  (apt-get install -y -q libopengl0 libgl1 libglu1-mesa || { apt-get update -q; apt-get install -y -q libopengl0 libgl1 libglu1-mesa; }) >/dev/null
+fi
+"$PYTHON" -m venv .venv || { "$PYTHON" -m pip install -q uv && "$PYTHON" -m uv venv -q --seed .venv; } || { pip install -q uv && uv venv -q --seed --python "$PYTHON" .venv; }
 .venv/bin/pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
 .venv/bin/pip install -q -r requirements.txt
 mkdir -p .cache/TripoSG-src

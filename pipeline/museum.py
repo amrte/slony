@@ -108,6 +108,12 @@ def main():
                 from photo_to_3d import cut_out
 
                 folder, files = fetch(q)
+                for i in range(len(files)):  # hand-corrected cut-outs take precedence
+                    better = HERE / "cutouts" / f"{q['slug']}_{i}.webp"
+                    if better.exists() and not (folder / f"cut_{i}.png").exists():
+                        from PIL import Image
+
+                        Image.open(better).save(folder / f"cut_{i}.png")
                 if not all((folder / f"cut_{i}.png").exists() for i in range(len(files))):
                     with open(ROOT / "work" / "cutting.lock", "w") as lock:
                         fcntl.flock(lock, fcntl.LOCK_EX)  # needs 7 GB, so only one at a time
