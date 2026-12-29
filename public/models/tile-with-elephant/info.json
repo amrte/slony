@@ -1,0 +1,16 @@
+{
+  "viewTriangles": 250000,
+  "printTriangles": 95274,
+  "watertight": true,
+  "gridStep": 2.91290833399846e-05,
+  "size": [
+    1.8934,
+    0.7256,
+    1.0
+  ],
+  "volume": 0.71657,
+  "area": 5.0788,
+  "minHeight": 15,
+  "floorSize": 2.5253,
+  "made": 1798565242
+}

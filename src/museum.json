@@ -1676,5 +1676,110 @@
   "url": "https://www.artic.edu/artworks/146464",
   "story": "This elephant once carried part of a building on its back, in the ancient region of Gandhara.",
   "paper": "#cfc3ae"
+ },
+ {
+  "id": "tile-with-elephant",
+  "scan": false,
+  "name": "Tile with elephant",
+  "place": "Sri Lanka",
+  "date": "12th century",
+  "mat": "Terracotta",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/62048",
+  "story": "A clay tile with an elephant in relief, about 800 years old.",
+  "paper": "#7a2422"
+ },
+ {
+  "id": "toy-cart-with-elephant",
+  "scan": false,
+  "name": "Toy cart with elephant",
+  "place": "West Bengal",
+  "date": "1st century B.C.E.-1st century C.E.",
+  "mat": "Terracotta with red slip",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/100016",
+  "story": "A worn clay elephant from a child's toy cart, around 2,000 years old.",
+  "paper": "#27463f"
+ },
+ {
+  "id": "porcelain-elephant-candlestick",
+  "scan": false,
+  "name": "Porcelain elephant candlestick",
+  "place": "Germany; France",
+  "date": "Mid 18th century",
+  "mat": "Hard-paste porcelain and gilt bronze",
+  "museum": "Cooper Hewitt",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://collection.cooperhewitt.org/view/objects/asitem/id/136659",
+  "story": "White porcelain elephants carry figures and candle holders on mounts of gilt bronze. They were made to stand in pairs.",
+  "paper": "#124a4b",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "roman-relief-with-an-elephant",
+  "scan": false,
+  "name": "Roman relief with an elephant",
+  "date": "A.D. 80-100",
+  "mat": "Stone relief",
+  "museum": "J. Paul Getty Museum",
+  "city": "Los Angeles, USA",
+  "lic": "CC0",
+  "url": "https://www.getty.edu/art/collection/object/103SV5",
+  "story": "A Roman marble elephant in a harness, stepping out of its stone frame.",
+  "paper": "#c27c3a"
+ },
+ {
+  "id": "elephant-and-three-clowns-mechanical-ban",
+  "scan": false,
+  "name": "Elephant and three clowns, mechanical bank",
+  "place": "United States",
+  "date": "c. 1882",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/80418",
+  "story": "A money box from the circus: clowns perform around an elephant on a tub.",
+  "paper": "#2d5f91",
+  "material": {
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "elephant-with-shiva-and-parvati",
+  "scan": false,
+  "name": "Elephant with Shiva and Parvati",
+  "place": "India",
+  "mat": "Ivory",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/27858",
+  "story": "Shiva and Parvati ride together on an elephant, carved in fine detail.",
+  "paper": "#1f4e6e"
+ },
+ {
+  "id": "lime-jar-with-an-elephant-head",
+  "scan": false,
+  "name": "Lime jar with an elephant head",
+  "place": "Thailand",
+  "date": "1st century BCE–1st century CE",
+  "mat": "Glazed ceramic",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/99998",
+  "story": "A lime jar with a small elephant's head and four feet, covered in dark glaze.",
+  "paper": "#d9939a",
+  "material": {
+   "roughness": 0.3
+  }
  }
 ]
