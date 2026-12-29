@@ -251,6 +251,22 @@
     "floorSize": 1.9237,
     "made": 1798527182
   },
+  "elephant-altar-ornament": {
+    "viewTriangles": 250000,
+    "printTriangles": 97332,
+    "watertight": true,
+    "gridStep": 0.000015385342732938275,
+    "size": [
+      0.7616,
+      0.5851,
+      1
+    ],
+    "volume": 0.11347,
+    "area": 1.8226,
+    "minHeight": 30,
+    "floorSize": 1.0152,
+    "made": 1798557433
+  },
   "elephant-and-attendants": {
     "viewTriangles": 250000,
     "printTriangles": 122344,
@@ -539,6 +555,22 @@
     "floorSize": 1.5328,
     "made": 1798529283
   },
+  "elephant-on-a-plinth": {
+    "viewTriangles": 249996,
+    "printTriangles": 78880,
+    "watertight": true,
+    "gridStep": 0.00002184962577773079,
+    "size": [
+      0.6707,
+      1.4202,
+      1.0001
+    ],
+    "volume": 0.49846,
+    "area": 5.4739,
+    "minHeight": 10,
+    "floorSize": 1.8938,
+    "made": 1798557928
+  },
   "elephant-on-a-square-plate": {
     "viewTriangles": 249946,
     "printTriangles": 117256,
@@ -570,6 +602,22 @@
     "minHeight": 80,
     "floorSize": 2.0471,
     "made": 1798532606
+  },
+  "elephant-pulling-a-canopied-carriage": {
+    "viewTriangles": 249984,
+    "printTriangles": 105322,
+    "watertight": true,
+    "gridStep": 0.00002588952871469351,
+    "size": [
+      1.6828,
+      0.6539,
+      1
+    ],
+    "volume": 0.10851,
+    "area": 3.5183,
+    "minHeight": 50,
+    "floorSize": 2.2443,
+    "made": 1798558765
   },
   "elephant-pulling-a-log": {
     "viewTriangles": 250000,
@@ -998,6 +1046,22 @@
     "floorSize": 1.6287,
     "made": 1798553499
   },
+  "indra-seated-on-an-elephant": {
+    "viewTriangles": 250000,
+    "printTriangles": 84550,
+    "watertight": true,
+    "gridStep": 0.000015385864233338416,
+    "size": [
+      0.431,
+      0.6104,
+      1.0001
+    ],
+    "volume": 0.05639,
+    "area": 1.5311,
+    "minHeight": 95,
+    "floorSize": 0.8136,
+    "made": 1798559200
+  },
   "iron-elephant-bank": {
     "viewTriangles": 249976,
     "printTriangles": 156544,
@@ -1361,6 +1425,22 @@
     "minHeight": 50,
     "floorSize": 2.4515
   },
+  "royal-stool-carried-by-an-elephant": {
+    "viewTriangles": 249992,
+    "printTriangles": 137166,
+    "watertight": true,
+    "gridStep": 0.00001576696725992056,
+    "size": [
+      1.0082,
+      1.0249,
+      1.0001
+    ],
+    "volume": 0.26749,
+    "area": 5.5961,
+    "minHeight": 25,
+    "floorSize": 1.3662,
+    "made": 1798560144
+  },
   "saddled-elephant": {
     "viewTriangles": 249996,
     "printTriangles": 100646,
@@ -1503,6 +1583,22 @@
     "floorSize": 1.7683,
     "made": 1798538932
   },
+  "souvenir-elephant": {
+    "viewTriangles": 250000,
+    "printTriangles": 77328,
+    "watertight": true,
+    "gridStep": 0.00001538579442455487,
+    "size": [
+      0.7862,
+      0.5073,
+      1.0001
+    ],
+    "volume": 0.11757,
+    "area": 1.8731,
+    "minHeight": 65,
+    "floorSize": 1.0478,
+    "made": 1798556980
+  },
   "staffordshire-elephant-with-a-tree": {
     "viewTriangles": 249992,
     "printTriangles": 106462,
@@ -1612,6 +1708,22 @@
     "minHeight": 20,
     "floorSize": 1.7514,
     "made": 1798539951
+  },
+  "white-incense-burner-elephant-with-pagod": {
+    "viewTriangles": 250000,
+    "printTriangles": 71766,
+    "watertight": true,
+    "gridStep": 0.000015385835320921614,
+    "size": [
+      0.9714,
+      0.4345,
+      1.0001
+    ],
+    "volume": 0.10684,
+    "area": 1.8463,
+    "minHeight": 50,
+    "floorSize": 1.2949,
+    "made": 1798556492
   },
   "woman-riding-an-elephant-netsuke": {
     "viewTriangles": 250000,

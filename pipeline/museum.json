@@ -2331,7 +2331,8 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#8db4bd"
+  "paper": "#8db4bd",
+  "seed": 2
  },
  {
   "id": "187",

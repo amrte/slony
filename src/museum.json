@@ -1467,5 +1467,111 @@
   "url": "https://colbase.nich.go.jp/collection_items/tnm/TJ-4834-4",
   "story": "Samantabhadra, known as Fugen in Japan and Puxian in China, always travels by elephant.",
   "paper": "#c27c3a"
+ },
+ {
+  "id": "white-incense-burner-elephant-with-pagod",
+  "scan": false,
+  "name": "White incense burner, elephant with pagoda",
+  "place": "Japan",
+  "date": "19th century",
+  "mat": "White porcelain",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/G-725",
+  "story": "A white elephant lifts its trunk under a pagoda. Smoke came out through the tower's windows.",
+  "paper": "#7a2422",
+  "material": {
+   "roughness": 0.2
+  }
+ },
+ {
+  "id": "souvenir-elephant",
+  "scan": false,
+  "name": "Souvenir elephant",
+  "mat": "Wood",
+  "museum": "National Museum of Antiquities",
+  "city": "Leiden, Netherlands",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/2021606/resource_document_rijksmuseum_van_oudheden_U2022_7_1",
+  "story": "A dark wooden elephant of the kind sold to travellers, kept today in a museum of antiquities.",
+  "paper": "#d9939a"
+ },
+ {
+  "id": "elephant-altar-ornament",
+  "scan": false,
+  "name": "Elephant altar ornament",
+  "place": "China",
+  "mat": "Brass",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1012969",
+  "story": "Part of a pair with a horse, for a Buddhist altar. The Swedish explorer Sven Hedin's expedition acquired it in 1930.",
+  "paper": "#d6a32b",
+  "material": {
+   "metalness": 0.6,
+   "roughness": 0.4
+  }
+ },
+ {
+  "id": "elephant-on-a-plinth",
+  "scan": false,
+  "name": "Elephant on a plinth",
+  "place": "Lower Congo",
+  "mat": "Ivory",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1225597",
+  "story": "Carved for travellers in the Lower Congo. The photo shows it from behind, so its face is a guess.",
+  "paper": "#124a4b"
+ },
+ {
+  "id": "elephant-pulling-a-canopied-carriage",
+  "scan": false,
+  "name": "Elephant pulling a canopied carriage",
+  "place": "India",
+  "mat": "Bronze",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1303176",
+  "story": "An elephant on wheels pulls a carriage with a canopy, and a rider sits on its neck.",
+  "paper": "#cfc3ae",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "indra-seated-on-an-elephant",
+  "scan": false,
+  "name": "Indra seated on an elephant",
+  "place": "China",
+  "mat": "Blackened, partly gilded bronze",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1303197",
+  "story": "A figure named in the catalogue as Indra sits on a lotus throne, on the back of an elephant that stands on another lotus.",
+  "paper": "#b8462c",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "royal-stool-carried-by-an-elephant",
+  "scan": false,
+  "name": "Royal stool carried by an elephant",
+  "place": "Cameroon",
+  "mat": "Wood",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1305210",
+  "story": "A royal stool 48 cm high, cut from one piece of wood. An elephant and two people hold up the seat.",
+  "paper": "#c27c3a"
  }
 ]
