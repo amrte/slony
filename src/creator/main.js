@@ -88,7 +88,7 @@ class Lane {
   /** With `drop`, the job may be given up when the elephant changes; it then answers null. */
   ask(d, options, drop = false) {
     if (!this.worker) this.start();
-    return new Promise((good, bad) => { const id = ++this.n; this.jobs.set(id, { good, bad, drop }); this.worker.postMessage({ id, doc: d, options: { ...options, base: document.baseURI } }); });
+    return new Promise((good, bad) => { const id = ++this.n; this.jobs.set(id, { good, bad, drop }); this.worker.postMessage({ id, doc: d, options: { size: +$('height').value, ...options, base: document.baseURI } }); });
   }
   /** Stops work on an elephant that is already out of date, so that the next one need not wait. */
   clear() {
@@ -136,7 +136,7 @@ const work = {
     strip();
   },
   async fine() {
-    const v = this.version, mesh = await slow.ask(doc, { cell: 0.0165, mm: +$('height').value }, true).catch(() => { say('This elephant could not be loaded. Check the connection and try again.'); return null; });
+    const v = this.version, mesh = await slow.ask(doc, { cell: doc.idea?.kind === 'move' ? 0.0125 : 0.0165, mm: +$('height').value }, true).catch(() => { say('This elephant could not be loaded. Check the connection and try again.'); return null; });
     if (!mesh || v !== this.version) return;
     this.fineAt = v;
     if (!mesh.stats) return say('Nothing is left of the elephant. Undo the last step.');
@@ -167,7 +167,7 @@ $('styles').addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs
 let stripRun = 0, stripWait = 0;
 function strip(wait = 500) { clearTimeout(stripWait); stripWait = setTimeout(fillStrip, wait); }
 async function fillStrip() {
-  if (folded || ['cross', 'child'].includes(doc.idea?.kind)) return; // there the style changes nothing
+  if (folded || doc.idea?.of || ['cross', 'child'].includes(doc.idea?.kind)) return; // there the style changes nothing
   const look = JSON.stringify([doc.idea, doc.stuff, doc.pose, doc.odd, doc.more, doc.mix, doc.look, doc.shapes, doc.natural, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]), run = ++stripRun, v = work.version;
   const shelf = $('styles').getBoundingClientRect(), inSight = (t) => { const b = t.b.getBoundingClientRect(); return b.right > shelf.left && b.left < shelf.right && b.top < innerHeight && b.bottom > 0; };
   for (const t of tiles) {
@@ -357,10 +357,12 @@ $('calm').addEventListener('click', () => commit(edit((d) => { d.odd = odd(); d.
 // Ideas
 
 let theatre = false;
+/** A crossing can get a job, too: then the idea keeps in mind what it was. */
+const of = (d) => (d.idea?.kind === 'cross' ? structuredClone(d.idea) : d.idea?.of ?? null);
 const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); };
 for (const [id, k] of Object.entries(IDEAS)) {
   const input = el('input', { type: 'radio', name: 'idea', value: id });
-  input.addEventListener('change', () => { theatre = false; commit(edit((d) => { d.idea = id === 'one' ? null : id === 'child' ? wed(d) : { kind: id, ...structuredClone(k.start) }; if (id !== 'one') steady(d); }), true); });
+  input.addEventListener('change', () => { theatre = false; commit(edit((d) => { d.idea = id === 'one' ? null : id === 'child' ? wed(d) : { kind: id, ...structuredClone(k.start), ...(k.keeps && of(d) ? { of: of(d) } : {}) }; if (id !== 'one') steady(d); }), true); });
   const label = el('label', {}, input, el('span', { textContent: k.name }));
   if (k.hidden) label.dataset.only = id; // only there while the elephant is one
   $('ideaKind').append(label);
@@ -557,9 +559,10 @@ function report() {
   $('size').textContent = `${x} × ${z} × ${y} mm, about ${Math.round(grams(stats, mm))} g of PLA`;
   const list = [
     [stats.margin > 0.012, 'Stands by itself', 'It would tip over. Move a foot, or stand it on a plate.'],
-    [stats.pieces === 1, 'One solid piece', `${stats.pieces} loose pieces. Move them until they touch.`],
+    [stats.pieces === 1, stats.loose > 1 ? `${stats.loose} parts that belong together` : 'One solid piece', `${stats.pieces} loose pieces. Move them until they touch.`],
     [!(stats.thin > 0.012), 'Thick enough everywhere', 'The orange places are thinner than 1.1 mm. Print it larger or make them thicker.'],
   ];
+  if (stats.ball) list.push([true, `Balls up to ${Math.floor((stats.ball * mm) / 100)} mm run through it`, '']);
   $('checks').replaceChildren(...list.map(([ok, yes, no]) => el('li', { className: ok ? 'good' : 'bad', textContent: ok ? yes : no })));
 }
 $('height').addEventListener('input', report);
@@ -570,7 +573,7 @@ for (const b of all('[data-format]'))
     b.disabled = true;
     say('Making a fine version for printing');
     try {
-      const mesh = await slow.ask(doc, { cell: STYLES[doc.style].natural ? 0.0085 : 0.0095, mm: 0, parts: false });
+      const mesh = await slow.ask(doc, { cell: doc.idea?.kind === 'move' ? 0.0075 : STYLES[doc.style].natural ? 0.0085 : 0.0095, mm: 0, parts: false });
       const { lo, hi, height } = mesh.stats, p = mesh.position, turned = new Float32Array(p.length);
       // Printers count upwards in z. The file is made for a height of 1 and scaled when it is written.
       for (let i = 0; i < p.length; i += 3) { turned[i] = (p[i] - (lo[0] + hi[0]) / 2) / height; turned[i + 1] = -(p[i + 2] - (lo[2] + hi[2]) / 2) / height; turned[i + 2] = (p[i + 1] - lo[1]) / height; }
@@ -834,7 +837,7 @@ function refresh() {
   $('detail').hidden = !detail;
   if (detail) { $('detail').querySelector('span').textContent = STYLES[doc.style].name; const [a, b] = all('#detail i'); a.textContent = detail[0]; b.textContent = detail[1]; $('detailRange').value = doc.look.detail; }
   $('both').checked = doc.both !== false;
-  $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung', 'cross', 'child'].includes(doc.idea.kind) : STYLES[doc.style].natural);
+  $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung', 'cross', 'child', 'job', 'move', 'stack'].includes(doc.idea.kind) : STYLES[doc.style].natural);
   $('natural').checked = doc.natural !== false;
   for (const b of all('#poses button')) b.setAttribute('aria-checked', b.dataset.pose === (doc.pose.id ?? 'standing'));
   $('title').value = doc.name;
