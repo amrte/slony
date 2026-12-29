@@ -473,7 +473,7 @@
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F1082649%2Fzoom&type=IMAGE",
   "story": "A circus-like balancing act, carved from ivory and bought in Brazzaville.",
   "paper": "#27463f",
-  "seed": 2
+  "seed": 1
  },
  {
   "id": "251",
@@ -536,7 +536,10 @@
   "material": {
    "roughness": 0.35
   },
-  "paper": "#d6a32b"
+  "paper": "#d6a32b",
+  "seed": 2,
+  "grain": 0.25,
+  "mirror": false
  },
  {
   "id": "222",
@@ -1950,7 +1953,9 @@
   "material": {
    "roughness": 0.2
   },
-  "paper": "#7a2422"
+  "paper": "#7a2422",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "343",
@@ -2201,7 +2206,9 @@
   ],
   "thumb": "https://colbase.nich.go.jp/media/tnm/TJ-4834-4/image/slideshow_s/TJ-4834-4_E0135032.jpg",
   "story": "Samantabhadra, known as Fugen in Japan and Puxian in China, always travels by elephant.",
-  "paper": "#c27c3a"
+  "paper": "#c27c3a",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "334",
@@ -2360,7 +2367,9 @@
    "metalness": 0.4,
    "roughness": 0.5
   },
-  "paper": "#b8462c"
+  "paper": "#b8462c",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "299",
@@ -2513,7 +2522,9 @@
   ],
   "thumb": "https://www.artic.edu/iiif/2/2bd2792e-d23f-abb6-a4e6-7a62501d5522/full/400,/0/default.jpg",
   "story": "A sturdy elephant with a bell on a rope round its body, from the ancient region of Gandhara.",
-  "paper": "#8db4bd"
+  "paper": "#8db4bd",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "124",
@@ -2533,7 +2544,9 @@
   ],
   "thumb": "https://www.artic.edu/iiif/2/56d7f210-ae23-de8e-d67d-9a0b60cf0a2a/full/400,/0/default.jpg",
   "story": "This elephant once carried part of a building on its back, in the ancient region of Gandhara.",
-  "paper": "#cfc3ae"
+  "paper": "#cfc3ae",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "108",
@@ -2577,7 +2590,9 @@
   ],
   "thumb": "https://www.artic.edu/iiif/2/5aa666af-832a-d53c-7bf5-c9b96d76e51c/full/400,/0/default.jpg",
   "story": "A clay tile with an elephant in relief, about 800 years old.",
-  "paper": "#7a2422"
+  "paper": "#7a2422",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "113",
@@ -2597,7 +2612,9 @@
   ],
   "thumb": "https://www.artic.edu/iiif/2/a628f00e-ccf7-d719-c8a7-81db81bece67/full/400,/0/default.jpg",
   "story": "A worn clay elephant from a child's toy cart, around 2,000 years old.",
-  "paper": "#27463f"
+  "paper": "#27463f",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "370",
@@ -2640,7 +2657,9 @@
   ],
   "thumb": "https://media.getty.edu/iiif/image/438dee35-7ff0-46df-a181-f8dc1226a245/full/!400,400/0/default.jpg",
   "story": "A Roman marble elephant in a harness, stepping out of its stone frame.",
-  "paper": "#c27c3a"
+  "paper": "#c27c3a",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "131",
@@ -2793,7 +2812,9 @@
   ],
   "thumb": "https://ids.si.edu/ids/deliveryService?id=FS-7498_01&max=400",
   "story": "The leg of a throne, 35 cm high. A lion rears up above an elephant in deep, twisting carving.",
-  "paper": "#4b2847"
+  "paper": "#4b2847",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "174",
@@ -2814,7 +2835,9 @@
   ],
   "thumb": "https://openaccess-cdn.clevelandart.org/1962.242/1962.242_web.jpg",
   "story": "A bull and an elephant push against each other, carved in ivory and darkened in the hollows.",
-  "paper": "#b8462c"
+  "paper": "#b8462c",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "73",
@@ -2868,7 +2891,9 @@
    "metalness": 0.35,
    "roughness": 0.55
   },
-  "paper": "#cfc3ae"
+  "paper": "#cfc3ae",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "34",
@@ -2892,7 +2917,9 @@
    "metalness": 0.35,
    "roughness": 0.55
   },
-  "paper": "#7a2422"
+  "paper": "#7a2422",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "20",
@@ -2945,7 +2972,9 @@
    "metalness": 0.3,
    "roughness": 0.6
   },
-  "paper": "#c27c3a"
+  "paper": "#c27c3a",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "59",
@@ -3028,7 +3057,9 @@
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-18252-007.jpg",
   "story": "A group rides an elephant together. This small terracotta is about 2,000 years old and has lost parts of its legs.",
-  "paper": "#1f4e6e"
+  "paper": "#1f4e6e",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "78",
@@ -3057,7 +3088,9 @@
    1,
    2
   ],
-  "paper": "#d6a32b"
+  "paper": "#d6a32b",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "41",
@@ -3171,7 +3204,9 @@
   ],
   "thumb": "https://iiif.micr.io/FXEKn/full/400,/0/default.jpg",
   "story": "A bronze Ganesha from Java, only 10.8 cm tall.",
-  "paper": "#7a2422"
+  "paper": "#7a2422",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "393",
@@ -3191,7 +3226,9 @@
   ],
   "thumb": "https://iiif.micr.io/JGVoX/full/400,/0/default.jpg",
   "story": "Ganesha holds an axe in one upper hand and a rosary in the other.",
-  "paper": "#d9939a"
+  "paper": "#d9939a",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "401",
@@ -3211,7 +3248,9 @@
   ],
   "thumb": "https://iiif.micr.io/ekmNO/full/400,/0/default.jpg",
   "story": "A small Ganesha, 10.9 cm tall, framed by a ring of flames.",
-  "paper": "#d6a32b"
+  "paper": "#d6a32b",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "381",
@@ -3231,7 +3270,9 @@
   ],
   "thumb": "https://iiif.micr.io/ZgCLT/full/400,/0/default.jpg",
   "story": "Ganesha sits on a double lotus cushion, with four arms and an axe among his attributes.",
-  "paper": "#2d5f91"
+  "paper": "#2d5f91",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "184",
@@ -3251,7 +3292,9 @@
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1557123%2Fimage.jpg&type=IMAGE",
   "story": "A brightly painted Ganesha from Benares. He is said to be the beginning of everything and to remove all obstacles.",
-  "paper": "#4b2847"
+  "paper": "#4b2847",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "158",
@@ -3276,7 +3319,9 @@
    "metalness": 0.35,
    "roughness": 0.55
   },
-  "paper": "#1f4e6e"
+  "paper": "#1f4e6e",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "159",
@@ -3296,7 +3341,9 @@
    "https://2.api.artsmia.org/full/81675.jpg"
   ],
   "thumb": "https://1.api.artsmia.org/400/81675.jpg",
-  "skip": "a true 3D scan of the same statue is used"
+  "skip": "a true 3D scan of the same statue is used",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "166",
@@ -3325,7 +3372,9 @@
    "roughness": 0.5
   },
   "first": 1,
-  "paper": "#b8462c"
+  "paper": "#b8462c",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "37",
@@ -3349,7 +3398,9 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#8db4bd"
+  "paper": "#8db4bd",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "101",
@@ -3369,7 +3420,9 @@
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP158921.jpg",
   "story": "Ganesha dances in red sandstone, almost life-size at 91 cm.",
-  "paper": "#124a4b"
+  "paper": "#124a4b",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "26",
@@ -3393,7 +3446,9 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#cfc3ae"
+  "paper": "#cfc3ae",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "52",
@@ -3417,7 +3472,9 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#27463f"
+  "paper": "#27463f",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "46",
@@ -3437,7 +3494,9 @@
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT8235.jpg",
   "story": "Ganesha sits on a throne held up by lions, carved in dark stone.",
-  "paper": "#c27c3a"
+  "paper": "#c27c3a",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "42",
@@ -3461,7 +3520,9 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#d9939a"
+  "paper": "#d9939a",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "0",
@@ -3485,7 +3546,9 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#7a2422"
+  "paper": "#7a2422",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "65",
@@ -3506,7 +3569,9 @@
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-23993-001.jpg",
   "story": "A stone Ganesha from Kashmir, 15 cm tall.",
-  "paper": "#d6a32b"
+  "paper": "#d6a32b",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "81",
@@ -3530,7 +3595,9 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#b8462c"
+  "paper": "#b8462c",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "5",
@@ -3557,7 +3624,9 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#2d5f91"
+  "paper": "#2d5f91",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "19",
@@ -3581,7 +3650,9 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#4b2847"
+  "paper": "#4b2847",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "66",
@@ -3605,7 +3676,9 @@
    "metalness": 0.4,
    "roughness": 0.45
   },
-  "paper": "#1f4e6e"
+  "paper": "#1f4e6e",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "50",
@@ -3629,7 +3702,9 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "paper": "#8db4bd"
+  "paper": "#8db4bd",
+  "mirror": false,
+  "grain": 0.4
  },
  {
   "id": "100",
@@ -3649,6 +3724,8 @@
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT7384.jpg",
   "story": "One of the earliest Ganeshas from Cambodia, about 1,350 years old. His arms have broken off.",
-  "paper": "#c27c3a"
+  "paper": "#c27c3a",
+  "mirror": false,
+  "grain": 0.4
  }
 ]
