@@ -3,7 +3,8 @@
 import { add, sub, unit, cross, curve, len, random, clamp, only, PARTS } from './skeleton.js';
 import { put } from './posing.js';
 import { blind } from './blind.js';
-import { ELL, CAP, BOX, CYL, TOR, CONE, GEM, FLAT, SPRING, distance, toAll, nearestPart } from './solids.js';
+import { TWINS } from './volume.js';
+import { ELL, CAP, BOX, CYL, TOR, CONE, GEM, FLAT, SPRING, TWIN, distance, toAll, nearestPart } from './solids.js';
 
 export const P = Object.fromEntries(PARTS.map((n, i) => [n, i]));
 const I = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -34,6 +35,7 @@ function beads(p, r, gap) {
 }
 const seen = (e) => e.s > 0.12;
 
+const of = (tone, list) => list.map((p) => ({ ...p, tone }));
 /** An African ear: broad above, drawn out to a point below. */
 function ear(e, k) {
   const R = axes(e.dir, e.up, e.n), t = Math.max(0.045, 0.052 * e.s) * (e.fat ?? 1), at = (x, y) => add(add(e.c, e.dir, x * e.s), [0, y * e.s, 0]);
@@ -273,6 +275,29 @@ export const STYLES = {
   },
 
   blind: { name: 'The blind men’s', detail: ['Old', 'Older'], natural: true, build: blind },
+
+  herd: {
+    name: 'All the way down', natural: true, detail: ['A crowd', 'A few'],
+    build(s, d, doc) {
+      // Elephants standing on elephants, each looking the way the big one goes
+      const base = clay(s, 0.12).filter((p) => p.part !== P.tusks), next = random(`${doc.look.seed}h`), top = 0.1 + 0.12 * d, small = 0.062 + 0.03 * d, list = base.length ? base : clay(s, 0.12), put = [];
+      const spots = surface(list, 5200, small * 0.3, next, 0.03), lines = [...s.trunks.map((t) => ({ p: curve(t.p, 24)[0], part: P.trunk })), ...s.legs.map((g) => ({ p: [g.b, g.a], part: P.legs })), ...(s.tail ? [{ p: s.tail.p, part: P.tail }] : [])];
+      const flow = (q, part) => { let best = 9, v = [1, 0, 0]; for (const l of lines) if (l.part === part) for (let i = 1; i < l.p.length; i++) { const m = mixp(l.p[i - 1], l.p[i], 0.5), k = len(sub(m, q)); if (k < best) (best = k), (v = sub(l.p[i], l.p[i - 1])); } return part === P.ears ? [q[0] < s.core.c[0] ? -1 : 1, 0.4, 0] : v; };
+      for (let a = top; a > small * 0.93; a *= 0.8) for (const { q, n } of spots) {
+        const part = nearestPart(list, q), k = a * (0.92 + 0.16 * next());
+        // Large ones only where the big elephant is large
+        if (k > small * 1.25 && (part === P.tail || part === P.ears || toAll(list, add(q, n, -k * 1.5)) > -k * 0.95)) continue;
+        if (put.some((o) => len(sub(o.m, add(q, n, 0.8 * k))) < (o.k + k) * 0.7)) continue;
+        put.push({ q, n, k, m: add(q, n, 0.8 * k), part });
+        if (put.length > 1100) break;
+      }
+      const kinds = ['walking', 'trumpeting', 'proud', 'standing', 'listening', 'sitting'];
+      return {
+        groups: [{ before: of('earth', base.filter((p) => p.part !== P.ears)), after: [], post: { type: 'core', depth: 0.02 } }, ...(base.some((p) => p.part === P.ears) ? [{ before: of('earth', base.filter((p) => p.part === P.ears)), after: [] }] : [])],
+        late: put.map(({ q, n, k, part }, i) => { const v = add(flow(q, part), [next() - 0.5, next() - 0.5, next() - 0.5], 0.9), x = side(n, v); return { t: TWIN, twin: `little ${kinds[i % kinds.length]}`, c: add(q, n, -0.1 * k), R: axes(x, n, unit(cross(x, n))), a: k, b: k, d: k, k: 0.006, part, tone: ['grey1', 'grey2', 'grey3', 'grey2', 'grey4', 'grey1', 'grey5'][(i * 5) % 7], op: 0 }; }),
+      };
+    },
+  },
 
   // The stranger ones
 

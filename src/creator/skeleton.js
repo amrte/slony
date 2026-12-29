@@ -135,7 +135,7 @@ export function derive(doc) {
   for (let i = 0; i < o.ears; i++) for (const z of [1, -1]) {
     const w = clamp(spread + i * 0.34 * (i % 2 ? 1 : -1), 0.1, 2.3), size = p.ears.s * f.ears * s * (1 + 0.16 * i);
     const dir = [-Math.cos(w), 0, Math.sin(w) * z], base = add(centre, onFace([-0.08 - 0.13 * i, 0.05 + p.ears.lift + 0.05 * i, 0.24 * z]), s);
-    ears.push({ base, dir, up: [0, 1, 0], n: [Math.sin(w), 0, Math.cos(w) * z], s: size, shape: p.ears.shape, c: add(base, dir, 0.27 * size) });
+    ears.push({ base, dir, up: [0, 1, 0], n: [Math.sin(w), 0, Math.cos(w) * z], s: size, shape: p.ears.shape, fat: p.ears.fat, c: add(base, dir, 0.27 * size) });
   }
   if (p.tusks.on && f.tusks > 0.05) for (let i = 0; i < o.tusks; i++) for (const z of [1, -1]) {
     const from = [0.22 - 0.05 * i, -0.2 + 0.06 * i, 0.15 + 0.045 * i], a = add(centre, onFace([from[0], from[1], from[2] * z]), s), k = s * f.tusks * (1 + 0.5 * e) * (1 - 0.1 * i);

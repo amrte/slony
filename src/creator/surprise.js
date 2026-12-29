@@ -1,5 +1,7 @@
 // New elephants by the dozen: from scratch, or as relatives of one you like.
 import { pose, odd, derive, PARTS } from './skeleton.js';
+import { fresh } from './fresh.js';
+export { fresh };
 import { put } from './posing.js';
 import { POSES, CURVES, strike, bendTrunk, vary } from './poses.js';
 import { STYLES, EARS } from './styles.js';
@@ -20,13 +22,6 @@ const FIRST = ['walking', 'charging', 'trumpeting', 'proud', 'back', 'listening'
 /** A new elephant, each time in another pose. */
 export const another = (not) => strike(fresh(), pick(FIRST.filter((id) => id !== not)), R() < 0.4);
 
-export function fresh() {
-  return {
-    v: 1, name: '', style: 'clay', pose: pose(), odd: odd(), more: more(), mix: {}, both: true, shapes: [], base: null,
-    look: { likeness: 1, exaggerate: 0, chance: 0, seed: 1, detail: 0.5 },
-    paper: '#1f4e6e', colour: '#d9c6a5', finish: 'matt',
-  };
-}
 
 function colours(doc) {
   doc.paper = pick(PAPERS);

@@ -1,5 +1,6 @@
 // The basic solids and how far a point is from each of them. Negative means inside.
-export const ELL = 0, CAP = 1, BOX = 2, CYL = 3, TOR = 4, CONE = 5, GEM = 6, FLAT = 7, SPRING = 8, BOWL = 9, PYR = 10;
+import { TWINS, look } from './volume.js';
+export const ELL = 0, CAP = 1, BOX = 2, CYL = 3, TOR = 4, CONE = 5, GEM = 6, FLAT = 7, SPRING = 8, BOWL = 9, PYR = 10, TWIN = 11;
 
 /** Outlines for flat solids, about 1 in size. Each gives the distance in the plane. */
 export const OUTLINES = {
@@ -33,6 +34,10 @@ export function drawn(points, x, y) {
 }
 
 export function distance(p, x, y, z) {
+  if (p.t === TWIN) { // a whole elephant, small or large, that was measured before
+    const X = (x - p.c[0]) / p.a, Y = (y - p.c[1]) / p.a, Z = (z - p.c[2]) / p.a, R = p.R, m = p.map ?? (p.map = TWINS.get(p.twin));
+    return m ? look(m, R[0] * X + R[1] * Y + R[2] * Z, R[3] * X + R[4] * Y + R[5] * Z, R[6] * X + R[7] * Y + R[8] * Z) * p.a : 1e3;
+  }
   const X = x - p.c[0], Y = y - p.c[1], Z = z - p.c[2];
   if (p.t === CAP) {
     const dx = p.e[0] - p.c[0], dy = p.e[1] - p.c[1], dz = p.e[2] - p.c[2], q = dx * dx + dy * dy + dz * dz || 1e-9;
@@ -89,12 +94,12 @@ export const soft = (a, b, k) => { if (k <= 0) return a < b ? a : b; const h = k
 export function toAll(list, q) { let d = 1e9; for (const p of list) d = soft(d, distance(p, q[0], q[1], q[2]), p.k); return d; }
 export function nearestPart(list, q) { let best = 1e9, part = 0; for (const p of list) { const d = distance(p, q[0], q[1], q[2]); if (d < best) (best = d), (part = p.part); } return part; }
 /** How far a solid can reach from its centre. */
-export const size = (p) => (p.t === CAP ? 0 : p.t === TOR ? p.a + p.b : p.t === SPRING ? Math.hypot(p.a * 1.3, p.b) : p.t === FLAT ? Math.hypot(p.a * 1.3, p.b * 1.3, p.round ? p.a * 1.3 : p.d) : Math.hypot(p.a, p.b, p.d ?? p.a));
+export const size = (p) => (p.t === CAP ? 0 : p.t === TWIN ? p.a * (p.map ?? TWINS.get(p.twin))?.reach : p.t === TOR ? p.a + p.b : p.t === SPRING ? Math.hypot(p.a * 1.3, p.b) : p.t === FLAT ? Math.hypot(p.a * 1.3, p.b * 1.3, p.round ? p.a * 1.3 : p.d) : Math.hypot(p.a, p.b, p.d ?? p.a));
 
 /** The same solid with all numbers laid out alike, which the browser reads several times faster. */
 export function pack(p) {
   const R = p.R ?? [1, 0, 0, 0, 1, 0, 0, 0, 1], e = p.e ?? p.c, x = e[0] - p.c[0], y = e[1] - p.c[1], z = e[2] - p.c[2];
-  const own = p.t === TOR || p.t === CONE || p.t === GEM || p.t === FLAT || p.t === SPRING || p.t === BOWL || p.t === PYR;
+  const own = p.t === TOR || p.t === CONE || p.t === GEM || p.t === FLAT || p.t === SPRING || p.t === BOWL || p.t === PYR || p.t === TWIN;
   return {
     t: own ? 99 : p.t, x: +p.c[0], y: +p.c[1], z: +p.c[2], ex: +x, ey: +y, ez: +z, inv: 1 / (x * x + y * y + z * z || 1e-9),
     a: +p.a, b: +p.b, d: +(p.d ?? 0), q: +(p.q ?? 0), k: +(p.k ?? 0), least: Math.min(p.a, p.b, p.d ?? p.a), ia: 1 / p.a, ib: 1 / p.b, id: 1 / (p.d ?? 1),

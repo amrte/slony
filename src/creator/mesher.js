@@ -3,7 +3,12 @@ import { edgeTable, triTable } from 'three/examples/jsm/objects/MarchingCubes.js
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { soft, pack, far } from './solids.js';
 import { plan, finder } from './plan.js';
+import { put } from './posing.js';
 import { height, colour, TONES } from './relief.js';
+import { missing, aged } from './remake.js';
+import { TWINS, redistance } from './volume.js';
+import { fresh } from './fresh.js';
+import { strike } from './poses.js';
 import { FIGURES, silhouette, cushion, twoFaced } from './faces.js';
 
 const B = 4; // space is handled in boxes of 16 and then 4 points a side
@@ -475,6 +480,7 @@ export function normals(position, index) {
 
 /** Turns any function of space into a mesh. */
 function shaped(value, lo, hi, cell) {
+  lo = [lo[0], Math.max(lo[1], -1.5 * cell), lo[2]];
   const n = lo.map((v, a) => Math.ceil((hi[a] - v) / cell) + 1), [nx, ny, nz] = n, grid = new Float32Array(nx * ny * nz);
   for (let k = 0, q = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, q++) { const v = value(lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell); grid[q] = Math.abs(v) < 1e-5 ? 1e-5 : v; }
   return { grid, n, lo, cell };
@@ -492,6 +498,49 @@ function gloom({ position, normal }, value) {
 }
 const drawer = new Map(); // outlines that were worked out before
 async function kept(key, make) { if (!drawer.has(key)) { if (drawer.size > 12) drawer.delete(drawer.keys().next().value); drawer.set(key, await make()); } return drawer.get(key); }
+
+/** An elephant as a map of distances. Styles that are made of cubes or planes are measured as clay. */
+async function volume(doc, cell) {
+  return kept(JSON.stringify(['map', { ...doc, idea: 0, paper: 0, colour: 0, finish: 0, name: 0 }, cell]), async () => {
+    const d = { ...doc, idea: null, natural: false, base: false, ...(doc.style === 'blocks' ? { style: 'clay' } : {}) }, m = await build(d, { cell, parts: false, shade: false, keep: true });
+    return { map: redistance(m.field), ...m.stats, skeleton: m.job.skeleton, warp: m.job.warp };
+  });
+}
+/** The small elephants that styles are made of: sturdy, so that they can still be printed. */
+async function little(pose) {
+  const name = `little ${pose}`;
+  if (TWINS.has(name)) return;
+  const d = strike({ ...fresh(), look: { ...fresh().look, detail: 0 } }, pose), p = d.pose;
+  Object.assign(p.body, { l: 0.72, h: 0.56, w: 0.52 }); p.legs.r = 0.2; p.ears.s = 1.12; p.ears.fat = 2.6; p.head.s = 1.08; p.tusks.r = 0.085; p.tail.r = 0.085; p.trunk.r = p.trunk.r.map((r, i) => r * (1.15 + 0.16 * i));
+  d.more.eyes = { kind: 'big', s: 1.25, x: 0, y: 0 };
+  const m = await build(d, { cell: 0.036, parts: false, shade: false, keep: true }), map = redistance(m.field);
+  map.reach = Math.max(...m.stats.hi.map(Math.abs), ...m.stats.lo.map(Math.abs)) * 1.45;
+  TWINS.set(name, map);
+}
+const LITTLE = ['walking', 'trumpeting', 'proud', 'standing', 'listening', 'sitting'];
+
+/** Ideas that make something else of a finished elephant. */
+async function remade(doc, { cell = 0.03, mm = 0, shade = true }) {
+  // Thin things would be gone after a few hundred years, so old stone starts out a little stouter.
+  const old = doc.idea.kind === 'aged' ? structuredClone(doc) : doc, y = doc.idea.years ?? 0;
+  if (old !== doc) (old.pose.ears.fat = 1.5 + 1.6 * y), (old.pose.tusks.r *= 1 + 0.5 * y), (old.pose.tail.r *= 1 + 0.6 * y);
+  const rough = cell > 0.03, { map, lo, hi, skeleton: s, warp } = await volume(old, rough ? 0.036 : Math.max(0.0125, Math.min(0.02, cell)));
+  const at = (q, part) => { const w = put(s, part, q); return warp ? warp.to(w) : w; };
+  const made = await kept(JSON.stringify(['made', { ...doc, paper: 0, colour: 0, finish: 0, name: 0 }, rough, cell]), () => (doc.idea.kind === 'missing' ? missing(map, { lo, hi }, doc.idea) : aged(map, { lo, hi }, doc.idea, doc.look.seed, { core: s.core, trunk: s.trunk, head: s.head, tusks: s.tusks, at })));
+  const c = Math.max(cell, 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
+  let value = made.value, field = shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), mesh = tidy(wrap(field), 0.0008);
+  if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
+  let seen = inspect(mesh, field, mm);
+  if (seen.stats.pieces > 1) {
+    const rods = links(mesh, 0.03).map((q) => pack({ t: 1, c: q.c, e: q.e, a: q.r, b: q.r, k: 0.01, part: 0, op: 0 })), before = value;
+    value = (x, y, z) => { let d = before(x, y, z); for (const q of rods) d = soft(d, far(q, x, y, z), 0.01); return Math.max(d, -y); };
+    field = shaped(value, field.lo, field.lo.map((v, i) => v + (field.n[i] - 1) * c), c); mesh = tidy(wrap(field), 0.004); seen = inspect(mesh, field, mm);
+  }
+  const out = { position: mesh.position, index: mesh.index, normal: mesh.normal, flat: false, ...seen, part: new Float32Array(mesh.position.length / 3) };
+  if (shade) out.shade = gloom(out, value);
+  if (doc.natural !== false && made.tint) { const { position: p, normal: n } = out; out.tint = new Float32Array((p.length / 3) * 4); for (let i = 0; i < p.length / 3; i++) out.tint.set(made.tint(p[3 * i], p[3 * i + 1], p[3 * i + 2], [n[3 * i], n[3 * i + 1], n[3 * i + 2]]), 4 * i); }
+  return out;
+}
 
 /** From the side an elephant, from the front something else. */
 async function faces(doc, { cell = 0.03, mm = 0, shade = true }) {
@@ -544,6 +593,8 @@ async function faces(doc, { cell = 0.03, mm = 0, shade = true }) {
 export async function build(doc, options = {}, help = {}) {
   const { cell = 0.03, mm = 0, parts = true, shade = true } = options;
   if (doc.idea?.kind === 'faces') return faces(doc, options);
+  if (['missing', 'aged'].includes(doc.idea?.kind)) return remade(doc, options);
+  if (doc.style === 'herd' || Object.values(doc.mix ?? {}).includes('herd')) for (const p of LITTLE) await little(p);
   const job = plan(doc, help);
   let mesh, field;
   if (job.voxel) mesh = tidy(cubes(job, job.voxel), 0.05);
@@ -559,6 +610,7 @@ export async function build(doc, options = {}, help = {}) {
   const out = { position: mesh.position, index: mesh.index, flat, normal: (!flat && mesh.normal) || normals(mesh.position, mesh.index) };
   if (!mesh.index.length) return { ...out, stats: null };
   Object.assign(out, inspect(mesh, field, mm));
+  if (options.keep) (out.field = field), (out.job = job);
   out.stats.plate = job.plate;
   // Help that nobody has to ask for: join loose pieces, and give a plate to what would tip over.
   if (out.stats.pieces > 1 && !job.voxel && !help.bones) {

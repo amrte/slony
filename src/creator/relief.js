@@ -81,7 +81,7 @@ const hex = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) 
 /** Plain materials: colour, and how metallic it shines. */
 export const TONES = Object.fromEntries(Object.entries({
   brick: '#8d5140', mortar: '#a59c8e', snake: '#77713f', bark: '#5a4a3b', rope: '#a8905f', jar: '#a06a4c', clay: '#8d5140', wood: '#8a6238', steel: '#aeb4ba', brass: '#c39a45', palm: '#c9b06a', cane: '#8d6a3a', leaf: '#62793f', dark: '#17120e', red: '#8f3029',
-  bone: '#e9dfc9', moss: '#5f7432', stone: '#8d8a82', snow: '#f2f4f6', ivory: '#eadfca', glass: '#9cc4cc', gold: '#d7a545', ink: '#1d1b22', mushroom: '#b0714a', cream: '#efe3cd', skin: '#8b8178', pink: '#d08a83',
+  bone: '#e9dfc9', moss: '#5f7432', stone: '#8d8a82', snow: '#f2f4f6', ivory: '#eadfca', glass: '#9cc4cc', gold: '#d7a545', ink: '#1d1b22', mushroom: '#b0714a', cream: '#efe3cd', skin: '#8b8178', pink: '#d08a83', earth: '#3c332d', grey1: '#8a857e', grey2: '#75706b', grey3: '#9d968c', grey4: '#646364', grey5: '#a08778',
 }).map(([k, v]) => [k, [...hex(v), { steel: 0.95, brass: 0.9, gold: 1, glass: 0.35 }[k] ?? 0]]));
 const blend = (a, b, t) => [0, 1, 2, 3].map((i) => a[i] + (b[i] - a[i]) * clamp(t)), dim = (a, k) => [a[0] * k, a[1] * k, a[2] * k, a[3]];
 
