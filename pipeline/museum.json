@@ -764,7 +764,9 @@
    "roughness": 0.2
   },
   "paper": "#4b2847",
-  "seed": 2
+  "seed": 2,
+  "mirror": false,
+  "grain": 0.25
  },
  {
   "id": "143",

@@ -240,6 +240,21 @@
   }
  },
  {
+  "id": "elephant-with-a-lidded-bowl-on-its-back",
+  "scan": false,
+  "name": "Elephant with a lidded bowl on its back",
+  "museum": "Museum of Far Eastern Antiquities",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91643/SMVK_OM_objekt_119757",
+  "story": "Little is known about this one: the museum has no notes on where it came from. A lidded bowl stands on its back.",
+  "paper": "#8db4bd",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
   "id": "reclining-elephant",
   "scan": false,
   "name": "Reclining elephant",
@@ -418,6 +433,24 @@
   }
  },
  {
+  "id": "kneeling-elephant",
+  "scan": false,
+  "name": "Kneeling elephant",
+  "place": "Thailand",
+  "date": "Sukhothai period, 14th–15th century or later",
+  "mat": "Bronze",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/103276",
+  "story": "The elephant lies down on its folded legs, as elephants do to let a rider climb on.",
+  "paper": "#d9939a",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.5
+  }
+ },
+ {
   "id": "walking-elephant",
   "scan": false,
   "name": "Walking elephant",
@@ -432,6 +465,40 @@
   "paper": "#2d5f91"
  },
  {
+  "id": "elephant-with-raised-trunk",
+  "scan": false,
+  "name": "Elephant with raised trunk",
+  "date": "16th century",
+  "mat": "Metal",
+  "museum": "J. Paul Getty Museum",
+  "city": "Los Angeles, USA",
+  "lic": "CC0",
+  "url": "https://www.getty.edu/art/collection/object/103RQ6",
+  "story": "It raises its trunk and opens its mouth as if to trumpet.",
+  "paper": "#7a2422",
+  "material": {
+   "metalness": 0.6,
+   "roughness": 0.4
+  }
+ },
+ {
+  "id": "art-deco-elephant-bank",
+  "scan": false,
+  "name": "Art Deco elephant bank",
+  "place": "United States",
+  "date": "c. 1930s",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90499",
+  "story": "A bright red money box with sharp, simple lines.",
+  "paper": "#27463f",
+  "material": {
+   "roughness": 0.4
+  }
+ },
+ {
   "id": "black-iron-elephant-bank",
   "scan": false,
   "name": "Black iron elephant bank",
@@ -444,6 +511,58 @@
   "url": "https://collections.artsmia.org/art/90472",
   "story": "A plain, heavy money box in black painted iron.",
   "paper": "#d6a32b",
+  "material": {
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "brass-elephant-bank",
+  "scan": false,
+  "name": "Brass elephant bank",
+  "place": "United States",
+  "date": "c. 1900",
+  "mat": "Brass",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/81735",
+  "story": "A brass money box with a moving part that takes the coin.",
+  "paper": "#cfc3ae",
+  "material": {
+   "metalness": 0.7,
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "delft-style-elephant-bank",
+  "scan": false,
+  "name": "Delft-style elephant bank",
+  "place": "Netherlands",
+  "date": "20th century",
+  "mat": "Ceramic, rubber",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90389",
+  "story": "A money box in the blue and white of Dutch Delftware, with a windmill on its side.",
+  "paper": "#1f4e6e",
+  "material": {
+   "roughness": 0.2
+  }
+ },
+ {
+  "id": "elephant-and-rider-2",
+  "scan": false,
+  "name": "Elephant and rider",
+  "place": "Thailand",
+  "date": "1st century BCE–1st century CE",
+  "mat": "Glazed ceramic",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/99959",
+  "story": "A small rider clings to the back of an elephant with stubby legs. Brown glaze runs over both.",
+  "paper": "#8db4bd",
   "material": {
    "roughness": 0.35
   }
