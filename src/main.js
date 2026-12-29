@@ -106,7 +106,9 @@ async function open(item) {
   $('view').setAttribute('aria-label', `3D view of ${item.name}`);
   document.querySelector('[name=look][value=colour]').checked = true;
   $('height').max = Math.max(250, item.info.minHeight);
-  $('height').value = Math.max(100, item.info.minHeight);
+  // Start at 10 cm, or lower if the elephant would then be too long for a home printer.
+  const longest = Math.max(...item.info.size);
+  $('height').value = Math.max(Math.min(100, Math.floor(200 / longest / 5) * 5), item.info.minHeight);
   measure();
   check.change(item);
 
@@ -142,7 +144,9 @@ function measure() {
   $('advice').textContent =
     height < info.minHeight
       ? `Thin parts may break. Print at ${info.minHeight} mm or taller.`
-      : 'The bottom is flat. Use tree supports under overhanging parts.';
+      : Math.max(w, d, height) > 250
+        ? 'Longer than most home printers can take (25 cm). Choose a smaller height or cut it in the slicer.'
+        : 'The bottom is flat. Use tree supports under overhanging parts.';
 }
 
 $('height').addEventListener('input', measure);
