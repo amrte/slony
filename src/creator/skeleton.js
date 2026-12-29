@@ -1,5 +1,5 @@
 // The elephant behind every style: a few joints and curves. Units: a standing elephant is about 1.7 tall.
-import { joints, limb, isPosed, standing } from './posing.js';
+import { joints, limb, isPosed, isShaped, standing } from './posing.js';
 export const PARTS = ['body', 'head', 'trunk', 'ears', 'tusks', 'legs', 'tail'];
 
 export const TRUNKS = {
@@ -37,8 +37,16 @@ export function bend(o = {}, high = 1.7) {
     at,
     // How much the bending can stretch a distance, for skipping empty space safely
     stretch: (1 + Math.abs(twist) * 1.9 + Math.abs(lean) * 1.3 + wave * 1.1) * Math.exp(Math.abs(taper) * 0.7),
-    // The same between two heights, which is much less where the elephant is wide
-    between(a, b) { const s = Math.min(...[a, b].map((y) => Math.hypot(at(y)[0], at(y)[1]))); return (1 + Math.abs(twist) * 1.9 + Math.abs(lean) * 1.3 + wave * 1.1 + Math.abs(taper) * 0.5) * Math.max(1, 1 / s); },
+    // The same between two heights: the largest stretch of the way back from the bent to the straight elephant
+    between(a, b) {
+      let most = 1;
+      for (const y of [a, (a + b) / 2, b]) {
+        const t = clamp(y / high, 0, 2.2), k = 1 / Math.hypot(at(y)[0], at(y)[1]), moved = (Math.abs(lean) * 1.5 * t) / high + wave * 1.04;
+        const v = moved * k + 1.55 * Math.hypot((twist * 2.6) / high, (taper * 0.75) / high), T = k * k + v * v + 1;
+        most = Math.max(most, Math.sqrt((T + Math.sqrt(Math.max(0, T * T - 4 * k * k))) / 2));
+      }
+      return most * 1.04;
+    },
     wide: (y) => Math.hypot(at(y)[0], at(y)[1]),
     to(p) { const [c, s, x, z] = at(p[1]); return [p[0] * c - p[2] * s + x, p[1], p[0] * s + p[2] * c + z]; },
     from(p) { const [c, s, x, z] = at(p[1]), q = c * c + s * s, u = p[0] - x, w = p[2] - z; return [(u * c + w * s) / q, p[1], (-u * s + w * c) / q]; },
@@ -107,8 +115,9 @@ export function derive(doc) {
   body.c = [p.body.x, Math.max(p.body.y * f.high, body.h + 0.12), 0];
   const s = p.head.s * f.head;
   const centre = [body.c[0] + body.l + p.head.x, body.c[1] + p.head.y, 0];
-  const root = add(centre, p.trunk.p[0], s), r = p.trunk.r.map((v) => v * f.trunkR * s);
-  const posed = isPosed(p), high = body.c[1] - body.h * 0.5, joint = joints(p, body, centre, high, o.legs === 1);
+  const face = [p.head.long ?? 1, 1, p.head.wide ?? 1], onFace = (v) => v.map((q, i) => q * face[i]);
+  const root = add(centre, onFace(p.trunk.p[0]), s), r = p.trunk.r.map((v) => v * f.trunkR * s);
+  const posed = isPosed(p) || isShaped(p), high = body.c[1] - body.h * 0.5, joint = joints(p, body, centre, high, o.legs === 1);
   // Trunk, tusks and tail lie on the floor where they would go through it.
   const above = (q, least, j) => { const w = j.put(q); if (w[1] >= least) return q; w[0] += (least - w[1]) * 0.5; w[1] = least; return j.take(w); };
   const line = p.trunk.p.map((q, i) => {
@@ -125,18 +134,20 @@ export function derive(doc) {
   const spread = clamp(p.ears.spread * f.spread, 0.15, 1.9), ears = [], tusks = [], eyes = [];
   for (let i = 0; i < o.ears; i++) for (const z of [1, -1]) {
     const w = clamp(spread + i * 0.34 * (i % 2 ? 1 : -1), 0.1, 2.3), size = p.ears.s * f.ears * s * (1 + 0.16 * i);
-    const dir = [-Math.cos(w), 0, Math.sin(w) * z], base = add(centre, [-0.08 - 0.13 * i, 0.05 + p.ears.lift + 0.05 * i, 0.24 * z], s);
-    ears.push({ base, dir, up: [0, 1, 0], n: [Math.sin(w), 0, Math.cos(w) * z], s: size, c: add(base, dir, 0.27 * size) });
+    const dir = [-Math.cos(w), 0, Math.sin(w) * z], base = add(centre, onFace([-0.08 - 0.13 * i, 0.05 + p.ears.lift + 0.05 * i, 0.24 * z]), s);
+    ears.push({ base, dir, up: [0, 1, 0], n: [Math.sin(w), 0, Math.cos(w) * z], s: size, shape: p.ears.shape, c: add(base, dir, 0.27 * size) });
   }
   if (p.tusks.on && f.tusks > 0.05) for (let i = 0; i < o.tusks; i++) for (const z of [1, -1]) {
-    const from = [0.22 - 0.05 * i, -0.2 + 0.06 * i, 0.15 + 0.045 * i], a = add(centre, [from[0], from[1], from[2] * z], s), k = s * f.tusks * (1 + 0.5 * e) * (1 - 0.1 * i);
+    const from = [0.22 - 0.05 * i, -0.2 + 0.06 * i, 0.15 + 0.045 * i], a = add(centre, onFace([from[0], from[1], from[2] * z]), s), k = s * f.tusks * (1 + 0.5 * e) * (1 - 0.1 * i);
     const d = p.tusks.tip.map((v, n) => (v - [0.22, -0.2, 0.15][n]) * k), b = [a[0] + d[0], a[1] + d[1] + 0.13 * i * s, a[2] + (d[2] + 0.12 * i * s) * z];
-    tusks.push({ p: [a, [mix(a[0], b[0], 0.5), Math.min(a[1], b[1]) - 0.03 * s + (b[1] - a[1]) * 0.1, mix(a[2], b[2], 0.6)], b], r: p.tusks.r * s * f.tusks });
+    tusks.push({ p: [a, [mix(a[0], b[0], 0.5) + (p.tusks.bow ?? 0) * 0.06 * s, Math.min(a[1], b[1]) - 0.03 * s + (b[1] - a[1]) * 0.1 - (p.tusks.bow ?? 0) * 0.19 * s * Math.max(0.5, len(d)), mix(a[2], b[2], 0.6)], b], r: p.tusks.r * s * f.tusks });
   }
+  const E = { ...{ kind: 'plain', s: 1, x: 0, y: 0 }, ...doc.more?.eyes };
   if (f.eyes > 0.1) for (let i = 0; i < o.eyes; i++) {
     // Two sit where they belong; one looks from the middle; more of them go all around the head.
     const u = o.eyes === 1 ? [0.31, 0.17, 0] : i < 2 ? [0.225, 0.06, i ? -0.225 : 0.225] : (() => { const g = i * 2.4, h = 0.05 + 0.28 * ((i * 0.618) % 1); return [0.2 * Math.cos(g) * 0.9 + 0.08, h, 0.27 * Math.sin(g) * (1 - h)]; })();
-    eyes.push({ c: add(centre, u, s), r: (o.eyes === 1 ? 0.085 : 0.054) * s * f.eyes });
+    if (E.x || E.y) { const v = add(u, [E.x * 0.2, E.y * 0.2, 0]), k = Math.min(1.6, 0.3 / Math.max(0.05, Math.hypot(v[0] - 0.02, v[1], v[2]))); u.splice(0, 3, v[0], v[1], u[2] ? v[2] * Math.max(1, k) : 0); }
+    eyes.push({ c: add(centre, u, s), r: E.s * (o.eyes === 1 ? 0.085 : 0.054) * s * f.eyes });
   }
   // One head looks ahead, a second one back, three stand side by side as on Indra's elephant.
   const turns = o.heads === 2 ? [[0, body.c], [Math.PI, body.c]] : o.heads === 3 ? [[0], [0.95], [-0.95]].map(([a]) => [a, add(body.c, [body.l * 0.45, 0, 0])]) : [[0, body.c]];
@@ -151,16 +162,16 @@ export function derive(doc) {
     };
   });
   const rump = add(body.c, [-body.l * 0.94, body.h * 0.18, 0]);
-  const tail = { r: p.tail.r * f.tail, p: [rump, add(rump, [p.tail.tip[0] * 0.9, p.tail.tip[1] * 0.25, p.tail.tip[2] * 0.5]), add(rump, p.tail.tip)] };
+  const tail = { r: p.tail.r * f.tail, p: [rump, add(add(rump, [p.tail.tip[0] * 0.9, p.tail.tip[1] * 0.25, p.tail.tip[2] * 0.5]), [-0.55, 0.75, 0], (p.tail.bend ?? 0) * 0.6 * len(p.tail.tip)), add(rump, p.tail.tip)] };
   if (posed) tail.p = tail.p.map((q) => above(q, p.tail.r, joint));
   const rad = p.legs.r * f.legR * (o.legs > 2 ? 2.4 / o.legs : 1), pair = Math.abs(p.body.roll ?? 0) > 0.4 ? 1 : f.pair;
-  const leg = (x, z, foot) => { const a = [body.c[0] + x * body.l, body.c[1] - body.h * 0.5, 0.27 * z * (body.w / 0.5) * f.pair]; return { a, b: [a[0], rad * 0.55, a[2]], r: rad, foot: [foot[0], foot[1] * pair, ...foot.slice(2)] }; };
+  const leg = (x, z, foot) => { const a = [body.c[0] + x * body.l, body.c[1] - body.h * 0.5, 0.27 * z * (body.w / 0.5) * f.pair * (p.legs.stance ?? 1)]; return { a, b: [a[0], rad * 0.55, a[2]], r: rad, foot: [foot[0], foot[1] * pair, ...foot.slice(2)] }; };
   const F = o.legs === 1 ? [...standing(p.legs.feet), ...p.legs.feet.slice(2)] : p.legs.feet, corners = HIPS.map(([x, z], i) => leg(o.legs === 1 ? 0 : x, z, F[o.legs === 1 ? i % 2 : i]));
   const legs = o.legs === 1 ? corners.slice(0, 2) : [...corners];
   for (let i = 1; i < o.legs - 1; i++) { const t = i / (o.legs - 1); for (const k of [0, 1]) legs.push(leg(mix(0.58, -0.59, t), k ? -1 : 1, [0, 1].map((a) => mix(F[k][a], F[k + 2][a], t)).concat(t < 0.5 ? F[k].slice(2) : F[k + 2].slice(2)))); }
-  const [head] = heads, legLines = posed ? legs.map((g) => limb(g.a, rad, joint, g.foot)) : [];
+  const [head] = heads, legLines = posed ? legs.map((g) => limb(g.a, rad, joint, g.foot, p.legs.flare)) : [];
   return {
-    f, posed, joint, legLines, odd: o, core: body, body, head, trunk: head.trunks[0], heads, tail: f.tail > 0.1 ? tail : null, rump, legs, corners,
+    f, posed, joint, legLines, form: p, feet: doc.more?.feet?.kind ?? 'plain', odd: o, core: body, body, head, trunk: head.trunks[0], heads, tail: f.tail > 0.1 ? tail : null, rump, legs, corners,
     trunks: heads.flatMap((h) => h.trunks), ears: heads.flatMap((h) => h.ears.map((k) => ({ ...k, from: h.c }))), tusks: heads.flatMap((h) => h.tusks.map((k) => ({ ...k, from: h.c }))), eyes: heads.flatMap((h) => h.eyes),
   };
 }

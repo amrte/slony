@@ -1,6 +1,7 @@
 // Gathers everything a document asks for into one list of solids for the mesher.
 import { add, sub, unit, curve, random, bend, derive, only, PARTS } from './skeleton.js';
 import { place, placeFrame, put } from './posing.js';
+import { extras, ALL } from './extras.js';
 import { STYLES, P, clay, bones, ell, box, cap, axes, upright } from './styles.js';
 import { ELL, BOX, CYL, TOR, CONE, FLAT, SPRING, BOWL, PYR, GEM, CAP, toAll, size, pack, far } from './solids.js';
 
@@ -96,6 +97,11 @@ export function plan(doc, help = {}) {
     if (part === 'legs') for (const g of s.legs) groups[0].before.push(cap(add(g.a, [0, 0.15, 0]), g.a, g.r * 0.6, g.r * 0.5, P.legs));
     if (part === 'body') groups[0].before.push(...s.legs.map((g) => cap(g.a, s.core.c, g.r * 0.5, 0.1, P.body)), ...s.heads.map((h) => cap(s.core.c, h.c, 0.12, 0.12, P.body)));
   }
+  // Extra parts: large ones take on the pattern of the style, small ones stay solid.
+  const { big, small } = extras(s, doc), fine = ['lattice', 'cells', 'shatter', 'terrace', 'blocks'].includes(groups[0].post?.type) || main.whole || !groups[0].post;
+  const late = [];
+  if (main.groups || !fine) late.push(...big, ...small);
+  else { groups[0].before.push(...big.filter((q) => !q.op)); late.push(...big.filter((q) => q.op), ...small); }
   if (s.odd.melt > 0.02) { if (main.groups) groups.push({ before: drips(s, s.odd.melt, doc.look.seed), after: [], post: undefined }); else groups[0].before.push(...drips(s, s.odd.melt, doc.look.seed)); }
   const after = [];
   if (s.f.hole > 0.05 && !['melted', 'stone', 'line', 'bones', 'temple', 'machine'].includes(doc.style) && rest.includes('body')) {
@@ -108,6 +114,7 @@ export function plan(doc, help = {}) {
     if (shape.op !== 'add') cuts = true;
     (cuts || main.groups ? after : groups[0].before).push(...solids(shape, i, s, warp));
   });
+  after.unshift(...late);
   if (help.bones) after.push(...bones(s, 0.05).map((q) => ({ ...q, join: true }))); // rods that join loose pieces
   for (const q of help.links ?? []) after.push({ ...cap(q.c, q.e, q.r, q.r, P.body, 0.02), u: true });
 
@@ -143,7 +150,7 @@ export function plan(doc, help = {}) {
     lo[2] = Math.min(lo[2], -side - 0.1); hi[2] = Math.max(hi[2], side + 0.1);
   }
   const bumps = doc.look.chance > 0.05 && ['facet', 'melted', 'clay'].includes(doc.style) ? doc.look.chance * 0.03 : 0;
-  const parts = place(clay(s, 0.1), s), shapes = [...groups[0].before, ...after].filter((p) => p.part >= 100);
+  const parts = place([...clay(s, 0.1), ...[...big, ...small].filter((q) => !q.op), ...s.eyes.map((e) => ell(e.c, [e.r * 1.25, e.r * 1.25, e.r * 1.25], ALL.indexOf('eyes')))], s), shapes = [...groups[0].before, ...after].filter((p) => p.part >= 100);
   return { plate, skeleton: s, warp, groups, after, bumps, lo, hi, parts, shapes, facets: style.facets?.(d), voxel: mix.length ? undefined : style.voxel?.(d) };
 }
 
