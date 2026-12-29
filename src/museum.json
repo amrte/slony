@@ -1573,5 +1573,108 @@
   "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1305210",
   "story": "A royal stool 48 cm high, cut from one piece of wood. An elephant and two people hold up the seat.",
   "paper": "#c27c3a"
+ },
+ {
+  "id": "glazed-elephant-figurine",
+  "scan": false,
+  "name": "Glazed elephant figurine",
+  "place": "Thailand",
+  "mat": "Stoneware",
+  "museum": "Museum of Far Eastern Antiquities",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91643/SMVK_OM_objekt_163115",
+  "story": "This little elephant curls its trunk inwards and has lines cut into its back.",
+  "paper": "#2d5f91",
+  "material": {
+   "roughness": 0.4
+  }
+ },
+ {
+  "id": "two-tone-elephant-figurine",
+  "scan": false,
+  "name": "Two-tone elephant figurine",
+  "place": "Thailand",
+  "mat": "Stoneware",
+  "museum": "Museum of Far Eastern Antiquities",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91643/SMVK_OM_objekt_163114",
+  "story": "It rolls its trunk up over its forehead. Pale glaze covers only the upper half.",
+  "paper": "#d9939a",
+  "material": {
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "mechanical-elephant-pulling-a-cart",
+  "scan": false,
+  "name": "Mechanical elephant pulling a cart",
+  "museum": "Museum of Gothenburg",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/91668/GSM_objekt_21752",
+  "story": "A wind-up toy: the elephant pulls a cart with big red wheels.",
+  "paper": "#d6a32b"
+ },
+ {
+  "id": "dhokra-elephant",
+  "scan": false,
+  "name": "Dhokra elephant",
+  "place": "Bengal, India",
+  "mat": "Cast brass",
+  "museum": "Museum of World Culture",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91608/SMVK_VKM_objekt_7334",
+  "story": "Dhokra figures are cast in clay moulds that are smashed open afterwards, so no two are the same.",
+  "paper": "#1f4e6e",
+  "material": {
+   "metalness": 0.6,
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "elephant-with-a-howdah",
+  "scan": false,
+  "name": "Elephant with a howdah",
+  "mat": "Ceramic",
+  "museum": "Wellcome Collection",
+  "city": "London, UK",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/9200579/krmfypm7",
+  "story": "A ceramic elephant with a decorated seat on its back. The only photo is black and white, so the colours are missing.",
+  "paper": "#4b2847",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
+  "id": "gandharan-elephant",
+  "scan": false,
+  "name": "Gandharan elephant",
+  "place": "Gandhara",
+  "date": "Kushan period, c. 3rd century",
+  "mat": "Schist",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/149095",
+  "story": "A sturdy elephant with a bell on a rope round its body, from the ancient region of Gandhara.",
+  "paper": "#8db4bd"
+ },
+ {
+  "id": "gandharan-elephant-2",
+  "scan": false,
+  "name": "Gandharan elephant",
+  "place": "Gandhara",
+  "date": "Kushan period, 2nd century",
+  "mat": "Schist",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/146464",
+  "story": "This elephant once carried part of a building on its back, in the ancient region of Gandhara.",
+  "paper": "#cfc3ae"
  }
 ]

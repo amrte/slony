@@ -235,6 +235,22 @@
     "floorSize": 1.894,
     "made": 1798526156
   },
+  "dhokra-elephant": {
+    "viewTriangles": 249992,
+    "printTriangles": 137924,
+    "watertight": true,
+    "gridStep": 0.000015908941855797402,
+    "size": [
+      1.0341,
+      0.6996,
+      1.0001
+    ],
+    "volume": 0.15914,
+    "area": 2.468,
+    "minHeight": 40,
+    "floorSize": 1.3786,
+    "made": 1798562573
+  },
   "dolls-house-elephant": {
     "viewTriangles": 249992,
     "printTriangles": 105298,
@@ -729,6 +745,22 @@
     "floorSize": 1.5045,
     "made": 1798531224
   },
+  "elephant-with-a-howdah": {
+    "viewTriangles": 249940,
+    "printTriangles": 144202,
+    "watertight": true,
+    "gridStep": 0.000015714458318857047,
+    "size": [
+      1.0214,
+      0.5368,
+      1.0001
+    ],
+    "volume": 0.19882,
+    "area": 2.9878,
+    "minHeight": 90,
+    "floorSize": 1.362,
+    "made": 1798563167
+  },
   "elephant-with-a-lidded-bowl-on-its-back": {
     "viewTriangles": 249932,
     "printTriangles": 118776,
@@ -905,6 +937,38 @@
     "floorSize": 1.7548,
     "made": 1798552435
   },
+  "gandharan-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 113296,
+    "watertight": true,
+    "gridStep": 0.000015385260545288194,
+    "size": [
+      0.9673,
+      0.4472,
+      1
+    ],
+    "volume": 0.21065,
+    "area": 3.0543,
+    "minHeight": 20,
+    "floorSize": 1.2897,
+    "made": 1798563678
+  },
+  "gandharan-elephant-2": {
+    "viewTriangles": 250000,
+    "printTriangles": 95726,
+    "watertight": true,
+    "gridStep": 0.000019680355145381048,
+    "size": [
+      1.2792,
+      0.6498,
+      1.0001
+    ],
+    "volume": 0.30498,
+    "area": 3.8571,
+    "minHeight": 35,
+    "floorSize": 1.7057,
+    "made": 1798564210
+  },
   "ganesha": {
     "viewTriangles": 26573,
     "printTriangles": 125482,
@@ -966,6 +1030,22 @@
     "minHeight": 40,
     "floorSize": 1.9801,
     "made": 1798541846
+  },
+  "glazed-elephant-figurine": {
+    "viewTriangles": 249996,
+    "printTriangles": 87530,
+    "watertight": true,
+    "gridStep": 0.000017919985441459664,
+    "size": [
+      1.1648,
+      0.5401,
+      1.0001
+    ],
+    "volume": 0.21367,
+    "area": 2.6287,
+    "minHeight": 10,
+    "floorSize": 1.5531,
+    "made": 1798560695
   },
   "grey-walking-elephant-on-a-stand": {
     "viewTriangles": 250000,
@@ -1204,6 +1284,22 @@
     "minHeight": 40,
     "floorSize": 1.1412,
     "made": 1798554437
+  },
+  "mechanical-elephant-pulling-a-cart": {
+    "viewTriangles": 249956,
+    "printTriangles": 115314,
+    "watertight": true,
+    "gridStep": 0.00003203758459824782,
+    "size": [
+      2.0824,
+      0.8688,
+      1.0001
+    ],
+    "volume": 0.2511,
+    "area": 5.0053,
+    "minHeight": 65,
+    "floorSize": 2.7776,
+    "made": 1798561999
   },
   "metal-elephant": {
     "viewTriangles": 180782,
@@ -1692,6 +1788,22 @@
     "minHeight": 50,
     "floorSize": 1.6955,
     "made": 1798536957
+  },
+  "two-tone-elephant-figurine": {
+    "viewTriangles": 249988,
+    "printTriangles": 83330,
+    "watertight": true,
+    "gridStep": 0.00002034600881429819,
+    "size": [
+      0.6645,
+      1.3225,
+      1.0001
+    ],
+    "volume": 0.25103,
+    "area": 3.0046,
+    "minHeight": 10,
+    "floorSize": 1.7636,
+    "made": 1798561590
   },
   "walking-elephant": {
     "viewTriangles": 249996,
