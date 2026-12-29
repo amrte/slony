@@ -14,6 +14,8 @@ import { IDEAS, ideaTools } from './ideas.js';
 import { STUFF, KINDS_OF } from './stuff.js';
 import { fromWords, fromVoice, sample } from './origins.js';
 import { voices } from './voice.js';
+import { marriages, wed, ofDoc, ofGallery, SLUGS, thanks } from './marriage.js';
+import { CROSS } from './crossings.js';
 
 const $ = (id) => document.getElementById(id);
 const all = (q, root = document) => [...root.querySelectorAll(q)];
@@ -86,7 +88,7 @@ class Lane {
   /** With `drop`, the job may be given up when the elephant changes; it then answers null. */
   ask(d, options, drop = false) {
     if (!this.worker) this.start();
-    return new Promise((good, bad) => { const id = ++this.n; this.jobs.set(id, { good, bad, drop }); this.worker.postMessage({ id, doc: d, options }); });
+    return new Promise((good, bad) => { const id = ++this.n; this.jobs.set(id, { good, bad, drop }); this.worker.postMessage({ id, doc: d, options: { ...options, base: document.baseURI } }); });
   }
   /** Stops work on an elephant that is already out of date, so that the next one need not wait. */
   clear() {
@@ -134,7 +136,7 @@ const work = {
     strip();
   },
   async fine() {
-    const v = this.version, mesh = await slow.ask(doc, { cell: 0.0165, mm: +$('height').value }, true);
+    const v = this.version, mesh = await slow.ask(doc, { cell: 0.0165, mm: +$('height').value }, true).catch(() => { say('This elephant could not be loaded. Check the connection and try again.'); return null; });
     if (!mesh || v !== this.version) return;
     this.fineAt = v;
     if (!mesh.stats) return say('Nothing is left of the elephant. Undo the last step.');
@@ -165,7 +167,7 @@ $('styles').addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs
 let stripRun = 0, stripWait = 0;
 function strip(wait = 500) { clearTimeout(stripWait); stripWait = setTimeout(fillStrip, wait); }
 async function fillStrip() {
-  if (folded) return;
+  if (folded || ['cross', 'child'].includes(doc.idea?.kind)) return; // there the style changes nothing
   const look = JSON.stringify([doc.idea, doc.stuff, doc.pose, doc.odd, doc.more, doc.mix, doc.look, doc.shapes, doc.natural, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]), run = ++stripRun, v = work.version;
   const shelf = $('styles').getBoundingClientRect(), inSight = (t) => { const b = t.b.getBoundingClientRect(); return b.right > shelf.left && b.left < shelf.right && b.top < innerHeight && b.bottom > 0; };
   for (const t of tiles) {
@@ -358,13 +360,17 @@ let theatre = false;
 const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); };
 for (const [id, k] of Object.entries(IDEAS)) {
   const input = el('input', { type: 'radio', name: 'idea', value: id });
-  input.addEventListener('change', () => { theatre = false; commit(edit((d) => { d.idea = id === 'one' ? null : { kind: id, ...structuredClone(k.start) }; if (id !== 'one') steady(d); }), true); });
+  input.addEventListener('change', () => { theatre = false; commit(edit((d) => { d.idea = id === 'one' ? null : id === 'child' ? wed(d) : { kind: id, ...structuredClone(k.start) }; if (id !== 'one') steady(d); }), true); });
   const label = el('label', {}, input, el('span', { textContent: k.name }));
   if (k.hidden) label.dataset.only = id; // only there while the elephant is one
   $('ideaKind').append(label);
 }
+/** Small pictures of parents, one after the other. */
+let sitting = Promise.resolve();
+const portrait = (d, canvas) => { sitting = sitting.then(async () => { if (!canvas.isConnected) await new Promise((f) => setTimeout(f, 60)); const mesh = await quick.ask({ ...d, base: false }, { cell: 0.05, parts: false }); if (mesh.stats) portraits.take(mesh, d, canvas); }).catch(() => {}); };
+const kin = marriages({ el, $, read, portrait });
 const IDEA_TOOLS = ideaTools({
-  el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
+  kin, el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
   theatre: () => { const i = el('input', { type: 'checkbox', checked: theatre }); i.addEventListener('change', () => { theatre = i.checked; play(); if (stats) view.from(theatre ? [0.95, 0.42, 1.15] : [0.44, 0.27, 1], stats); }); return el('label', { className: 'tick' }, i, 'Shadows on two walls'); },
 });
 function refreshIdeas() {
@@ -571,7 +577,7 @@ for (const b of all('[data-format]'))
       const g = { attributes: { position: { array: turned } }, index: { array: mesh.index } }, mm = +$('height').value, title = doc.name || 'My elephant';
       const file = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'my-elephant';
       window.maker.printed = { turned, index: mesh.index, stats: mesh.stats };
-      save(b.dataset.format === 'stl' ? toSTL(g, mm, title) : to3MF(g, mm, { title, designer: 'Made with Slony', licence: 'Your own work' }), `${file}-${mm}mm.${b.dataset.format}`);
+      save(b.dataset.format === 'stl' ? toSTL(g, mm, title) : to3MF(g, mm, { title, designer: 'Made with Slony', licence: thanks(doc).size ? `Contains ${[...thanks(doc)].join('; ')}` : 'Your own work' }), `${file}-${mm}mm.${b.dataset.format}`);
       say();
     } catch (error) {
       console.error(error);
@@ -658,6 +664,52 @@ $('file').addEventListener('change', async () => {
   $('kept').close();
   commit(d, true);
 });
+// The dream machine: one elephant turns into the next, and never stops
+
+let dreaming = null;
+const hexes = (a, b, t) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')}`;
+function apparition() {
+  const x = Math.random(), some = nine(fresh(), { keep: {}, odds: 0.45, relatives: false, before: [] })[0], all = Object.keys(CROSS);
+  if (x < 0.42) return { ...ofDoc({ ...some, style: 'natural', idea: { kind: 'cross', animal: all[Math.floor(Math.random() * all.length)], d: 0.1 } }), paper: some.paper };
+  if (x < 0.62) return { ...ofGallery(SLUGS[Math.floor(Math.random() * SLUGS.length)]), paper: some.paper };
+  return { ...ofDoc({ ...some, ...(some.style === 'herd' ? { style: 'natural' } : {}), idea: null }), paper: some.paper };
+}
+async function dream() {
+  const run = (dreaming = { doc: null }), lanes = [new Lane(), new Lane()], LONG = 9000, options = { cell: 0.044, parts: false };
+  $('dream').hidden = false; $('dreamSay').textContent = 'Falling asleep'; document.body.classList.add('dreaming'); $('catch').disabled = true; $('wake').focus();
+  const at = (a, b, t) => ({ ...fresh(), paper: hexes(a.paper, b.paper, t), idea: { kind: 'child', a, b, t, recipe: 'even', seed: 1 } });
+  let a = { ...ofDoc(doc), paper: doc.paper }, b = apparition(), ahead = lanes[0].ask(at(a, b, 0), options).catch(() => null);
+  for (let i = 0; dreaming === run; i++) {
+    const c = apparition(), lane = lanes[i % 2];
+    const first = await ahead;
+    if (dreaming !== run) break;
+    ahead = lanes[(i + 1) % 2].ask(at(b, c, 0), options).catch(() => null);
+    if (!first) { a = b; b = c; continue; }
+    $('dreamSay').textContent = 'Dreaming'; $('catch').disabled = false;
+    for (const began = performance.now(); dreaming === run; ) {
+      const u = (performance.now() - began) / LONG;
+      if (u >= 1) break;
+      const d = at(a, b, +(u * u * (3 - 2 * u)).toFixed(3)), mesh = await lane.ask(d, options).catch(() => null);
+      if (dreaming !== run) break;
+      if (mesh?.stats) (run.doc = d), view.show(mesh, d);
+      await new Promise(requestAnimationFrame);
+    }
+    a = b; b = c;
+  }
+  for (const l of lanes) l.worker?.terminate();
+}
+function wake(caught) {
+  const run = dreaming;
+  if (!run) return;
+  dreaming = null;
+  $('dream').hidden = true; document.body.classList.remove('dreaming');
+  if (caught && run.doc) { chosen = -1; part = null; theatre = false; open('magic'); commit({ ...run.doc, name: 'Caught in a dream' }, true); } else work.touch();
+}
+$('sleep').addEventListener('click', () => { if (!dreaming) dream(); });
+$('catch').addEventListener('click', () => wake(true));
+$('wake').addEventListener('click', () => wake(false));
+addEventListener('keydown', (e) => { if (!dreaming || ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || (['Enter', ' '].includes(e.key) && e.target.closest?.('#dream'))) return; e.preventDefault(); e.stopPropagation(); wake(e.key !== 'Escape'); }, true);
+
 // From a word or a voice
 
 let whyFor = null;
@@ -782,7 +834,7 @@ function refresh() {
   $('detail').hidden = !detail;
   if (detail) { $('detail').querySelector('span').textContent = STYLES[doc.style].name; const [a, b] = all('#detail i'); a.textContent = detail[0]; b.textContent = detail[1]; $('detailRange').value = doc.look.detail; }
   $('both').checked = doc.both !== false;
-  $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung', 'cross'].includes(doc.idea.kind) : STYLES[doc.style].natural);
+  $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung', 'cross', 'child'].includes(doc.idea.kind) : STYLES[doc.style].natural);
   $('natural').checked = doc.natural !== false;
   for (const b of all('#poses button')) b.setAttribute('aria-checked', b.dataset.pose === (doc.pose.id ?? 'standing'));
   $('title').value = doc.name;

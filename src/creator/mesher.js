@@ -10,6 +10,7 @@ import { ALL } from './extras.js';
 import { missing, aged, eaten, sung } from './remake.js';
 import { THINGS } from './things.js';
 import { TWINS, redistance } from './volume.js';
+import { child, fromGallery, skinOf, stood } from './family.js';
 import { fresh } from './fresh.js';
 import { strike } from './poses.js';
 import { FIGURES, silhouette, cushion, twoFaced } from './faces.js';
@@ -542,7 +543,8 @@ async function meal() {
 const LAST = [{ t: TWIN, twin: 'little standing', c: [-0.04, 0, 0], R: [1, 0, 0, 0, 1, 0, 0, 0, 1], a: 0.4, b: 0.4, d: 0.4, k: 0.004, part: 0, op: 0, tone: 'pink' }];
 
 /** Ideas that make something else of a finished elephant. */
-async function remade(doc, { cell = 0.03, mm = 0, shade = true, keep = false }) {
+async function remade(doc, { cell = 0.03, mm = 0, shade = true, keep = false, base }) {
+  if (doc.idea.kind === 'child') return finished(doc, await family(doc, cell > 0.026 ? 0.036 : 0.019, base), { cell, mm, shade, keep });
   if (doc.idea.kind === 'eaten' && (doc.idea.thing ?? 'elephant') === 'elephant') await meal();
   // Thin things would be gone after a few hundred years, so old stone starts out a little stouter.
   const old = doc.idea.kind === 'aged' ? structuredClone(doc) : doc, y = doc.idea.years ?? 0;
@@ -559,28 +561,50 @@ async function remade(doc, { cell = 0.03, mm = 0, shade = true, keep = false }) 
     const things = list.map((p) => ({ ...p, c: to(p.c), ...(p.e ? { e: to(p.e) } : {}), a: p.a * k, b: p.b * k, ...(p.d !== undefined ? { d: p.d * k } : {}), ...(p.q !== undefined ? { q: p.q * k } : {}), k: (p.k ?? 0) * k, part: 0 }));
     return eaten(map, { lo, hi }, doc.idea, posed(things, { ...s, form: { ...s.form, body: { ...s.form.body, chest: 0, belly: 0 } } }), shape);
   });
+  return finished(doc, made, { cell, mm, shade, keep, source });
+}
+/** Mother or father: one of the workshop, or one of the gallery. */
+async function parent(p, cell, base) {
+  if (p.gallery) return stood(await fromGallery(p.gallery, base), p.turn ?? 0);
+  const doc = p.doc, plain = doc.idea && ['faces', 'child'].includes(doc.idea.kind) && !(doc.idea.kind === 'child' && depth(doc) < 4) ? { ...doc, idea: null } : doc;
+  return kept(JSON.stringify(['parent', plain, cell]), async () => {
+    const d = { ...plain, base: false, ...(plain.style === 'blocks' && !plain.idea ? { style: 'clay' } : {}) }, m = await solid(d, { cell, parts: partly(d), shade: false, keep: true, base }), f = m.field, map = redistance(f), { lo, hi } = m.stats, n = m.position.length / 3;
+    const painted = made({ ...m }, d, cell), tint = painted.tint ?? new Float32Array(4 * n).fill(-1), own = [1, 3, 5].map((i) => { const v = parseInt(d.colour.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }), few = Math.max(1, Math.floor(n / 24000)), at = [], col = [];
+    for (let i = 0; i < n; i += few) { at.push(m.position[3 * i], m.position[3 * i + 1], m.position[3 * i + 2]); tint[4 * i + 3] < 0 ? col.push(...own, 0) : col.push(tint[4 * i], tint[4 * i + 1], tint[4 * i + 2], tint[4 * i + 3]); }
+    return { map, tint: skinOf(at, col), lo, hi };
+  }).then((v) => stood(v, p.turn ?? 0));
+}
+const depth = (d) => (d?.idea?.kind === 'child' ? 1 + Math.max(depth(d.idea.a?.doc), depth(d.idea.b?.doc)) : 0);
+async function family(doc, cell, base) { return child(await parent(doc.idea.a, cell, base), await parent(doc.idea.b, cell, base), doc.idea); }
+
+/** From a function of space to a finished, checked elephant. */
+function finished(doc, made, { cell, mm, shade, keep, source }) {
   const c = Math.max(cell, 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
   let value = made.value, field = shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), closedIn = doc.idea.kind === 'eaten' && doc.idea.belly === 'glass', mesh = tidy(wrap(field), 0.0008, closedIn);
   if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
   let seen = inspect(mesh, field, mm);
-  if (seen.stats.pieces > 1 && !closedIn) {
-    const rods = links(mesh, 0.03).map((q) => pack({ t: 1, c: q.c, e: q.e, a: q.r, b: q.r, k: 0.01, part: 0, op: 0 })), before = value;
-    value = (x, y, z) => { let d = before(x, y, z); for (const q of rods) d = soft(d, far(q, x, y, z), 0.01); return Math.max(d, -y); };
-    field = shaped(value, field.lo, field.lo.map((v, i) => v + (field.n[i] - 1) * c), c); mesh = tidy(wrap(field), 0.004); seen = inspect(mesh, field, mm);
-  }
-  if (seen.stats.margin < 0.015 && doc.base !== false && ['eaten', 'sung'].includes(doc.idea.kind)) {
+  const join = () => {
+    for (let round = 0; round < 3 && seen.stats.pieces > 1 && !closedIn; round++) {
+      const rods = links(mesh, 0.03).map((q) => pack({ t: 1, c: q.c, e: q.e, a: q.r, b: q.r, k: 0.01, part: 0, op: 0 })), before = value;
+      if (!rods.length) break;
+      value = (x, y, z) => { let d = before(x, y, z); for (const q of rods) d = soft(d, far(q, x, y, z), 0.01); return Math.max(d, -y); };
+      field = shaped(value, field.lo, field.lo.map((v, i) => v + (field.n[i] - 1) * c), c); mesh = tidy(wrap(field), 0.004); seen = inspect(mesh, field, mm);
+    }
+  };
+  join();
+  if (seen.stats.margin < 0.015 && doc.base !== false && ['eaten', 'sung', 'child'].includes(doc.idea.kind)) {
     // A low plate under the feet and under the middle of its weight
     const { com } = seen.stats, p = mesh.position; let [x0, x1, z] = [com[0] - 0.3, com[0] + 0.3, Math.abs(com[2]) + 0.26];
     for (let i = 0; i < p.length; i += 3) if (p[i + 1] < 0.03) (x0 = Math.min(x0, p[i] - 0.04)), (x1 = Math.max(x1, p[i] + 0.04)), (z = Math.max(z, Math.abs(p[i + 2]) + 0.04));
     const before = value, mid = (x0 + x1) / 2, wide = (x1 - x0) / 2;
     value = (X, Y, Z) => soft(before(X, Y, Z), Math.max(Math.abs(X - mid) - wide, Math.abs(Z) - z, Y - 0.06, -Y), 0.02);
     const lo = field.lo, hi = lo.map((v, i) => v + (field.n[i] - 1) * c);
-    field = shaped(value, [Math.min(lo[0], x0 - 3 * c), lo[1], Math.min(lo[2], -z - 3 * c)], [Math.max(hi[0], x1 + 3 * c), hi[1], Math.max(hi[2], z + 3 * c)], c); mesh = tidy(wrap(field), 0.0008, closedIn); seen = inspect(mesh, field, mm); seen.stats.plate = true;
+    field = shaped(value, [Math.min(lo[0], x0 - 3 * c), lo[1], Math.min(lo[2], -z - 3 * c)], [Math.max(hi[0], x1 + 3 * c), hi[1], Math.max(hi[2], z + 3 * c)], c); mesh = tidy(wrap(field), 0.0008, closedIn); seen = inspect(mesh, field, mm); join(); seen.stats.plate = true;
   }
   const out = { position: mesh.position, index: mesh.index, normal: mesh.normal, flat: false, ...seen, part: new Float32Array(mesh.position.length / 3) };
   if (keep) out.field = field;
   if (shade) out.shade = gloom(out, value);
-  if (partly(doc) && doc.idea.kind !== 'missing') { const ask = finder(source); for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part; }
+  if (partly(doc) && source && doc.idea.kind !== 'missing') { const ask = finder(source); for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part; }
   if (doc.natural !== false && made.tint) { const { position: p, normal: n } = out; out.tint = new Float32Array((p.length / 3) * 4); for (let i = 0; i < p.length / 3; i++) { const c = made.tint(p[3 * i], p[3 * i + 1], p[3 * i + 2], [n[3 * i], n[3 * i + 1], n[3 * i + 2]]); if (c) { out.tint.set(c, 4 * i); if (doc.idea.kind === 'eaten') out.part[i] = 200; } else out.tint[4 * i + 3] = -1; } }
   return out;
 }
@@ -682,7 +706,7 @@ export async function build(doc, options = {}) { const out = await solid(doc, op
 async function solid(doc, options = {}, help = {}) {
   const { cell = 0.03, mm = 0, shade = true } = options, parts = (options.parts ?? true) || partly(doc);
   if (doc.idea?.kind === 'faces') return faces(doc, options);
-  if (['missing', 'aged', 'eaten', 'sung'].includes(doc.idea?.kind)) return remade(doc, options);
+  if (['missing', 'aged', 'eaten', 'sung', 'child'].includes(doc.idea?.kind)) return remade(doc, options);
   if (doc.style === 'herd' || Object.values(doc.mix ?? {}).includes('herd')) for (const p of LITTLE) await little(p);
   const job = plan(doc, help);
   let mesh, field;
