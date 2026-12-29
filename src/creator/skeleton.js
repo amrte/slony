@@ -112,7 +112,8 @@ const spin = (p, c, a) => { const x = p[0] - c[0], z = p[2] - c[2], k = Math.cos
 export function derive(doc) {
   const p = doc.pose, f = factors(doc.look), o = { ...odd(), ...doc.odd }, e = doc.look.exaggerate;
   const body = { l: p.body.l * f.bodyL, h: p.body.h * f.bodyH, w: p.body.w * f.bodyW };
-  body.c = [p.body.x, Math.max(p.body.y * f.high, body.h + 0.12), 0];
+  if (doc.style === 'natural') body.h *= 0.95; // longer in the leg, as elephants are
+  body.c = [p.body.x, Math.max(p.body.y * f.high + (doc.style === 'natural' ? 0.15 * f.high : 0), body.h + 0.12), 0];
   const s = p.head.s * f.head;
   const centre = [body.c[0] + body.l + p.head.x, body.c[1] + p.head.y, 0];
   const face = [p.head.long ?? 1, 1, p.head.wide ?? 1], onFace = (v) => v.map((q, i) => q * face[i]);

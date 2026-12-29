@@ -3,6 +3,8 @@ import { add, sub, unit, curve, random, bend, derive, only, PARTS } from './skel
 import { place, placeFrame, put } from './posing.js';
 import { extras, ALL } from './extras.js';
 import { frames } from './moments.js';
+import { CROSS } from './crossings.js';
+import { POSES, strike, bendTrunk } from './poses.js';
 import { STYLES, P, clay, bones, ell, box, cap, axes, upright } from './styles.js';
 import { ELL, BOX, CYL, TOR, CONE, FLAT, SPRING, BOWL, PYR, GEM, CAP, toAll, size, pack, far } from './solids.js';
 
@@ -73,6 +75,22 @@ function drips(s, amount, seed) {
 
 export const warpOf = (s) => bend(s.odd, s.core.c[1] + s.core.h + 0.25);
 
+/** The elephant of a crossing: its head and trunk keep their pose, the rest is the other animal's. */
+function crossed(doc) {
+  const d = structuredClone(doc), p = d.pose, was = POSES[p.id] ?? {}, r = Math.PI / 180;
+  strike(d, 'standing');
+  Object.assign(p.body, { arch: 0, curl: 0 });
+  Object.assign(p.head, { nod: (was.look ?? 0) * r, turn: Math.max(-55, Math.min(55, was.turn ?? 0)) * r, tilt: (was.tilt ?? 0) * r });
+  const kin = CROSS[doc.idea.animal] ?? CROSS.lion;
+  d.look = { ...d.look, likeness: 1, exaggerate: 0, chance: 0 };
+  if (kin.head) { Object.assign(p.body, { l: 0.5, h: 0.4, w: 0.35, y: 1 }); Object.assign(p.head, { x: kin.head[0] - 0.5, y: kin.head[1] - 1, s: kin.head[2] }); }
+  kin.pose?.(p);
+  if (was.trunk) bendTrunk(p, was.trunk);
+  if (was.ears) p.ears.spread = was.ears[0];
+  if (kin.head) p.ears.s *= kin.ears ?? 0.8;
+  return d;
+}
+
 /** Several moments of one elephant in a single solid, like a photo with a long exposure. */
 function moments(doc, help) {
   const all = frames(doc), k = all.length, main = plan({ ...all[k - 1].doc, idea: null }, { ...help, bones: false, links: null }), groups = [], after = [];
@@ -82,7 +100,7 @@ function moments(doc, help) {
     const back = k > 1 && !['spin', 'nod', 'sweep'].includes(doc.idea.film) ? 1 - 0.62 * (doc.idea.fade ?? 0.5) * (1 - i / (k - 1)) : 1, slim = 0.45 + 0.55 * back;
     const v = (q) => [q[0] * c - q[2] * s, q[1], q[0] * s + q[2] * c], go = (q) => { const w = v([q[0], q[1], q[2] * back]); return [w[0] + at[0], w[1] + at[1], w[2] + at[2]]; };
     // The past is a little slimmer, so that the present stands out.
-    const prim = (p) => ({ ...p, ...(back < 1 ? { a: p.a * slim, b: p.t === 4 ? p.b * slim : p.t === 1 ? p.b * slim : p.b, ...(p.d ? { d: p.d * back } : {}) } : {}), c: go(p.c), ...(p.e ? { e: go(p.e) } : {}), ...(p.R ? { R: [0, 3, 6].flatMap((r) => v([p.R[r], p.R[r + 1], p.R[r + 2]])) } : {}) });
+    const prim = (p) => ({ ...p, ...(back < 1 ? { a: p.a * slim, b: p.t === 4 ? p.b * slim : p.t === 1 ? p.b * slim : p.b, ...(p.d ? { d: p.d * back } : {}) } : {}), c: go(p.c), ...(p.e ? { e: go(p.e) } : {}), ...(p.nodes ? { nodes: p.nodes.map(go), ups: p.ups.map(v) } : {}), ...(p.R ? { R: [0, 3, 6].flatMap((r) => v([p.R[r], p.R[r + 1], p.R[r + 2]])) } : {}) });
     const frame = (f) => f && (f.points ? { ...f, points: Array.from({ length: f.points.length / 3 }, (_, j) => go(f.points.slice(3 * j, 3 * j + 3))).flat() } : { ...f, c: go(f.c), d: v(f.d), u: v(f.u), v: v(f.v) });
     for (const g of one.groups) groups.push({ before: g.before.map(prim), after: g.after.map(prim), post: g.post && { ...g.post, ...(g.post.frame ? { frame: frame(g.post.frame) } : {}), ...(g.post.lines ? { lines: g.post.lines.map((l) => ({ ...l, ...frame(l) })) } : {}) } });
     after.push(...one.after.map(prim));
@@ -95,12 +113,14 @@ function moments(doc, help) {
 
 export function plan(doc, help = {}) {
   if (doc.idea?.kind === 'moments') return moments(doc, help);
+  const cross = doc.idea?.kind === 'cross' ? CROSS[doc.idea.animal] ?? CROSS.lion : null;
+  if (cross) doc = { ...crossed(doc), mix: {} };
   const s = derive(doc), style = STYLES[doc.style] ?? STYLES.clay, d = doc.look.detail ?? 0.5, warp = warpOf(s);
   const mix = Object.entries(doc.mix ?? {}).filter(([part, id]) => PARTS.includes(part) && STYLES[id] && id !== doc.style && id !== 'facet');
   const groups = [], rest = PARTS.filter((n) => !mix.some(([part]) => part === n));
   const mark = (built, parts) => built.whole ? built.prims.map((q) => (q.part === undefined ? { ...q, part: undefined } : q)) : built.prims;
   const include = (id, parts, detail) => {
-    const built = STYLES[id].build(parts.length === PARTS.length ? s : only(s, parts), detail, doc);
+    const built = cross ? cross.build(s, doc.idea.d ?? 0.5, doc) : STYLES[id].build(parts.length === PARTS.length ? s : only(s, parts), detail, doc);
     // A solid block needs its own way of drawing when it is only one part among others.
     if (built.groups) {
       // Styles that treat every limb by itself. Rods that hold them together go to all of them.
@@ -126,6 +146,7 @@ export function plan(doc, help = {}) {
   else { groups[0].before.push(...big.filter((q) => !q.op)); late.push(...big.filter((q) => q.op), ...small); }
   if (s.odd.melt > 0.02) { if (main.groups) groups.push({ before: drips(s, s.odd.melt, doc.look.seed), after: [], post: undefined }); else groups[0].before.push(...drips(s, s.odd.melt, doc.look.seed)); }
   const after = [];
+  if (main.rock) for (const [c, r] of [[[0.05, 0.2, 0], [0.62, 0.36, 0.5]], [[0.4, 0.1, 0.18], [0.5, 0.22, 0.42]], [[-0.36, 0.1, -0.12], [0.56, 0.24, 0.46]]]) after.push({ ...ell(add([s.joint.C[0], 0, 0], c), r, P.feet, 0.06), tone: 'stone', set: true });
   if (s.f.hole > 0.05 && !['melted', 'stone', 'line', 'bones', 'temple', 'machine'].includes(doc.style) && rest.includes('body')) {
     const { c, l, h, w } = s.core;
     groups[0].after.push({ ...ell(add(c, [-l * 0.1, 0.02, 0]), [l * 0.42 * s.f.hole, h * 0.42 * s.f.hole, w * 4], P.body, 0.12), op: 1 });
@@ -162,6 +183,9 @@ export function plan(doc, help = {}) {
       }
     }
   }
+  // Very soft joins swell beyond the solids themselves.
+  const swell = Math.max(0, ...groups.flatMap((g) => g.before.map((p) => p.k)), ...after.map((p) => (p.u ? 0 : p.k))) - 0.2;
+  if (swell > 0) for (const a of [0, 1, 2]) (hi[a] += swell * 0.6), a !== 1 && (lo[a] -= swell * 0.6);
   const plate = doc.base === true || Boolean(help.com) || Boolean(main.base && doc.base !== false);
   if (plate) {
     // A low plate for elephants that would not stand by themselves.
@@ -173,7 +197,7 @@ export function plan(doc, help = {}) {
   }
   const bumps = doc.look.chance > 0.05 && ['facet', 'melted', 'clay'].includes(doc.style) ? doc.look.chance * 0.03 : 0;
   const parts = place([...clay(s, 0.1), ...[...big, ...small].filter((q) => !q.op), ...s.eyes.map((e) => ell(e.c, [e.r * 1.25, e.r * 1.25, e.r * 1.25], ALL.indexOf('eyes')))], s), shapes = [...groups[0].before, ...after].filter((p) => p.part >= 100);
-  return { plate, skeleton: s, warp, groups, after, bumps, lo, hi, parts, shapes, natural: style.natural && doc.natural !== false, facets: style.facets?.(d), voxel: mix.length ? undefined : style.voxel?.(d) };
+  return { plate, skeleton: s, warp, groups, after, bumps, lo, hi, parts, shapes, blend: main.blend, natural: (cross || style.natural) && doc.natural !== false, facets: cross ? undefined : style.facets?.(d), voxel: cross || mix.length ? undefined : style.voxel?.(d) };
 }
 
 /** Tells which part is nearest to a point, and how far it is. Used for pointing. */

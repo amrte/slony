@@ -3,6 +3,7 @@ import { FILMS } from './moments.js';
 import { FIGURES } from './faces.js';
 import { HOLES, PLACES, BELLIES } from './remake.js';
 import { THINGS } from './things.js';
+import { CROSS, FAMILIES } from './crossings.js';
 
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
@@ -11,6 +12,7 @@ export const IDEAS = {
   missing: { name: 'The missing elephant', tip: 'Everything is there except the elephant. You only see it because it is not there.', start: { form: 'half' } },
   aged: { name: 'After a very long time', tip: 'Wind, rain and roots have had their way with it.', start: { place: 'jungle', years: 0.6 } },
   eaten: { name: 'It ate something', tip: 'The belly is hollow, and you can see what is in it.', start: { thing: 'piano', belly: 'window', s: 1 } },
+  cross: { name: 'An impossible crossing', tip: 'The head stays an elephant. Its pose decides where it looks and what the trunk does.', start: { animal: 'lion', d: 0.5 } },
   sung: { name: 'A voice', tip: 'Time runs from tail to trunk, high notes on its back, low ones below. For another sound choose “Use my voice”.', hidden: true, start: {} },
 };
 const names = (list) => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, f.name]));
@@ -36,6 +38,12 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
   const tune = (label, key, min, max, ends, whole) => slider(label, doc().idea[key], min, max, (d, v) => { d.idea[key] = whole ? Math.round(v) : v; }, ends);
   const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
   const pair = (...kids) => el('div', { className: 'row even' }, ...kids);
+  const families = (box) => {
+    const list = box.matches('select') ? box : box.querySelector('select'), now = list.value, by = Object.fromEntries([...list.options].map((o) => [o.value, o]));
+    list.replaceChildren(...Object.entries(FAMILIES).map(([label, kin]) => { const g = el('optgroup', { label }); g.append(...Object.keys(kin).map((k) => by[k])); return g; }));
+    list.value = now;
+    return box;
+  };
   return {
     moments: () => {
       const { film } = doc().idea, still = ['nod', 'sweep'].includes(film);
@@ -49,6 +57,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
     missing: () => [choice('What is left', names(HOLES), doc().idea.form, (d, v) => { d.idea.form = v; })],
     aged: () => [choice('Where it stood', names(PLACES), doc().idea.place, (d, v) => { d.idea.place = v; }), tune('Time', 'years', 0, 1, ['Yesterday', '3000 years'])],
     eaten: () => [choice('What it ate', names(THINGS), doc().idea.thing, (d, v) => { d.idea.thing = v; }), choice('The belly', names(BELLIES), doc().idea.belly, (d, v) => { d.idea.belly = v; d.stuff ??= { all: null, parts: {} }; if (v === 'glass') d.stuff.all ??= 'glass'; else if (d.stuff.all === 'glass') d.stuff.all = null; }), tune('How big', 's', 0.5, 1.15, ['A bite', 'Too much'])],
+    cross: () => [families(choice('Crossed with', names(CROSS), doc().idea.animal, (d, v) => { d.idea.animal = v; })), button('Another one', () => change((d) => { const all = Object.keys(CROSS).filter((k) => k !== d.idea.animal); d.idea.animal = all[Math.floor(Math.random() * all.length)]; })), ...(doc().idea.animal === 'boa' ? [tune('The snake', 'd', 0, 1, ['Closed', 'Open'])] : [])],
     sung: () => [tune('How loud', 'loud', 0.1, 1, ['Whisper', 'Shout'])],
     faces: () => {
       const { front, text } = doc().idea, extra = [];
