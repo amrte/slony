@@ -1250,7 +1250,11 @@
   "story": "A miniature from St Petersburg, cut from glowing opal.",
   "material": {
    "roughness": 0.15
-  }
+  },
+  "drop": [
+   3
+  ],
+  "first": 1
  },
  {
   "id": "40",
@@ -1276,7 +1280,10 @@
   "story": "In an old Indian tale, blind men each touch one part of an elephant and disagree about what it is. The whole scene is 4 cm tall.",
   "material": {
    "roughness": 0.4
-  }
+  },
+  "drop": [
+   1
+  ]
  },
  {
   "id": "32",
@@ -2718,7 +2725,11 @@
   "story": "An elephant of polished agate carries a watch in a gold and diamond case. The whole clock is 18.6 cm tall.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "drop": [
+   2,
+   3
+  ]
  },
  {
   "id": "83",
@@ -2790,7 +2801,8 @@
   "story": "An elephant sits on top of a seal. It is a toggle only 3.2 cm tall, made to hang a pouch from a kimono sash.",
   "material": {
    "roughness": 0.4
-  }
+  },
+  "first": 1
  },
  {
   "id": "4",
@@ -2917,7 +2929,11 @@
   "story": "The Buddhist figure Fugen sits on a resting elephant. Made by the lacquer artist Ogawa Haritsu.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "drop": [
+   1,
+   2
+  ]
  },
  {
   "id": "41",
@@ -2940,7 +2956,10 @@
   "story": "This little pot held lime for chewing betel. Look for the elephant's face and trunk on one side.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "drop": [
+   1
+  ]
  },
  {
   "id": "102",
@@ -3170,7 +3189,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "first": 1
  },
  {
   "id": "37",
