@@ -91,7 +91,8 @@ def score(rays, normals, pose, mask, gray, size):
     g = gray[both]
     fit = basis @ np.linalg.lstsq(basis, g, rcond=None)[0]
     r2 = 1 - ((g - fit) ** 2).sum() / (((g - g.mean()) ** 2).sum() + 1e-6)
-    return iou + 0.5 * max(r2, 0)
+    below = max(0.0, -0.06 - pose[1])  # figures are photographed from level or above, never from under the table
+    return iou + 0.5 * max(r2, 0) - 2 * below
 
 
 def find_pose(mesh, img, log):

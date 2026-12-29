@@ -1335,5 +1335,137 @@
   "material": {
    "roughness": 0.4
   }
+ },
+ {
+  "id": "gilded-incense-burner-elephant-with-pago",
+  "scan": false,
+  "name": "Gilded incense burner, elephant with pagoda",
+  "place": "Japan",
+  "date": "Meiji period, 19th century",
+  "mat": "Painted and gilded ceramic",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/G-4377",
+  "story": "Smoke from the incense rose through the pagoda on the elephant's back.",
+  "paper": "#124a4b",
+  "material": {
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "incense-box-rider-on-an-elephant",
+  "scan": false,
+  "name": "Incense box, rider on an elephant",
+  "place": "Japan",
+  "date": "Edo period, 19th century",
+  "mat": "Glazed ceramic",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/G-4672-6",
+  "story": "A small lidded box for incense, shaped as a figure riding a resting elephant.",
+  "paper": "#1f4e6e",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
+  "id": "incense-burner-chinese-boy-on-an-elephan",
+  "scan": false,
+  "name": "Incense burner, Chinese boy on an elephant",
+  "place": "Japan",
+  "date": "Meiji period, 19th century",
+  "mat": "Painted and gilded ceramic",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/G-650",
+  "story": "A boy in Chinese dress sits on a round white elephant that holds burning incense.",
+  "paper": "#4b2847",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
+  "id": "lying-elephant-incense-burner",
+  "scan": false,
+  "name": "Lying elephant incense burner",
+  "place": "Japan",
+  "date": "19th century",
+  "mat": "Metal",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/E-12740",
+  "story": "The elephant lies down under a heavy cloth. Lift the back and incense can be burned inside.",
+  "paper": "#cfc3ae",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "mahout-and-elephant-vessel",
+  "scan": false,
+  "name": "Mahout and elephant vessel",
+  "date": "15th-16th century",
+  "mat": "Brown-glazed ceramic",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/TG-2722",
+  "story": "The driver sits high on a round elephant whose body is a small jar.",
+  "paper": "#2d5f91",
+  "material": {
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "painted-elephant-netsuke",
+  "scan": false,
+  "name": "Painted elephant, netsuke",
+  "place": "Japan",
+  "date": "Edo period, 18th century",
+  "mat": "Ceramic",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/H-4102",
+  "story": "A toggle for hanging a pouch from a kimono sash, made of brightly painted pottery.",
+  "paper": "#b8462c",
+  "material": {
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "painted-incense-burner-elephant-with-pav",
+  "scan": false,
+  "name": "Painted incense burner, elephant with pavilion",
+  "place": "Japan",
+  "date": "17th-18th century",
+  "mat": "Porcelain with coloured enamels",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/G-188",
+  "story": "A white elephant carries a painted pavilion with openings for the incense smoke.",
+  "paper": "#27463f",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "samantabhadra-riding-an-elephant",
+  "scan": false,
+  "name": "Samantabhadra riding an elephant",
+  "place": "China",
+  "date": "Song dynasty, 12th-13th century",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/TJ-4834-4",
+  "story": "Samantabhadra, known as Fugen in Japan and Puxian in China, always travels by elephant.",
+  "paper": "#c27c3a"
  }
 ]
