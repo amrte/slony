@@ -46,6 +46,8 @@
         </div>
 
         <div id="pose" class="page">
+          <div id="poses" role="radiogroup" aria-label="Pose"></div>
+          <div class="row even"><button id="vary" type="button">Vary it</button><button id="mirrorPose" type="button">Other side</button></div>
           <fieldset id="parts"><legend class="hidden">Part of the elephant</legend></fieldset>
           <div id="partTools"></div>
           <label class="tick"><input id="both" type="checkbox" checked />Both sides together</label>
@@ -108,7 +110,11 @@
       </aside>
 
       <div id="strip">
+        <div id="now">
+          <label class="choice" for="styleList">Style<select id="styleList"></select></label>
         <label id="detail" class="slide" for="detailRange" hidden><span></span><input id="detailRange" type="range" min="0" max="1" step="0.01" /><small><i></i><i></i></small></label>
+          <button id="fold" type="button" aria-expanded="true" aria-controls="styles">Hide styles</button>
+        </div>
         <div id="styles" role="radiogroup" aria-label="Style"></div>
       </div>
     </main>
@@ -117,6 +123,7 @@
       <div class="top"><h2 id="diceTitle">Nine new elephants</h2><button id="again" type="button" class="main">Nine others</button><button id="diceShut" type="button">Close</button></div>
       <fieldset class="keeps"><legend>Keep from mine</legend>
         <label class="tick"><input type="checkbox" name="style" />Style</label>
+        <label class="tick"><input type="checkbox" name="pose" />Pose</label>
         <label class="tick"><input type="checkbox" name="trunk" />Trunk</label>
         <label class="tick"><input type="checkbox" name="ears" />Ears</label>
         <label class="tick"><input type="checkbox" name="body" />Body</label>

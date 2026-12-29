@@ -2,7 +2,7 @@
 
 A page next to the gallery where you build your own elephant and print it.
 
-**Built so far:** `create.html` with posing, 24 styles, a different style per part, several heads, trunks or legs, bending,
+**Built so far:** `create.html` with 31 poses that work in every style (`src/creator/poses.js`; the joints are in `posing.js`), posing by hand, 24 styles, a different style per part, several heads, trunks or legs, bending,
 twisting and melting, the three sliders, "Surprise me" with relatives, shapes to add, cut, overlap, repeat and draw, undo, keeping, print check, 3MF and STL.
 **Not yet:** chunks from gallery elephants, brushes, saved styles, own figures.
 

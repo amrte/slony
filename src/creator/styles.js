@@ -1,6 +1,7 @@
 // Styles are ways of building, not filters: each one turns the same skeleton into its own solids.
 // A builder may get only some of the parts, because every part can have its own style.
 import { add, sub, unit, cross, curve, len, random, clamp, only, PARTS } from './skeleton.js';
+import { put } from './posing.js';
 import { ELL, CAP, BOX, CYL, TOR, CONE, GEM, FLAT, SPRING, distance, toAll, nearestPart } from './solids.js';
 
 export const P = Object.fromEntries(PARTS.map((n, i) => [n, i]));
@@ -94,14 +95,20 @@ export function bones(s, r) {
 function surface(list, count, gap, next, low = 0.12) {
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], out = [];
   for (const p of list) for (const q of p.t === CAP ? [p.c, p.e] : [p.c]) { const r = p.t === CAP ? Math.max(p.a, p.b) : Math.max(p.a, p.b, p.d ?? 0); for (let a = 0; a < 3; a++) (lo[a] = Math.min(lo[a], q[a] - r)), (hi[a] = Math.max(hi[a], q[a] + r)); }
-  for (let i = 0; i < count * 60 && out.length < count; i++) {
+  // Spots are kept in small boxes, so that only the neighbours are compared. When it is full, stop looking.
+  const boxes = new Map(), key = (x, y, z) => x + 512 * (y + 512 * z), at = (q) => q.map((v) => Math.floor(v / gap) + 200);
+  const taken = (q) => { const [x, y, z] = at(q); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) for (const o of boxes.get(key(x + a, y + b, z + c)) ?? []) if (len(sub(o, q)) < gap) return true; return false; };
+  for (let i = 0, idle = 0; i < count * 60 && out.length < count && idle < 6000; i++, idle++) {
     let q = lo.map((v, a) => v + (hi[a] - v) * next());
     const d = toAll(list, q);
     if (Math.abs(d) > 0.16) continue;
     const e = 0.01, n = unit([0, 1, 2].map((a) => { const o = [0, 0, 0]; o[a] = e; return toAll(list, add(q, o)) - toAll(list, sub(q, o)); }));
     q = add(q, n, -d);
-    if (q[1] < low || out.some((o) => len(sub(o.q, q)) < gap)) continue;
+    if (q[1] < low || taken(q)) continue;
+    const box = key(...at(q));
+    boxes.has(box) ? boxes.get(box).push(q) : boxes.set(box, [q]);
     out.push({ q, n });
+    idle = 0;
   }
   return out;
 }
@@ -146,13 +153,18 @@ export const STYLES = {
     name: 'Monolith', detail: ['Sharp', 'Round'],
     build(s, d) {
       const q = 0.02 + 0.2 * d, { c, l, h, w } = s.core, top = c[1] + h * 1.02, out = [], after = [];
-      if (s.body) {
+      // In a pose the block needs legs of its own
+      if (s.body && s.posed) out.push(box(c, [l * 0.92, h * 0.98, w * 0.7], q, P.body));
+      else if (s.body) {
         out.push(box([c[0], top / 2, 0], [l * 0.92, top / 2, w * 0.7], q, P.body));
         const [a, , b] = s.corners, gap = Math.max(0.1, (a.b[0] - b.b[0]) / 2 - a.r * 1.4);
         if (s.odd.legs > 1) after.push(cut(box([(a.b[0] + b.b[0]) / 2, -0.1, 0], [gap, c[1] * 0.62, 3], gap * 0.95, P.legs, 0.03)));
       }
-      if (!s.body) for (const g of s.legs) out.push(box([(g.a[0] + g.b[0]) / 2, g.a[1] / 2, g.b[2]], [g.r * 1.1, g.a[1] / 2 + 0.1, g.r * 1.1], q, P.legs));
-      for (const n of s.heads) { const from = [c[0], n.c[1], 0], g = sub(n.c, from); out.push(box(add(from, g, 0.6), [len(g) * 0.45 + 0.24 * n.s, 0.3 * n.s, w * 0.62], q, P.head, 0, along(g))); }
+      // Square legs, built along the bent line at once
+      if (s.posed) for (const g of s.legs) { const n = 26, H = g.a[1] + 0.12, p = Array.from({ length: n + 1 }, (_, i) => put(s, P.legs, [g.a[0], (H * i) / n, g.a[2]])), v = g.r * 1.08; for (let i = 0; i < n; i++) { const e = sub(p[i + 1], p[i]); out.push({ ...box(add(p[i], e, 0.5), [len(e) * 0.5 + (i ? v * 0.2 : 0.01), v, v], Math.min(q, v * 0.7), P.legs, i ? 0.012 : 0, along(e)), set: true }); } }
+      else if (!s.body) for (const g of s.legs) out.push(box([(g.a[0] + g.b[0]) / 2, g.a[1] / 2, g.b[2]], [g.r * 1.1, g.a[1] / 2 + 0.1, g.r * 1.1], q, P.legs));
+      if (s.posed) for (const n of s.heads) { const R = axes(n.fwd, [0, 1, 0], cross(n.fwd, [0, 1, 0])), from = add(c, [l * 0.5 * (Math.cos(n.turn) < -0.5 ? -1 : 1), h * 0.2, 0]), g = sub(n.c, from); out.push(box(add(n.c, n.fwd, 0.02), [0.33 * n.s, 0.31 * n.s, w * 0.6], q, P.head, 0, R), box(add(from, g, 0.45), [len(g) * 0.55, 0.24 * n.s, w * 0.5], q, P.body, 0, along(g))); }
+      else for (const n of s.heads) { const from = [c[0], n.c[1], 0], g = sub(n.c, from); out.push(box(add(from, g, 0.6), [len(g) * 0.45 + 0.24 * n.s, 0.3 * n.s, w * 0.62], q, P.head, 0, along(g))); }
       // A square trunk with the same edges as the block
       for (const t of s.trunks) { const r = Math.max(...t.r) * 0.9, [p, rr] = curve(t.p, 40, t.r.map((v) => (v + r) / 2)); for (let i = 0; i < 40; i++) { const g = sub(p[i + 1], p[i]); out.push(box(add(p[i], g, 0.5), [len(g) * 0.5 + rr[i] * 0.2, rr[i], rr[i]], Math.min(q, rr[i] * 0.7), P.trunk, i ? 0.012 : 0.05, along(g))); } }
       for (const n of s.heads) for (const e of n.eyes) after.push(cut(cyl(add(e.c, n.fwd, -0.13 * n.s), Math.max(0.055, e.r), 0.1, P.head, upright(cross(n.fwd, [0, 1, 0])), 0.004)));
@@ -229,8 +241,10 @@ export const STYLES = {
         return { prims: out };
       }
       // One closed line: tail, back, ear, head, trunk, mouth, down one front leg and up the other, belly, hind legs.
-      const [fl, fr, bl, br] = s.corners, p = [];
+      const [fl, fr, bl, br] = s.corners, p = [], to = (part, list) => (s.posed ? list.map((q) => put(s, part, q)) : list);
       const step = (a, b) => [[a.a[0], a.a[1] * 0.92, a.a[2]], [a.b[0] - 0.03, 0.2, a.b[2]], [a.b[0] + 0.05, r, a.b[2] * 0.8], [b.b[0] + 0.05, r, b.b[2] * 0.8], [b.b[0] - 0.03, 0.2, b.b[2]], [b.a[0], b.a[1] * 0.92, b.a[2]]];
+      const bent = (a, b) => [...[0.92, 0.6, 0.35, 0.12].map((y) => put(s, P.legs, [a.a[0], a.a[1] * y, a.a[2]])), put(s, P.legs, [a.b[0] + 0.05, r, a.b[2] * 0.95]), put(s, P.legs, [b.b[0] + 0.05, r, b.b[2] * 0.95]), ...[0.12, 0.35, 0.6, 0.92].map((y) => put(s, P.legs, [b.a[0], b.a[1] * y, b.a[2]]))];
+      const stepped = s.posed ? bent : step;
       const back = [add(c, [-l * 1.0, h * 0.25, 0]), add(c, [-l * 0.62, h * 0.92, 0]), add(c, [0, h * 1.02, 0]), add(c, [l * 0.5, h * 0.86, 0.02])];
       const go = (H) => {
         const hs = H.s, e = H.ears[0], zz = cross(H.fwd, [0, 1, 0]).map((v) => -v), at = (x, y, k) => add(add(add(H.c, H.fwd, x * hs), [0, y * hs, 0]), zz, k * hs), t = H.trunks[0].p, w = [];
@@ -241,11 +255,12 @@ export const STYLES = {
         // Back along the inner side of the trunk
         const inner = t.map((q, i) => { const g = unit(sub(t[Math.min(i + 1, t.length - 1)], t[Math.max(i - 1, 0)])), n = unit(cross(g, zz)); return add(q, n, -Math.max(0.12, H.trunks[0].r[i] * 1.5)); });
         w.push(add(t.at(-1), unit(sub(t.at(-1), t.at(-2))), 0.07), ...inner.slice(2).reverse(), at(0.2, -0.3, 0), at(-0.02, -0.42, 0.04));
-        for (const k of H.trunks.slice(1)) out.push(...T(k.p.map((q) => [...q]), undefined));
-        return w;
+        for (const k of H.trunks.slice(1)) out.push(...T(to(P.trunk, k.p.map((q) => [...q])), undefined));
+        return s.posed ? w.map((q) => H.joint.put(q)) : w;
       };
-      p.push(...back, ...go(s.heads[0]), ...step(fl, fr), add(c, [l * 0.2, -h * 0.95, -0.06]), add(c, [-l * 0.3, -h * 0.9, -0.06]), ...step(br, bl), [...back[0]]);
-      for (const H of s.heads.slice(1)) out.push(...T([[...back[1]], ...go(H), [...c]], undefined));
+      const spine = to(P.body, back), belly = to(P.body, [add(c, [l * 0.2, -h * 0.95, -0.06]), add(c, [-l * 0.3, -h * 0.9, -0.06])]);
+      p.push(...spine, ...go(s.heads[0]), ...stepped(fl, fr), ...belly, ...stepped(br, bl), [...spine[0]]);
+      for (const H of s.heads.slice(1)) out.push(...T([[...spine[1]], ...go(H), ...to(P.body, [[...c]])], undefined));
       for (const g of s.legs.slice(4)) out.push(cap(add(g.a, [0, 0.1, 0]), [g.b[0], r, g.b[2]], r, r, P.legs));
       return { prims: [...T(p, undefined), ...out], whole: true };
     },

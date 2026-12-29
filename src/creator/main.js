@@ -1,11 +1,13 @@
 import '@fontsource-variable/rubik';
 import { grams, toSTL, to3MF, save } from '../export.js';
 import { read, write } from '../store.js';
-import { PARTS, TRUNKS, odd, derive, add, sub, len } from './skeleton.js';
+import { PARTS, odd, derive, add, sub, len } from './skeleton.js';
+import { put } from './posing.js';
 import { STYLES } from './styles.js';
 import { SHAPES, FLATS, plan, finder, warpOf } from './plan.js';
 import { handles, nearest, drag } from './edit.js';
-import { fresh, nine, PAPERS, CLAYS } from './surprise.js';
+import { fresh, another, nine, PAPERS, CLAYS } from './surprise.js';
+import { POSES, CURVES, strike, bendTrunk, vary, mirror } from './poses.js';
 import { View, Portraits } from './view.js';
 
 const $ = (id) => document.getElementById(id);
@@ -20,7 +22,7 @@ view.lightFrom(`${import.meta.env.BASE_URL}light/studio.hdr`).then(() => { portr
 
 // The document and its history
 
-let doc = valid(read('slony-draft', null)) ?? fresh();
+let doc = valid(read('slony-draft', null)) ?? another();
 const past = [], future = [];
 let settled = JSON.stringify(doc); // the last state that undo knows
 let part = null, chosen = -1, tab = 'pose', stats = null;
@@ -70,14 +72,32 @@ const edit = (f) => { const next = structuredClone(doc); f(next); return next; }
 // The workers: a fast one for drafts while you drag, a patient one for the fine surface
 
 class Lane {
-  constructor() { this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.jobs = new Map(); this.n = 0; this.worker.onmessage = ({ data }) => { const job = this.jobs.get(data.id); this.jobs.delete(data.id); data.error ? job.bad(new Error(data.error)) : job.good(data); }; }
-  ask(d, options) { return new Promise((good, bad) => { const id = ++this.n; this.jobs.set(id, { good, bad }); this.worker.postMessage({ id, doc: d, options }); }); }
+  jobs = new Map();
+  n = 0;
+  start() {
+    this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    this.worker.onmessage = ({ data }) => { const job = this.jobs.get(data.id); this.jobs.delete(data.id); data.error ? job.bad(new Error(data.error)) : job.good(data); };
+  }
+  /** With `drop`, the job may be given up when the elephant changes; it then answers null. */
+  ask(d, options, drop = false) {
+    if (!this.worker) this.start();
+    return new Promise((good, bad) => { const id = ++this.n; this.jobs.set(id, { good, bad, drop }); this.worker.postMessage({ id, doc: d, options }); });
+  }
+  /** Stops work on an elephant that is already out of date, so that the next one need not wait. */
+  clear() {
+    if (!this.jobs.size || [...this.jobs.values()].some((j) => !j.drop)) return;
+    this.worker.terminate();
+    this.worker = null;
+    for (const j of this.jobs.values()) j.good(null);
+    this.jobs.clear();
+  }
 }
 const quick = new Lane(), slow = new Lane();
 const work = {
   version: 0, busy: false, cell: 0.05, fit: true,
   touch() {
     this.version++;
+    slow.clear();
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.fine(), 260);
     this.draft();
@@ -97,8 +117,8 @@ const work = {
     if (v !== this.version) this.draft();
   },
   async fine() {
-    const v = this.version, mesh = await slow.ask(doc, { cell: 0.0165, mm: +$('height').value });
-    if (v !== this.version) return;
+    const v = this.version, mesh = await slow.ask(doc, { cell: 0.0165, mm: +$('height').value }, true);
+    if (!mesh || v !== this.version) return;
     this.fineAt = v;
     if (!mesh.stats) return say('Nothing is left of the elephant. Undo the last step.');
     say();
@@ -123,21 +143,40 @@ const tiles = Object.entries(STYLES).map(([id, s]) => {
 });
 // A mouse wheel moves the strip sideways.
 $('styles').addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) (e.preventDefault(), ($('styles').scrollLeft += e.deltaY)); }, { passive: false });
-let stripRun = 0, stripFor = '';
-async function strip() {
-  const look = JSON.stringify([doc.pose, doc.odd, doc.mix, doc.look, doc.shapes, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]);
-  if (look === stripFor) return;
-  const run = ++stripRun, v = work.version;
-  const shelf = $('styles').getBoundingClientRect(), off = (t) => Math.max(0, t.b.getBoundingClientRect().left - shelf.right, shelf.left - t.b.getBoundingClientRect().right);
-  for (const t of [...tiles].sort((a, b) => off(a) - off(b))) {
+// The pictures cost time, so only those in sight are drawn, after a pause, and none while the strip is hidden.
+let stripRun = 0, stripWait = 0;
+function strip(wait = 500) { clearTimeout(stripWait); stripWait = setTimeout(fillStrip, wait); }
+async function fillStrip() {
+  if (folded) return;
+  const look = JSON.stringify([doc.pose, doc.odd, doc.mix, doc.look, doc.shapes, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]), run = ++stripRun, v = work.version;
+  const shelf = $('styles').getBoundingClientRect(), inSight = (t) => { const b = t.b.getBoundingClientRect(); return b.right > shelf.left && b.left < shelf.right && b.top < innerHeight && b.bottom > 0; };
+  for (const t of tiles) {
+    if (t.look === look || !inSight(t)) continue;
     const d = { ...doc, style: t.id, base: t.id === doc.style ? doc.base : null };
-    const mesh = await slow.ask(d, { cell: 0.05, parts: false });
-    if (run !== stripRun || v !== work.version) return;
+    const mesh = await slow.ask(d, { cell: 0.055, parts: false }, true);
+    if (!mesh || run !== stripRun || v !== work.version) return;
     if (mesh.stats) portraits.take(mesh, d, t.canvas);
+    t.look = look;
     t.b.classList.add('ready');
   }
-  stripFor = look;
 }
+$('styles').addEventListener('scroll', () => strip(250), { passive: true });
+addEventListener('scroll', () => strip(250), { passive: true });
+
+$('styleList').append(...Object.entries(STYLES).map(([id, s]) => new Option(s.name, id)));
+$('styleList').addEventListener('change', () => tiles.find((t) => t.id === $('styleList').value).b.click());
+let folded = read('slony-fold', false);
+function fold(value) {
+  folded = value;
+  write('slony-fold', value);
+  document.body.classList.toggle('folded', value);
+  $('styles').hidden = value;
+  $('fold').textContent = value ? 'Show styles' : 'Hide styles';
+  $('fold').setAttribute('aria-expanded', !value);
+  if (value) { stripRun++; clearTimeout(stripWait); slow.clear(); if (work.fineAt !== work.version) work.fine(); } else strip(0);
+}
+$('fold').addEventListener('click', () => { fold(!folded); margins(); if (stats) view.fit(stats); });
+fold(folded);
 
 // Panels
 
@@ -148,9 +187,11 @@ function slider(label, value, min, max, set, ends) {
   return el('label', { className: 'slide' }, el('span', { textContent: label }), input, ...(ends ? [el('small', {}, el('i', { textContent: ends[0] }), el('i', { textContent: ends[1] }))] : []));
 }
 const reachOf = (p) => p.slice(1).reduce((n, q, i) => n + len(sub(q, p[i])), 0);
+/** A posed elephant gets a plate by itself when it would fall over. */
+const steady = (d) => { d.base ??= 'auto'; };
 const PANELS = {
   trunk: () => [
-    el('div', { className: 'row' }, ...Object.entries({ down: 'Down', up: 'Up', forward: 'Forward', curled: 'Curled', back: 'Over the back' }).map(([k, t]) => { const b = el('button', { type: 'button', textContent: t }); b.addEventListener('click', () => commit(edit((d) => { const l = reachOf(d.pose.trunk.p) / reachOf(TRUNKS.down); d.pose.trunk.p = TRUNKS[k].map((q, i) => (i ? add(TRUNKS[k][0], sub(q, TRUNKS[k][0]), l * (reachOf(TRUNKS.down) / reachOf(TRUNKS[k]))) : [...q])); }))); return b; })),
+    (() => { const pick = el('select', {}, new Option('Choose a curve', ''), ...Object.entries({ down: 'Down', up: 'Up', forward: 'Forward', curled: 'Curled', back: 'Over the back', high: 'High up', ground: 'On the ground', mouth: 'To the mouth', sniff: 'Sniffing', swan: 'Like a swan', swing: 'Swinging', wave: 'Waving', rest: 'At rest' }).map(([k, t]) => new Option(t, k))); pick.addEventListener('change', () => CURVES[pick.value] && commit(edit((d) => bendTrunk(d.pose, pick.value)))); return el('label', { className: 'choice' }, 'Curve of the trunk', pick); })(),
     slider('Length', reachOf(doc.pose.trunk.p), 0.5, 4, (d, v) => { const p = d.pose.trunk.p, k = v / reachOf(p); d.pose.trunk.p = p.map((q) => add(p[0], sub(q, p[0]), k)); }),
     slider('Thickness', doc.pose.trunk.r[2], 0.05, 0.36, (d, v) => { const k = v / d.pose.trunk.r[2]; d.pose.trunk.r = d.pose.trunk.r.map((r) => r * k); }),
     slider('Tip', doc.pose.trunk.r[5] / doc.pose.trunk.r[1], 0.15, 1.8, (d, v) => { const r = d.pose.trunk.r; d.pose.trunk.r = r.map((q, i) => (i < 2 ? q : r[1] * (1 + (v - 1) * ((i - 1) / 4)))); }, ['Pointed', 'Wide']),
@@ -164,11 +205,19 @@ const PANELS = {
     (() => { const i = el('input', { type: 'checkbox', checked: doc.pose.tusks.on }); i.addEventListener('change', () => commit(edit((d) => { d.pose.tusks.on = i.checked; }))); return el('label', { className: 'tick' }, i, 'With tusks'); })(),
     slider('Thickness', doc.pose.tusks.r, 0.03, 0.14, (d, v) => { d.pose.tusks.r = v; }),
   ],
-  head: () => [slider('Size', doc.pose.head.s, 0.4, 2.2, (d, v) => { d.pose.head.s = v; }), slider('Height', doc.pose.head.y, -0.7, 1.4, (d, v) => { d.pose.head.y = v; })],
+  head: () => [
+    slider('Size', doc.pose.head.s, 0.4, 2.2, (d, v) => { d.pose.head.s = v; }), slider('Height', doc.pose.head.y, -0.7, 1.4, (d, v) => { d.pose.head.y = v; }),
+    slider('Nod', doc.pose.head.nod ?? 0, -1.6, 1.6, (d, v) => { d.pose.head.nod = v; }, ['Down', 'Up']),
+    slider('Turn', doc.pose.head.turn ?? 0, -1.7, 1.7, (d, v) => { d.pose.head.turn = v; }, ['Away', 'Towards you']),
+    slider('Tilt', doc.pose.head.tilt ?? 0, -1, 1, (d, v) => { d.pose.head.tilt = v; }),
+  ],
   body: () => [
     slider('Length', doc.pose.body.l, 0.3, 1.9, (d, v) => { d.pose.body.l = v; }),
     slider('Height', doc.pose.body.h, 0.2, 1.3, (d, v) => { d.pose.body.h = v; }),
     slider('Width', doc.pose.body.w, 0.16, 1.3, (d, v) => { d.pose.body.w = v; }),
+    slider('Tilt', doc.pose.body.pitch ?? 0, -1.4, 1.5, (d, v) => { d.pose.body.pitch = Math.abs(v) < 0.02 ? 0 : v; steady(d); }, ['Head down', 'Head up']),
+    slider('Roll', doc.pose.body.roll ?? 0, -Math.PI, Math.PI, (d, v) => { d.pose.body.roll = Math.abs(v) < 0.04 ? 0 : v; steady(d); }),
+    (() => { const i = el('input', { type: 'checkbox', checked: Boolean(doc.pose.body.rest) }); i.addEventListener('change', () => commit(edit((d) => { d.pose.body.rest = i.checked; steady(d); }))); return el('label', { className: 'tick' }, i, 'Rests on the floor'); })(),
   ],
   legs: () => [
     slider('Length', doc.pose.body.y, 0.35, 2.2, (d, v) => { d.pose.body.y = v; }),
@@ -212,11 +261,22 @@ for (const p of PARTS) {
   input.addEventListener('change', () => choose(p));
   $('parts').append(el('label', {}, input, el('span', { textContent: NAMES[p] })));
 }
+for (const [id, { name }] of Object.entries(POSES)) {
+  const b = el('button', { type: 'button', title: name }, el('img', { src: `${import.meta.env.BASE_URL}poses/${id}.webp`, alt: '', loading: 'lazy', width: 160, height: 140 }), el('span', { textContent: name }));
+  b.setAttribute('role', 'radio');
+  b.dataset.pose = id;
+  b.addEventListener('click', () => commit(edit((d) => strike(d, id)), true));
+  $('poses').append(b);
+}
+$('vary').addEventListener('click', () => commit(edit((d) => { vary(d); steady(d); })));
+$('mirrorPose').addEventListener('click', () => commit(edit(mirror)));
 function choose(p) {
   part = p;
   if (tab !== 'pose') return open('pose');
   refreshPart();
   knobs();
+  // Its sliders come below the poses: bring them into view.
+  if (wide.matches) $('tools').scrollTo({ top: $('parts').offsetTop - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 function refreshPart() {
   for (const r of all('[name=part]')) r.checked = r.value === part;
@@ -232,7 +292,7 @@ for (const [kind, name] of Object.entries(SHAPES)) {
 }
 $('adders').append((() => { const b = el('button', { type: 'button', className: 'main', textContent: 'Draw your own' }); b.addEventListener('click', drawing); return b; })());
 function addShape(kind, more = {}) {
-  const s = derive(doc), top = add(s.core.c, [0, s.core.h + 0.08, 0]), at = warpOf(s)?.to(top) ?? top;
+  const s = derive(doc), top = put(s, 0, add(s.core.c, [0, s.core.h + 0.08, 0])), at = warpOf(s)?.to(top) ?? top;
   chosen = doc.shapes.length;
   commit(edit((d) => d.shapes.push({ kind, op: 'add', p: at, r: [0, 0, 0], s: ['ring', 'spring', 'bowl'].includes(kind) ? [0.3, 0.3, 0.3] : FLATS.includes(kind) && !more.round ? [0.3, 0.3, 0.09] : [0.24, 0.24, 0.24], soft: 0.25, both: false, ...more })));
 }
@@ -245,7 +305,7 @@ $('soft').addEventListener('change', () => commit());
 $('mirror').addEventListener('change', () => onShape((s) => { s.both = $('mirror').checked; if (s.both && Math.abs(s.p[2]) < 0.05) s.p[2] = 0.35; }));
 $('rep').addEventListener('change', () => onShape((s) => { s.rep = $('rep').value ? { how: $('rep').value, n: s.rep?.n ?? 6 } : null; 
   // Big enough to lie on the body and not inside it
-  const { c, l, w } = derive(doc).core, x = s.p[0] - c[0], far = Math.hypot(x / l, s.p[2] / w);
+  const now = derive(doc), { l, w } = now.core, c = put(now, 0, now.core.c), x = s.p[0] - c[0], far = Math.hypot(x / l, s.p[2] / w);
   if (s.rep?.how === 'ring' && far < 0.95) { const k = far > 0.05 ? 1 / far : 0, y = Math.min(s.p[1], c[1] + 0.1); s.p = k ? [c[0] + x * k, y, s.p[2] * k] : [c[0], y, w * 1.02]; }
 }));
 $('repN').addEventListener('input', () => { onShape((s) => { s.rep = { ...s.rep, n: +$('repN').value }; }, false); $('repText').textContent = $('repN').value; });
@@ -476,7 +536,7 @@ $('file').addEventListener('change', async () => {
   $('kept').close();
   commit(d, true);
 });
-$('new').addEventListener('click', () => { chosen = -1; part = null; commit(fresh(), true); });
+$('new').addEventListener('click', () => { chosen = -1; part = null; commit(another(doc.pose.id), true); });
 $('centre').addEventListener('click', () => stats && view.fit(stats));
 $('undo').addEventListener('click', undo);
 $('redo').addEventListener('click', redo);
@@ -510,7 +570,6 @@ function knobs() {
   if (tab !== 'pose' || !part) return view.setKnobs((shownKnobs = []));
   const s = derive(doc);
   shownKnobs = handles(part, s);
-  if (part === 'trunk') { const i = 3, r = s.trunk.r[i]; shownKnobs.push({ part, id: i, ring: true, p: add(s.trunk.p[i], [0, 0, r]) }); }
   // Handles sit on the bent elephant; dragging works on the straight one.
   const warp = warpOf(s);
   shownKnobs = shownKnobs.map((h) => ({ ...h, straight: h.p, p: warp ? warp.to(h.p) : h.p }));
@@ -587,10 +646,12 @@ function refresh() {
   $('redo').disabled = !future.length;
   for (const id of ['likeness', 'exaggerate', 'chance']) $(id).value = doc.look[id];
   for (const t of tiles) t.b.setAttribute('aria-checked', t.id === doc.style);
+  $('styleList').value = doc.style;
   const { detail } = STYLES[doc.style];
   $('detail').hidden = !detail;
   if (detail) { $('detail').querySelector('span').textContent = STYLES[doc.style].name; const [a, b] = all('#detail i'); a.textContent = detail[0]; b.textContent = detail[1]; $('detailRange').value = doc.look.detail; }
   $('both').checked = doc.both !== false;
+  for (const b of all('#poses button')) b.setAttribute('aria-checked', b.dataset.pose === (doc.pose.id ?? 'standing'));
   $('title').value = doc.name;
   for (const [key, value] of [['colour', doc.colour], ['paper', doc.paper], ['finish', doc.finish]]) for (const r of all(`[name=${key}]`)) r.checked = r.value === value;
   const p = doc.paper, dark = [1, 3, 5].reduce((n, i, k) => n + [0.2126, 0.7152, 0.0722][k] * (parseInt(p.slice(i, i + 2), 16) / 255) ** 2.2, 0) <= 0.3;
@@ -610,11 +671,12 @@ const wide = matchMedia('(min-width: 900px)');
 function margins() {
   if (!wide.matches) return view.setMargins({ left: 0, right: 0, bottom: 0 });
   const b = $('stage').getBoundingClientRect();
-  view.setMargins({ left: ($('ideas').offsetWidth + 24) / b.width, right: ($('tools').offsetWidth + 24) / b.width, bottom: ($('strip').offsetHeight + 8) / b.height });
+  view.setMargins({ left: ($('ideas').offsetWidth + 24) / b.width, right: ($('tools').offsetWidth + 24) / b.width, bottom: folded ? 0 : ($('strip').offsetHeight + 8) / b.height });
 }
 new ResizeObserver(margins).observe($('stage'));
 new ResizeObserver(margins).observe($('strip'));
 Object.defineProperties(window.maker, { doc: { get: () => doc, set: (d) => commit(d) }, stats: { get: () => stats }, work: { value: work } });
 // A picture of any document from any side, for reviewing styles.
+window.maker.pose = (d, id, flip) => strike({ ...fresh(), ...d }, id, flip);
 window.maker.snap = async (d, from, size = 512, cell = 0.018) => { const c = el('canvas', { width: size, height: size }); portraits.renderer.setSize(size, size, false); portraits.take(await quick.ask({ ...fresh(), ...d }, { cell, parts: false }), { ...fresh(), ...d }, c, from); return c.toDataURL('image/jpeg', 0.92); };
 open('pose');
