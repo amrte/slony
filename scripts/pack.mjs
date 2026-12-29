@@ -44,12 +44,19 @@ for (const id of ids) {
 
   await sharp(`${from}/floor.png`).webp({ quality: 90 }).toFile(`${to}/floor.webp`);
   await copyFile(`${from}/info.json`, `${to}/info.json`);
+  for (const f of await readdir(from)) if (/^photo/.test(f)) await copyFile(`${from}/${f}`, `${to}/${f}`);
   console.log(id, 'view', await mb(`${to}/view.glb`), 'print', await mb(`${to}/print.glb`));
 }
 
 // One index file, so the page needs a single request for all sizes.
 const index = {};
 for (const id of await readdir('public/models')) index[id] = JSON.parse(await readFile(`public/models/${id}/info.json`));
+const photos = {};
+for (const id of Object.keys(index)) {
+  const list = await readFile(`public/models/${id}/photos.json`, 'utf8').catch(() => null);
+  if (list) photos[id] = JSON.parse(list);
+}
+await writeFile('src/photos.json', JSON.stringify(photos) + '\n');
 await writeFile('src/models.json', JSON.stringify(index, null, 2) + '\n');
 
 // The part of the museum queue that the page needs, for elephants that are finished.

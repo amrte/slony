@@ -1,6 +1,7 @@
 import '@fontsource-variable/rubik';
 import { elephants } from './catalog.js';
 import { Stage } from './stage.js';
+import { Check } from './check.js';
 import { grams, dimensions, toSTL, to3MF, save } from './export.js';
 
 const $ = (id) => document.getElementById(id);
@@ -56,6 +57,7 @@ const cards = elephants.map((e) => {
   a.append(img, name, from);
   li.append(a);
   a.addEventListener('click', () => $('hall').close());
+  e.card = a;
   return { li, words: [e.name, e.origin, e.story, e.place, e.credit.text].join(' ').toLowerCase() };
 });
 $('grid').append(...cards.map((c) => c.li));
@@ -77,6 +79,8 @@ $('all').addEventListener('click', () => {
 });
 $('hall').addEventListener('close', () => (stage.paused = false));
 $('shut').addEventListener('click', () => $('hall').close());
+
+const check = new Check({ elephants, stage, say, onLayout: () => margins(), open: (e) => (location.hash = e.id) });
 
 async function open(item) {
   current?.link.removeAttribute('aria-current');
@@ -104,6 +108,7 @@ async function open(item) {
   $('height').max = Math.max(250, item.info.minHeight);
   $('height').value = Math.max(100, item.info.minHeight);
   measure();
+  check.change(item);
 
   stage.setPaper(item.paper);
   say('Loading');
@@ -111,7 +116,10 @@ async function open(item) {
     const shown = await stage.load(item, (e) => {
       if (current === item && e.total) say(`Loading ${Math.round((e.loaded / e.total) * 100)}%`);
     });
-    if (shown) say();
+    if (shown) {
+      say();
+      if (check.on) check.turn();
+    }
   } catch (error) {
     console.error(error);
     if (current === item) say('This elephant could not be loaded. Check your connection and pick it again.');
@@ -216,6 +224,9 @@ const wide = matchMedia('(min-width: 900px)');
 function margins() {
   const box = $('stage').getBoundingClientRect();
   if (stage.solo) return stage.setMargins({ top: 0.05, bottom: 0.05 });
+  if (check.on && wide.matches) {
+    return stage.setMargins({ left: ($('compare').offsetWidth + 40) / box.width, right: 0.02, top: 0.05, bottom: ($('strip').offsetHeight + 12) / box.height });
+  }
   if (!wide.matches) return stage.setMargins({ top: 0.06, bottom: 0.04 });
   stage.setMargins({
     left: ($('about').offsetWidth + 40) / box.width,

@@ -20,7 +20,41 @@
         <p class="brand">Slony</p>
       </header>
 
+      <section id="compare" aria-label="Comparison with the source photo">
+        <div class="bar">
+          <h2 id="compareName"></h2>
+          <button id="match" type="button">Turn to match</button>
+          <button id="compareClose" type="button">Close</button>
+        </div>
+        <div class="frame">
+          <img id="big" alt="" />
+          <div id="thumbs"></div>
+        </div>
+        <p id="kind"></p>
+        <form id="qc">
+          <p id="renewed" hidden>This elephant was remade since your last check.</p>
+          <fieldset>
+            <legend class="hidden">Quality check</legend>
+            <label><input type="radio" name="verdict" value="pass" /><span>Passed</span></label>
+            <label><input type="radio" name="verdict" value="fix" /><span>Needs work</span></label>
+            <button id="clear" type="button">Clear</button>
+          </fieldset>
+          <textarea id="comment" rows="1" placeholder="What should be better?" aria-label="What should be better?"></textarea>
+          <p id="score"></p>
+          <div class="row">
+            <button id="previous" type="button">Previous</button>
+            <button id="next" type="button">Next</button>
+            <button id="unchecked" type="button" class="main">Next unchecked</button>
+          </div>
+          <div class="row">
+            <button id="copyCheck" type="button">Copy my check</button>
+            <button id="sendCheck" type="button">Send on GitHub</button>
+          </div>
+        </form>
+      </section>
+
       <section id="about" aria-live="polite">
+        <button id="source" type="button" hidden><img alt="" /><span id="sourceText"></span></button>
         <h1 id="name"></h1>
         <p id="origin"></p>
         <p id="story"></p>

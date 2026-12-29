@@ -52,6 +52,31 @@ def fetch(q):
     return folder, files
 
 
+def pictures(folder, slug, photos=None):
+    """Small copies of the source photos for the page, with the angle each was taken from."""
+    import numpy as np
+    from PIL import Image, ImageOps
+
+    out = ROOT / "work" / "publish" / slug
+    out.mkdir(parents=True, exist_ok=True)
+    listed = []
+    for i, photo in enumerate(photos or sorted(folder.glob("photo_*.jpg"))):
+        if not (folder / f"cut_{i}.png").exists():
+            continue
+        image = ImageOps.exif_transpose(Image.open(photo)).convert("RGB")
+        image.thumbnail((1000, 1000))
+        name = f"photo-{len(listed) + 1}.webp"
+        image.save(out / name, quality=80)
+        entry = {"file": name, "w": image.width, "h": image.height}
+        pose = folder / f"pose_{i}.npy"
+        if pose.exists():
+            values = np.load(pose)
+            if values[-1] >= 0.7:  # the shape fits this photo, so the page can turn to the same angle
+                entry |= {"yaw": round(float(-values[0]), 3), "pitch": round(float(values[1]), 3)}
+        listed.append(entry)
+    (out / "photos.json").write_text(json.dumps(listed))
+
+
 def run(*command):
     done = subprocess.run([str(c) for c in command], cwd=ROOT, capture_output=True, text=True)
     lines = [x for x in (done.stdout + done.stderr).splitlines() if x.strip()]
@@ -102,6 +127,7 @@ def main():
                     (folder / f"cut_{i}.png").unlink(missing_ok=True)
                 run(sys.executable, HERE / "texture.py", folder, "--size", 4096 if size >= 2000 else 2048)
                 note = run(sys.executable, HERE / "publish.py", folder / "model.glb", q["slug"], "--level", "--thicken", q.get("thicken", 0))[-1]
+                pictures(folder, q["slug"])
             print(f"{time.strftime('%H:%M')} {task} {q['slug']} ({time.time() - start:.0f}s) {note[:200]}", flush=True)
         except (Exception, SystemExit) as err:  # noqa: BLE001
             if folder.exists():
