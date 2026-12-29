@@ -58,10 +58,40 @@ Point at a part and it lights up. Only the handles that make sense for it appear
 - Elephant brushes: skin wrinkles, trunk rings, toenails, carved ornament, hammered metal, wood grain.
 - Paint a mask to protect what is finished.
 
-## Styles
+## Styles: ways of building, not filters
 
-A style changes the whole elephant and stays adjustable: smooth clay, low poly, Art Deco planes, carved
-wood, netsuke, wire-wound dhokra, building blocks.
+A filter on one standard elephant would make them all look related. Here a style is a **way of building** that
+starts from the same few joints and curves: where the body is, the head, how the trunk runs. The same pose
+becomes folded paper, wire, bubbles or a stone block. Tested with one skeleton and sixteen styles:
+
+![Sixteen styles from one skeleton](styles.jpg)
+
+(Made by [styles.py](styles.py). It is a rough test: some of these are not one printable piece yet.)
+
+**Families**
+
+- Soft: clay, balloon, inflated, melted, pebble
+- Planes: low poly, folded paper, Art Deco, cubist, crystal
+- Pieces: blocks, bubbles, slices, slot together, puzzle, stacked stones
+- Lines: one line, wire rings, wire-wound dhokra, basket, scribble
+- Open: lattice, bone structure, cells, lace
+- Crafts from the gallery: netsuke, Khmer jar, porcelain, carved wood, folk toy, temple relief
+- Abstract: monolith, soft abstract with holes, twisted, totem, arches, pure geometry
+
+**Three sliders decide how original it gets**
+
+1. **Likeness**, from a real elephant to only a hint of one. An elephant is still recognised by very little:
+   the hanging trunk, large ears, a heavy body on pillars, tusks. Towards the abstract end these signs drop out
+   one after another, until one or two are left.
+2. **Exaggeration**: a trunk three times as long, ears like sails, a body like a ball.
+3. **Order or chance**, from strict and symmetrical to wild.
+
+**Mixing.** Each part can have its own style: a stone body with a wire trunk, a porcelain head on blocks.
+
+**Surprise me.** Nine new elephants at a time. Pick one and get nine relatives of it, or lock what you like
+(this trunk, these ears) and roll the rest. It looks at what you made before and stays away from repeats.
+
+**Your own style.** The settings of any elephant can be saved as a style and used on another one.
 
 ## Printing is watched all the time
 
@@ -90,13 +120,15 @@ wood, netsuke, wire-wound dhokra, building blocks.
 
 ## Order of work
 
-1. **Playground:** one clay elephant to pose, shapes to add, cut and melt, undo, save, print check, export.
+1. **Playground:** one skeleton to pose, the first eight styles with the three sliders and "Surprise me",
+   shapes to add, cut and melt, undo, save, print check, export.
 2. **Chunks:** 20 to 30 good parts from gallery elephants, with snapping.
-3. **Sculpt and styles.**
+3. **Sculpt**, more styles, mixing styles per part.
 4. **Own figures** as starting points, and creations in the gallery.
 
 ## Risks
 
 - Dragging must feel immediate. This is the first thing to prove, in step 1.
 - AI-made gallery elephants are softer in detail than scans, so chunks are picked by hand.
+- Loose pieces: bubbles, slices and wire must be joined to one printable body. The creator adds the links itself.
 - Too many buttons would spoil it. A part shows its own few controls and nothing else.

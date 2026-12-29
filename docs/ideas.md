@@ -3,7 +3,7 @@
 ## Elephant toolbox
 
 Requested by the owner: a toolbox for making your own 3D elephants, with elephant-specific tools and parts
-in many art styles. The concept is in [creator.md](creator.md).
+in many art styles. The concept is in [creator/concept.md](creator/concept.md).
 
 First thoughts, nothing decided yet:
 
