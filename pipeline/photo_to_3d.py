@@ -188,7 +188,9 @@ def euler(faces, points):
 def mend(grid):
     """Some metal figures come out as they were really cast: legs and plates as open tubes and sheets,
     here thinner than a voxel and full of pinholes. Close the walls and fill the tubes, level by level."""
-    from scipy.ndimage import binary_closing, binary_fill_holes, distance_transform_edt, gaussian_filter
+    from scipy.ndimage import (
+        binary_closing, binary_dilation, binary_erosion, binary_fill_holes, distance_transform_edt, gaussian_filter,
+    )
 
     solid = grid > 0
     # Even where a wall is too thin to register, the field rises towards it.
@@ -200,14 +202,19 @@ def mend(grid):
     whole = binary_closing(np.pad(hint[box], reach + 1), iterations=reach)[(slice(reach + 1, -reach - 1),) * 3]
     for y in range(whole.shape[1]):  # y is up: a leg is a ring in each level
         whole[:, y] = binary_fill_holes(whole[:, y])
+    inner = None
+    if MEND < 60:  # asked for by hand: a hollow figure with real openings, so make it solid inside
+        far = max(4, grid.shape[0] // 32)
+        shut = binary_fill_holes(binary_dilation(np.pad(solid[box], far + 2), iterations=far))
+        inner = binary_erosion(shut, iterations=far)[(slice(far + 2, -far - 2),) * 3]
     # The hinted surface lies a little outside the real one: measure how far, and step back.
     depth = distance_transform_edt(whole).astype(np.float32)
-    from scipy.ndimage import binary_erosion
-
     skin = solid[box] & ~binary_erosion(solid[box])
     outer = skin & (depth < 6 * reach)
     back = float(np.percentile(depth[outer], 12))  # overlap the thin walls, so that no gap stays between
     soft = gaussian_filter(np.clip(depth - back, -3, 3), 0.9)
+    if inner is not None:
+        soft = np.maximum(soft, gaussian_filter(inner.astype(np.float32), 1.0) * 4 - 2)
     grid = grid.copy()
     grid[box] = np.maximum(grid[box], soft)
     return grid

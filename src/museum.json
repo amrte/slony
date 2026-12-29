@@ -687,6 +687,125 @@
   }
  },
  {
+  "id": "elephant-on-wheels-bell-toy",
+  "scan": false,
+  "name": "Elephant on wheels, bell toy",
+  "place": "United States",
+  "date": "c. 1905",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/81076",
+  "story": "This began as a pull-along toy with a ringing bell and was later turned into a money box.",
+  "paper": "#cfc3ae",
+  "material": {
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "elephant-with-howdah-mechanical-bank",
+  "scan": false,
+  "name": "Elephant with howdah, mechanical bank",
+  "place": "United States",
+  "date": "c. 1880",
+  "mat": "Iron, pigment, wood, fabric",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/81734",
+  "story": "A money box with a trick: a man pops out of the howdah on the elephant's back.",
+  "paper": "#8db4bd",
+  "material": {
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "elephant-with-howdah-pull-tail-bank",
+  "scan": false,
+  "name": "Elephant with howdah, pull-tail bank",
+  "place": "United States",
+  "date": "c. 1934",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/81710",
+  "story": "A money box worked by pulling the elephant's tail.",
+  "paper": "#c27c3a",
+  "material": {
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "elephant-with-locked-howdah-bank",
+  "scan": false,
+  "name": "Elephant with locked howdah, bank",
+  "place": "United States",
+  "date": "c. 1900",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/82198",
+  "story": "A money box on wheels with a small locked tower on the elephant's back.",
+  "paper": "#4b2847",
+  "material": {
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "elephant-with-tucked-trunk-bank",
+  "scan": false,
+  "name": "Elephant with tucked trunk, bank",
+  "place": "United States",
+  "date": "c. 1910–32",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90474",
+  "story": "A money box in the shape of an elephant with its trunk curled in.",
+  "paper": "#d9939a",
+  "material": {
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "iron-elephant-bank",
+  "scan": false,
+  "name": "Iron elephant bank",
+  "place": "United States",
+  "date": "c. 1906",
+  "mat": "Iron, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90270",
+  "story": "A money box with much of its paint worn away by many hands.",
+  "paper": "#1f4e6e",
+  "material": {
+   "roughness": 0.6
+  }
+ },
+ {
+  "id": "orange-ceramic-elephant-bank",
+  "scan": false,
+  "name": "Orange ceramic elephant bank",
+  "place": "United States",
+  "date": "20th century",
+  "mat": "Ceramic",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/90399",
+  "story": "A rounded little money box with a glossy orange glaze and a slot in its back.",
+  "paper": "#124a4b",
+  "material": {
+   "roughness": 0.2
+  }
+ },
+ {
   "id": "ewer-in-the-form-of-an-elephant",
   "scan": false,
   "name": "Ewer in the form of an elephant",
