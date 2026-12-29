@@ -206,6 +206,104 @@
   }
  },
  {
+  "id": "wooden-elephant-with-ivory-tusks",
+  "scan": false,
+  "name": "Wooden elephant with ivory tusks",
+  "place": "Ghana",
+  "mat": "Wood",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1621506",
+  "story": "Smooth brown wood with small tusks cut from ivory and the trunk held high.",
+  "paper": "#1f4e6e",
+  "material": {
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "reclining-elephant",
+  "scan": false,
+  "name": "Reclining elephant",
+  "place": "China",
+  "date": "Probably Song dynasty",
+  "mat": "Jade",
+  "museum": "Museum of Far Eastern Antiquities",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91643/SMVK_OM_objekt_113662",
+  "story": "The elephant lies curled up with its trunk touching one ear. The jade is grey with streaks of brown.",
+  "paper": "#124a4b",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "woman-riding-an-elephant-netsuke",
+  "scan": false,
+  "name": "Woman riding an elephant, netsuke",
+  "place": "Japan",
+  "date": "19th century",
+  "museum": "Museum of Far Eastern Antiquities",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91643/SMVK_OM_objekt_111551",
+  "story": "A toggle for hanging a pouch from a kimono sash, carved as a woman riding a resting elephant. It is signed Chikusen.",
+  "paper": "#d9939a",
+  "material": {
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "dolls-house-elephant",
+  "scan": false,
+  "name": "Dolls' house elephant",
+  "museum": "Museum of Gothenburg",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/91674/GSM_delobjekt_864117",
+  "story": "A tiny grey elephant with a red blanket, made for a dolls' house.",
+  "paper": "#b8462c"
+ },
+ {
+  "id": "painted-composition-elephant",
+  "scan": false,
+  "name": "Painted composition elephant",
+  "museum": "Museum of Gothenburg",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/91674/GSM_delobjekt_1111822",
+  "story": "A toy elephant pressed from composition, a mix like sawdust and glue, then painted.",
+  "paper": "#4b2847"
+ },
+ {
+  "id": "red-clay-toy-elephant",
+  "scan": false,
+  "name": "Red clay toy elephant",
+  "place": "Bengal, India",
+  "mat": "Fired clay",
+  "museum": "Museum of World Culture",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91608/SMVK_VKM_objekt_7208",
+  "story": "A toy of fired clay. Bengali clay figures like this are shaped by hand or pressed in a mould.",
+  "paper": "#2d5f91"
+ },
+ {
+  "id": "wooden-toy-elephant",
+  "scan": false,
+  "name": "Wooden toy elephant",
+  "place": "Inle Lake, Myanmar",
+  "date": "Collected 1935",
+  "mat": "Wood",
+  "museum": "Museum of World Culture",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91608/SMVK_VKM_objekt_6352",
+  "story": "A wooden toy collected by the Swedish entomologist Rene Malaise on his journey through Burma.",
+  "paper": "#7a2422"
+ },
+ {
   "id": "joss-stick-holder-elephant-with-a-vase",
   "scan": false,
   "name": "Joss-stick holder, elephant with a vase",

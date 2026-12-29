@@ -125,6 +125,11 @@ def main():
                 order = [folder / f"cut_{q.get('first', 0)}.png"]
                 note = run(sys.executable, HERE / "photo_to_3d.py", *order, "--out", folder / "shape", "--steps", 20, "--seed", q.get("seed", 1))[-1]
                 (folder / "shape" / "shape.ply").rename(folder / "shape.ply")
+                import trimesh
+
+                shape = trimesh.load(folder / "shape.ply", process=False)
+                if shape.euler_number < -150:
+                    print(f"  WARNING {q['slug']} has about {-shape.euler_number // 2} holes", flush=True)
             elif task == "finish":
                 if (ROOT / "work" / "hold").exists():  # shapes go on, colouring waits
                     print(f"held {q['slug']}", flush=True)

@@ -147,8 +147,31 @@ def extract(lat, resolution):
             log(f"refining to {n}: {len(ijk) / 1e6:.1f}M points")
             fine[pick] = field(ijk, n)
             grid = fine
+    grid = close_thin_walls(grid)
     verts, faces, _, _ = marching_cubes(grid, 0.0)
     return verts / n * 2 * BOUND - BOUND, faces
+
+
+def close_thin_walls(grid, reach=5):
+    """Metal figures sometimes come out as a hollow shell, thinner than a voxel in places, which leaves
+    pinholes. Close the shell, fill the inside, and keep that core just beneath the real surface."""
+    from scipy.ndimage import binary_dilation, binary_erosion, binary_fill_holes, gaussian_filter
+
+    solid = grid > 0
+    spots = np.argwhere(solid)
+    lo, hi = np.maximum(spots.min(0) - reach - 3, 0), spots.max(0) + reach + 4
+    box = tuple(slice(a, b) for a, b in zip(lo, hi))
+    part = np.pad(solid[box], reach)
+    core = binary_erosion(binary_fill_holes(binary_dilation(part, iterations=reach)), iterations=reach + 1)
+    core = core[(slice(reach, -reach),) * 3]
+    added = (core & ~solid[box]).sum() / solid.sum()
+    if added < 0.02:
+        return grid
+    log(f"hollow shell filled, {added:.0%} added")
+    inner = gaussian_filter(core.astype(np.float32), 0.8) - 0.5
+    grid = grid.copy()
+    grid[box] = np.maximum(grid[box], np.minimum(inner, 0.5))
+    return grid
 
 
 def main():
