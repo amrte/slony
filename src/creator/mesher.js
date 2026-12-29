@@ -1,76 +1,142 @@
 // Turns a plan into a closed triangle mesh. Runs in a worker, and in Node for the tests.
 import { edgeTable, triTable } from 'three/examples/jsm/objects/MarchingCubes.js';
 import { MeshoptSimplifier } from 'meshoptimizer';
-import { plan, distance, soft } from './styles.js';
+import { soft, pack, far } from './solids.js';
+import { plan, finder } from './plan.js';
 
-const B = 8; // the space is handled in blocks of 8 x 8 x 8 points
+const B = 4; // space is handled in boxes of 16 and then 4 points a side
 const TAU = Math.PI * 2;
 
-/** Values of the whole solid on a grid. Blocks far from any surface only get their sign. */
+// The nearest and second nearest of scattered points, for cells and cracks
+let near1 = 0, near2 = 0, cellId = 0;
+function scatter(x, y, z) {
+  const i0 = Math.floor(x), j0 = Math.floor(y), k0 = Math.floor(z);
+  near1 = near2 = 9;
+  for (let k = k0 - 1; k <= k0 + 1; k++) for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) {
+    let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1274126177);
+    h = Math.imul(h ^ (h >>> 13), 1103515245); h ^= h >>> 16;
+    const a = i + (h & 1023) / 1023 - x, b = j + ((h >>> 10) & 1023) / 1023 - y, c = k + ((h >>> 20) & 1023) / 1023 - z, d = a * a + b * b + c * c;
+    if (d < near1) (near2 = near1), (near1 = d), (cellId = h);
+    else if (d < near2) near2 = d;
+  }
+  near1 = Math.sqrt(near1); near2 = Math.sqrt(near2);
+}
+const DEEP = { lattice: 9, slices: 9, core: 0.16, wire: 0.1, peel: 0.18, cells: 0.24, shatter: 0.26 };
+const SLACK = { wire: 1, terrace: 1, blocks: 1.6, shatter: 0.3 };
+
+/** What a style does with the soft shape: rings, slices, holes, cracks. */
+function treat(post, d, x, y, z) {
+  const w = post.w;
+  switch (post.type) {
+    case 'core': return d + post.depth;
+    case 'wire': { const c = (y / w - Math.floor(y / w) - 0.5) * w; return soft(Math.sqrt(d * d + c * c) - w * 0.46, d + w * 0.16, 0.012); }
+    case 'slices': return Math.max(d, Math.abs(x / w - Math.floor(x / w) - 0.5) * w - w * 0.29);
+    case 'lattice': { const k = TAU / w, a = x * k, b = y * k, c = z * k; return Math.max(d, Math.abs(Math.sin(a) * Math.cos(b) + Math.sin(b) * Math.cos(c) + Math.sin(c) * Math.cos(a)) / (k * 1.2) - w * 0.13); }
+    case 'peel': { const t = y / w + Math.atan2(z - post.c[2], x - post.c[0]) / TAU, c = Math.abs(t - Math.floor(t) - 0.5) * w - w * 0.31; return Math.max(d, -(d + 0.085), c * 0.8); }
+    case 'cells': { scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5; return Math.max(d, -(d + 0.11), e - w * 0.115); }
+    case 'shatter': { scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5, t = d + (((cellId >>> 5) & 255) / 255 - 0.5) * w * 0.32; return Math.max(t, Math.min(0.02 - e, d + 0.17)); }
+    default: return d;
+  }
+}
+
+/** Values of the whole solid on a grid. Space far from any surface only gets its sign: first in big boxes, then in small ones. */
 function sample(job, cell, lo, hi) {
-  const { before, after, post, bumps } = job;
+  const { bumps, warp } = job, groups = job.groups.map((g) => ({ before: g.before.map(pack), after: g.after.map(pack), post: g.post })), after = job.after.map(pack), many = groups.length;
   const n = lo.map((v, a) => Math.ceil((hi[a] - v) / cell) + 1);
   const [nx, ny, nz] = n, grid = new Float32Array(nx * ny * nz);
-  const half = ((B - 1) / 2) * cell * Math.sqrt(3), near = [], late = [];
-  const deep = post?.type === 'lattice' ? 9 : post?.type === 'slices' ? 9 : post?.type === 'core' ? 0.16 : post?.type === 'wire' ? 0.1 : 0;
-  const kmax = before.reduce((m, p) => Math.max(m, p.k), 0);
+  const stretch = warp?.stretch ?? 1, margin = 2.5 * cell * stretch;
+  // The bending depends on the height only, so it is worked out once per layer.
+  const bend = new Float64Array(ny * 5);
+  if (warp) for (let j = 0; j < ny; j++) { const [c, s, x, z] = warp.at(lo[1] + j * cell); bend.set([c, s, x, z, 1 / (c * c + s * s)], j * 5); }
+  let A = 0, C = 0; // where the bent point is on the straight elephant
+  const straight = (x, y, z) => { if (!warp) { A = x; C = z; return; } const [c, s, sx, sz] = warp.at(y), q = 1 / (c * c + s * s), u = x - sx, w = z - sz; A = (u * c + w * s) * q; C = (-u * s + w * c) * q; };
 
-  const first = (list, x, y, z) => {
-    let d = 1e9;
-    for (let i = 0; i < list.length; i++) d = soft(d, distance(list[i], x, y, z), list[i].k);
-    if (bumps) d += bumps * (Math.sin(x * 7.1 + 1.3 * Math.sin(z * 5)) * Math.sin(y * 6.3 + 2) * Math.sin(z * 7.7 + 1) + 0.45 * Math.sin(x * 15 + y * 9) * Math.sin(z * 14 - y * 11));
+  const wide = { near: groups.map(() => []), late: groups.map(() => []), last: [] }, slim = { near: groups.map(() => []), late: groups.map(() => []), last: [] };
+  let use = slim, raw = 0;
+  const join = (list, d, x, y, z, a, c) => {
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i], s = p.u ? far(p, x, y, z) : far(p, a, y, c);
+      if (p.op === 0) d = soft(d, s, p.k); else if (p.op === 1) d = -soft(-d, s, p.k); else d = -soft(-d, -s, p.k);
+    }
     return d;
   };
-  const style = (d, x, y, z) => {
-    if (!post) return d;
-    const w = post.w;
-    if (post.type === 'core') return d + post.depth;
-    if (post.type === 'wire') {
-      const c = (y / w - Math.floor(y / w) - 0.5) * w; // rings around a solid core, like a wound figure
-      return soft(Math.sqrt(d * d + c * c) - w * 0.46, d + w * 0.16, 0.012);
+  const group = (g, x, y, z, a, c) => {
+    const { post } = groups[g], list = use.near[g];
+    // Steps and blocks look up the soft shape at the middle of their step.
+    if (post) {
+      const w = post.w;
+      if (post.type === 'terrace') { y = Math.max(0.01, (Math.floor(y / w) + 0.5) * w); straight(x, y, z); a = A; c = C; }
+      else if (post.type === 'blocks') { x = (Math.floor(x / w) + 0.5) * w; y = (Math.floor(y / w) + 0.5) * w; z = (Math.floor(z / w) + 0.5) * w; straight(x, y, z); a = A; c = C; }
     }
-    if (post.type === 'slices') {
-      const c = Math.abs(x / w - Math.floor(x / w) - 0.5) * w - w * 0.29;
-      return Math.max(d, c);
-    }
-    const k = TAU / w, a = x * k, b = y * k, c = z * k;
-    const g = Math.abs(Math.sin(a) * Math.cos(b) + Math.sin(b) * Math.cos(c) + Math.sin(c) * Math.cos(a)) / (k * 1.2);
-    return Math.max(d, g - w * 0.13);
+    let d = 1e9;
+    for (let i = 0; i < list.length; i++) { const p = list[i], s = p.u ? far(p, x, y, z) : far(p, a, y, c), k = p.k; if (k > 0) { const h = k - Math.abs(d - s); d = (d < s ? d : s) - (h > 0 ? (h * h) / (4 * k) : 0); } else if (s < d) d = s; }
+    if (bumps && !g) d += bumps * (Math.sin(a * 7.1 + 1.3 * Math.sin(c * 5)) * Math.sin(y * 6.3 + 2) * Math.sin(c * 7.7 + 1) + 0.45 * Math.sin(a * 15 + y * 9) * Math.sin(c * 14 - y * 11));
+    raw = d;
+    if (post) d = treat(post, d, a, y, c);
+    return use.late[g].length ? join(use.late[g], d, x, y, z, a, c) : d;
   };
-  const second = (list, d, x, y, z) => {
-    for (let i = 0; i < list.length; i++) {
-      const p = list[i], s = distance(p, x, y, z);
-      d = p.op === 0 ? soft(d, s, p.k) : p.op === 1 ? -soft(-d, s, p.k) : -soft(-d, -s, p.k);
-    }
-    return Math.max(d, -y); // flat feet
+  const whole = (x, y, z, a, c) => {
+    let d = group(0, x, y, z, a, c);
+    for (let g = 1; g < many; g++) d = soft(d, group(g, x, y, z, a, c), 0.03);
+    if (use.last.length) d = join(use.last, d, x, y, z, a, c);
+    return d > -y ? d : -y; // flat feet
   };
 
-  for (let bz = 0; bz < nz; bz += B) for (let by = 0; by < ny; by += B) for (let bx = 0; bx < nx; bx += B) {
-    const ex = Math.min(bx + B, nx), ey = Math.min(by + B, ny), ez = Math.min(bz + B, nz);
-    const x = lo[0] + (bx + (B - 1) / 2) * cell, y = lo[1] + (by + (B - 1) / 2) * cell, z = lo[2] + (bz + (B - 1) / 2) * cell;
-    let least = 1e9;
-    const at = before.map((p) => { const d = distance(p, x, y, z); if (d < least) least = d; return d; });
-    near.length = 0;
-    const span = least + 2.4 * half + kmax;
-    for (let i = 0; i < before.length; i++) if (at[i] <= span) near.push(before[i]);
-    late.length = 0;
-    let edge = false;
-    for (const p of after) {
-      const d = distance(p, x, y, z);
-      if (p.op === 2 || d < 1.3 * half + p.k + 2.5 * cell) late.push(p);
-      if (d < 1.4 * half + p.k + 2.5 * cell && d > -1.4 * half - p.k - 2.5 * cell) edge = true;
+  /** Which solids matter inside a box, and whether any surface can pass through it. */
+  const at = [];
+  const look = (from, into, x, y, z, half) => {
+    straight(x, y, z);
+    const a = A, c = C, floor = Math.abs(y) < half * 1.2;
+    let busy = false;
+    const sort = (list, to, extra) => {
+      to.length = 0;
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i], d = p.u ? far(p, x, y, z) : far(p, a, y, c);
+        if (p.op === 2 || d < 1.3 * half + p.k + margin + extra) to.push(p);
+        if (d < 1.4 * half + p.k + margin && d > -1.4 * half - p.k - margin) busy = true;
+      }
+    };
+    for (let g = 0; g < many; g++) {
+      const { post } = groups[g], slack = (SLACK[post?.type] ?? 0) * (post?.w ?? 0) * stretch, list = from.near[g], to = into.near[g];
+      let least = 1e9, kmax = 0;
+      for (let i = 0; i < list.length; i++) { const p = list[i], d = (at[i] = p.u ? far(p, x, y, z) : far(p, a, y, c)); if (d < least) least = d; if (p.k > kmax) kmax = p.k; }
+      const reach0 = least + 2.4 * half + 2 * slack;
+      // Only a solid that is close enough itself can melt into its neighbours.
+      let k = 0;
+      for (let i = 0; i < list.length; i++) if (at[i] <= reach0 + kmax && list[i].k > k) k = list[i].k;
+      to.length = 0;
+      for (let i = 0; i < list.length; i++) if (at[i] <= reach0 + k) to.push(list[i]);
+      sort(from.late[g], into.late[g], slack);
+      const was = use; use = into; group(g, x, y, z, a, c); use = was;
+      const reach = 1.4 * half + bumps * 1.5 + margin + slack;
+      if (raw < reach && (floor || raw > -reach - (DEEP[post?.type] ?? 0) * (post?.w ? Math.max(1, stretch) : 1))) busy = true;
     }
-    const d0 = first(near, x, y, z), reach = 1.4 * half + bumps * 1.5 + 2.5 * cell;
-    const floor = Math.abs(y) < half * 1.2;
-    if (!edge && !(floor && d0 < reach) && (d0 > reach + (post?.type === 'wire' ? post.w : 0) || d0 < -reach - deep)) {
-      const v = second(late, style(d0, x, y, z), x, y, z) < 0 ? -1 : 1;
-      for (let k = bz; k < ez; k++) for (let j = by; j < ey; j++) grid.fill(v, bx + nx * (j + ny * k), ex + nx * (j + ny * k));
-      continue;
-    }
-    for (let k = bz; k < ez; k++) for (let j = by; j < ey; j++) for (let i = bx, q = bx + nx * (j + ny * k); i < ex; i++, q++) {
-      const px = lo[0] + i * cell, py = lo[1] + j * cell, pz = lo[2] + k * cell;
-      const v = second(late, style(first(near, px, py, pz), px, py, pz), px, py, pz);
-      grid[q] = Math.abs(v) < 1e-5 ? 1e-5 : v;
+    sort(from.last, into.last, 0);
+    return busy;
+  };
+  const plain = (lists, x, y, z, bx, by, bz, ex, ey, ez) => {
+    use = lists; straight(x, y, z);
+    const v = whole(x, y, z, A, C) < 0 ? -1 : 1;
+    for (let k = bz; k < ez; k++) for (let j = by; j < ey; j++) grid.fill(v, bx + nx * (j + ny * k), ex + nx * (j + ny * k));
+  };
+  const everything = { near: groups.map((g) => g.before), late: groups.map((g) => g.after), last: after };
+  const S = 16, half1 = ((S - 1) / 2) * cell * Math.sqrt(3) * stretch, half2 = ((B - 1) / 2) * cell * Math.sqrt(3) * stretch;
+  for (let sz = 0; sz < nz; sz += S) for (let sy = 0; sy < ny; sy += S) for (let sx = 0; sx < nx; sx += S) {
+    const Ex = Math.min(sx + S, nx), Ey = Math.min(sy + S, ny), Ez = Math.min(sz + S, nz), m = (S - 1) / 2;
+    const X = lo[0] + (sx + m) * cell, Y = lo[1] + (sy + m) * cell, Z = lo[2] + (sz + m) * cell;
+    if (!look(everything, wide, X, Y, Z, half1)) { plain(wide, X, Y, Z, sx, sy, sz, Ex, Ey, Ez); continue; }
+    for (let bz = sz; bz < Ez; bz += B) for (let by = sy; by < Ey; by += B) for (let bx = sx; bx < Ex; bx += B) {
+      const ex = Math.min(bx + B, Ex), ey = Math.min(by + B, Ey), ez = Math.min(bz + B, Ez), h = (B - 1) / 2;
+      const x = lo[0] + (bx + h) * cell, y = lo[1] + (by + h) * cell, z = lo[2] + (bz + h) * cell;
+      if (!look(wide, slim, x, y, z, half2)) { plain(slim, x, y, z, bx, by, bz, ex, ey, ez); continue; }
+      use = slim;
+      for (let k = bz; k < ez; k++) for (let j = by; j < ey; j++) for (let i = bx, q = bx + nx * (j + ny * k); i < ex; i++, q++) {
+        const px = lo[0] + i * cell, py = lo[1] + j * cell, pz = lo[2] + k * cell;
+        let a = px, c = pz;
+        if (warp) { const w = j * 5, u = px - bend[w + 2], v = pz - bend[w + 3], f = bend[w + 4]; a = (u * bend[w] + v * bend[w + 1]) * f; c = (v * bend[w] - u * bend[w + 1]) * f; }
+        const v = whole(px, py, pz, a, c);
+        grid[q] = Math.abs(v) < 1e-5 ? 1e-5 : v;
+      }
     }
   }
   return { grid, n, lo, cell };
@@ -259,14 +325,15 @@ function corners({ position, normal, index }, job) {
   const n = position.length / 3, out = new Float32Array(n).fill(1);
   // Worked out on a rough raster and shared by all corners in the same small box.
   const lo = [job.lo[0] - 0.2, -0.05, job.lo[2] - 0.2], cell = 0.06, size = [0, 1, 2].map((a) => Math.ceil((job.hi[a] + 0.3 - lo[a]) / cell) + 1);
-  const rough = new Float32Array(size[0] * size[1] * size[2]).fill(NaN), solids = [...job.before, ...job.after.filter((p) => p.op === 0)], cuts = job.after.filter((p) => p.op === 1);
+  const rough = new Float32Array(size[0] * size[1] * size[2]).fill(NaN), all = [...job.groups.flatMap((g) => [...g.before, ...g.after]), ...job.after], every = (all.length > 160 ? [...job.parts, ...job.shapes] : all).map(pack), solids = every.filter((p) => p.op === 0), cuts = every.filter((p) => p.op === 1), { warp } = job;
   const value = (i, j, k) => {
     const q = i + size[0] * (j + size[1] * k);
     if (Number.isNaN(rough[q])) {
       const x = lo[0] + i * cell, y = lo[1] + j * cell, z = lo[2] + k * cell;
       let d = 1;
-      for (const p of solids) { const s = distance(p, x, y, z); if (s < d) d = s; }
-      for (const p of cuts) d = Math.max(d, -distance(p, x, y, z));
+      const w = warp ? warp.from([x, y, z]) : null, at = (p) => (w && !p.u ? far(p, w[0], w[1], w[2]) : far(p, x, y, z));
+      for (const p of solids) { const s = at(p); if (s < d) d = s; }
+      for (const p of cuts) d = Math.max(d, -at(p));
       rough[q] = Math.min(d, y + 0.02);
     }
     return rough[q];
@@ -324,13 +391,10 @@ export async function build(doc, options = {}, help = {}) {
   if (out.stats.margin < 0.015 && !help.com && (doc.base === true || (doc.base === 'auto' && !job.plate))) return build(doc, options, { ...help, com: out.stats.com });
   if (shade) out.shade = corners(out, job);
   if (parts) {
+    const ask = finder(job);
     // Which part of the elephant each corner belongs to, so that the page knows what you point at.
-    const list = [...job.parts, ...[...job.before, ...job.after].filter((p) => p.part >= 100)];
     out.part = new Float32Array(mesh.position.length / 3);
-    for (let i = 0; i < out.part.length; i++) {
-      let best = 1e9;
-      for (const p of list) { let d = distance(p, mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]); if (p.part >= 100) d = Math.abs(d) + 0.01; if (d < best) (best = d), (out.part[i] = p.part); }
-    }
+    for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part;
   }
   return out;
 }

@@ -11,12 +11,28 @@
 #ideas, .maker #tools { background: var(--panel); color: var(--panel-ink); padding: 16px; display: grid; gap: 14px; align-content: start; }
 .maker .slide small { display: flex; justify-content: space-between; font-size: 13px; line-height: 1.2; }
 .maker .slide i { font-style: normal; }
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.tabs button { padding: 0 4px; background: none; }
+.tabs { display: grid; grid-template-columns: repeat(5, auto); gap: 2px; }
+.tabs button { padding: 0 7px; background: none; }
 .tabs button[aria-selected='true'] { background: var(--panel-ink); color: var(--panel); font-weight: 600; }
 .page { display: grid; gap: 14px; align-content: start; }
 .maker [hidden] { display: none !important; }
 .maker #print { padding: 0; border: 0; }
+#counts, #bends { display: grid; gap: 8px; }
+#bends { gap: 14px; }
+.count { display: grid; grid-template-columns: 1fr 44px 34px 44px; align-items: center; text-align: center; }
+.count span { text-align: left; }
+.count output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.count button { padding: 0; font-size: 20px; }
+.choice { display: grid; gap: 6px; }
+.choice select { min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: #ffffff1c; color: inherit; color-scheme: dark; font: inherit; }
+.choice option { background: var(--panel); color: var(--panel-ink); }
+#adders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+#adders button { min-height: 40px; padding: 0 4px; font-size: 15px; }
+#adders .main { grid-column: span 2; }
+#oddRow { max-width: 420px; margin-bottom: 14px; }
+#draw { width: min(520px, 100vw - 24px); }
+#drawMode { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
+#paper { display: block; width: 100%; height: auto; max-height: calc(100dvh - 330px); aspect-ratio: 1; object-fit: contain; margin: 10px 0; border-radius: 10px; background: #f6f1ea; touch-action: none; cursor: crosshair; }
 #parts { grid-template-columns: repeat(4, 1fr); }
 #partTools, #shapeTools { display: grid; gap: 14px; }
 .tip { font-size: 15px; }
