@@ -111,6 +111,7 @@ function surface(list, count, gap, next, low = 0.12) {
     const d = toAll(list, q);
     if (Math.abs(d) > 0.16) continue;
     const e = 0.01, n = unit([0, 1, 2].map((a) => { const o = [0, 0, 0]; o[a] = e; return toAll(list, add(q, o)) - toAll(list, sub(q, o)); }));
+    if (len(n) < 0.5) continue; // the middle of something thin: no side is nearer
     q = add(q, n, -d);
     if (q[1] < low || taken(q)) continue;
     const box = key(...at(q));
