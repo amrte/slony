@@ -1,11 +1,14 @@
 // Ideas: other answers to the question what an elephant is. This is the panel; the solids are made elsewhere.
 import { FILMS } from './moments.js';
 import { FIGURES } from './faces.js';
+import { HOLES, PLACES } from './remake.js';
 
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
   moments: { name: 'All moments at once', tip: 'One elephant at several moments in a single sculpture, like a photo with a long exposure.', start: { film: 'walk', n: 6, way: 1, fade: 0.5 } },
   faces: { name: 'Two faces', tip: 'From the side it is your elephant, from the front something else.', start: { front: 'cat', carve: 1 } },
+  missing: { name: 'The missing elephant', tip: 'Everything is there except the elephant. You only see it because it is not there.', start: { form: 'half' } },
+  aged: { name: 'After a very long time', tip: 'Wind, rain and roots have had their way with it.', start: { place: 'jungle', years: 0.6 } },
 };
 const names = (list) => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, f.name]));
 
@@ -40,6 +43,8 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
         ...(still || film === 'spin' ? [] : [tune('The past', 'fade', 0, 1, ['As clear', 'Fading'])]),
       ];
     },
+    missing: () => [choice('What is left', names(HOLES), doc().idea.form, (d, v) => { d.idea.form = v; })],
+    aged: () => [choice('Where it stood', names(PLACES), doc().idea.place, (d, v) => { d.idea.place = v; }), tune('Time', 'years', 0, 1, ['Yesterday', '3000 years'])],
     faces: () => {
       const { front, text } = doc().idea, extra = [];
       if (front === 'text') {

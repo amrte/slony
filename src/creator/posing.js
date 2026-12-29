@@ -142,6 +142,7 @@ export function earForm(e, { tall = 1, wide = 1, droop = 0 }) {
 function sized(p, j) {
   if (!j.size) return p;
   const k = [0, 1, 2].map((r) => { const v = [p.R[3 * r], p.R[3 * r + 1], p.R[3 * r + 2]]; return Math.hypot(...j.axes.map((a, i) => (a[0] * v[0] + a[1] * v[1] + a[2] * v[2]) * j.size[i])); });
+  if (p.t === 11) return { ...p, a: p.a * Math.cbrt(k[0] * k[1] * k[2]) };
   return p.t === ELL || p.t === BOX ? { ...p, a: p.a * k[0], b: p.b * k[1], d: p.d * k[2] } : { ...p, a: p.a * Math.sqrt(k[0] * k[2]), b: p.t === 4 ? p.b : p.b * k[1], ...(p.d !== undefined ? { d: p.d * (p.t === 7 ? 1 : k[2]) } : {}) };
 }
 const mean = (j) => (j.size ? (j.size[0] + j.size[1] + j.size[2]) / 3 : 1);
