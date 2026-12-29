@@ -243,7 +243,9 @@ def grain(photo, points, normals, colour):
     y, x = np.argwhere(calm)[np.abs(lively[calm] - goal).argmin()]
     tile = np.clip(fine[y - half : y + half, x - half : x + half], 0.45, 2.0)
     tile = np.log(tile / tile.mean((0, 1))).astype(np.float32)
-    tile *= min(1.0, 0.9 * strength / (tile.std() + 1e-6))
+    # Beyond a tenth, repeated carving lines start to read as camouflage. Rough stone may ask for more.
+    most = 0.1 if STRENGTH <= 0.5 else 0.3
+    tile *= min(1.0, min(most, 0.9 * strength) / (tile.std() + 1e-6))
     print(f"material grain {tile.std():.3f}", flush=True)
     weights = np.abs(normals) ** 6
     weights /= weights.sum(1, keepdims=True)
@@ -320,6 +322,18 @@ def fill(colour, weight, points, normals, mesh, w, corner, photo):
     )
     near = 1 / (d + 0.03) ** 3
     smooth = (colour[sample][i] * near[..., None]).sum(1) / near.sum(1, keepdims=True)
+    # The rim of a photo is often greyer than the figure. If it is all one material, lean towards the
+    # colour where the photo sees best; leave figures in several colours alone.
+    best = np.argsort(weight[sample])[-len(sample) // 3 :]
+    seen = colour[sample][best]
+    seen = seen / (seen.sum(1, keepdims=True) + 1e-3)
+    typical = np.median(seen, 0)
+    plain = float(np.clip((0.12 - np.percentile(np.linalg.norm(seen - typical, axis=1), 80)) / 0.05, 0, 1)) * 0.75
+    print(f"one material: {plain:.2f}", flush=True)
+    light = smooth.sum(1, keepdims=True)
+    away = np.linalg.norm(smooth / (light + 1e-3) - typical, axis=1, keepdims=True)
+    plain = plain * np.clip((0.22 - away) / 0.1, 0, 1)  # a golden trunk stays golden
+    smooth = smooth * (1 - plain) + light * typical * plain
     need = np.where(weight < 0.12)[0]
     guess = np.einsum("ij,ijk->ik", w[need], smooth[corner[need]])
     guess *= grain(photo, points[need], normals[need], guess)

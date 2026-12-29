@@ -104,12 +104,24 @@ def level(parts, limit=18):
     """Rest the figure on its feet: turn the hull face it would stand on to the floor."""
     hull = trimesh.util.concatenate([trimesh.Trimesh(p.vertices, p.faces) for p in parts]).convex_hull
     size = np.ptp(hull.vertices[:, 1])
+    from scipy.spatial import ConvexHull
+
+    whole = max(parts, key=lambda p: len(p.faces))
+    weight = whole.center_mass if whole.is_watertight else hull.center_mass
     best, tilt = -1, np.eye(4)
     for normal, origin in zip(hull.face_normals, hull.triangles_center):
         if normal[1] > -np.cos(np.radians(limit)):
             continue
         near = hull.vertices[(hull.vertices - origin) @ normal > -0.02 * size]
         spread = np.ptp(near[:, 0]) * np.ptp(near[:, 2])
+        turned = trimesh.geometry.align_vectors(normal, [0, -1, 0])[:3, :3]
+        flat = (near @ turned.T)[:, [0, 2]]
+        try:  # would it tip over? The weight must lie well inside the footprint.
+            foot = ConvexHull(flat).equations
+            margin = -(foot[:, :2] @ (turned @ weight)[[0, 2]] + foot[:, 2]).max() / size
+        except Exception:  # noqa: BLE001  (all points on one line)
+            margin = -1
+        spread *= np.clip(0.02 + margin / 0.08, 0.02, 1)
         if spread > best:
             best, tilt = spread, trimesh.geometry.align_vectors(normal, [0, -1, 0])
     print(f"levelled by {np.degrees(np.arccos(np.clip(tilt[1, 1], -1, 1))):.1f} degrees")

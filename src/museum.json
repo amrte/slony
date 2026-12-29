@@ -499,6 +499,23 @@
   }
  },
  {
+  "id": "seated-elephant",
+  "scan": false,
+  "name": "Seated elephant",
+  "place": "China",
+  "date": "1736-1795",
+  "mat": "Porcelain",
+  "museum": "J. Paul Getty Museum",
+  "city": "Los Angeles, USA",
+  "lic": "CC0",
+  "url": "https://www.getty.edu/art/collection/object/103SE9",
+  "story": "This elephant sits like a dog and wears a red collar. It was made in the reign of the Qianlong Emperor.",
+  "paper": "#4b2847",
+  "material": {
+   "roughness": 0.2
+  }
+ },
+ {
   "id": "art-deco-elephant-bank",
   "scan": false,
   "name": "Art Deco elephant bank",
@@ -803,6 +820,125 @@
   "paper": "#124a4b",
   "material": {
    "roughness": 0.2
+  }
+ },
+ {
+  "id": "turquoise-elephant-bank",
+  "scan": false,
+  "name": "Turquoise elephant bank",
+  "place": "United States",
+  "date": "c. 1900",
+  "mat": "Aluminum, pigment",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/82202",
+  "story": "A turquoise money box cast in aluminium, with its trunk curled up.",
+  "paper": "#27463f",
+  "material": {
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "boy-with-reclining-elephant",
+  "scan": false,
+  "name": "Boy with reclining elephant",
+  "place": "China",
+  "date": "1600-1911",
+  "mat": "Jade",
+  "museum": "National Museum of Asian Art",
+  "city": "Washington, USA",
+  "lic": "CC0",
+  "url": "https://asia.si.edu/object/F1916.178/",
+  "story": "A boy leans over a resting elephant. The stone's grey and brown patches were left in place by the carver.",
+  "paper": "#b8462c",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
+  "id": "elephant-and-attendants",
+  "scan": false,
+  "name": "Elephant and attendants",
+  "place": "China",
+  "date": "Ming dynasty, 17th century",
+  "mat": "Jade",
+  "museum": "National Museum of Asian Art",
+  "city": "Washington, USA",
+  "lic": "CC0",
+  "url": "https://asia.si.edu/object/F1916.627/",
+  "story": "One attendant scrubs or climbs over the elephant while another stands behind it. The whole scene is under 7 cm long.",
+  "paper": "#2d5f91",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
+  "id": "elephant-bell-push",
+  "scan": false,
+  "name": "Elephant bell push",
+  "place": "Russia, St. Petersburg",
+  "date": "after 1903",
+  "mat": "jade, gold, rubies, emeralds, diamonds, enamel",
+  "museum": "The Cleveland Museum of Art",
+  "city": "Cleveland, USA",
+  "lic": "CC0",
+  "url": "https://clevelandart.org/art/1966.474",
+  "story": "A luxury doorbell from St Petersburg. The jade elephant wears gold, rubies and emeralds, and stands on a stepped base.",
+  "paper": "#7a2422",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "opal-elephant",
+  "scan": false,
+  "name": "Opal elephant",
+  "place": "Russia, St. Petersburg",
+  "date": "late 1800s-early 1900s",
+  "mat": "opal",
+  "museum": "The Cleveland Museum of Art",
+  "city": "Cleveland, USA",
+  "lic": "CC0",
+  "url": "https://clevelandart.org/art/1966.452",
+  "story": "A miniature from St Petersburg, cut from glowing opal.",
+  "paper": "#d6a32b",
+  "material": {
+   "roughness": 0.15
+  }
+ },
+ {
+  "id": "blind-men-and-the-elephant-netsuke",
+  "scan": false,
+  "name": "Blind men and the elephant, netsuke",
+  "place": "Japan",
+  "date": "19th century",
+  "mat": "Ivory",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/60194",
+  "story": "In an old Indian tale, blind men each touch one part of an elephant and disagree about what it is. The whole scene is 4 cm tall.",
+  "paper": "#4b2847",
+  "material": {
+   "roughness": 0.4
+  }
+ },
+ {
+  "id": "elephant-and-monkey-netsuke",
+  "scan": false,
+  "name": "Elephant and monkey, netsuke",
+  "place": "Japan",
+  "date": "19th century",
+  "mat": "Ivory",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/59773",
+  "story": "A monkey plays with an elephant on a toggle only 3.8 cm tall, made to hang a pouch from a kimono sash.",
+  "paper": "#1f4e6e",
+  "material": {
+   "roughness": 0.4
   }
  },
  {

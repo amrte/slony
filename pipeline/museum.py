@@ -140,7 +140,7 @@ def main():
                 for i in q.get("drop", []):
                     (folder / f"cut_{i}.png").unlink(missing_ok=True)
                 run(sys.executable, HERE / "texture.py", folder, "--size", 4096 if size >= 2000 else 2048, "--grain", q.get("grain", 0.5), "--mirror-below", q.get("mirror_below", 2), *([] if q.get("mirror", True) else ["--no-mirror"]))
-                note = run(sys.executable, HERE / "publish.py", folder / "model.glb", q["slug"], "--level", "--thicken", q.get("thicken", 0))[-1]
+                note = run(sys.executable, HERE / "publish.py", folder / "model.glb", q["slug"], "--level", "--lean", q.get("lean", 18), "--floor", q.get("floor", 0), "--thicken", q.get("thicken", 0))[-1]
                 pictures(folder, q["slug"])
             print(f"{time.strftime('%H:%M')} {task} {q['slug']} ({time.time() - start:.0f}s) {note[:200]}", flush=True)
         except (Exception, SystemExit) as err:  # noqa: BLE001
