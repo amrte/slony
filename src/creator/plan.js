@@ -2,6 +2,7 @@
 import { add, sub, unit, curve, random, bend, derive, only, PARTS } from './skeleton.js';
 import { place, placeFrame, put } from './posing.js';
 import { extras, ALL } from './extras.js';
+import { frames } from './moments.js';
 import { STYLES, P, clay, bones, ell, box, cap, axes, upright } from './styles.js';
 import { ELL, BOX, CYL, TOR, CONE, FLAT, SPRING, BOWL, PYR, GEM, CAP, toAll, size, pack, far } from './solids.js';
 
@@ -72,7 +73,28 @@ function drips(s, amount, seed) {
 
 export const warpOf = (s) => bend(s.odd, s.core.c[1] + s.core.h + 0.25);
 
+/** Several moments of one elephant in a single solid, like a photo with a long exposure. */
+function moments(doc, help) {
+  const all = frames(doc), k = all.length, main = plan({ ...all[k - 1].doc, idea: null }, { ...help, bones: false, links: null }), groups = [], after = [];
+  const lo = [1e9, 0, 1e9], hi = [-1e9, 0, -1e9], parts = [];
+  all.forEach(({ doc: d, at, turn }, i) => {
+    const one = i === k - 1 ? main : plan({ ...d, idea: null, shapes: [], base: false }, help), c = Math.cos(turn), s = Math.sin(turn);
+    const back = k > 1 && !['spin', 'nod', 'sweep'].includes(doc.idea.film) ? 1 - 0.62 * (doc.idea.fade ?? 0.5) * (1 - i / (k - 1)) : 1, slim = 0.45 + 0.55 * back;
+    const v = (q) => [q[0] * c - q[2] * s, q[1], q[0] * s + q[2] * c], go = (q) => { const w = v([q[0], q[1], q[2] * back]); return [w[0] + at[0], w[1] + at[1], w[2] + at[2]]; };
+    // The past is a little slimmer, so that the present stands out.
+    const prim = (p) => ({ ...p, ...(back < 1 ? { a: p.a * slim, b: p.t === 4 ? p.b * slim : p.t === 1 ? p.b * slim : p.b, ...(p.d ? { d: p.d * back } : {}) } : {}), c: go(p.c), ...(p.e ? { e: go(p.e) } : {}), ...(p.R ? { R: [0, 3, 6].flatMap((r) => v([p.R[r], p.R[r + 1], p.R[r + 2]])) } : {}) });
+    const frame = (f) => f && (f.points ? { ...f, points: Array.from({ length: f.points.length / 3 }, (_, j) => go(f.points.slice(3 * j, 3 * j + 3))).flat() } : { ...f, c: go(f.c), d: v(f.d), u: v(f.u), v: v(f.v) });
+    for (const g of one.groups) groups.push({ before: g.before.map(prim), after: g.after.map(prim), post: g.post && { ...g.post, ...(g.post.frame ? { frame: frame(g.post.frame) } : {}), ...(g.post.lines ? { lines: g.post.lines.map((l) => ({ ...l, ...frame(l) })) } : {}) } });
+    after.push(...one.after.map(prim));
+    parts.push(...one.parts.map(prim));
+    for (const x of [one.lo[0], one.hi[0]]) for (const z of [one.lo[2], one.hi[2]]) { const q = go([x, 0, z]); for (const a of [0, 2]) (lo[a] = Math.min(lo[a], q[a])), (hi[a] = Math.max(hi[a], q[a])); }
+    hi[1] = Math.max(hi[1], one.hi[1] + at[1]);
+  });
+  return { ...main, groups, after, parts, lo, hi };
+}
+
 export function plan(doc, help = {}) {
+  if (doc.idea?.kind === 'moments') return moments(doc, help);
   const s = derive(doc), style = STYLES[doc.style] ?? STYLES.clay, d = doc.look.detail ?? 0.5, warp = warpOf(s);
   const mix = Object.entries(doc.mix ?? {}).filter(([part, id]) => PARTS.includes(part) && STYLES[id] && id !== doc.style && id !== 'facet');
   const groups = [], rest = PARTS.filter((n) => !mix.some(([part]) => part === n));
@@ -99,7 +121,7 @@ export function plan(doc, help = {}) {
   }
   // Extra parts: large ones take on the pattern of the style, small ones stay solid.
   const { big, small } = extras(s, doc), fine = ['lattice', 'cells', 'shatter', 'terrace', 'blocks'].includes(groups[0].post?.type) || main.whole || !groups[0].post;
-  const late = [];
+  const late = [...(main.late ?? [])];
   if (main.groups || !fine) late.push(...big, ...small);
   else { groups[0].before.push(...big.filter((q) => !q.op)); late.push(...big.filter((q) => q.op), ...small); }
   if (s.odd.melt > 0.02) { if (main.groups) groups.push({ before: drips(s, s.odd.melt, doc.look.seed), after: [], post: undefined }); else groups[0].before.push(...drips(s, s.odd.melt, doc.look.seed)); }
@@ -151,7 +173,7 @@ export function plan(doc, help = {}) {
   }
   const bumps = doc.look.chance > 0.05 && ['facet', 'melted', 'clay'].includes(doc.style) ? doc.look.chance * 0.03 : 0;
   const parts = place([...clay(s, 0.1), ...[...big, ...small].filter((q) => !q.op), ...s.eyes.map((e) => ell(e.c, [e.r * 1.25, e.r * 1.25, e.r * 1.25], ALL.indexOf('eyes')))], s), shapes = [...groups[0].before, ...after].filter((p) => p.part >= 100);
-  return { plate, skeleton: s, warp, groups, after, bumps, lo, hi, parts, shapes, facets: style.facets?.(d), voxel: mix.length ? undefined : style.voxel?.(d) };
+  return { plate, skeleton: s, warp, groups, after, bumps, lo, hi, parts, shapes, natural: style.natural && doc.natural !== false, facets: style.facets?.(d), voxel: mix.length ? undefined : style.voxel?.(d) };
 }
 
 /** Tells which part is nearest to a point, and how far it is. Used for pointing. */

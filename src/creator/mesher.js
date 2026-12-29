@@ -3,6 +3,8 @@ import { edgeTable, triTable } from 'three/examples/jsm/objects/MarchingCubes.js
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { soft, pack, far } from './solids.js';
 import { plan, finder } from './plan.js';
+import { height, colour, TONES } from './relief.js';
+import { FIGURES, silhouette, cushion, twoFaced } from './faces.js';
 
 const B = 4; // space is handled in boxes of 16 and then 4 points a side
 const TAU = Math.PI * 2;
@@ -21,8 +23,8 @@ function scatter(x, y, z) {
   }
   near1 = Math.sqrt(near1); near2 = Math.sqrt(near2);
 }
-const DEEP = { lattice: 9, slices: 9, core: 0.16, wire: 0.1, peel: 0.18, cells: 0.24, shatter: 0.26, skin: 0.05 };
-const SLACK = { wire: 1, terrace: 1, blocks: 1.6, shatter: 0.3, skin: 1 };
+const DEEP = { lattice: 9, slices: 9, core: 0.16, wire: 0.1, peel: 0.18, cells: 0.24, shatter: 0.26, skin: 0.05, relief: 0.06 };
+const SLACK = { wire: 1, terrace: 1, blocks: 1.6, shatter: 0.3, skin: 1, relief: 1 };
 
 // Where a point is on a limb: how far along it, and how far around it (0 to 1)
 let S = 0, T = 0, R2 = 0;
@@ -47,6 +49,13 @@ function place(f, x, y, z) {
 }
 const both = (a, b, k) => -soft(-a, -b, k); // what two shapes share, with a soft edge
 
+/** How thick a limb is where S and T were just measured. */
+function fatness(post, d) {
+  const { fat, frame } = post;
+  if (!Array.isArray(fat)) return fat;
+  const u = Math.min(0.97, Math.abs(S) / fat[1]), k = Math.sqrt(1 - u * u), a = T * TAU;
+  return Math.max(0.05, k * Math.hypot(fat[0] * Math.cos(a), fat[2] * Math.sin(a)));
+}
 /** What a style does with the soft shape: rings, slices, holes, cracks. */
 function treat(post, d, x, y, z) {
   const w = post.w;
@@ -59,6 +68,7 @@ function treat(post, d, x, y, z) {
     case 'peel': { const shell = Math.max(d, -(d + 0.075)); if (shell > 0.05) return shell; place(post.frame, x, y, z); const t = S / w + T, c = Math.abs(t - Math.floor(t) - 0.5) * w - w * 0.32; return both(shell, c * 0.8, 0.015); }
     case 'cells': { if (d > 0.06 || d < -0.16) return Math.max(d, -(d + 0.1)); scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5; return both(Math.max(d, -(d + 0.1)), e - w * 0.125 - Math.max(0, 0.1 - y), 0.022); }
     case 'shatter': { if (d > 0.13 || d < -0.2) return d; scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5, t = d + (((cellId >>> 5) & 255) / 255 - 0.62) * Math.min(0.075, w * 0.3); return both(t, Math.min(0.015 - e, d + 0.15), 0.012); }
+    case 'relief': { if (d > 0.05 || d < -0.06) return d; place(post.frame, x, y, z); return d - height(post.kind, S, T, fatness(post), x, y, z); }
     case 'skin': {
       if (d > 0.05 || d < -0.07) return d;
       // Rings on the trunk, fine creases everywhere else
@@ -126,12 +136,13 @@ function sample(job, cell, lo, hi) {
   const look = (from, into, x, y, z, half) => {
     straight(x, y, z);
     const a = A, c = C, floor = Math.abs(y) < half * 1.2;
-    let busy = false;
+    let busy = false, buried = false, carved = false;
     const sort = (list, to, extra) => {
       to.length = 0;
       for (let i = 0; i < list.length; i++) {
         const p = list[i], d = p.u ? far(p, x, y, z) : far(p, a, y, c);
         if (p.op === 2 || d < 1.3 * half + p.k + margin + extra) to.push(p);
+        if (p.op && d < 1.4 * half + p.k + margin) carved = true;
         if (d < 1.4 * half + p.k + margin && d > -1.4 * half - p.k - margin) busy = true;
       }
     };
@@ -149,11 +160,13 @@ function sample(job, cell, lo, hi) {
       for (let i = 0; i < list.length; i++) if (at[i] <= reach0 + k) to.push(list[i]);
       sort(from.late[g], into.late[g], slack);
       const was = use; use = into; group(g, x, y, z, a, c); use = was;
-      const reach = 1.4 * half + bumps * 1.5 + margin + slack;
-      if (raw < reach && (floor || raw > -reach - (DEEP[post?.type] ?? 0) * (post?.w ? Math.max(1, stretch) : 1))) busy = true;
+      const reach = 1.4 * half + bumps * 1.5 + margin + slack, deep = (DEEP[post?.type] ?? 0) * (post?.w ? Math.max(1, stretch) : 1);
+      // Deep inside one solid, whatever else is there can no longer be seen.
+      if (raw < -reach - deep - 0.03 && !(deep > 1)) buried = true;
+      if (raw < reach && (floor || raw > -reach - deep)) busy = true;
     }
     sort(from.last, into.last, 0);
-    return busy;
+    return busy && !(buried && !carved && !floor);
   };
   const plain = (lists, x, y, z, bx, by, bz, ex, ey, ez) => {
     use = lists; straight(x, y, z);
@@ -395,6 +408,26 @@ function inspect({ position, index, pieces }, field, mm) {
   return { stats, thin };
 }
 
+/** Real materials for the screen: every corner takes the colour of the solid it belongs to. */
+function tints({ position }, job) {
+  const n = position.length / 3, out = new Float32Array(n * 4), { warp } = job, list = [];
+  for (const g of job.groups) { for (const p of g.before) list.push({ q: pack(p), tone: p.tone, post: g.post }); for (const p of g.after) list.push({ q: pack(p), tone: p.tone }); }
+  for (const p of job.after) list.push({ q: pack(p), tone: p.tone });
+  // Only the solids near a corner are compared, box by box.
+  const boxes = new Map(), size = 0.12;
+  for (let i = 0; i < n; i++) {
+    const X = position[3 * i], y = position[3 * i + 1], Z = position[3 * i + 2], [x, , z] = warp ? warp.from([X, y, Z]) : [X, y, Z];
+    const a = Math.floor(x / size), b = Math.floor(y / size), c = Math.floor(z / size), key = a + 512 + 1024 * (b + 512 + 1024 * (c + 512));
+    let near = boxes.get(key);
+    if (!near) { const m = [a, b, c].map((v) => (v + 0.5) * size); near = list.map((o) => ({ o, d: Math.abs(o.q.op ? far(o.q, ...m) : far(o.q, ...m)) })).filter((o) => o.d < 0.19 || o.o.post).map((o) => o.o); boxes.set(key, near); }
+    let best = 9, own = null;
+    for (const o of near) { const d = o.q.op ? (Math.abs(far(o.q, x, y, z)) < 0.0045 ? 0 : 9) : o.post ? Math.abs(far(o.q, x, y, z)) * 0.55 : Math.abs(far(o.q, x, y, z)); if (d < best) (best = d), (own = o); }
+    const kind = own?.post?.kind ?? own?.tone ?? 'stone';
+    if (own?.post?.frame) { place(own.post.frame, x, y, z); out.set(colour(kind, S, T, fatness(own.post), x, y, z), 4 * i); } else out.set(colour(kind, y, 0, 0.1, x, y, z), 4 * i);
+  }
+  return out;
+}
+
 /** How much light reaches each corner: darker between the legs and where parts meet. */
 function corners({ position, normal, index }, job) {
   const n = position.length / 3, out = new Float32Array(n).fill(1);
@@ -440,9 +473,77 @@ export function normals(position, index) {
   return n;
 }
 
+/** Turns any function of space into a mesh. */
+function shaped(value, lo, hi, cell) {
+  const n = lo.map((v, a) => Math.ceil((hi[a] - v) / cell) + 1), [nx, ny, nz] = n, grid = new Float32Array(nx * ny * nz);
+  for (let k = 0, q = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, q++) { const v = value(lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell); grid[q] = Math.abs(v) < 1e-5 ? 1e-5 : v; }
+  return { grid, n, lo, cell };
+}
+/** Shade for solids that are only known as values on a grid. */
+function gloom({ position, normal }, value) {
+  const n = position.length / 3, out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const q = 3 * i;
+    let dark = 0;
+    for (const [t, w] of [[0.05, 0.5], [0.13, 0.32], [0.28, 0.24]]) dark += w * Math.min(1, Math.max(0, 1 - Math.max(0, value(position[q] + normal[q] * t, position[q + 1] + normal[q + 1] * t, position[q + 2] + normal[q + 2] * t)) / t));
+    out[i] = Math.max(0.14, 1 - dark);
+  }
+  return out;
+}
+const drawer = new Map(); // outlines that were worked out before
+async function kept(key, make) { if (!drawer.has(key)) { if (drawer.size > 12) drawer.delete(drawer.keys().next().value); drawer.set(key, await make()); } return drawer.get(key); }
+
+/** From the side an elephant, from the front something else. */
+async function faces(doc, { cell = 0.03, mm = 0, shade = true }) {
+  const { front = 'cat', carve = 1, bits, points } = doc.idea, rough = cell > 0.03;
+  const side = await kept(JSON.stringify(['side', { ...doc, idea: 0, paper: 0, colour: 0, finish: 0, name: 0 }, rough]), async () => {
+    const m = await build({ ...doc, idea: null, natural: false, base: false }, { cell: rough ? 0.034 : 0.022, parts: false, shade: false }), { lo, hi } = m.stats;
+    return { f: silhouette(m, 'z', [lo[0] - 0.06, -0.06], [hi[0] + 0.06, hi[1] + 0.06]), lo, hi };
+  }), H = side.hi[1];
+  const other = await kept(JSON.stringify(['front', front, H.toFixed(2), bits, points, rough]), async () => {
+    if (FIGURES[front]?.make) {
+      const list = FIGURES[front].make(), m = wrap(sample({ groups: [{ before: list.slice(0, 1), after: list.slice(1) }], after: [], bumps: 0 }, rough ? 0.034 : 0.018, [-1.1, -0.05, -1.1], [1.1, 2, 1.1]));
+      let top = 0, wide = 0;
+      for (let i = 0; i < m.position.length; i += 3) (top = Math.max(top, m.position[i + 1])), (wide = Math.max(wide, Math.abs(m.position[i + 2])));
+      const k = H / top;
+      for (let i = 0; i < m.position.length; i++) m.position[i] *= k;
+      return { f: silhouette(m, 'x', [-wide * k - 0.06, -0.06], [wide * k + 0.06, H + 0.06]), wide: wide * k };
+    }
+    let w = 160, h = 160, mask;
+    if (bits) (w = bits.w), (h = bits.h), (mask = Uint8Array.from(atob(bits.data), (c) => c.charCodeAt(0)).reduce((m, b, i) => { for (let k = 0; k < 8; k++) if (i * 8 + k < m.length) m[i * 8 + k] = (b >> k) & 1; return m; }, new Uint8Array(w * h)));
+    else {
+      const p = points ?? [[-1, -1], [1, -1], [0, 1]], x = p.map((q) => q[0]), y = p.map((q) => q[1]), x0 = Math.min(...x), y0 = Math.min(...y), k = (Math.max(...y) - y0) / h;
+      w = Math.max(8, Math.ceil((Math.max(...x) - x0) / k)); mask = new Uint8Array(w * h);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x0 + (i + 0.5) * k, Y = y0 + (h - j - 0.5) * k; let odd = false; for (let a = 0, b = p.length - 1; a < p.length; b = a++) if (p[a][1] > Y !== p[b][1] > Y && X < ((p[b][0] - p[a][0]) * (Y - p[a][1])) / (p[b][1] - p[a][1]) + p[a][0]) odd = !odd; mask[i + w * j] = odd ? 1 : 0; }
+    }
+    return { f: cushion(mask, w, h, H), wide: (w * H) / h / 2 };
+  });
+  const value = twoFaced(side.f, other.f, carve), c = Math.max(cell, 0.0105);
+  const make = (plate) => {
+    const at = plate ? (x, y, z) => soft(value(x, y, z), Math.max(Math.abs(x - plate[0]) - plate[1], Math.abs(z) - plate[2], y - 0.06, -y), 0.02) : value;
+    const field = shaped(at, [Math.min(side.lo[0], plate ? plate[0] - plate[1] : 9) - 3 * c, -c * 1.5, -Math.max(other.wide, plate ? plate[2] : 0) - 3 * c], [Math.max(side.hi[0], plate ? plate[0] + plate[1] : -9) + 3 * c, H + 3 * c, Math.max(other.wide, plate ? plate[2] : 0) + 3 * c], c), mesh = tidy(wrap(field), 0.002);
+    return { mesh, field, at };
+  };
+  let { mesh, field, at } = make(null);
+  if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
+  let seen = inspect(mesh, field, mm);
+  const tie = () => { // rods between what the outlines have separated
+    if (seen.stats.pieces < 2) return;
+    const rods = links(mesh, 0.045).map((q) => pack({ t: 1, c: q.c, e: q.e, a: q.r, b: q.r, k: 0.02, part: 0, op: 0 })), before = at;
+    at = (x, y, z) => { let d = Math.max(before(x, y, z), -y); for (const q of rods) d = soft(d, far(q, x, y, z), 0.02); return Math.max(d, -y); };
+    field = shaped(at, field.lo, field.lo.map((v, i) => v + (field.n[i] - 1) * c), c); mesh = tidy(wrap(field), 0.002); seen = inspect(mesh, field, mm);
+  };
+  tie();
+  if (seen.stats.margin < 0.03 && doc.base !== false) { const { com, lo, hi } = seen.stats, plate = [(lo[0] + hi[0]) / 2 * 0.3 + com[0] * 0.7, Math.max(0.35, (hi[0] - lo[0]) * 0.3), Math.max(0.3, other.wide * 0.8)]; ({ mesh, field, at } = make(plate)); seen = inspect(mesh, field, mm); tie(); seen.stats.plate = true; }
+  const out = { position: mesh.position, index: mesh.index, normal: mesh.normal, flat: false, ...seen, part: new Float32Array(mesh.position.length / 3) };
+  if (shade) out.shade = gloom(out, at);
+  return out;
+}
+
 /** The main entry. `cell` is the fineness; `mm` asks for the print check at that height. */
 export async function build(doc, options = {}, help = {}) {
   const { cell = 0.03, mm = 0, parts = true, shade = true } = options;
+  if (doc.idea?.kind === 'faces') return faces(doc, options);
   const job = plan(doc, help);
   let mesh, field;
   if (job.voxel) mesh = tidy(cubes(job, job.voxel), 0.05);
@@ -470,6 +571,7 @@ export async function build(doc, options = {}, help = {}) {
   }
   if (out.stats.margin < 0.015 && !help.com && (doc.base === true || (doc.base === 'auto' && !job.plate))) return build(doc, options, { ...help, com: out.stats.com });
   if (shade && !flat) out.shade = corners(out, job);
+  if (job.natural) out.tint = tints(out, job);
   if (parts) {
     const ask = finder(job);
     // Which part of the elephant each corner belongs to, so that the page knows what you point at.

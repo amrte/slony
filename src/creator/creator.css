@@ -11,7 +11,11 @@
 #ideas, .maker #tools { background: var(--panel); color: var(--panel-ink); padding: 16px; display: grid; gap: 14px; align-content: start; }
 .maker .slide small { display: flex; justify-content: space-between; font-size: 13px; line-height: 1.2; }
 .maker .slide i { font-style: normal; }
-.tabs { display: grid; grid-template-columns: repeat(5, auto); gap: 2px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+#ideaKind { grid-template-columns: 1fr; }
+#ideaTools { display: grid; gap: 14px; }
+#ideaTools .even button { padding: 0 6px; font-size: 15px; }
+.word { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: #ffffff1c; color: inherit; font: inherit; width: 100%; }
 .tabs button { padding: 0 7px; background: none; }
 .tabs button[aria-selected='true'] { background: var(--panel-ink); color: var(--panel); font-weight: 600; }
 .page { display: grid; gap: 14px; align-content: start; }
@@ -39,7 +43,7 @@
 #poses span { display: grid; place-items: center; height: 36px; padding: 2px 4px; }
 #poses [aria-checked='true'] { background: var(--panel-ink); color: var(--panel); font-weight: 600; outline: 3px solid var(--panel-ink); }
 .even { display: grid; grid-template-columns: 1fr 1fr; }
-#parts, #more { grid-template-columns: repeat(4, 1fr); }
+#parts, #more, #kindOf { grid-template-columns: repeat(4, 1fr); }
 #partTools, #shapeTools { display: grid; gap: 14px; }
 .tip { font-size: 15px; }
 .tick { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }

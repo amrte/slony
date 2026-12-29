@@ -32,6 +32,7 @@ export function geometry(mesh) {
   g.setAttribute('part', new THREE.BufferAttribute(mesh.part ?? new Float32Array(n), 1));
   g.setAttribute('thin', new THREE.BufferAttribute(mesh.thin ? Float32Array.from(mesh.thin) : new Float32Array(n), 1));
   g.setAttribute('normal', new THREE.BufferAttribute(mesh.normal, 3));
+  g.setAttribute('tint', new THREE.BufferAttribute(mesh.tint ?? new Float32Array(4 * n).fill(-1), 4));
   g.setAttribute('shade', new THREE.BufferAttribute(mesh.shade ?? new Float32Array(n).fill(1), 1));
   return g;
 }
@@ -68,10 +69,13 @@ function paint(scene, ground, material, doc, flat) {
 /** Adds the highlight, the thin places and the soft shade between parts to the standard surface. */
 const shader = (uniforms) => (s) => {
   Object.assign(s.uniforms, uniforms);
-  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float thin; attribute float shade; flat varying float vPart; varying float vThin; varying float vShade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vThin = thin; vShade = shade;');
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float thin; attribute float shade; attribute vec4 tint; varying vec4 vTint; flat varying float vPart; varying float vThin; varying float vShade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vThin = thin; vShade = shade; vTint = tint;');
   s.fragmentShader = s.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform float hot; uniform float showThin; flat varying float vPart; varying float vThin; varying float vShade;')
+    .replace('#include <common>', '#include <common>\nuniform float hot; uniform float showThin; flat varying float vPart; varying float vThin; varying float vShade; varying vec4 vTint;')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vTint.w >= 0.0) roughnessFactor = mix(0.86, 0.3, vTint.w);')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (vTint.w >= 0.0) metalnessFactor = vTint.w;')
     .replace('#include <color_fragment>', `#include <color_fragment>
+      if (vTint.w >= 0.0) diffuseColor.rgb = vTint.rgb;
       float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1));
       diffuseColor.rgb = mix(diffuseColor.rgb, lum > 0.45 ? diffuseColor.rgb * 0.72 : diffuseColor.rgb + 0.16, step(abs(vPart - hot), 0.5));
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.32, 0.02), showThin * smoothstep(0.3, 0.9, vThin));`)
@@ -153,8 +157,8 @@ export class View {
     this.draw();
   }
   /** Turns a new elephant to its good side and steps back until all of it is in the free space. */
-  fit({ lo, hi }) {
-    const c = new THREE.Vector3(...lo).add(new THREE.Vector3(...hi)).multiplyScalar(0.5), way = new THREE.Vector3(0.44, 0.27, 1).normalize(), q = new THREE.Vector3();
+  fit({ lo, hi }, dir = [0.44, 0.27, 1]) {
+    const c = new THREE.Vector3(...lo).add(new THREE.Vector3(...hi)).multiplyScalar(0.5), way = new THREE.Vector3(...dir).normalize(), q = new THREE.Vector3();
     const m = this.margins ?? { left: 0, right: 0, bottom: 0 }, wide = 1 - m.left - m.right, high = 1 - m.bottom;
     let far = 6;
     this.orbit.target.copy(c);
@@ -259,9 +263,33 @@ export class View {
       done(b);
     }));
   }
+
+  /** Two walls behind the elephant that show its shadow from the side and from the front. */
+  theatre(on) {
+    this.stage ??= (() => {
+      const g = new THREE.Group(), wall = new THREE.MeshStandardMaterial({ roughness: 1 }), dark = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false });
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), wall), left = new THREE.Mesh(new THREE.PlaneGeometry(30, 14).rotateY(Math.PI / 2), wall), a = new THREE.Mesh(this.mesh.geometry, dark), b = new THREE.Mesh(this.mesh.geometry, dark);
+      a.scale.z = b.scale.x = 0.0001;
+      for (const m of [back, left, a, b]) (m.frustumCulled = false), g.add(m);
+      this.scene.add(g);
+      return { g, wall, dark, back, left, a, b };
+    })();
+    const { g, wall, dark, back, left, a, b } = this.stage;
+    g.visible = this.playing = on;
+    if (on) {
+      a.geometry = b.geometry = this.mesh.geometry;
+      this.mesh.geometry.computeBoundingBox();
+      const { min, max } = this.mesh.geometry.boundingBox, z = min.z - 1.1, x = min.x - 1.1;
+      back.position.set(0, 7, z); left.position.set(x, 7, 0); a.position.z = z + 0.012; b.position.x = x + 0.012;
+      wall.color.copy(this.ground.material.color); dark.color.copy(this.ground.material.color).multiplyScalar(0.16);
+      this.walls = { lo: [x, 0, z], hi: [max.x, max.y * 1.05, max.z] };
+    }
+    this.draw();
+  }
+  /** Looks from one direction, straight or from the corner. */
+  from(way, stats) { this.fit(this.playing && way[0] && way[2] > 0.5 ? this.walls : stats, way); }
 }
 
-/** Small pictures for the style strip and the surprises, all from one hidden renderer. */
 export class Portraits {
   constructor(size = 240) {
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }));
@@ -281,7 +309,7 @@ export class Portraits {
     this.camera = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
   }
   lightFrom(hdr) { const p = new THREE.PMREMGenerator(this.renderer); this.scene.environment = p.fromEquirectangular(hdr).texture; p.dispose(); }
-  take(mesh, doc, canvas, from = [0.52, 0.3, 1]) {
+  take(mesh, doc, canvas, from = [0.52, 0.3, 1], close = null) {
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
     paint(this.scene, this.ground, this.material, doc, Boolean(mesh.flat));
@@ -297,6 +325,7 @@ export class Portraits {
       for (let i = 0; i < 8; i++) { corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(this.camera); most = Math.max(most, Math.abs(corner.x), Math.abs(corner.y)); }
       far *= most / 0.9;
     }
+    if (close) { this.camera.position.set(...close.at).addScaledVector(way, far * close.far); this.camera.lookAt(...close.at); this.camera.updateMatrixWorld(); }
     this.renderer.render(this.scene, this.camera);
     const ctx = canvas.getContext('2d');
     ctx.drawImage(this.renderer.domElement, 0, 0, canvas.width, canvas.height);
