@@ -219,8 +219,9 @@ $('view').addEventListener('dblclick', () => stage.solo && solo(false));
 document.addEventListener('fullscreenchange', () => !document.fullscreenElement && solo(false));
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && stage.solo) solo(false);
-  const typing = e.target.closest?.('input, dialog');
-  if (e.key.toLowerCase() === 'f' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) solo(!stage.solo);
+  // Never take a letter away from someone who is writing.
+  const typing = e.isComposing || e.target.closest?.('input, textarea, select, [contenteditable], dialog');
+  if (e.key?.toLowerCase() === 'f' && !e.repeat && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) solo(!stage.solo);
 });
 
 // Keep the elephant in the free space between the panels.
