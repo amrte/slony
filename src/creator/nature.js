@@ -73,6 +73,22 @@ export function elephantHead(s, { hide = 'hide', neck = [], ears = true, tusks =
   return { groups, late };
 }
 
+const OWN = ['hide', 'trunkskin', 'earskin', 'legskin'];
+export const HEADS = { same: { name: 'Same as the body' }, fade: { name: 'Fading along the trunk' }, own: { name: "The elephant's own" } };
+/** One skin from tail to trunk: whatever was elephant skin takes the coat of the body, folds and veins stay. */
+export function coated(built, coat, mode = 'same') {
+  if (!coat || mode === 'own') return built;
+  const over = (kind) => (mode === 'fade' && kind === 'trunkskin' ? `${coat}~${kind}` : `${coat}+${kind}`);
+  const groups = built.groups.map((g) => {
+    if (g.post?.kind === 'calfhide') return { ...g, post: { ...g.post, kind: coat } };
+    if (!OWN.includes(g.post?.kind)) return g;
+    const f = g.post.frame, on = g.before[0]?.part === P.head && !g.before[0].set;
+    // Rows of feathers and scales run from the brow back to the neck.
+    return { ...g, post: { ...g.post, kind: over(g.post.kind), frame: on && f.u ? lineOf([add(f.c, f.u, 0.36), f.c, add(f.c, f.u, -0.36)], 8) : f } };
+  });
+  return { ...built, groups, late: built.late.map((p) => (p.tone === 'lid' ? { ...p, tone: over('lid') } : p)) };
+}
+
 /** A whole living elephant. */
 export function lifelike(s, d, doc) {
   const { c, l, h, w } = s.core, groups = [], late = [], S = (x, t, b, z) => [c[0] + x * l, c[1] + ((t + b) / 2) * h, 0, ((t - b) / 2) * h, ((t - b) / 2) * h, z * w];
