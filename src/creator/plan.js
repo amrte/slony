@@ -1,5 +1,6 @@
 // Gathers everything a document asks for into one list of solids for the mesher.
 import { add, sub, unit, curve, random, bend, derive, only, PARTS } from './skeleton.js';
+import { place, placeFrame, put } from './posing.js';
 import { STYLES, P, clay, bones, ell, box, cap, axes, upright } from './styles.js';
 import { ELL, BOX, CYL, TOR, CONE, FLAT, SPRING, BOWL, PYR, GEM, CAP, toAll, size, pack, far } from './solids.js';
 
@@ -29,23 +30,26 @@ export function solids(shape, index, s, warp) {
   let list = [[p, rows, 1]];
   if (rep?.n > 1 && rep.how === 'ring') {
     // An oval as long and as wide as the body, so that the shapes sit on it like a garland. The first stays where it was put.
-    const { c: [x0, , z0], l, w } = s.core, u = (p[0] - x0) / l, v = (p[2] - z0) / w, far = Math.hypot(u, v), from = Math.atan2(v, u), out = (a) => Math.atan2(Math.sin(a) / w, Math.cos(a) / l);
+    const { l, w } = s.core, [x0, , z0] = put(s, P.body, s.core.c), u = (p[0] - x0) / l, v = (p[2] - z0) / w, far = Math.hypot(u, v), from = Math.atan2(v, u), out = (a) => Math.atan2(Math.sin(a) / w, Math.cos(a) / l);
     list = Array.from({ length: rep.n }, (_, i) => {
       const a = from + (i / rep.n) * Math.PI * 2, turn = out(a) - out(from), c = Math.cos(turn), q = Math.sin(turn);
       return [[x0 + l * far * Math.cos(a), p[1], z0 + w * far * Math.sin(a)], rows.map((g) => [g[0] * c - g[2] * q, g[1], g[0] * q + g[2] * c]), 1];
     });
   }
   if (rep?.n > 1 && rep.how === 'trunk') {
-    list = s.trunks.flatMap((trunk) => { const [c, rr] = curve(trunk.p, 60, trunk.r); return Array.from({ length: rep.n }, (_, i) => { const k = Math.round(4 + (56 * i) / (rep.n - 1)), to = warp?.to ?? ((v) => v), a = to(c[Math.max(0, k - 1)]), b = to(c[Math.min(60, k + 1)]), U = upright(sub(b, a)); const turn = (v) => add(add([U[0] * v[0], U[1] * v[0], U[2] * v[0]], [U[3], U[4], U[5]], v[1]), [U[6], U[7], U[8]], v[2]); return [to(c[k]), rows.map(turn), (rr[k] / trunk.r[1]) * 1.1]; }); });
+    list = s.trunks.flatMap((trunk) => { const [c, rr] = curve(trunk.p.map((q) => put(s, P.trunk, q)), 60, trunk.r); return Array.from({ length: rep.n }, (_, i) => { const k = Math.round(4 + (56 * i) / (rep.n - 1)), to = warp?.to ?? ((v) => v), a = to(c[Math.max(0, k - 1)]), b = to(c[Math.min(60, k + 1)]), U = upright(sub(b, a)); const turn = (v) => add(add([U[0] * v[0], U[1] * v[0], U[2] * v[0]], [U[3], U[4], U[5]], v[1]), [U[6], U[7], U[8]], v[2]); return [to(c[k]), rows.map(turn), (rr[k] / trunk.r[1]) * 1.1]; }); });
   }
   const flip = (v) => [v[0], v[1], -v[2]], out = list.map(([c, R, k]) => one(c, R, k));
   if (both && Math.abs(p[2]) > 0.01 && rep?.how !== 'trunk') out.push(...list.map(([c, R, k]) => one(flip(c), R.map(flip), k)));
   return out;
 }
 
+/** The feet that stand on the floor, where they really are. */
+const feetOf = (s) => (s.posed ? s.legs.map((g, i) => ({ ...g, b: s.legLines[i].foot, planted: s.legLines[i].planted || s.legLines[i].foot[1] < 0.3 })).filter((g) => g.planted) : s.legs);
+
 /** Drips below everything, and puddles where they land. */
 function drips(s, amount, seed) {
-  const next = random(`${seed}m`), base = clay(s, 0.12), out = [], n = Math.round(8 + 26 * amount);
+  const next = random(`${seed}m`), base = place(clay(s, 0.12), s), out = [], n = Math.round(8 + 26 * amount);
   for (let i = 0; i < 400 && out.length < n * 3; i++) {
     const from = base[Math.floor(next() * base.length)];
     if (from.part === P.legs || from.part === P.tusks) continue;
@@ -61,8 +65,8 @@ function drips(s, amount, seed) {
     if (end < 0.04) out.push(ell([q[0], 0, q[2]], [r * (3 + 4 * amount), 0.035 + 0.03 * amount, r * (3 + 3.4 * amount)], from.part, 0.09));
     else out.push(ell([q[0], end, q[2]], [r, r * 1.35, r], from.part, 0.03));
   }
-  for (const g of s.legs) out.push(ell([g.b[0], 0, g.b[2]], [g.r * (1 + 1.5 * amount), 0.05 + 0.09 * amount, g.r * (1 + 1.3 * amount)], P.legs, 0.13));
-  return out;
+  for (const g of feetOf(s)) out.push(ell([g.b[0], 0, g.b[2]], [g.r * (1 + 1.5 * amount), 0.05 + 0.09 * amount, g.r * (1 + 1.3 * amount)], P.legs, 0.13));
+  return out.map((p) => ({ ...p, set: true }));
 }
 
 export const warpOf = (s) => bend(s.odd, s.core.c[1] + s.core.h + 0.25);
@@ -107,6 +111,15 @@ export function plan(doc, help = {}) {
   if (help.bones) after.push(...bones(s, 0.05).map((q) => ({ ...q, join: true }))); // rods that join loose pieces
   for (const q of help.links ?? []) after.push({ ...cap(q.c, q.e, q.r, q.r, P.body, 0.02), u: true });
 
+  // From the straight elephant to its pose
+  for (const g of groups) {
+    const part = g.before[0]?.part;
+    if (g.post?.frame) g.post = { ...g.post, frame: placeFrame(g.post.frame, s, part) };
+    if (g.post?.lines) g.post = { ...g.post, lines: g.post.lines.map((l) => ({ ...l, ...placeFrame(l, s, P.trunk) })) };
+    g.before = place(g.before, s); g.after = place(g.after, s);
+  }
+  after.splice(0, 1e9, ...place(after, s));
+
   const lo = [1e9, 0, 1e9], hi = [-1e9, 0, -1e9];
   for (const p of [...groups.flatMap((g) => [...g.before, ...g.after]), ...after]) {
     if (p.op) continue;
@@ -123,14 +136,14 @@ export function plan(doc, help = {}) {
   const plate = doc.base === true || Boolean(help.com) || Boolean(main.base && doc.base !== false);
   if (plate) {
     // A low plate for elephants that would not stand by themselves.
-    const feet = s.legs.map((g) => (warp ? warp.to(g.b) : g.b)), mid = help.com?.[0] ?? (lo[0] + hi[0]) / 2;
+    const feet = feetOf(s).map((g) => (warp ? warp.to(g.b) : g.b)), mid = help.com?.[0] ?? (lo[0] + hi[0]) / 2;
     const x0 = Math.min(mid - 0.3, ...feet.map((q) => q[0] - 0.2)), x1 = Math.max(mid + 0.3, ...feet.map((q) => q[0] + 0.24)), side = Math.max(0.36, ...feet.map((q) => Math.abs(q[2]) + 0.16), Math.abs(help.com?.[2] ?? 0) + 0.25);
     after.push({ ...box([(x0 + x1) / 2, 0.025, 0], [(x1 - x0) / 2, 0.045, side], 0.03, P.legs), u: true });
     lo[0] = Math.min(lo[0], x0 - 0.1); hi[0] = Math.max(hi[0], x1 + 0.1);
     lo[2] = Math.min(lo[2], -side - 0.1); hi[2] = Math.max(hi[2], side + 0.1);
   }
   const bumps = doc.look.chance > 0.05 && ['facet', 'melted', 'clay'].includes(doc.style) ? doc.look.chance * 0.03 : 0;
-  const parts = clay(s, 0.1), shapes = [...groups[0].before, ...after].filter((p) => p.part >= 100);
+  const parts = place(clay(s, 0.1), s), shapes = [...groups[0].before, ...after].filter((p) => p.part >= 100);
   return { plate, skeleton: s, warp, groups, after, bumps, lo, hi, parts, shapes, facets: style.facets?.(d), voxel: mix.length ? undefined : style.voxel?.(d) };
 }
 

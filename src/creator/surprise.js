@@ -1,5 +1,7 @@
 // New elephants by the dozen: from scratch, or as relatives of one you like.
-import { pose, odd, PARTS, TRUNKS } from './skeleton.js';
+import { pose, odd, derive, PARTS } from './skeleton.js';
+import { put } from './posing.js';
+import { POSES, CURVES, strike, bendTrunk, vary } from './poses.js';
 import { STYLES } from './styles.js';
 
 export const PAPERS = ['#1f4e6e', '#b8462c', '#d6a32b', '#124a4b', '#d9939a', '#4b2847', '#8db4bd', '#7a2422', '#c27c3a', '#27463f', '#cfc3ae', '#2d5f91'];
@@ -11,6 +13,11 @@ const R = Math.random, pick = (a) => a[Math.floor(R() * a.length)];
 const wave = (s) => (R() + R() + R() - 1.5) * s; // small steps often, big ones seldom
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const bright = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return 0.3 * r + 0.6 * g + 0.1 * b; };
+
+/** Good first poses for an empty page. */
+const FIRST = ['walking', 'charging', 'trumpeting', 'proud', 'back', 'listening', 'waving', 'shower', 'sitting', 'begging', 'teddy', 'lying', 'rearing', 'marching', 'dancing', 'bowing', 'shaking', 'handstand'];
+/** A new elephant, each time in another pose. */
+export const another = (not) => strike(fresh(), pick(FIRST.filter((id) => id !== not)), R() < 0.4);
 
 export function fresh() {
   return {
@@ -31,7 +38,7 @@ function colours(doc) {
 function traits(d) {
   const t = d.pose.trunk.p.at(-1), l = d.look;
   const o = { ...odd(), ...d.odd };
-  return [IDS.indexOf(d.style) * 9, o.trunks, o.heads * 3, o.legs, o.ears, o.twist * 3, o.lean * 3, o.wave * 2, o.taper * 2, o.melt * 3, Object.keys(d.mix ?? {}).length, l.likeness * 2, l.exaggerate * 1.4, l.chance, t[0], t[1] * 1.5, d.pose.ears.s, d.pose.body.l * 1.5, d.pose.body.h * 2, d.pose.body.y];
+  return [IDS.indexOf(d.style) * 9, o.trunks, o.heads * 3, o.legs, o.ears, o.twist * 3, o.lean * 3, o.wave * 2, o.taper * 2, o.melt * 3, Object.keys(d.mix ?? {}).length, l.likeness * 2, l.exaggerate * 1.4, l.chance, t[0], t[1] * 1.5, d.pose.ears.s, d.pose.body.l * 1.5, d.pose.body.h * 2, d.pose.body.y, (d.pose.body.pitch ?? 0) * 4, (d.pose.body.roll ?? 0) * 3, d.pose.body.rest ? 2 : 0, (d.pose.head.turn ?? 0) * 1.5, ...(d.pose.id ? [Object.keys(POSES).indexOf(d.pose.id) * 1.3] : [0])];
 }
 const gap = (a, b) => { const x = traits(a), y = traits(b); return Math.hypot(...x.map((v, i) => v - y[i])); };
 
@@ -56,8 +63,8 @@ function strange(d, w, keep) {
   if (often(0.42)) for (let n = 1 + Math.floor(R() * (1 + 3 * w)); n--; ) d.mix[pick(PARTS)] = pick(IDS.filter((i) => i !== 'facet'));
   if (!keep.body && often(0.3)) {
     // Something it should not have
-    const kind = pick(['star', 'heart', 'moon', 'gear', 'spring', 'bowl', 'gem', 'ring', 'cone', 'ball', 'pyramid']), b = d.pose.body, k = 0.16 + 0.22 * R(), ring = R() < 0.4;
-    d.shapes = [{ kind, op: R() < 0.8 || ring ? 'add' : 'cut', p: ring ? [b.l * 0.95, b.y, 0] : [wave(b.l * 0.8), b.y + b.h + k * 0.5, 0], r: [0, 0, ring ? -1.57 : wave(0.8)], s: ['ring', 'spring', 'bowl'].includes(kind) ? [k * 1.3, k * 1.3, k * 1.3] : [k, k * (0.8 + R()), k * (['star', 'heart', 'moon', 'gear'].includes(kind) ? 0.35 : 1)], soft: R() * 0.5, both: false, rep: ring ? { how: 'ring', n: 3 + Math.floor(R() * 9) } : null }];
+    const kind = pick(['star', 'heart', 'moon', 'gear', 'spring', 'bowl', 'gem', 'ring', 'cone', 'ball', 'pyramid']), s = derive(d), { l, h, c } = s.core, k = 0.16 + 0.22 * R(), ring = R() < 0.4;
+    d.shapes = [{ kind, op: R() < 0.8 || ring ? 'add' : 'cut', p: put(s, 0, ring ? [c[0], c[1], s.core.w * 1.02] : [c[0] + wave(l * 0.8), c[1] + h + k * 0.5, 0]), r: [0, 0, ring ? 0 : wave(0.8)], s: ['ring', 'spring', 'bowl'].includes(kind) ? [k * 1.3, k * 1.3, k * 1.3] : [k, k * (0.8 + R()), k * (['star', 'heart', 'moon', 'gear'].includes(kind) ? 0.35 : 1)], soft: R() * 0.5, both: false, rep: ring ? { how: 'ring', n: 3 + Math.floor(R() * 9) } : null }];
   }
 }
 
@@ -68,24 +75,29 @@ function wild(from, keep, w) {
   d.look.likeness = R() < 0.65 - 0.3 * w ? 0.75 + 0.25 * R() : R();
   d.look.exaggerate = R() < 0.6 - 0.4 * w ? 0.15 * R() : R() * (0.4 + 0.6 * w);
   d.look.chance = R() < 0.4 ? 0.15 * R() : R() * (0.3 + 0.7 * w);
-  strange(d, w, keep);
   d.base = 'auto';
   if (!keep.body) {
     const s = 0.75 + R() * 0.75;
-    p.body = { x: 0, y: 0.75 + R() * 0.65, l: 0.55 + R() * 0.45, h: 0.4 + R() * 0.34, w: 0.36 + R() * 0.26 };
-    p.head = { x: -0.05 + R() * 0.3, y: 0.1 + R() * 0.5, s };
-    const spin = wave(0.25), wide = wave(0.1);
-    p.legs = { r: 0.11 + R() * 0.12, feet: n.legs.feet.map((_, i) => [(i < 2 ? 1 : -1) * wave(0.16) + spin * (i % 2 ? 1 : -1) * 0.5, wide * (i % 2 ? -1 : 1)]) };
-    p.tail.tip = [-0.12 - R() * 0.3, 0.35 - R() * 0.95, wave(0.25)];
+    Object.assign(p.body, { x: 0, y: 0.75 + R() * 0.65, l: 0.55 + R() * 0.45, h: 0.4 + R() * 0.34, w: 0.36 + R() * 0.26 });
+    Object.assign(p.head, { x: -0.05 + R() * 0.3, y: 0.1 + R() * 0.5, s });
+    p.legs.r = 0.11 + R() * 0.12;
   }
+  const ears = { ...p.ears }, trunk = structuredClone(p.trunk);
   if (!keep.trunk) {
-    const base = pick(Object.values(TRUNKS)), k = 0.85 + R() * 0.5;
-    p.trunk.p = base.map((q, i) => (i ? [q[0] * k + wave(0.12), q[1] * k + wave(0.12), wave(0.12) * (i / 5)] : q));
-    const fat = 0.75 + R() * 0.6;
+    const k = 0.8 + R() * 0.6, fat = 0.75 + R() * 0.6;
+    p.trunk.p = n.trunk.p.map((q) => q.map((v) => v * k));
     p.trunk.r = n.trunk.r.map((r) => r * fat);
     p.tusks.on = R() < 0.7;
   }
-  if (!keep.ears) p.ears = { s: 0.6 + R() * 0.9, spread: 0.4 + R() * 1.1, lift: wave(0.2) };
+  if (!keep.pose) {
+    strike(d, pick(Object.keys(POSES)), R() < 0.5);
+    vary(d, 0.35 + w);
+    if (R() < 0.25) bendTrunk(p, pick(Object.keys(CURVES)));
+  } else if (!keep.trunk) bendTrunk(p, pick(Object.keys(CURVES)));
+  if (keep.trunk) p.trunk = trunk;
+  if (keep.ears) p.ears = ears;
+  else p.ears.s = 0.6 + R() * 0.9;
+  strange(d, w, keep);
   if (!keep.colours) colours(d);
   return d;
 }
@@ -107,6 +119,7 @@ function relative(from, keep, step, odds) {
     p.head.x = w(p.head.x, -0.4, 0.8, 0.2); p.head.y = w(p.head.y, -0.4, 1, 0.3); p.head.s = w(p.head.s, 0.5, 1.9, 0.3);
     p.legs.r = w(p.legs.r, 0.08, 0.3, 0.06);
   }
+  if (!keep.pose) { const was = structuredClone(p); if (R() < 0.15 * step) strike(d, pick(Object.keys(POSES)), R() < 0.5); else vary(d, 0.4 * step); if (keep.trunk) p.trunk = was.trunk; if (keep.ears) p.ears = was.ears; }
   if (!keep.trunk) { let run = [0, 0, 0]; p.trunk.p = p.trunk.p.map((q, i) => { if (!i) return q; run = run.map((v, a) => v + wave((a === 2 ? 0.1 : 0.2) * step)); return q.map((v, a) => v + run[a]); }); }
   if (!keep.ears) { p.ears.s = w(p.ears.s, 0.3, 2.4, 0.5); p.ears.spread = w(p.ears.spread, 0.2, 1.8, 0.5); }
   if (!keep.colours && R() < 0.3) colours(d);
