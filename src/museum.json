@@ -73,6 +73,18 @@
   "story": "A working elephant drags a tree trunk. Laos gave it to the Romanian leader Nicolae Ceausescu on his visit in May 1978."
  },
  {
+  "id": "black-clay-elephant",
+  "scan": false,
+  "name": "Black clay elephant",
+  "place": "Rorke's Drift, South Africa",
+  "mat": "Low-fired clay",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1936357",
+  "story": "A hollow clay elephant with lines scratched into its back and sides. One hind leg broke on its way to the museum and was repaired."
+ },
+ {
   "id": "joss-stick-holder-elephant-with-a-vase",
   "scan": false,
   "name": "Joss-stick holder, elephant with a vase",

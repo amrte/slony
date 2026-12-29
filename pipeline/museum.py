@@ -3,7 +3,7 @@
 
   python pipeline/museum.py photos            download and cut out every photo (check the cut-outs!)
   python pipeline/museum.py shapes [slug ..]  make the 3D shapes
-  python pipeline/museum.py finish [slug ..]  colour them, make print files, compress
+  python pipeline/museum.py finish [slug ..]  colour them and make print files (then: npm run pack -- slug ..)
   python pipeline/museum.py next 8            print the next 8 slugs that are not in the gallery
   python pipeline/museum.py todo              print the next elephant that needs a shape
 
@@ -102,7 +102,6 @@ def main():
                     (folder / f"cut_{i}.png").unlink(missing_ok=True)
                 run(sys.executable, HERE / "texture.py", folder, "--size", 4096 if size >= 2000 else 2048)
                 note = run(sys.executable, HERE / "publish.py", folder / "model.glb", q["slug"], "--level", "--thicken", q.get("thicken", 0))[-1]
-                run("node", "scripts/pack.mjs", q["slug"])
             print(f"{time.strftime('%H:%M')} {task} {q['slug']} ({time.time() - start:.0f}s) {note[:200]}", flush=True)
         except (Exception, SystemExit) as err:  # noqa: BLE001
             if folder.exists():

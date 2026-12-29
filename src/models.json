@@ -14,6 +14,21 @@
     "minHeight": 100,
     "floorSize": 2.0612
   },
+  "black-clay-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 96578,
+    "watertight": true,
+    "gridStep": 0.000019249100273625047,
+    "size": [
+      1.2512,
+      0.7875,
+      1.0001
+    ],
+    "volume": 0.41383,
+    "area": 3.6692,
+    "minHeight": 20,
+    "floorSize": 1.6684
+  },
   "carved-bone-elephant": {
     "viewTriangles": 349996,
     "printTriangles": 163230,
@@ -58,21 +73,6 @@
     "area": 1.5194,
     "minHeight": 50,
     "floorSize": 0.665
-  },
-  "elephant-holding-a-branch-perhaps-a-ches": {
-    "viewTriangles": 249996,
-    "printTriangles": 155500,
-    "watertight": true,
-    "gridStep": 0.000017358106982290057,
-    "size": [
-      0.8047,
-      1.1283,
-      1.0001
-    ],
-    "volume": 0.40003,
-    "area": 5.0344,
-    "minHeight": 20,
-    "floorSize": 1.5043
   },
   "elephant-in-mottled-glaze": {
     "viewTriangles": 249992,
