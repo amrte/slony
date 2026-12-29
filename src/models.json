@@ -59,6 +59,21 @@
     "minHeight": 50,
     "floorSize": 0.665
   },
+  "elephant-holding-a-branch-perhaps-a-ches": {
+    "viewTriangles": 249996,
+    "printTriangles": 155500,
+    "watertight": true,
+    "gridStep": 0.000017358106982290057,
+    "size": [
+      0.8047,
+      1.1283,
+      1.0001
+    ],
+    "volume": 0.40003,
+    "area": 5.0344,
+    "minHeight": 20,
+    "floorSize": 1.5043
+  },
   "elephant-in-mottled-glaze": {
     "viewTriangles": 249992,
     "printTriangles": 108144,
@@ -73,6 +88,21 @@
     "area": 3.9776,
     "minHeight": 25,
     "floorSize": 1.7005
+  },
+  "elephant-pulling-a-log": {
+    "viewTriangles": 250000,
+    "printTriangles": 87938,
+    "watertight": true,
+    "gridStep": 0.000030063253636930872,
+    "size": [
+      1.9541,
+      0.8022,
+      1.0001
+    ],
+    "volume": 0.33175,
+    "area": 6.4098,
+    "minHeight": 40,
+    "floorSize": 2.6061
   },
   "elephant-riders": {
     "viewTriangles": 488228,
@@ -103,6 +133,21 @@
     "area": 4.6926,
     "minHeight": 25,
     "floorSize": 1.8024
+  },
+  "elephant-with-a-branch": {
+    "viewTriangles": 249996,
+    "printTriangles": 155500,
+    "watertight": true,
+    "gridStep": 0.000017358106982290057,
+    "size": [
+      0.8047,
+      1.1283,
+      1.0001
+    ],
+    "volume": 0.40003,
+    "area": 5.0344,
+    "minHeight": 20,
+    "floorSize": 1.5043
   },
   "ewer-in-the-form-of-an-elephant": {
     "viewTriangles": 249992,
@@ -223,6 +268,21 @@
     "area": 2.791,
     "minHeight": 30,
     "floorSize": 1.3351
+  },
+  "lamp-man-seated-on-an-elephant": {
+    "viewTriangles": 250000,
+    "printTriangles": 95092,
+    "watertight": true,
+    "gridStep": 0.000018337865976186898,
+    "size": [
+      1.192,
+      0.5938,
+      1.0001
+    ],
+    "volume": 0.10108,
+    "area": 2.1079,
+    "minHeight": 75,
+    "floorSize": 1.5893
   },
   "metal-elephant": {
     "viewTriangles": 180782,
