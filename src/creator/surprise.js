@@ -32,7 +32,7 @@ function colours(doc) {
   doc.paper = pick(PAPERS);
   const far = CLAYS.filter((c) => Math.abs(bright(c) - bright(doc.paper)) > 45);
   doc.colour = pick(far.length ? far : CLAYS);
-  doc.finish = pick(LUCKY[doc.style]);
+  doc.finish = pick(LUCKY[doc.style] ?? ['matt']);
 }
 
 /** What makes two elephants look alike, as plain numbers. */

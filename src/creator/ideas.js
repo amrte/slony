@@ -1,0 +1,66 @@
+// Ideas: other answers to the question what an elephant is. This is the panel; the solids are made elsewhere.
+import { FILMS } from './moments.js';
+import { FIGURES } from './faces.js';
+
+export const IDEAS = {
+  one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
+  moments: { name: 'All moments at once', tip: 'One elephant at several moments in a single sculpture, like a photo with a long exposure.', start: { film: 'walk', n: 6, way: 1, fade: 0.5 } },
+  faces: { name: 'Two faces', tip: 'From the side it is your elephant, from the front something else.', start: { front: 'cat', carve: 1 } },
+};
+const names = (list) => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, f.name]));
+
+/** A word as a small black and white picture, letters close together on one bar. */
+function inked(text) {
+  const h = 110, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), font = `900 ${h}px "Rubik Variable", sans-serif`;
+  x.font = font;
+  c.width = Math.min(620, Math.ceil(x.measureText(text).width) + 40); c.height = h * 2;
+  x.font = font; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.letterSpacing = '-4px';
+  x.fillText(text, 20, h, c.width - 40);
+  const { data } = x.getImageData(0, 0, c.width, c.height), on = (i, j) => data[4 * (i + c.width * j) + 3] > 110;
+  let [l, r, t, b] = [c.width, 0, c.height, 0];
+  for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) if (on(i, j)) (l = Math.min(l, i)), (r = Math.max(r, i)), (t = Math.min(t, j)), (b = Math.max(b, j));
+  if (r <= l) return null;
+  const w = r - l + 1, H = b - t + 1, bytes = new Uint8Array(Math.ceil((w * H) / 8));
+  for (let j = 0; j < H; j++) for (let i = 0; i < w; i++) if (on(l + i, t + j) || j > H * 0.93) { const n = i + w * j; bytes[n >> 3] |= 1 << (n & 7); }
+  return { w, h: H, data: btoa(String.fromCharCode(...bytes)) };
+}
+
+/** The controls of each idea. `ui` holds the helpers of the page. */
+export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, theatre }) => {
+  const tune = (label, key, min, max, ends, whole) => slider(label, doc().idea[key], min, max, (d, v) => { d.idea[key] = whole ? Math.round(v) : v; }, ends);
+  const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
+  const pair = (...kids) => el('div', { className: 'row even' }, ...kids);
+  return {
+    moments: () => {
+      const { film } = doc().idea, still = ['nod', 'sweep'].includes(film);
+      return [
+        choice('What happens', names(FILMS), film, (d, v) => { d.idea.film = v; }),
+        tune('Moments', 'n', 2, 10, ['Two', 'Ten'], true),
+        ...(still ? [] : [tune('Distance', 'way', 0.3, 2, ['Close together', 'Far apart'])]),
+        ...(still || film === 'spin' ? [] : [tune('The past', 'fade', 0, 1, ['As clear', 'Fading'])]),
+      ];
+    },
+    faces: () => {
+      const { front, text } = doc().idea, extra = [];
+      if (front === 'text') {
+        const i = el('input', { type: 'text', className: 'word', maxLength: 14, value: text ?? '' });
+        i.setAttribute('aria-label', 'The word');
+        i.addEventListener('change', () => { const word = i.value.trim() || 'Slony', bits = inked(word); if (bits) change((d) => { d.idea.text = word; d.idea.bits = bits; }); });
+        extra.push(i);
+      }
+      if (front === 'drawn') extra.push(button('Draw it', draw));
+      return [
+        choice('From the front', names(FIGURES), front, (d, v) => {
+          d.idea.front = v;
+          delete d.idea.bits;
+          if (v === 'text') { d.idea.text ??= 'Slony'; d.idea.bits = inked(d.idea.text); }
+          if (v === 'drawn') d.idea.points ??= [[0, -1], [0.9, -0.2], [0.35, 1], [-0.7, 0.75], [-0.3, 0.05], [-0.9, -0.5]];
+        }),
+        ...extra,
+        tune('Relief', 'carve', 0, 1.4, ['Smooth', 'Deep']),
+        theatre(),
+        pair(button('From the side', () => view([0, 0.06, 1])), button('From the front', () => view([1, 0.06, 0.001]))),
+      ];
+    },
+  };
+};

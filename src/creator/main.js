@@ -10,6 +10,7 @@ import { handles, nearest, drag } from './edit.js';
 import { fresh, another, nine, PAPERS, CLAYS } from './surprise.js';
 import { POSES, CURVES, strike, bendTrunk, vary, mirror } from './poses.js';
 import { View, Portraits } from './view.js';
+import { IDEAS, ideaTools } from './ideas.js';
 
 const $ = (id) => document.getElementById(id);
 const all = (q, root = document) => [...root.querySelectorAll(q)];
@@ -111,11 +112,23 @@ const work = {
       const mesh = await quick.ask(doc, { cell: this.cell });
       // As fine as this computer can follow the hand.
       this.cell = Math.min(0.075, Math.max(0.034, this.cell * (mesh.ms > 60 ? 1.08 : mesh.ms < 30 ? 0.95 : 1)));
-      if (v >= (this.shown ?? 0) && this.fineAt !== this.version) { this.shown = v; view.show(mesh, doc); }
+      if (v >= (this.shown ?? 0) && this.fineAt !== this.version) { this.shown = v; view.show(mesh, doc); play(); }
     } finally {
       this.busy = false;
     }
     if (v !== this.version) this.draft();
+  },
+  /** When you stop to look: once more, as fine as it will be printed. */
+  async closeUp(v, ms) {
+    if (matchMedia('(pointer: coarse)').matches || ms > 5000) return;
+    await new Promise((f) => setTimeout(f, 900));
+    if (v !== this.version || document.hidden) return;
+    const mesh = await slow.ask(doc, { cell: STYLES[doc.style].natural ? 0.0085 : 0.0105, mm: +$('height').value }, true);
+    if (!mesh?.stats || v !== this.version) return;
+    this.closeAt = v;
+    view.show(mesh, doc);
+    play();
+    strip();
   },
   async fine() {
     const v = this.version, mesh = await slow.ask(doc, { cell: 0.0165, mm: +$('height').value }, true);
@@ -125,9 +138,10 @@ const work = {
     say();
     stats = mesh.stats;
     view.show(mesh, doc);
+    play();
     if (this.fit) (this.fit = false), view.fit(stats);
     report();
-    strip();
+    this.closeUp(v, mesh.ms).then(() => v === this.version && this.closeAt !== v && strip());
   },
 };
 function say(text = '') { $('status').textContent = text; }
@@ -149,7 +163,7 @@ let stripRun = 0, stripWait = 0;
 function strip(wait = 500) { clearTimeout(stripWait); stripWait = setTimeout(fillStrip, wait); }
 async function fillStrip() {
   if (folded) return;
-  const look = JSON.stringify([doc.pose, doc.odd, doc.more, doc.mix, doc.look, doc.shapes, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]), run = ++stripRun, v = work.version;
+  const look = JSON.stringify([doc.idea, doc.pose, doc.odd, doc.more, doc.mix, doc.look, doc.shapes, doc.natural, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]), run = ++stripRun, v = work.version;
   const shelf = $('styles').getBoundingClientRect(), inSight = (t) => { const b = t.b.getBoundingClientRect(); return b.right > shelf.left && b.left < shelf.right && b.top < innerHeight && b.bottom > 0; };
   for (const t of tiles) {
     if (t.look === look || !inSight(t)) continue;
@@ -174,7 +188,7 @@ function fold(value) {
   $('styles').hidden = value;
   $('fold').textContent = value ? 'Show styles' : 'Hide styles';
   $('fold').setAttribute('aria-expanded', !value);
-  if (value) { stripRun++; clearTimeout(stripWait); slow.clear(); if (work.fineAt !== work.version) work.fine(); } else strip(0);
+  if (value) { stripRun++; clearTimeout(stripWait); if (work.fineAt === work.version && work.closeAt !== work.version) work.closeUp(work.version, 0); } else strip(0);
 }
 $('fold').addEventListener('click', () => { fold(!folded); margins(); if (stats) view.fit(stats); });
 fold(folded);
@@ -313,6 +327,26 @@ const benders = BENDS.map(([key, name, min, ends]) => {
 });
 $('calm').addEventListener('click', () => commit(edit((d) => { d.odd = odd(); d.mix = {}; })));
 
+// Ideas
+
+let theatre = false;
+const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); };
+for (const [id, k] of Object.entries(IDEAS)) {
+  const input = el('input', { type: 'radio', name: 'idea', value: id });
+  input.addEventListener('change', () => { theatre = false; commit(edit((d) => { d.idea = id === 'one' ? null : { kind: id, ...structuredClone(k.start) }; if (id !== 'one') steady(d); }), true); });
+  $('ideaKind').append(el('label', {}, input, el('span', { textContent: k.name })));
+}
+const IDEA_TOOLS = ideaTools({
+  el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
+  theatre: () => { const i = el('input', { type: 'checkbox', checked: theatre }); i.addEventListener('change', () => { theatre = i.checked; play(); if (stats) view.from(theatre ? [0.95, 0.42, 1.15] : [0.44, 0.27, 1], stats); }); return el('label', { className: 'tick' }, i, 'Shadows on two walls'); },
+});
+function refreshIdeas() {
+  const kind = doc.idea?.kind ?? 'one';
+  for (const r of all('[name=idea]')) r.checked = r.value === kind;
+  $('ideaTip').textContent = IDEAS[kind].tip;
+  $('ideaTools').replaceChildren(...(IDEA_TOOLS[kind]?.() ?? []));
+}
+
 for (const p of ALL) {
   const input = el('input', { type: 'radio', name: 'part', value: p });
   input.addEventListener('change', () => choose(p));
@@ -400,7 +434,8 @@ function inkUp() {
   }
   $('useDrawing').disabled = ink.length < 8;
 }
-function drawing() { ink = []; inkUp(); $('draw').showModal(); }
+let drawFor = 'shape';
+function drawing(what) { drawFor = what === 'front' ? 'front' : 'shape'; $('drawMode').hidden = drawFor === 'front'; ink = []; inkUp(); $('draw').showModal(); }
 const spot = (e) => { const b = $('paper').getBoundingClientRect(), k = $('paper').width / b.width; return [(e.clientX - b.left) * k, (e.clientY - b.top) * k]; };
 $('paper').addEventListener('pointerdown', (e) => { $('paper').setPointerCapture(e.pointerId); ink = [spot(e)]; inkUp(); });
 $('paper').addEventListener('pointermove', (e) => { if (!e.buttons) return; const q = spot(e), z = ink.at(-1); if (z && Math.hypot(q[0] - z[0], q[1] - z[1]) > 7) ink.push(q), inkUp(); });
@@ -408,7 +443,7 @@ for (const r of all('[name=drawMode]')) r.addEventListener('change', inkUp);
 $('wipe').addEventListener('click', () => { ink = []; inkUp(); });
 $('drawShut').addEventListener('click', () => $('draw').close());
 $('useDrawing').addEventListener('click', () => {
-  const half = $('paper').width / 2, round = $('drawMode').querySelector(':checked').value === 'round';
+  const half = $('paper').width / 2, round = drawFor === 'shape' && $('drawMode').querySelector(':checked').value === 'round';
   let q = ink.map(([x, y]) => [x - half, half - y]);
   if (round) q = [[-1, q[0][1]], ...q.map(([x, y]) => [Math.max(2, x), y]), [-1, q.at(-1)[1]]];
   // At most 70 corners, centred and about one in size
@@ -418,6 +453,7 @@ $('useDrawing').addEventListener('click', () => {
   const x = out.map((p) => p[0]), y = out.map((p) => p[1]), mx = round ? 0 : (Math.min(...x) + Math.max(...x)) / 2, my = (Math.min(...y) + Math.max(...y)) / 2;
   const k = 1 / Math.max(...out.map((p) => Math.max(Math.abs(p[0] - mx), Math.abs(p[1] - my))));
   $('draw').close();
+  if (drawFor === 'front') return commit(edit((d) => { d.idea.points = out.map((p) => [+((p[0] - mx) * k).toFixed(3), +((p[1] - my) * k).toFixed(3)]); }), true);
   addShape('drawn', { points: out.map((p) => [+((p[0] - mx) * k).toFixed(3), +((p[1] - my) * k).toFixed(3)]), round, s: round ? [0.34, 0.34, 0.34] : [0.34, 0.34, 0.09] });
 });
 
@@ -465,6 +501,7 @@ for (const id of ['likeness', 'exaggerate', 'chance']) {
 $('detailRange').addEventListener('input', () => change(edit((d) => { d.look.detail = +$('detailRange').value; })));
 $('detailRange').addEventListener('change', () => commit());
 $('roll').addEventListener('click', () => commit(edit((d) => { d.look.seed = Math.floor(Math.random() * 1e6); if (d.look.chance < 0.15) d.look.chance = 0.4; })));
+$('natural').addEventListener('change', () => commit(edit((d) => { d.natural = $('natural').checked; })));
 $('both').addEventListener('change', () => commit(edit((d) => { d.both = $('both').checked; })));
 
 function open(name) {
@@ -499,7 +536,7 @@ for (const b of all('[data-format]'))
     b.disabled = true;
     say('Making a fine version for printing');
     try {
-      const mesh = await slow.ask(doc, { cell: 0.0095, mm: 0, parts: false });
+      const mesh = await slow.ask(doc, { cell: STYLES[doc.style].natural ? 0.0085 : 0.0095, mm: 0, parts: false });
       const { lo, hi, height } = mesh.stats, p = mesh.position, turned = new Float32Array(p.length);
       // Printers count upwards in z. The file is made for a height of 1 and scaled when it is written.
       for (let i = 0; i < p.length; i += 3) { turned[i] = (p[i] - (lo[0] + hi[0]) / 2) / height; turned[i + 1] = -(p[i + 2] - (lo[2] + hi[2]) / 2) / height; turned[i + 2] = (p[i + 1] - lo[1]) / height; }
@@ -624,7 +661,7 @@ function touch(e) {
 }
 let shownKnobs = [];
 function knobs() {
-  if (tab !== 'pose' || !part) return view.setKnobs((shownKnobs = []));
+  if (tab !== 'pose' || !part || doc.idea) return view.setKnobs((shownKnobs = []));
   const s = derive(doc);
   shownKnobs = handles(part, s);
   // Handles sit on the bent elephant; dragging works on the straight one.
@@ -647,6 +684,7 @@ canvas.addEventListener('pointerdown', (e) => {
     if (hit?.part >= 100) pickShape(hit.part - 100);
     return;
   }
+  if (doc.idea) return; // these are not shaped by hand
   let h = knobAt(e), at = h?.p;
   if (!h) {
     const hit = touch(e);
@@ -672,7 +710,7 @@ canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch' || e.buttons || hover) return;
     hover = requestAnimationFrame(() => {
       hover = 0;
-      const k = tab === 'pose' && knobAt(e), hit = k ? null : touch(e);
+      const k = tab === 'pose' && knobAt(e), hit = k || doc.idea ? null : touch(e);
       view.highlight(tab === 'pose' && hit && hit.part < 100 ? hit.part : -1);
       canvas.style.cursor = k || (hit && tab === 'pose') ? 'pointer' : '';
     });
@@ -708,6 +746,8 @@ function refresh() {
   $('detail').hidden = !detail;
   if (detail) { $('detail').querySelector('span').textContent = STYLES[doc.style].name; const [a, b] = all('#detail i'); a.textContent = detail[0]; b.textContent = detail[1]; $('detailRange').value = doc.look.detail; }
   $('both').checked = doc.both !== false;
+  $('naturalRow').hidden = !STYLES[doc.style].natural;
+  $('natural').checked = doc.natural !== false;
   for (const b of all('#poses button')) b.setAttribute('aria-checked', b.dataset.pose === (doc.pose.id ?? 'standing'));
   $('title').value = doc.name;
   for (const [key, value] of [['colour', doc.colour], ['paper', doc.paper], ['finish', doc.finish]]) for (const r of all(`[name=${key}]`)) r.checked = r.value === value;
@@ -717,6 +757,7 @@ function refresh() {
   document.title = `${doc.name || 'Make an elephant'} | Slony`;
   for (const f of [...counters, ...benders]) f();
   refreshPart();
+  refreshIdeas();
   refreshShapes();
   knobs();
   report();
@@ -735,5 +776,5 @@ new ResizeObserver(margins).observe($('strip'));
 Object.defineProperties(window.maker, { doc: { get: () => doc, set: (d) => commit(d) }, stats: { get: () => stats }, work: { value: work } });
 // A picture of any document from any side, for reviewing styles.
 window.maker.pose = (d, id, flip) => strike({ ...fresh(), ...d }, id, flip);
-window.maker.snap = async (d, from, size = 512, cell = 0.018) => { const c = el('canvas', { width: size, height: size }); portraits.renderer.setSize(size, size, false); portraits.take(await quick.ask({ ...fresh(), ...d }, { cell, parts: false }), { ...fresh(), ...d }, c, from); return c.toDataURL('image/jpeg', 0.92); };
+window.maker.snap = async (d, from, size = 512, cell = 0.018, close = null) => { const c = el('canvas', { width: size, height: size }); portraits.renderer.setSize(size, size, false); portraits.take(await quick.ask({ ...fresh(), ...d }, { cell, parts: false }), { ...fresh(), ...d }, c, from, close); return c.toDataURL('image/jpeg', 0.92); };
 open('pose');

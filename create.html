@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Make an elephant | Slony</title>
-    <meta name="description" content="Shape your own elephant from digital clay, in 24 styles, and download it for 3D printing." />
+    <meta name="description" content="Shape your own elephant from digital clay, in 25 styles, and download it for 3D printing." />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/creator/creator.css" />
@@ -40,6 +40,7 @@
         <div class="tabs" role="tablist">
           <button type="button" role="tab" data-tab="pose" aria-selected="true">Pose</button>
           <button type="button" role="tab" data-tab="weird" aria-selected="false">Weird</button>
+          <button type="button" role="tab" data-tab="magic" aria-selected="false">Ideas</button>
           <button type="button" role="tab" data-tab="build" aria-selected="false">Build</button>
           <button type="button" role="tab" data-tab="look" aria-selected="false">Look</button>
           <button type="button" role="tab" data-tab="print" aria-selected="false">Print</button>
@@ -58,6 +59,12 @@
           <div id="counts"></div>
           <div id="bends"></div>
           <button id="calm" type="button">Back to normal</button>
+        </div>
+
+        <div id="magic" class="page" hidden>
+          <fieldset id="ideaKind"><legend>What is an elephant?</legend></fieldset>
+          <p class="tip" id="ideaTip"></p>
+          <div id="ideaTools"></div>
         </div>
 
         <div id="build" class="page" hidden>
@@ -89,6 +96,7 @@
             <label><input type="radio" name="finish" value="glaze" /><span>Glazed</span></label>
             <label><input type="radio" name="finish" value="metal" /><span>Metal</span></label>
           </fieldset>
+          <label class="tick" id="naturalRow" hidden><input id="natural" type="checkbox" />Real materials</label>
           <fieldset class="swatches" id="papers"><legend>Paper</legend></fieldset>
           <button id="picture" type="button">Save picture</button>
         </div>

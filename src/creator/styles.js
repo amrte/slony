@@ -2,6 +2,7 @@
 // A builder may get only some of the parts, because every part can have its own style.
 import { add, sub, unit, cross, curve, len, random, clamp, only, PARTS } from './skeleton.js';
 import { put } from './posing.js';
+import { blind } from './blind.js';
 import { ELL, CAP, BOX, CYL, TOR, CONE, GEM, FLAT, SPRING, distance, toAll, nearestPart } from './solids.js';
 
 export const P = Object.fromEntries(PARTS.map((n, i) => [n, i]));
@@ -270,6 +271,8 @@ export const STYLES = {
       return { prims: [...T(p, undefined), ...out], whole: true };
     },
   },
+
+  blind: { name: 'The blind men’s', detail: ['Old', 'Older'], natural: true, build: blind },
 
   // The stranger ones
 
