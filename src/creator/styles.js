@@ -3,6 +3,7 @@
 import { add, sub, unit, cross, curve, len, random, clamp, only, PARTS } from './skeleton.js';
 import { put } from './posing.js';
 import { blind } from './blind.js';
+import { lifelike } from './nature.js';
 import { TWINS } from './volume.js';
 import { ELL, CAP, BOX, CYL, TOR, CONE, GEM, FLAT, SPRING, TWIN, distance, toAll, nearestPart } from './solids.js';
 
@@ -275,6 +276,7 @@ export const STYLES = {
     },
   },
 
+  natural: { name: 'Lifelike', detail: ['Calm skin', 'Old skin'], natural: true, build: lifelike },
   blind: { name: 'The blind men’s', detail: ['Old', 'Older'], natural: true, build: blind },
 
   herd: {

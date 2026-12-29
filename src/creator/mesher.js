@@ -76,7 +76,7 @@ function treat(post, d, x, y, z) {
     case 'peel': { const shell = Math.max(d, -(d + 0.075)); if (shell > 0.05) return shell; place(post.frame, x, y, z); const t = S / w + T, c = Math.abs(t - Math.floor(t) - 0.5) * w - w * 0.32; return both(shell, c * 0.8, 0.015); }
     case 'cells': { if (d > 0.06 || d < -0.16) return Math.max(d, -(d + 0.1)); scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5; return both(Math.max(d, -(d + 0.1)), e - w * 0.125 - Math.max(0, 0.1 - y), 0.022); }
     case 'shatter': { if (d > 0.13 || d < -0.2) return d; scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5, t = d + (((cellId >>> 5) & 255) / 255 - 0.62) * Math.min(0.075, w * 0.3); return both(t, Math.min(0.015 - e, d + 0.15), 0.012); }
-    case 'relief': { if (d > 0.05 || d < -0.06) return d; place(post.frame, x, y, z); return d - height(post.kind, S, T, fatness(post), x, y, z); }
+    case 'relief': { if (d > 0.05 || d < -0.06) return d; place(post.frame, x, y, z); return d - height(post.kind, S, T, fatness(post), x, y, z) * (post.gain ?? 1); }
     case 'skin': {
       if (d > 0.05 || d < -0.07) return d;
       // Rings on the trunk, fine creases everywhere else
@@ -419,8 +419,8 @@ function inspect({ position, index, pieces }, field, mm) {
 /** Real materials for the screen: every corner takes the colour of the solid it belongs to. */
 function tints({ position }, job) {
   const n = position.length / 3, out = new Float32Array(n * 4), { warp } = job, list = [];
-  for (const g of job.groups) { for (const p of g.before) list.push({ q: pack(p), tone: p.tone, post: g.post }); for (const p of g.after) list.push({ q: pack(p), tone: p.tone }); }
-  for (const p of job.after) list.push({ q: pack(p), tone: p.tone });
+  for (const g of job.groups) { for (const p of g.before) list.push({ q: pack(p), tone: p.tone, post: p.tone ? undefined : g.post, sharp: p.sharp }); for (const p of g.after) list.push({ q: pack(p), tone: p.tone, post: p.tone ? undefined : g.post, sharp: Boolean(p.tone) }); }
+  for (const p of job.after) list.push({ q: pack(p), tone: p.tone, sharp: p.soft ? false : true });
   // Only the solids near a corner are compared, box by box.
   const boxes = new Map(), size = 0.12;
   for (let i = 0; i < n; i++) {
@@ -428,9 +428,15 @@ function tints({ position }, job) {
     const a = Math.floor(x / size), b = Math.floor(y / size), c = Math.floor(z / size), key = a + 512 + 1024 * (b + 512 + 1024 * (c + 512));
     let near = boxes.get(key);
     if (!near) { const m = [a, b, c].map((v) => (v + 0.5) * size); near = list.map((o) => ({ o, d: Math.abs(o.q.op ? far(o.q, ...m) : far(o.q, ...m)) })).filter((o) => o.d < 0.19 || o.o.post).map((o) => o.o); boxes.set(key, near); }
-    let best = 9, own = null;
-    for (const o of near) { const d = o.q.op ? (Math.abs(far(o.q, x, y, z)) < 0.0045 ? 0 : 9) : o.post ? Math.abs(far(o.q, x, y, z)) * 0.55 : Math.abs(far(o.q, x, y, z)); if (d < best) (best = d), (own = o); }
-    const kind = own?.post?.kind ?? own?.tone ?? 'stone';
+    let best = 9, own = null, next = 9, other = null;
+    const what = (o) => o?.post?.kind ?? o?.tone ?? 'stone', paint = (o) => { if (!o?.post?.frame) return colour(what(o), y, 0, 0.1, x, y, z); place(o.post.frame, x, y, z); return colour(what(o), S, T, fatness(o.post), x, y, z); };
+    for (const o of near) {
+      const d = o.q.op ? (Math.abs(far(o.q, x, y, z)) < 0.0045 + 0.4 * o.q.k ? 0 : 9) : o.post ? Math.abs(far(o.q, x, y, z)) * 0.55 : Math.abs(far(o.q, x, y, z));
+      if (d < best) { if (what(o) !== what(own)) (next = best), (other = own); best = d; own = o; } else if (d < next && what(o) !== what(own)) (next = d), (other = o);
+    }
+    // Living skins run into each other where two kinds meet.
+    if (job.blend && other && next - best < job.blend && !own.sharp && !other.sharp) { const a = paint(own), b = paint(other), t = 0.5 * (1 - (next - best) / job.blend); out.set([0, 1, 2, 3].map((c) => a[c] + (b[c] - a[c]) * t * t * (3 - 2 * t) * 1.0), 4 * i); continue; }
+    const kind = what(own);
     if (own?.post?.frame) { place(own.post.frame, x, y, z); out.set(colour(kind, S, T, fatness(own.post), x, y, z), 4 * i); } else out.set(colour(kind, y, 0, 0.1, x, y, z), 4 * i);
   }
   return out;

@@ -782,7 +782,7 @@ function refresh() {
   $('detail').hidden = !detail;
   if (detail) { $('detail').querySelector('span').textContent = STYLES[doc.style].name; const [a, b] = all('#detail i'); a.textContent = detail[0]; b.textContent = detail[1]; $('detailRange').value = doc.look.detail; }
   $('both').checked = doc.both !== false;
-  $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung'].includes(doc.idea.kind) : STYLES[doc.style].natural);
+  $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung', 'cross'].includes(doc.idea.kind) : STYLES[doc.style].natural);
   $('natural').checked = doc.natural !== false;
   for (const b of all('#poses button')) b.setAttribute('aria-checked', b.dataset.pose === (doc.pose.id ?? 'standing'));
   $('title').value = doc.name;

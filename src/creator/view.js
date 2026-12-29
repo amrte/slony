@@ -60,6 +60,8 @@ function floor(scene) {
   scene.fog = new THREE.Fog(0xffffff, 14, 40);
   return f;
 }
+/** Living skin gets creases finer than the model itself. */
+function alive(view, doc) { const on = doc.natural !== false && (doc.style === 'natural' || doc.idea?.kind === 'cross'); view.uniforms.living.value = on ? 1 : 0; view.micro.set(...(on ? [62, 62, 62, 0.16] : [0, 0, 0, 0])); }
 function paint(scene, ground, material, doc, flat) {
   ground.material.color.set(doc.paper);
   scene.background.set(doc.paper);
@@ -71,17 +73,17 @@ function paint(scene, ground, material, doc, flat) {
 
 /** Adds the highlight, the thin places and the soft shade between parts to the standard surface. */
 const shader = (uniforms, micro = [0, 0, 0, 0], own = 0) => (s) => {
-  Object.assign(s.uniforms, uniforms, { micro: { value: new THREE.Vector4(...micro) }, own: { value: own } });
+  Object.assign(s.uniforms, uniforms, { micro: { value: Array.isArray(micro) ? new THREE.Vector4(...micro) : micro }, own: { value: own } });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float thin; attribute float shade; attribute vec4 tint; attribute float glow; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; flat varying float vPart; varying float vThin; varying float vShade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vThin = thin; vShade = shade; vTint = tint; vGlow = glow; vAt = position; vFace = normal;');
   s.fragmentShader = s.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform float hot; uniform float showThin; flat varying float vPart; varying float vThin; varying float vShade; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; uniform vec4 micro; uniform float own;\nfloat h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }')
+    .replace('#include <common>', '#include <common>\nuniform float hot; uniform float showThin; flat varying float vPart; varying float vThin; varying float vShade; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; uniform vec4 micro; uniform float own; uniform float living;\nfloat h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\nfloat grain(vec3 p) { if (living < 0.5) return n3(p); if (vTint.w < 0.008) { vec3 q = p / 62.0; return n3(vec3((q.x + q.y * 0.45) * 38.0, (q.y - q.x * 0.35) * 60.0, q.z * 190.0) + p * vec3(1.6, 0.3, 0.6)); } float a = abs(n3(p) - 0.5) * 2.4, b = abs(n3(p * 1.7 + 9.0) - 0.5) * 2.8; return min(1.0, min(a, b) * 1.6); }')
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      if (micro.w > 0.0) { vec3 p = vAt * micro.xyz; float a = n3(p); vec3 g = vec3(n3(p + vec3(0.6, 0, 0)), n3(p + vec3(0, 0.6, 0)), n3(p + vec3(0, 0, 0.6))) - a; g -= vFace * dot(g, vFace); float near = clamp(1.6 - fwidth(p.x + p.y + p.z) * 0.55, 0.0, 1.0); normal = normalize(normal - mat3(viewMatrix) * g * micro.w * 2.2 * near); }`)
+      if (micro.w > 0.0 && (living < 0.5 || (vTint.w > -0.5 && vTint.w < 0.06))) { vec3 p = vAt * micro.xyz; float a = grain(p); vec3 g = vec3(grain(p + vec3(0.6, 0, 0)), grain(p + vec3(0, 0.6, 0)), grain(p + vec3(0, 0, 0.6))) - a; g -= vFace * dot(g, vFace); float near = clamp(1.6 - fwidth(p.x + p.y + p.z) * 0.55, 0.0, 1.0); normal = normalize(normal - mat3(viewMatrix) * g * micro.w * 2.2 * near); }`)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vTint.rgb * vGlow * 2.6;')
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vTint.w >= 0.0 && own < 0.5) roughnessFactor = mix(0.86, 0.3, vTint.w);')
-    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (vTint.w >= 0.0) metalnessFactor = vTint.w;')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vTint.w > -0.5 && own < 0.5) roughnessFactor = mix(0.86, 0.3, clamp(vTint.w, 0.0, 1.0));')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (vTint.w > -0.5) metalnessFactor = clamp(vTint.w, 0.0, 1.0);')
     .replace('#include <color_fragment>', `#include <color_fragment>
-      if (vTint.w >= 0.0) { diffuseColor.rgb = vTint.rgb; if (micro.w > 0.0) diffuseColor.rgb *= 1.0 + (n3(vAt * micro.xyz * 0.7) - 0.5) * micro.w * 1.4; }
+      if (vTint.w > -0.5) { diffuseColor.rgb = vTint.rgb; if (micro.w > 0.0 && living < 0.5) diffuseColor.rgb *= 1.0 + (n3(vAt * micro.xyz * 0.7) - 0.5) * micro.w * 1.4; }
       float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1));
       diffuseColor.rgb = mix(diffuseColor.rgb, lum > 0.45 ? diffuseColor.rgb * 0.72 : diffuseColor.rgb + 0.16, step(abs(vPart - hot), 0.5));
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.32, 0.02), showThin * smoothstep(0.3, 0.9, vThin));`)
@@ -121,9 +123,11 @@ export class View {
     this.scene.environmentIntensity = 0.8;
     light(this.scene, 2048);
     this.ground = floor(this.scene);
-    this.uniforms = { hot: { value: -1 }, showThin: { value: 0 } };
+    this.uniforms = { hot: { value: -1 }, showThin: { value: 0 }, living: { value: 0 } };
+    this.micro = new THREE.Vector4();
     this.material = new THREE.MeshPhysicalMaterial({ side: THREE.FrontSide });
-    this.material.onBeforeCompile = shader(this.uniforms);    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
+    this.material.onBeforeCompile = shader(this.uniforms, this.micro);
+    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
     this.scene.add(this.mesh);
@@ -218,7 +222,7 @@ export class View {
     this.flat = mesh.flat;
     this.paint(doc);
   }
-  paint(doc) { paint(this.scene, this.ground, this.material, doc, Boolean(this.flat)); this.draw(); }
+  paint(doc) { alive(this, doc); paint(this.scene, this.ground, this.material, doc, Boolean(this.flat)); this.draw(); }
   highlight(part) { if (this.uniforms.hot.value !== part) (this.uniforms.hot.value = part), this.draw(); }
   showThin(on) { this.uniforms.showThin.value = on ? 1 : 0; this.draw(); }
 
@@ -330,8 +334,9 @@ export class Portraits {
     light(this.scene, 1024);
     this.ground = floor(this.scene);
     this.material = new THREE.MeshPhysicalMaterial();
-    this.uniforms = { hot: { value: -1 }, showThin: { value: 0 } };
-    this.material.onBeforeCompile = shader(this.uniforms);
+    this.uniforms = { hot: { value: -1 }, showThin: { value: 0 }, living: { value: 0 } };
+    this.micro = new THREE.Vector4();
+    this.material.onBeforeCompile = shader(this.uniforms, this.micro);
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.scene.add(this.mesh);
@@ -342,7 +347,7 @@ export class Portraits {
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
     this.mesh.material = dressed(this, mesh, this.material);
-    paint(this.scene, this.ground, this.material, doc, Boolean(mesh.flat));
+    alive(this, doc); paint(this.scene, this.ground, this.material, doc, Boolean(mesh.flat));
     const box = new THREE.Box3().setFromBufferAttribute(this.mesh.geometry.attributes.position), c = box.getCenter(new THREE.Vector3());
     const way = new THREE.Vector3(...from).normalize(), corner = new THREE.Vector3();
     let far = box.getSize(corner).length() * 2.4;

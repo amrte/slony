@@ -1,5 +1,8 @@
 // Surfaces from the real world: how high the relief is at a place, and what colour it has there.
 // S runs along a limb (or up a wall), T around it from 0 to 1, R is its radius there. x, y, z are in the room.
+import { STUFF } from './stuff.js';
+import { PELTS } from './pelts.js';
+
 const TAU = Math.PI * 2;
 export const hash = (i, j = 0, k = 0) => { let h = Math.imul(i | 0, 374761393) + Math.imul(j | 0, 668265263) + Math.imul(k | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const ease = (t) => t * t * (3 - 2 * t), clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
@@ -23,6 +26,8 @@ export function cells(x, y, z) {
   N1 = Math.sqrt(N1); N2 = Math.sqrt(N2);
   return N2 - N1;
 }
+/** Of the last point: distance to its nearest dot, and which dot that is. */
+export const near = () => [N1, ID];
 
 /** One brick of a round wall: how far to its edge, and which one it is. */
 let brickId = 0;
@@ -43,7 +48,25 @@ function scale(S, T, R, w) {
 }
 
 /** Height of the relief above the plain skin, in the units of the elephant. */
+/** Long wrinkles of a thick skin, 0 in the crease: two sets that cross. */
+function creases(x, y, z) {
+  const w = 0.35 * noise(x * 3, y * 3, z * 3), a = Math.abs(noise(x * 7.5 + w * 4, y * 2.6 + 5, z * 7.5)), b = Math.abs(noise(x * 4 + 9, y * 9 + w * 5, z * 4)), c = Math.abs(noise(x * 13, y * 7, z * 13 + 4));
+  return Math.min(clamp(a * 7), 0.25 + clamp(b * 8), 0.45 + clamp(c * 6), 1);
+}
+/** Rings around a trunk: 0 in the fold, none on the underside. */
+function folds(S, T, R) {
+  const a = T * TAU, w = S * (17 + 9 * S) + 0.9 * noise(Math.cos(a) * 1.3, S * 5, Math.sin(a) * 1.3), i = Math.round(w), t = Math.abs(w - i) * 2, deep = 0.45 + 0.55 * hash(i), under = clamp((0.15 - Math.abs(T)) * 8);
+  return 1 - (1 - clamp(t * 2.3)) * deep * (1 - 0.6 * under);
+}
+/** Blood vessels of an ear, spreading from its root. */
+function veins(u, t) {
+  const a = t * TAU, line = (k, o, w) => { const q = a * k + o + 0.55 * noise(u * 4.5 + o * 3, a * 2.2, o), m = Math.abs(q - Math.round(q)) / k; return clamp(1 - (m * (0.12 + u)) / w); };
+  return Math.max(line(1.35, 0.2, 0.022) * clamp(1.35 - u * 1.2), 0.75 * line(3.1, 0.7, 0.014) * clamp(u * 6 - 1.2), 0.5 * line(6.7, 0.4, 0.009) * clamp(u * 6 - 2.6));
+}
+
 export function height(kind, S, T, R, x, y, z) {
+  const pelt = PELTS[kind];
+  if (pelt) return pelt.h ? pelt.h(S, T, R, x, y, z) : 0;
   switch (kind) {
     case 'brick': {
       const e = brick(S, T, R, 0.098), id = brickId, face = rough(x * 16, y * 16, z * 16) * 0.007 - (rough(x * 7 + 5, y * 7, z * 7, 2) > 0.32 ? 0.007 : 0);
@@ -72,8 +95,30 @@ export function height(kind, S, T, R, x, y, z) {
       if (S < 0.05 && S > -0.12) { const e = cells(Math.cos(T * TAU) * 1.3 + 4, S * 1.6, Math.sin(T * TAU) * 1.3); h -= 0.012 * clamp(1 - e / 0.022) * clamp((0.05 - S) * 20); }
       return h;
     }
+    case 'octopus': { const e = cells(x * 13, y * 13, z * 13), big = cells(x * 5, y * 5, z * 5); return 0.007 * clamp(e * 2) + 0.012 * clamp(noise(x * 6, y * 6, z * 6) * 2.2 - 0.7) - 0.004 + 0.004 * clamp(big * 2); }
+    case 'slug': { const e = cells(x * 15 + y * 3, y * 15, z * 15); return 0.012 * ease(clamp(e * 2.2)) - 0.006; }
+    case 'shell': { const a = Math.atan2(y - 0.86, x), r = Math.hypot(y - 0.86, x); return 0.004 * Math.sin(a * 60 + r * 30) + 0.003 * noise(x * 20, y * 20, z * 20); }
+    case 'boa': { const m = scale(S, T, R, 0.075); return 0.008 * (1 - m ** 5) - 0.004; }
+    case 'giraffe': { return 0.0035 * noise(x * 55, y * 16, z * 55) + (cells(x * 4.1, y * 4.1, z * 4.1) > 0.13 ? 0.004 : 0); }
+    case 'whale': { const low = clamp((0.27 - Math.abs(T)) * 9), a = Math.cos(T * TAU * 34); return low * 0.016 * (Math.sqrt(Math.abs(a)) - 0.6) + 0.0025 * noise(x * 9, y * 9, z * 9) + (cells(x * 5.5, y * 5.5, z * 5.5), N1 < 0.15 && hash(Math.round(ID * 1e6)) > 0.45 ? 0.012 * (1 - (N1 / 0.15) ** 2) * (N1 < 0.05 ? 0.4 : 1) : 0); }
+    case 'spider': return 0.006 * noise(x * 50, y * 50, z * 50) + 0.004 * noise(x * 24, y * 24, z * 24);
+    case 'feathers': { const u = x * 13, v = y * 11, w = z * 13, row = Math.floor(v), a = Math.atan2(w, u + 0.001) * 6 + (row & 1) * 0.5, m = Math.abs(a - Math.round(a)), t = v - row; return 0.013 * (1 - t) * (1 - (2 * m) ** 3) - 0.004 + 0.002 * Math.sin(a * 60); }
+    case 'fish': { const w = 0.085, n = Math.max(5, Math.round((TAU * R) / w)), row = Math.floor(S / (w * 0.6)); let h = 0; for (const o of [0, 1]) { const k = row - o, u = T * n + (k & 1) * 0.5, a = (u - Math.round(u)) * w, b = S - k * w * 0.6 - w * 0.25, r = Math.hypot(a, b) / (w * 0.6); if (r < 1) h = Math.max(h, 0.013 * (1 - r ** 4) * (0.55 + 0.45 * clamp(b / w + 0.5))); } return h - 0.005; }
     case 'wood': { const a = T * TAU; return -0.004 + 0.005 * Math.sin((Math.cos(a) * 2 + Math.sin(a) * 1.4 + 0.5 * noise(Math.cos(a) * 2, S * 2, Math.sin(a) * 2)) * 9) + 0.003 * noise(Math.cos(a) * 14, S * 5, Math.sin(a) * 14); }
-    default: return 0;
+    // The skin of an elephant: a net of fine cracks in larger folds, deeper where it bends
+    case 'hide': return 0.0028 * clamp(cells(x * 25, y * 25, z * 25) * 3) + 0.0085 * creases(x, y, z) - 0.0105;
+    case 'legskin': { const a = T * TAU, X = Math.cos(a) * R, Z = Math.sin(a) * R, k = S / 0.75, bend = Math.exp(-(((k - 0.72) / 0.2) ** 2)) + 0.8 * Math.exp(-(((k - 0.24) / 0.1) ** 2)), w = S * 17 + 1.1 * noise(X * 5, S * 4, Z * 5), t = Math.abs(w - Math.round(w)) * 2; return 0.0028 * clamp(cells(X * 25, S * 25, Z * 25) * 3) + 0.013 * bend * (clamp((1 - t) * 2.6) - 1) + 0.006 * creases(X, S, Z) - 0.0085; }
+    case 'trunkskin': return (0.0135 * (folds(S, T, R) - 1) + 0.002 * clamp(cells(Math.cos(T * TAU) * R * 28, S * 28, Math.sin(T * TAU) * R * 28) * 3)) * clamp(R / 0.1, 0.5, 1.2);
+    case 'earskin': return 0.0095 * veins(S, T) + 0.0016 * clamp(cells(x * 25, y * 25, z * 25) * 3) + 0.006 * noise(x * 6, y * 6, z * 6) - 0.003;
+    case 'needles': { const a = T * 16, m = Math.abs(a - Math.round(a)) * 2; return 0.03 * (1 - m) ** 0.8 - 0.012; }
+    case 'pineapple': { const m = scale(S, T, R, 0.15); return 0.03 * (1 - m ** 2) - 0.012 + (m < 0.16 ? 0.012 : 0); }
+    case 'pumpkin': { const a = T * 13, m = Math.abs(a - Math.round(a)) * 2; return 0.05 * Math.sqrt(Math.max(0, 1 - m * m * 0.98)) - 0.03; }
+    case 'corn': { const n = Math.max(6, Math.round((TAU * R) / 0.075)), u = T * n, v = S / 0.062 + (Math.round(u) & 1) * 0.5, a = (u - Math.round(u)) * 2, b = (v - Math.round(v)) * 2; return 0.024 * Math.sqrt(Math.max(0, 1 - a * a * 0.9)) * Math.sqrt(Math.max(0, 1 - b * b * 0.9)) - 0.012; }
+    case 'carrot': { const r = Math.sin(S * 34 + 3 * noise(Math.cos(T * TAU) * 2, S * 3, Math.sin(T * TAU) * 2)); return r > 0.72 ? -0.011 * (r - 0.72) * 3.5 : 0.002 * noise(x * 20, y * 20, z * 20); }
+    case 'gills': { const a = T * 46; return 0.018 * (Math.abs(a - Math.round(a)) * 2) - 0.009; }
+    case 'stem': { const a = T * TAU; return 0.004 * noise(Math.cos(a) * 9, S * 3, Math.sin(a) * 9); }
+    case 'panels': { const v = S / 0.13, n = Math.max(6, Math.round((TAU * R) / 0.2)), u = T * n + (Math.floor(v) & 1) * 0.5, e = Math.min(Math.min(v - Math.floor(v), Math.ceil(v) - v) * 0.13, (Math.min(u - Math.floor(u), Math.ceil(u) - u) * TAU * R) / n), rv = Math.hypot(((u * 5) % 1) - 0.5, 0) < 0.22 && Math.abs(e - 0.018) < 0.006; return e < 0.005 ? -0.007 : rv ? 0.006 : 0; }
+    default: { const m = STUFF[kind]?.at; return typeof m === 'function' ? m(x, y, z, [Math.cos(T * TAU) * 0.6, 0.4, 0.7])[4] : 0; }
   }
 }
 
@@ -81,14 +126,36 @@ const hex = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) 
 /** Plain materials: colour, and how metallic it shines. */
 export const TONES = Object.fromEntries(Object.entries({
   brick: '#8d5140', mortar: '#a59c8e', snake: '#77713f', bark: '#5a4a3b', rope: '#a8905f', jar: '#a06a4c', clay: '#8d5140', wood: '#8a6238', steel: '#aeb4ba', brass: '#c39a45', palm: '#c9b06a', cane: '#8d6a3a', leaf: '#62793f', dark: '#17120e', red: '#8f3029',
-  bone: '#e9dfc9', moss: '#5f7432', stone: '#8d8a82', snow: '#f2f4f6', ivory: '#eadfca', glass: '#9cc4cc', gold: '#d7a545', ink: '#1d1b22', mushroom: '#b0714a', cream: '#efe3cd', skin: '#8b8178', ebony: '#16130f', sail: '#efe6d2', wave: '#2c6f86', glow: '#ffd27a', copper: '#b8703f', rug: '#8a3540', velvet: '#7a1f3a', wool: '#d0a13c', denim2: '#33496e', flesh: '#d9a07c', hair: '#4a2c1a', leafbook: '#3e6b52', glassy: '#7fa8b8', pink: '#d08a83', earth: '#3c332d', grey1: '#8a857e', grey2: '#75706b', grey3: '#9d968c', grey4: '#646364', grey5: '#a08778',
-}).map(([k, v]) => [k, [...hex(v), { steel: 0.95, brass: 0.9, gold: 1, copper: 0.9, glass: 0.35, glassy: 0.5 }[k] ?? 0]]));
+  bone: '#e9dfc9', moss: '#5f7432', stone: '#8d8a82', snow: '#f2f4f6', ivory: '#eadfca', glass: '#9cc4cc', gold: '#d7a545', ink: '#1d1b22', mushroom: '#b0714a', cream: '#efe3cd', spark: '#ffffff', bristle: '#2a221d', hoof: '#3a322a', manehair: '#7a4520', manedark: '#33201a', camelhair: '#7f5530', scuterim: '#6b4c26', birdleg: '#8a7456', peafern: '#5a9a3c', peabronze: '#a5702a', peaturq: '#19a9b5', peaink: '#14205e', peabar: '#b59a72', owlbrown: '#7a5535', owlbar: '#c2a076', swanwing: '#f3f0e9', lake: '#2f7f92', flampink: '#ec7f86', flampale: '#f7b3ae', flamleg: '#e06a72', eaglebrown: '#5c3d24', eagledark: '#35241a', eaglegold: '#a3743a', cockgold: '#dd9a32', cockred: '#a23a1a', cockgreen: '#0f5a44', cockblue: '#173f63', cockblack: '#16211f', comb: '#c8201c', beakyellow: '#d9a02c', penguinfoot: '#4a3a34', beegold: '#e8ae22', beewing: '#c9d3d6', spine: '#d8c7a4', spinedark: '#4b392a', spinetip: '#efe6d2', spiderhair: '#5a3a26', boalid: '#6d5230', skin: '#8b8178', octoskin: '#b86a42', snailskin: '#9a8b6d', shelldark: '#7a4a26', whaleskin: '#3a5366', peagreen: '#2f8f5a', peastem: '#8f8a4a', peablue: '#1c5fae', merskin: '#9fb7b0', giraffe: '#b98247', spider: '#4a3022', ebony: '#16130f', sail: '#efe6d2', wave: '#2c6f86', glow: '#ffd27a', copper: '#b8703f', rug: '#8a3540', velvet: '#7a1f3a', wool: '#d0a13c', denim2: '#33496e', flesh: '#d9a07c', hair: '#4a2c1a', leafbook: '#3e6b52', glassy: '#7fa8b8', pink: '#d08a83', earth: '#3c332d', grey1: '#8a857e', grey2: '#75706b', grey3: '#9d968c', grey4: '#646364', grey5: '#a08778',
+}).map(([k, v]) => [k, [...hex(v), { steel: 0.95, brass: 0.9, gold: 1, copper: 0.9, glass: 0.35, glassy: 0.5, peagreen: 0.45, peablue: 0.45, peafern: 0.4, peabronze: 0.6, peaturq: 0.55, peaink: 0.5, cockgreen: 0.5, cockblue: 0.5, cockblack: 0.4, lake: 0.35, beewing: 0.35 }[k] ?? 0]]));
 const blend = (a, b, t) => [0, 1, 2, 3].map((i) => a[i] + (b[i] - a[i]) * clamp(t)), dim = (a, k) => [a[0] * k, a[1] * k, a[2] * k, a[3]];
 
 /** The colour of a material at a place. */
 export function colour(kind, S, T, R, x, y, z) {
+  if (PELTS[kind]) return PELTS[kind].c(S, T, R, x, y, z);
   const c = TONES[kind] ?? TONES.stone;
+  if (!TONES[kind] && typeof STUFF[kind]?.at === 'function') { const m = STUFF[kind].at(x, y, z, [Math.cos(T * TAU) * 0.6, 0.4, 0.7]); return [m[0], m[1], m[2], m[3]]; }
   switch (kind) {
+    case 'hide': case 'legskin': case 'trunkskin': case 'earskin': case 'lid': {
+      // Grey over pink, dust on top, dark in the cracks
+      const m = rough(x * 2.1, y * 2.1, z * 2.1, 4), e = clamp(cells(x * 25, y * 25, z * 25) * 3);
+      let q = blend(hex('#6b665f').concat(0.02), hex('#8d8479').concat(0.02), 0.5 + 1.2 * m);
+      if (kind === 'earskin') { q = blend(q, hex('#a78679').concat(0.02), clamp(0.1 + S * 0.5 + 0.8 * noise(x * 7, y * 7, z * 7) * clamp(S * 1.6 - 0.2))); return dim(q, (0.92 + 0.1 * e) * (1 - 0.2 * veins(S, T))); }
+      if (kind === 'trunkskin') { q = blend(q, hex('#b08f82').concat(0.02), clamp((noise(x * 9, y * 9, z * 9) - 0.2) * 3) * 0.4 * clamp(1.2 - S)); return dim(q, (0.52 + 0.5 * folds(S, T, R)) * (0.94 + 0.08 * e)); }
+      if (kind === 'lid') return dim(q, 0.72);
+      return dim(blend(q, hex('#a98d6c').concat(0.02), clamp((y - 1.15) * 1.4 + 0.5 * noise(x * 3, y * 3, z * 3)) * 0.4), (0.84 + 0.18 * e) * (0.62 + 0.4 * creases(x, y, z)));
+    }
+    case 'tusk': return blend(hex('#ede0c4').concat(0.18), hex('#a98558').concat(0.1), clamp(0.25 + 0.6 * noise(x * 3, y * 9, z * 9)) * 0.5);
+    case 'eyebrown': return dim(hex('#33190b').concat(0.35), 0.8 + 0.6 * Math.abs(noise(x * 90, y * 90, z * 90)));
+    case 'nail': return dim(hex('#ab9d88').concat(0.05), 0.85 + 0.25 * noise(x * 40, y * 9, z * 40));
+    case 'needles': return dim(blend(hex('#3f7a43').concat(0), hex('#8fbf78').concat(0), clamp((height('needles', S, T, R, x, y, z) + 0.012) / 0.03)), 1 + 0.2 * noise(x * 20, y * 20, z * 20));
+    case 'pineapple': { const m = scale(S, T, R, 0.15); return dim(blend(hex('#6b4a1e').concat(0), hex('#e0a93a').concat(0), clamp(1.25 - m)), m < 0.16 ? 0.55 : 1); }
+    case 'pumpkin': return dim(blend(hex('#b5500f').concat(0.05), hex('#f08a24').concat(0.05), clamp((height('pumpkin', S, T, R, x, y, z) + 0.03) / 0.05)), 1 + 0.15 * noise(x * 14, y * 14, z * 14));
+    case 'corn': return dim(hex(hash(Math.round(T * 40), Math.round(S / 0.062)) > 0.88 ? '#f7e39a' : '#efb92c').concat(0.05), 0.5 + 0.55 * clamp((height('corn', S, T, R, x, y, z) + 0.012) / 0.024));
+    case 'carrot': return dim(hex('#e8751f').concat(0), height('carrot', S, T, R, x, y, z) < -0.003 ? 0.7 : 1 + 0.12 * noise(x * 9, y * 9, z * 9));
+    case 'agaric': { const e = cells(x * 4.6, y * 4.6, z * 4.6); return e !== undefined && N1 < 0.27 ? hex('#f6efe2').concat(0) : dim(hex('#c4231c').concat(0.12), 1 + 0.2 * noise(x * 5, y * 5, z * 5)); }
+    case 'gills': case 'stem': return dim(hex('#efe5d0').concat(0), 0.72 + 0.35 * clamp((height('gills', S, T, R, x, y, z) + 0.009) / 0.018));
+    case 'panels': return dim(hex('#b9bfc4').concat(0.85), height('panels', S, T, R, x, y, z) < 0 ? 0.45 : 1 + 0.12 * noise(x * 4, y * 4, z * 4));
     case 'brick': {
       const e = brick(S, T, R, 0.098), id = brickId, one = blend(dim(c, 0.62 + 0.7 * hash(id * 1e6)), id > 0.86 ? hex('#5a3a34').concat(0) : id < 0.1 ? hex('#ab8260').concat(0) : c, 0.45);
       return blend(TONES.mortar, dim(one, 1 + 0.35 * rough(x * 14, y * 14, z * 14)), ease(clamp((e - 0.004) / 0.008)));
@@ -108,6 +175,15 @@ export function colour(kind, S, T, R, x, y, z) {
       const base = dim(blend(c, hex('#7c4a31').concat(0), clamp(0.35 + rough(x * 2.4, y * 2.4, z * 2.4) * 1.4)), 0.95 + 0.25 * rough(x * 18, y * 18, z * 18));
       return dark ? dim(hex('#2c1a14').concat(0), 1) : base;
     }
+    case 'octopus': case 'octoskin': { const k = clamp(0.5 + 1.3 * rough(x * 3, y * 3, z * 3)), e = cells(x * 5, y * 5, z * 5), ring = e > 0.3 && e < 0.42; return dim(blend(blend(hex('#8f3b26').concat(0), hex('#d98a5a').concat(0), k), hex('#f2d9b8').concat(0), ring ? 0.35 : 0), 1 + 0.3 * noise(x * 24, y * 24, z * 24)); }
+    case 'slug': case 'snailskin': { const e = cells(x * 15 + y * 3, y * 15, z * 15); return dim(blend(hex('#6b5f4a').concat(0.12), hex('#b5a684').concat(0.12), clamp(e * 2.4)), 1 + 0.2 * noise(x * 8, y * 8, z * 8)); }
+    case 'shell': { const a = Math.atan2(y - 0.86, x), r = Math.hypot(y - 0.86, x + 0.16), t = 0.5 + 0.5 * Math.sin(Math.log(r + 0.08) * 17 + a * 2.77); return dim(blend(hex('#d9b27c').concat(0.2), hex('#6d3a1c').concat(0.2), ease(clamp(t * 1.7 - 0.35))), 1 + 0.18 * Math.sin(a * 60 + r * 30)); }
+    case 'boa': { const n = S / 0.42, q = Math.abs(n - Math.floor(n) - 0.5) * 2, side = 0.5 - Math.abs(T), m = scale(S, T, R, 0.075), d = q + side * 3.4; return dim(d < 0.85 ? hex('#3a2415').concat(0.1) : d < 1.02 ? hex('#e2cf9d').concat(0.1) : blend(hex('#8a6a3c').concat(0.1), hex('#b79a62').concat(0.1), clamp(1 - side * 2.4)), 1.05 - 0.35 * m ** 6); }
+    case 'giraffe': { const e = cells(x * 4.1 + 0.15 * noise(x * 9, y * 9, z * 9), y * 4.1, z * 4.1); return dim(blend(hex('#ead2a0').concat(0), hex('#9c5a26').concat(0), ease(clamp((e - 0.1) / 0.05))), 1 + 0.16 * noise(x * 50, y * 14, z * 50)); }
+    case 'whale': case 'whaleskin': { const low = clamp((0.8 - y + 0.12 * noise(x * 3, 2, z * 3)) * 6), b = (cells(x * 5.5, y * 5.5, z * 5.5), 1 - ease(clamp((N1 - 0.12) / 0.05))) * (hash(Math.round(ID * 1e6)) > 0.45 ? 0.75 : 0); return dim(blend(blend(hex('#2f4557').concat(0.25), hex('#c9d3d4').concat(0.25), low * 0.85), hex('#e6e2d4').concat(0), b * (1 - low)), 1 + 0.16 * rough(x * 5, y * 5, z * 5)); }
+    case 'spider': return dim(blend(hex('#2b1c16').concat(0), hex('#7a4a2c').concat(0), clamp(0.5 + noise(x * 5, y * 5, z * 5) + 0.5 * Math.sin(x * 26))), 1 + 0.35 * noise(x * 40, y * 40, z * 40));
+    case 'feathers': case 'peablue': { const k = clamp(0.5 + 0.5 * noise(x * 6, y * 6, z * 6)); return dim(blend(hex('#0d3f9e').concat(0.45), hex('#13a0a8').concat(0.45), k), 1 + 0.3 * noise(x * 30, y * 30, z * 30)); }
+    case 'fish': { const k = 0.5 + 0.5 * Math.sin(S * 7 + 2 * noise(x * 3, y * 3, z * 3)), h = height('fish', S, T, R, x, y, z); return dim(blend(hex('#0f7f74').concat(0.55), hex('#6fd0a0').concat(0.55), k), 0.55 + 45 * (h + 0.005)); }
     case 'wood': { const a = T * TAU; return dim(c, 0.82 + 0.3 * Math.sin((Math.cos(a) * 2 + Math.sin(a) * 1.4 + 0.5 * noise(Math.cos(a) * 2, S * 2, Math.sin(a) * 2)) * 9)); }
     case 'steel': return dim(c, 0.85 + 0.35 * rough(x * 20, y * 6, z * 20));
     default: return dim(c, 1 + 0.22 * rough(x * 10, y * 10, z * 10));

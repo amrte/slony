@@ -1,7 +1,7 @@
 // The joints. Every style builds a straight, standing elephant; this carries its solids to the pose:
 // the body tilts and rolls as one, each head turns on its neck, and every leg bends at the knee.
 import { add, sub, unit, cross, len, clamp, ramp, curve } from './skeleton.js';
-import { ELL, CAP, BOX, CYL, GEM } from './solids.js';
+import { ELL, CAP, BOX, CYL, GEM, LOFT } from './solids.js';
 
 const BODY = 0, HEAD = 1, EARS = 3, LEGS = 5, TAIL = 6, FEET = 9, WINGS = 11, BACK = 12, HELD = 14; // places in ALL (extras.js)
 const ON_BODY = [BODY, TAIL, WINGS, BACK], ON_LEGS = [LEGS, FEET], ON_HEAD = [HEAD, 7, 8, 10, 13];
@@ -142,6 +142,7 @@ export function earForm(e, { tall = 1, wide = 1, droop = 0 }) {
 function sized(p, j) {
   if (!j.size) return p;
   const k = [0, 1, 2].map((r) => { const v = [p.R[3 * r], p.R[3 * r + 1], p.R[3 * r + 2]]; return Math.hypot(...j.axes.map((a, i) => (a[0] * v[0] + a[1] * v[1] + a[2] * v[2]) * j.size[i])); });
+  if (p.t === 12 || p.t === 13) return p;
   if (p.t === 11) return { ...p, a: p.a * Math.cbrt(k[0] * k[1] * k[2]) };
   return p.t === ELL || p.t === BOX ? { ...p, a: p.a * k[0], b: p.b * k[1], d: p.d * k[2] } : { ...p, a: p.a * Math.sqrt(k[0] * k[2]), b: p.t === 4 ? p.b : p.b * k[1], ...(p.d !== undefined ? { d: p.d * (p.t === 7 ? 1 : k[2]) } : {}) };
 }
@@ -167,6 +168,10 @@ export function place(list, s) {
   if (!s.posed) return list;
   return list.flatMap((p) => {
     if (p.u || p.set || p.part === undefined || p.part > 99) return [p];
+    if (p.t === LOFT) { // the middle line goes point by point, so it bends with the back or the knee
+      const g = p.nodes.map((q, i) => { const j = joint(s, p.part, ON_LEGS.includes(p.part) ? p.nodes.reduce((a, b) => (a[1] < b[1] ? a : b)) : q); return [j.put(q), turned(j.turn ? j.turn(q[1]) : j.M, p.ups[i])]; }), nodes = g.map((q) => q[0]);
+      return [{ ...p, c: nodes[0], nodes, ups: g.map((q) => q[1]), reach: Math.max(...nodes.map((q) => len(sub(q, nodes[0])))) + p.most }];
+    }
     if (p.part === BODY && p.t !== CAP) return pieces(p, s).map((q) => { const j = joint(s, BODY, q.c); return { ...sized(q, j), c: j.put(q.c), R: rows(j.M, q.R) }; });
     if (!ON_LEGS.includes(p.part)) {
       const j = joint(s, p.part, p.c);
