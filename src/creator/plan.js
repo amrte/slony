@@ -28,8 +28,12 @@ export function solids(shape, index, s, warp) {
   };
   let list = [[p, rows, 1]];
   if (rep?.n > 1 && rep.how === 'ring') {
-    const [x0, , z0] = s.core.c;
-    list = Array.from({ length: rep.n }, (_, i) => { const a = (i / rep.n) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), t = (v) => [v[0] * c - v[2] * q, v[1], v[0] * q + v[2] * c]; return [add([x0, 0, z0], t([p[0] - x0, p[1], p[2] - z0])), rows.map(t), 1]; });
+    // An oval as long and as wide as the body, so that the shapes sit on it like a garland. The first stays where it was put.
+    const { c: [x0, , z0], l, w } = s.core, u = (p[0] - x0) / l, v = (p[2] - z0) / w, far = Math.hypot(u, v), from = Math.atan2(v, u), out = (a) => Math.atan2(Math.sin(a) / w, Math.cos(a) / l);
+    list = Array.from({ length: rep.n }, (_, i) => {
+      const a = from + (i / rep.n) * Math.PI * 2, turn = out(a) - out(from), c = Math.cos(turn), q = Math.sin(turn);
+      return [[x0 + l * far * Math.cos(a), p[1], z0 + w * far * Math.sin(a)], rows.map((g) => [g[0] * c - g[2] * q, g[1], g[0] * q + g[2] * c]), 1];
+    });
   }
   if (rep?.n > 1 && rep.how === 'trunk') {
     list = s.trunks.flatMap((trunk) => { const [c, rr] = curve(trunk.p, 60, trunk.r); return Array.from({ length: rep.n }, (_, i) => { const k = Math.round(4 + (56 * i) / (rep.n - 1)), to = warp?.to ?? ((v) => v), a = to(c[Math.max(0, k - 1)]), b = to(c[Math.min(60, k + 1)]), U = upright(sub(b, a)); const turn = (v) => add(add([U[0] * v[0], U[1] * v[0], U[2] * v[0]], [U[3], U[4], U[5]], v[1]), [U[6], U[7], U[8]], v[2]); return [to(c[k]), rows.map(turn), (rr[k] / trunk.r[1]) * 1.1]; }); });
@@ -71,7 +75,11 @@ export function plan(doc, help = {}) {
   const include = (id, parts, detail) => {
     const built = STYLES[id].build(parts.length === PARTS.length ? s : only(s, parts), detail, doc);
     // A solid block needs its own way of drawing when it is only one part among others.
-    groups.push({ before: mark(built, parts), after: [...(built.after ?? [])], post: id === 'blocks' && !mix.length ? undefined : built.post });
+    if (built.groups) {
+      // Styles that treat every limb by itself. Rods that hold them together go to all of them.
+      built.groups.forEach((g, i) => groups.push({ before: [...g.before], after: [...(g.after ?? []), ...(i ? [] : built.after ?? [])], post: g.post || undefined }));
+      if (!built.groups.length) groups.push({ before: [], after: [], post: undefined });
+    } else groups.push({ before: mark(built, parts), after: [...(built.after ?? [])], post: id === 'blocks' && !mix.length ? undefined : built.post });
     return built;
   };
   const main = include(doc.style in STYLES ? doc.style : 'clay', rest, d);
@@ -84,7 +92,7 @@ export function plan(doc, help = {}) {
     if (part === 'legs') for (const g of s.legs) groups[0].before.push(cap(add(g.a, [0, 0.15, 0]), g.a, g.r * 0.6, g.r * 0.5, P.legs));
     if (part === 'body') groups[0].before.push(...s.legs.map((g) => cap(g.a, s.core.c, g.r * 0.5, 0.1, P.body)), ...s.heads.map((h) => cap(s.core.c, h.c, 0.12, 0.12, P.body)));
   }
-  if (s.odd.melt > 0.02) groups[0].before.push(...drips(s, s.odd.melt, doc.look.seed));
+  if (s.odd.melt > 0.02) { if (main.groups) groups.push({ before: drips(s, s.odd.melt, doc.look.seed), after: [], post: undefined }); else groups[0].before.push(...drips(s, s.odd.melt, doc.look.seed)); }
   const after = [];
   if (s.f.hole > 0.05 && !['melted', 'stone', 'line', 'bones', 'temple', 'machine'].includes(doc.style) && rest.includes('body')) {
     const { c, l, h, w } = s.core;
@@ -94,17 +102,22 @@ export function plan(doc, help = {}) {
   (doc.shapes ?? []).forEach((shape, i) => {
     if (shape.off) return;
     if (shape.op !== 'add') cuts = true;
-    (cuts ? after : groups[0].before).push(...solids(shape, i, s, warp));
+    (cuts || main.groups ? after : groups[0].before).push(...solids(shape, i, s, warp));
   });
   if (help.bones) after.push(...bones(s, 0.05).map((q) => ({ ...q, join: true }))); // rods that join loose pieces
+  for (const q of help.links ?? []) after.push({ ...cap(q.c, q.e, q.r, q.r, P.body, 0.02), u: true });
 
   const lo = [1e9, 0, 1e9], hi = [-1e9, 0, -1e9];
   for (const p of [...groups.flatMap((g) => [...g.before, ...g.after]), ...after]) {
     if (p.op) continue;
     const far = size(p);
     for (const [c, r] of p.t === CAP ? [[p.c, p.a], [p.e, p.b]] : [[p.c, far]]) {
-      const k = warp && !p.u ? Math.exp(Math.abs(s.odd.taper) * 1.2) : 1;
-      for (const q of warp && !p.u ? [c, add(c, [0, r, 0]), add(c, [0, -r, 0])].map((v) => warp.to([v[0], Math.max(0, v[1]), v[2]])) : [c]) for (let a = 0; a < 3; a++) (lo[a] = Math.min(lo[a], q[a] - r * k)), (hi[a] = Math.max(hi[a], q[a] + r * (a === 1 ? 1 : k)));
+      hi[1] = Math.max(hi[1], c[1] + r);
+      const bent = warp && !p.u;
+      for (const h of bent ? [0, r, -r, r / 2, -r / 2] : [0]) {
+        const y = Math.max(0, c[1] + h), q = bent ? warp.to([c[0], y, c[2]]) : c, k = bent ? r * warp.wide(y) : r;
+        for (const a of [0, 2]) (lo[a] = Math.min(lo[a], q[a] - k)), (hi[a] = Math.max(hi[a], q[a] + k));
+      }
     }
   }
   const plate = doc.base === true || Boolean(help.com) || Boolean(main.base && doc.base !== false);
@@ -116,7 +129,7 @@ export function plan(doc, help = {}) {
     lo[0] = Math.min(lo[0], x0 - 0.1); hi[0] = Math.max(hi[0], x1 + 0.1);
     lo[2] = Math.min(lo[2], -side - 0.1); hi[2] = Math.max(hi[2], side + 0.1);
   }
-  const bumps = doc.look.chance > 0.05 && ['clay', 'facet', 'melted'].includes(doc.style) ? doc.look.chance * 0.03 : 0;
+  const bumps = doc.look.chance > 0.05 && ['facet', 'melted', 'clay'].includes(doc.style) ? doc.look.chance * 0.03 : 0;
   const parts = clay(s, 0.1), shapes = [...groups[0].before, ...after].filter((p) => p.part >= 100);
   return { plate, skeleton: s, warp, groups, after, bumps, lo, hi, parts, shapes, facets: style.facets?.(d), voxel: mix.length ? undefined : style.voxel?.(d) };
 }

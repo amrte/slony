@@ -2,9 +2,9 @@
 
 A page next to the gallery where you build your own elephant and print it.
 
-**Built so far (step 1):** `create.html` with posing, twelve styles, the three sliders, "Surprise me" with relatives,
-shapes to add, cut and overlap, undo, keeping, print check, 3MF and STL.
-**Not yet:** chunks from gallery elephants, brushes, a different style per part, saved styles, drawn outlines, own figures.
+**Built so far:** `create.html` with posing, 24 styles, a different style per part, several heads, trunks or legs, bending,
+twisting and melting, the three sliders, "Surprise me" with relatives, shapes to add, cut, overlap, repeat and draw, undo, keeping, print check, 3MF and STL.
+**Not yet:** chunks from gallery elephants, brushes, saved styles, own figures.
 
 ## The main idea: digital clay that knows what an elephant is
 

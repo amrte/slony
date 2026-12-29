@@ -36,6 +36,9 @@ export function bend(o = {}, high = 1.7) {
     at,
     // How much the bending can stretch a distance, for skipping empty space safely
     stretch: (1 + Math.abs(twist) * 1.9 + Math.abs(lean) * 1.3 + wave * 1.1) * Math.exp(Math.abs(taper) * 0.7),
+    // The same between two heights, which is much less where the elephant is wide
+    between(a, b) { const s = Math.min(...[a, b].map((y) => Math.hypot(at(y)[0], at(y)[1]))); return (1 + Math.abs(twist) * 1.9 + Math.abs(lean) * 1.3 + wave * 1.1 + Math.abs(taper) * 0.5) * Math.max(1, 1 / s); },
+    wide: (y) => Math.hypot(at(y)[0], at(y)[1]),
     to(p) { const [c, s, x, z] = at(p[1]); return [p[0] * c - p[2] * s + x, p[1], p[0] * s + p[2] * c + z]; },
     from(p) { const [c, s, x, z] = at(p[1]), q = c * c + s * s, u = p[0] - x, w = p[2] - z; return [(u * c + w * s) / q, p[1], (-u * s + w * c) / q]; },
   };
@@ -160,7 +163,7 @@ export function derive(doc) {
 export function only(s, parts) {
   const has = (n) => parts.includes(n);
   return {
-    ...s, allHeads: s.heads, body: has('body') ? s.core : null, heads: has('head') ? s.heads : [], eyes: has('head') ? s.eyes : [], trunks: has('trunk') ? s.trunks : [],
+    ...s, allHeads: s.allHeads ?? s.heads, body: has('body') ? s.core : null, heads: has('head') ? s.heads : [], eyes: has('head') ? s.eyes : [], trunks: has('trunk') ? s.trunks : [],
     ears: has('ears') ? s.ears : [], tusks: has('tusks') ? s.tusks : [], legs: has('legs') ? s.legs : [], tail: has('tail') ? s.tail : null,
   };
 }

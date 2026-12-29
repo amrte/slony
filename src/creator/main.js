@@ -243,7 +243,11 @@ for (const r of all('[name=mode]')) r.addEventListener('change', refreshShapes);
 $('soft').addEventListener('input', () => onShape((s) => { s.soft = +$('soft').value; }, false));
 $('soft').addEventListener('change', () => commit());
 $('mirror').addEventListener('change', () => onShape((s) => { s.both = $('mirror').checked; if (s.both && Math.abs(s.p[2]) < 0.05) s.p[2] = 0.35; }));
-$('rep').addEventListener('change', () => onShape((s) => { s.rep = $('rep').value ? { how: $('rep').value, n: s.rep?.n ?? 6 } : null; if (s.rep?.how === 'ring' && Math.hypot(s.p[0] - doc.pose.body.x, s.p[2]) < 0.2) s.p[0] += 0.7; }));
+$('rep').addEventListener('change', () => onShape((s) => { s.rep = $('rep').value ? { how: $('rep').value, n: s.rep?.n ?? 6 } : null; 
+  // Big enough to lie on the body and not inside it
+  const { c, l, w } = derive(doc).core, x = s.p[0] - c[0], far = Math.hypot(x / l, s.p[2] / w);
+  if (s.rep?.how === 'ring' && far < 0.95) { const k = far > 0.05 ? 1 / far : 0, y = Math.min(s.p[1], c[1] + 0.1); s.p = k ? [c[0] + x * k, y, s.p[2] * k] : [c[0], y, w * 1.02]; }
+}));
 $('repN').addEventListener('input', () => { onShape((s) => { s.rep = { ...s.rep, n: +$('repN').value }; }, false); $('repText').textContent = $('repN').value; });
 $('repN').addEventListener('change', () => commit());
 $('dropShape').addEventListener('click', () => { const i = chosen; chosen = -1; commit(edit((d) => d.shapes.splice(i, 1))); });

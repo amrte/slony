@@ -95,7 +95,9 @@ def score(rays, normals, pose, mask, gray, size):
     return iou + 0.5 * max(r2, 0) - 2 * below
 
 
-def find_pose(mesh, img, log):
+def find_pose(mesh, img, log, up=None):
+    """Where the camera stood. `up` is the height the other photos were taken from, if that is known."""
+    far = lambda p: 0 if up is None else 2 * max(0.0, abs(p[1] - up) - 0.2)  # noqa: E731
     size = 72
     small, _ = framed(img, size)
     mask = small[..., 3] > 127
@@ -116,14 +118,14 @@ def find_pose(mesh, img, log):
             pose[4:6] = [(want[0] + want[1]) / 2, (want[2] + want[3]) / 2] - (mid - pose[4:6]) * ratio
         return pose
 
-    trial = [fitted(a, e) for a in np.arange(0, 2 * np.pi, np.pi / 16) for e in (-0.1, 0.15, 0.4, 0.8)]
+    trial = [fitted(a, e) for a in np.arange(0, 2 * np.pi, np.pi / 16) for e in ((-0.1, 0.15, 0.4, 0.8) if up is None else (up - 0.12, up + 0.12))]
     ranked = sorted(trial, key=lambda p: -score(rays, normals, p, mask, gray, size))[:6]
     step = np.array([0.1, 0.1, 0.05, 1.0, 0.02, 0.02, 0.03])
     best, value = None, -1
     for start in ranked:
         simplex = np.vstack([start, start + np.diag(step)])
         r = minimize(
-            lambda p: -score(rays, normals, p, mask, gray, size),
+            lambda p: far(p) - score(rays, normals, p, mask, gray, size),
             start,
             method="Nelder-Mead",
             options={"initial_simplex": simplex, "maxfev": 260, "xatol": 1e-4, "fatol": 1e-5},
@@ -134,7 +136,7 @@ def find_pose(mesh, img, log):
     small, _ = framed(img, size)
     mask, gray = small[..., 3] > 127, small[..., :3].mean(-1) / 255
     r = minimize(
-        lambda p: -score(rays, normals, p, mask, gray, size),
+        lambda p: far(p) - score(rays, normals, p, mask, gray, size),
         best,
         method="Nelder-Mead",
         options={"initial_simplex": np.vstack([best, best + np.diag(step / 5)]), "maxfev": 250},
@@ -450,15 +452,26 @@ def main():
     print(f"{len(dense.faces):,} -> {len(mesh.faces):,} triangles")
     proxy = simplify(mesh, 30000)
 
-    photos = []
-    for path in sorted(args.folder.glob("cut_*.png")):
+    photos, cuts = [], sorted(args.folder.glob("cut_*.png"))
+    pose_of = lambda path: path.with_name(path.name.replace("cut_", "pose_").replace("png", "npy"))  # noqa: E731
+    fresh = lambda f: f.exists() and f.stat().st_mtime > (args.folder / "shape.ply").stat().st_mtime  # noqa: E731
+    for path in cuts:
+        if not fresh(pose_of(path)):
+            pose, iou = find_pose(proxy, Image.open(path), lambda t: print(f"{path.name}: {t}", flush=True))
+            np.save(pose_of(path), [*pose, iou])
+    # The photos of one figure are taken from about the same height. One that landed far from the
+    # others was matched from a wrong side: look again near their height.
+    if len(cuts) > 2:
+        ups = {path: np.load(pose_of(path))[1] for path in cuts}
+        for path in cuts:
+            up = float(np.median([v for q, v in ups.items() if q != path]))
+            if abs(ups[path] - up) > 0.4:
+                pose, iou = find_pose(proxy, Image.open(path), lambda t: print(f"{path.name} again: {t}", flush=True), up)
+                if iou > np.load(pose_of(path))[-1] - 0.1:
+                    np.save(pose_of(path), [*pose, iou])
+    for path in cuts:
         img = Image.open(path)
-        saved = path.with_name(path.name.replace("cut_", "pose_").replace("png", "npy"))
-        if saved.exists() and saved.stat().st_mtime > (args.folder / "shape.ply").stat().st_mtime:
-            *pose, iou = np.load(saved)
-        else:
-            pose, iou = find_pose(proxy, img, lambda t: print(f"{path.name}: {t}", flush=True))
-            np.save(saved, [*pose, iou])
+        *pose, iou = np.load(pose_of(path))
         crop, _ = framed(img, 512)
         n = view(RayMeshIntersector(proxy), np.asarray(proxy.face_normals), pose, 512)
         shade = np.nan_to_num((n + 1) * 127, nan=255).astype(np.uint8)
