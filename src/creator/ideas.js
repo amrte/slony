@@ -7,6 +7,7 @@ import { CROSS, FAMILIES } from './crossings.js';
 import { HEADS } from './nature.js';
 import { RECIPES } from './family.js';
 import { nameOf, sibling } from './marriage.js';
+import { JOBS, MOVES, STACKS } from './works.js';
 
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
@@ -17,6 +18,9 @@ export const IDEAS = {
   eaten: { name: 'It ate something', tip: 'The belly is hollow, and you can see what is in it.', start: { thing: 'piano', belly: 'window', s: 1 } },
   cross: { name: 'An impossible crossing', tip: 'The head is always an elephant’s. Its pose decides where it looks and what the trunk does.', start: { animal: 'lion', d: 0.7 } },
   child: { name: 'A child of two', tip: 'Marry two elephants: yours, or any of the gallery. Their child can be married again.', start: {} },
+  job: { name: 'An elephant with a job', tip: 'Real, hollow, usable things. Made for the size you choose under Print.', start: { job: 'teapot', lid: 'beside' }, keeps: true },
+  move: { name: 'It really moves', tip: 'Printed in one go, already put together. The gaps are part of the model.', start: { way: 'links', n: 0.5 }, keeps: true },
+  stack: { name: 'Towers and parades', tip: 'Your elephant, several times. The one on top keeps your pose.', start: { form: 'tower', n: 4 }, keeps: true },
   sung: { name: 'A voice', tip: 'Time runs from tail to trunk, high notes on its back, low ones below. For another sound choose “Use my voice”.', hidden: true, start: {} },
 };
 const names = (list) => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, f.name]));
@@ -41,6 +45,7 @@ function inked(text) {
 export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, theatre, kin }) => {
   const tune = (label, key, min, max, ends, whole) => slider(label, doc().idea[key], min, max, (d, v) => { d.idea[key] = whole ? Math.round(v) : v; }, ends);
   const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
+  const note = (textContent) => el('p', { className: 'tip', textContent });
   const pair = (...kids) => el('div', { className: 'row even' }, ...kids);
   const families = (box) => {
     const list = box.matches('select') ? box : box.querySelector('select'), now = list.value, by = Object.fromEntries([...list.options].map((o) => [o.value, o]));
@@ -67,6 +72,15 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
       const round = (key, who) => (idea[key].gallery ? [slider(`Turn the ${who}`, idea[key].turn ?? 0, -Math.PI, Math.PI, (d, v) => { d.idea[key].turn = v; })] : []);
       return [el('div', { className: 'couple' }, parent('a', 'Mother'), parent('b', 'Father')), choice('Who gives what', names(RECIPES), idea.recipe, (d, v) => { d.idea.recipe = v; }), tune('Takes after', 't', 0, 1, ['Its mother', 'Its father']), pair(button('Another child', () => change((d) => { d.idea = sibling(d.idea); })), button('Family tree', () => kin.tree(doc()))), ...round('a', 'mother'), ...round('b', 'father')];
     },
+    job: () => {
+      const { job } = doc().idea, tell = { teapot: 'The trunk pours. Ordinary printing plastic is not safe for food or hot tea, so keep it for show.', pot: 'Three holes in the belly let the water out.', pens: 'Five holes for pencils up to 8 mm.', bank: 'Coins up to 26 mm go in at the back. The plug for the belly is printed beside it.', whistle: 'Blow in at the tail. Drawn like a recorder, but nobody has printed and blown it yet. Print it 100 mm high or more.', chess: 'King, queen, bishop, knight, rook and pawn. For a whole set print the pawn sixteen times, bishop, knight and rook four times each, king and queen twice.' };
+      return [choice('Its job', names(JOBS), job, (d, v) => { d.idea.job = v; }), ...(job === 'teapot' ? [choice('The lid', { beside: 'Beside it, for printing', on: 'On the pot, to look at' }, doc().idea.lid ?? 'beside', (d, v) => { d.idea.lid = v; })] : []), note(tell[job])];
+    },
+    move: () => {
+      const { way } = doc().idea, tell = { links: 'Ball joints inside the trunk. Lay it on its side to print, and make it 120 mm or more.', wheels: 'The axles turn inside the feet. Print it 100 mm or more, and turn the wheels gently loose.', rocker: 'Touch it and it rocks.', marbles: 'In at the trunk, down the spiral in the belly, out at the back. The report under Print says how large the ball may be.' };
+      return [choice('How', names(MOVES), way, (d, v) => { d.idea.way = v; }), ...(way === 'links' ? [tune('Links', 'n', 0, 1, ['Few', 'Many'])] : []), note(tell[way])];
+    },
+    stack: () => [choice('How', names(STACKS), doc().idea.form, (d, v) => { d.idea.form = v; }), ...(doc().idea.form === 'world' ? [] : [tune('Elephants', 'n', 2, 8, ['Two', 'Eight'], true)])],
     sung: () => [tune('How loud', 'loud', 0.1, 1, ['Whisper', 'Shout'])],
     faces: () => {
       const { front, text } = doc().idea, extra = [];

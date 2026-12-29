@@ -11,6 +11,8 @@ import { missing, aged, eaten, sung } from './remake.js';
 import { THINGS } from './things.js';
 import { TWINS, redistance } from './volume.js';
 import { child, fromGallery, skinOf, stood } from './family.js';
+import { job, move, stack, RANKS } from './works.js';
+import { look } from './volume.js';
 import { fresh } from './fresh.js';
 import { strike } from './poses.js';
 import { FIGURES, silhouette, cushion, twoFaced } from './faces.js';
@@ -543,7 +545,8 @@ async function meal() {
 const LAST = [{ t: TWIN, twin: 'little standing', c: [-0.04, 0, 0], R: [1, 0, 0, 0, 1, 0, 0, 0, 1], a: 0.4, b: 0.4, d: 0.4, k: 0.004, part: 0, op: 0, tone: 'pink' }];
 
 /** Ideas that make something else of a finished elephant. */
-async function remade(doc, { cell = 0.03, mm = 0, shade = true, keep = false, base }) {
+async function remade(doc, { cell = 0.03, mm = 0, shade = true, keep = false, base, size: tall = 100 }) {
+  if (WORKS.includes(doc.idea.kind)) return finished(doc, await working(doc, cell > 0.026 ? 0.036 : 0.019, tall, base), { cell, mm, shade, keep });
   if (doc.idea.kind === 'child') return finished(doc, await family(doc, cell > 0.026 ? 0.036 : 0.019, base), { cell, mm, shade, keep });
   if (doc.idea.kind === 'eaten' && (doc.idea.thing ?? 'elephant') === 'elephant') await meal();
   // Thin things would be gone after a few hundred years, so old stone starts out a little stouter.
@@ -574,15 +577,49 @@ async function parent(p, cell, base) {
     return { map, tint: skinOf(at, col), lo, hi };
   }).then((v) => stood(v, p.turn ?? 0));
 }
+const WORKS = ['job', 'move', 'stack'];
+/** A finished elephant with everything one needs to know to build on: skin, colours, feet, trunk, belly. */
+async function whole(doc, cell, base) {
+  const d = { ...doc, base: false, idea: doc.idea?.of ?? null, ...(doc.style === 'blocks' && !doc.idea?.of ? { style: 'clay' } : {}) };
+  return kept(JSON.stringify(['whole', d, cell]), async () => {
+    const m = await solid(d, { cell, parts: partly(d), shade: false, keep: true, base }), s = m.job.skeleton, { warp } = m.job, map = redistance(m.field), { lo, hi } = m.stats, n = m.position.length / 3, value = (x, y, z) => look(map, x, y, z);
+    const painted = made({ ...m }, d, cell).tint ?? new Float32Array(4 * n).fill(-1), own = [1, 3, 5].map((i) => { const v = parseInt(d.colour.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }), few = Math.max(1, Math.floor(n / 24000)), dots = [], col = [];
+    for (let i = 0; i < n; i += few) { dots.push(m.position[3 * i], m.position[3 * i + 1], m.position[3 * i + 2]); painted[4 * i + 3] < 0 ? col.push(...own, 0) : col.push(painted[4 * i], painted[4 * i + 1], painted[4 * i + 2], painted[4 * i + 3]); }
+    const at = (q, part = 0) => { const w = put(s, part, q); return warp ? warp.to(w) : w; }, exact = (w) => { const v = warp ? warp.from(w) : w; return s.posed ? s.joint.take(v) : v; };
+    // The way back from the pose is slow, so it is worked out on a coarse grid, and in between by the rule of three.
+    const G = 0.06, L = lo.map((v) => v - 0.4), N = hi.map((v, i) => Math.ceil((v + 0.4 - L[i]) / G) + 2), held = new Float32Array(3 * N[0] * N[1] * N[2]).fill(NaN);
+    const corner = (i, j, k) => { const o = 3 * (i + N[0] * (j + N[1] * k)); if (Number.isNaN(held[o])) held.set(exact([L[0] + i * G, L[1] + j * G, L[2] + k * G]), o); return o; };
+    const back = !warp && !s.posed ? (w) => w : (w) => { const q = [0, 1, 2].map((a) => Math.min(N[a] - 1.001, Math.max(0, (w[a] - L[a]) / G))), i = q[0] | 0, j = q[1] | 0, k = q[2] | 0, u = q[0] - i, v = q[1] - j, t = q[2] - k, out = [0, 0, 0]; for (const [a, b, c, g] of [[0, 0, 0, (1 - u) * (1 - v) * (1 - t)], [1, 0, 0, u * (1 - v) * (1 - t)], [0, 1, 0, (1 - u) * v * (1 - t)], [1, 1, 0, u * v * (1 - t)], [0, 0, 1, (1 - u) * (1 - v) * t], [1, 0, 1, u * (1 - v) * t], [0, 1, 1, (1 - u) * v * t], [1, 1, 1, u * v * t]]) { const o = corner(i + a, j + b, k + c); out[0] += g * held[o]; out[1] += g * held[o + 1]; out[2] += g * held[o + 2]; } return out; };
+    // Feet are the places where it touches the floor, whatever it is made of.
+    const step = 0.03, nx = Math.ceil((hi[0] - lo[0]) / step), nz = Math.ceil((hi[2] - lo[2]) / step), on = new Uint8Array(nx * nz), feet = [];
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) on[i + nx * j] = value(lo[0] + (i + 0.5) * step, 0.035, lo[2] + (j + 0.5) * step) < 0 ? 1 : 0;
+    for (let o = 0; o < on.length; o++) if (on[o] === 1) { const todo = [o]; on[o] = 2; let a = 0, b = 0, k = 0; while (todo.length) { const q = todo.pop(), i = q % nx, j = (q - i) / nx; a += i; b += j; k++; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = i + u, J = j + v, t = I + nx * J; if (I >= 0 && J >= 0 && I < nx && J < nz && on[t] === 1) (on[t] = 2), todo.push(t); } } feet.push([lo[0] + (a / k + 0.5) * step, 0.03, lo[2] + (b / k + 0.5) * step, k]); }
+    feet.sort((a, b) => b[3] - a[3]);
+    return { value, tint: skinOf(dots, col), lo, hi, mid: [(lo[0] + hi[0]) / 2, 0, (lo[2] + hi[2]) / 2], core: s.core, at, back, head: at(s.head.c, 1), trunk: { p: s.trunk.p.map((q) => at(q, 2)) }, feet: feet.slice(0, 4).map((f) => f.slice(0, 3)) };
+  });
+}
+async function working(doc, cell, tall, base) {
+  const { idea } = doc, wide = idea.way === 'marbles' ? structuredClone(doc) : doc, as = (id, d = doc) => strike(structuredClone(d), id), P = await whole((wide !== doc && (wide.pose.trunk.r = wide.pose.trunk.r.map((v) => Math.max(v, 0.15))), wide), cell, base), up = P.trunk.p.at(-1)[1] > P.trunk.p[0][1] + 0.15;
+  if (idea.kind === 'job') {
+    if (idea.job === 'chess') { const set = []; for (const [, pose] of RANKS) set.push(await whole(as(pose), Math.max(cell, 0.026), base)); return job(P, idea, 0, set); }
+    return job(P, idea, P.hi[1] / tall);
+  }
+  if (idea.kind === 'move') { const Q = idea.way === 'marbles' && !up ? await whole(as('trumpeting', wide), cell, base) : ['wheels', 'rocker'].includes(idea.way) && P.feet.length < 3 ? await whole(as('standing'), cell, base) : P; return move(Q, idea, Q.hi[1] / tall); }
+  const bearer = await whole(as('standing'), cell, base);
+  return stack(bearer, idea, { top: P, turtle: idea.form === 'world' ? await whole(strike({ ...fresh(), idea: { kind: 'cross', of: { kind: 'cross', animal: 'tortoise', d: 0.5 } } }, 'standing'), cell, base) : null });
+}
 const depth = (d) => (d?.idea?.kind === 'child' ? 1 + Math.max(depth(d.idea.a?.doc), depth(d.idea.b?.doc)) : 0);
 async function family(doc, cell, base) { return child(await parent(doc.idea.a, cell, base), await parent(doc.idea.b, cell, base), doc.idea); }
 
 /** From a function of space to a finished, checked elephant. */
 function finished(doc, made, { cell, mm, shade, keep, source }) {
-  const c = Math.max(cell, 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
+  const c = Math.max(cell, doc.idea.kind === 'move' ? 0.0072 : 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
   let value = made.value, field = shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), closedIn = doc.idea.kind === 'eaten' && doc.idea.belly === 'glass', mesh = tidy(wrap(field), 0.0008, closedIn);
   if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
   let seen = inspect(mesh, field, mm);
+  // Things that move or belong together in loose pieces must stay loose.
+  const settle = () => { if (made.loose || made.free) (seen.stats.parts = seen.stats.pieces), (seen.stats.loose = made.loose ?? 1), (seen.stats.pieces = 1), (seen.stats.margin = Math.max(0.05, seen.stats.margin)); if (made.ball) seen.stats.ball = made.ball; };
+  settle();
   const join = () => {
     for (let round = 0; round < 3 && seen.stats.pieces > 1 && !closedIn; round++) {
       const rods = links(mesh, 0.03).map((q) => pack({ t: 1, c: q.c, e: q.e, a: q.r, b: q.r, k: 0.01, part: 0, op: 0 })), before = value;
@@ -592,7 +629,7 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
     }
   };
   join();
-  if (seen.stats.margin < 0.015 && doc.base !== false && ['eaten', 'sung', 'child'].includes(doc.idea.kind)) {
+  if (seen.stats.margin < 0.015 && doc.base !== false && ['eaten', 'sung', 'child', 'job', 'move', 'stack'].includes(doc.idea.kind)) {
     // A low plate under the feet and under the middle of its weight
     const { com } = seen.stats, p = mesh.position; let [x0, x1, z] = [com[0] - 0.3, com[0] + 0.3, Math.abs(com[2]) + 0.26];
     for (let i = 0; i < p.length; i += 3) if (p[i + 1] < 0.03) (x0 = Math.min(x0, p[i] - 0.04)), (x1 = Math.max(x1, p[i] + 0.04)), (z = Math.max(z, Math.abs(p[i + 2]) + 0.04));
@@ -706,7 +743,7 @@ export async function build(doc, options = {}) { const out = await solid(doc, op
 async function solid(doc, options = {}, help = {}) {
   const { cell = 0.03, mm = 0, shade = true } = options, parts = (options.parts ?? true) || partly(doc);
   if (doc.idea?.kind === 'faces') return faces(doc, options);
-  if (['missing', 'aged', 'eaten', 'sung', 'child'].includes(doc.idea?.kind)) return remade(doc, options);
+  if (['missing', 'aged', 'eaten', 'sung', 'child', ...WORKS].includes(doc.idea?.kind)) return remade(doc, options);
   if (doc.style === 'herd' || Object.values(doc.mix ?? {}).includes('herd')) for (const p of LITTLE) await little(p);
   const job = plan(doc, help);
   let mesh, field;
