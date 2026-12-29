@@ -286,6 +286,7 @@ def unshade(colour, weight, points, normals, mesh, w, corner):
     verts = np.asarray(mesh.vertices)
     size = np.linalg.norm(np.ptp(verts, 0)) / 2
     typical = np.median(lum[some])
+    print(f"typical brightness {typical:.3f}, dark parts {np.percentile(lum[some], 10) / typical:.2f}", flush=True)
     # How bright is the neighbourhood (6% of the size) of each vertex, at its best?
     tree = cKDTree(points[some])
     d, i = tree.query(verts, k=60, distance_upper_bound=0.07 * size, workers=-1)
@@ -297,7 +298,7 @@ def unshade(colour, weight, points, normals, mesh, w, corner):
         warnings.simplefilter("ignore")
         bright = np.nanpercentile(values, 80, axis=1)
     spread = np.percentile(lum[some], 10) / typical
-    if spread < 0.3:  # an elephant with really dark parts: leave it as photographed
+    if spread < 0.3 or typical < 0.05:  # really dark parts, or shiny black: leave it as photographed
         return
     dark = np.nan_to_num((bright < 0.5 * typical).astype(np.float32))
     amount = np.einsum("ij,ij->i", w, dark[corner])
@@ -316,7 +317,20 @@ def fill(colour, weight, points, normals, mesh, w, corner, photo):
     accent = off > max(0.06, 4 * np.median(off))
     if 0 < accent.mean() < 0.12:
         sample = sample[~accent]
-    key = lambda p, n: np.c_[p, n * 0.35]  # noqa: E731
+    # The inside of a cup says nothing about its outside, even right behind the wall. Tell them apart by
+    # how much of the surroundings each spot can see.
+    rays = RayMeshIntersector(mesh)
+    around = rng.normal(size=(32, 3))
+    around /= np.linalg.norm(around, axis=1, keepdims=True)
+
+    def openness(p, n):
+        out = np.zeros(len(p), np.float32)
+        for way in around:
+            way = np.where((n @ way)[:, None] < 0, -way, way)
+            out += ~rays.intersects_any(p + n * 4e-3, way)
+        return out / len(around)
+
+    key = lambda p, n: np.c_[p, n * 0.35, openness(p, n) * 4]  # noqa: E731
     d, i = cKDTree(key(points[sample], normals[sample])).query(
         key(np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)), k=160, eps=0.3, workers=-1
     )

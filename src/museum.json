@@ -1208,5 +1208,132 @@
   "url": "https://www.europeana.eu/item/488/https___www_esbirky_cz_detail_7446882",
   "story": "A toy cut from light wood, painted black with red ears and white dots.",
   "paper": "#cfc3ae"
+ },
+ {
+  "id": "faberge-elephant-cup",
+  "scan": false,
+  "name": "Faberge elephant cup",
+  "place": "St Petersburg",
+  "date": "Before 1917",
+  "mat": "Silver",
+  "museum": "Art Museum of Estonia",
+  "city": "Tallinn, Estonia",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/401/item_2FLY5OOPTGSURABI7KRHFKXJ4ZSQP7P4",
+  "story": "A tiny silver cup from the Faberge workshop, shaped like an elephant's head with its ears wrapped round the sides.",
+  "paper": "#b8462c",
+  "material": {
+   "metalness": 0.7,
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "small-white-elephant",
+  "scan": false,
+  "name": "Small white elephant",
+  "place": "Estonia",
+  "museum": "Ruhnu Museum",
+  "city": "Ruhnu, Estonia",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/401/item_LCUWIH4HYXLAN5MOWT5FHPTJHKT63TEU",
+  "story": "A small white elephant from the museum on Ruhnu, an island in the Baltic Sea.",
+  "paper": "#2d5f91",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
+  "id": "cream-toy-elephant-with-a-red-blanket",
+  "scan": false,
+  "name": "Cream toy elephant with a red blanket",
+  "place": "Estonia",
+  "date": "About 1940",
+  "museum": "Tallinn City Museum",
+  "city": "Tallinn, Estonia",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/401/item_VCLDMCH3RFICHWTXWYIILM3DPF3PZASF",
+  "story": "A cream-coloured toy elephant with a red blanket, lifting its trunk in greeting.",
+  "paper": "#27463f"
+ },
+ {
+  "id": "grey-walking-elephant-on-a-stand",
+  "scan": false,
+  "name": "Grey walking elephant on a stand",
+  "place": "Estonia",
+  "date": "About 1950",
+  "mat": "Plastic",
+  "museum": "Tallinn City Museum",
+  "city": "Tallinn, Estonia",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/401/item_SJE3BJZDGXO7QTTPT32BAP54KLKNR25J",
+  "story": "A grey plastic elephant from the 1950s, walking on its own little stand.",
+  "paper": "#c27c3a"
+ },
+ {
+  "id": "guanyin-riding-an-elephant",
+  "scan": false,
+  "name": "Guanyin riding an elephant",
+  "place": "China",
+  "mat": "White porcelain",
+  "museum": "Dresden Porcelain Collection",
+  "city": "Dresden, Germany",
+  "lic": "CC BY-SA 4.0",
+  "url": "https://www.europeana.eu/item/669/item_PEPXMAQBSOALBHZHRKSDZNIWX3TGBAVX",
+  "story": "Guanyin, the Buddhist figure of compassion, rides a standing elephant. Made in China in pure white porcelain.",
+  "paper": "#7a2422",
+  "material": {
+   "roughness": 0.2
+  }
+ },
+ {
+  "id": "black-elephant-shaped-container",
+  "scan": false,
+  "name": "Black elephant-shaped container",
+  "place": "Khmer",
+  "date": "Angkor period, 12th-13th century",
+  "mat": "Glazed stoneware",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/TG-2723",
+  "story": "A round, dark-glazed pot with an elephant's head and four short feet, from the time of Angkor.",
+  "paper": "#d9939a",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
+  "id": "carved-elephant-netsuke",
+  "scan": false,
+  "name": "Carved elephant, netsuke",
+  "place": "Japan",
+  "date": "Edo period, 19th century",
+  "mat": "Ivory",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/H-749",
+  "story": "A toggle for hanging a pouch from a kimono sash, with a richly patterned blanket.",
+  "paper": "#d6a32b",
+  "material": {
+   "roughness": 0.4
+  }
+ },
+ {
+  "id": "decorated-elephant-netsuke",
+  "scan": false,
+  "name": "Decorated elephant, netsuke",
+  "place": "Japan",
+  "date": "Edo period, 19th century",
+  "mat": "Ivory",
+  "museum": "Tokyo National Museum",
+  "city": "Tokyo, Japan",
+  "lic": "CC BY 4.0",
+  "url": "https://colbase.nich.go.jp/collection_items/tnm/H-4186",
+  "story": "A toggle for hanging a pouch from a kimono sash. The elephant wears a long decorated cloth with tassels.",
+  "paper": "#8db4bd",
+  "material": {
+   "roughness": 0.4
+  }
  }
 ]
