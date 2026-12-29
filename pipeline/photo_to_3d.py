@@ -103,6 +103,9 @@ def generate(image, steps, guidance, seed):
     return lat
 
 
+MEND = 60  # repair a shape with more holes than this
+
+
 def extract(lat, resolution):
     """Surface extraction that starts coarse and only refines cells next to the surface."""
     import torch
@@ -158,7 +161,7 @@ def extract(lat, resolution):
                 out = half = grid if grid[0, 0, 0] < 0 else -grid
                 verts, faces, _, _ = marching_cubes(out, 0.0)
                 holes = -euler(faces, len(verts)) // 2
-                if holes > 60:
+                if holes > MEND:
                     core = mend(out)
                     verts, faces, _, _ = marching_cubes(core, 0.0)
                     log(f"thin shell with {holes} holes mended, {max(-euler(faces, len(verts)) // 2, 0)} left")
@@ -168,7 +171,7 @@ def extract(lat, resolution):
         # Some walls only open up at full resolution.
         verts, faces, _, _ = marching_cubes(grid, 0.0)
         holes = -euler(faces, len(verts)) // 2
-        if holes > 60:
+        if holes > MEND:
             core = mend(half)
             log(f"thin shell with {holes} holes at full size mended")
     if core is not None:  # full detail on top of the mended core
@@ -218,7 +221,10 @@ def main():
     ap.add_argument("--guidance", type=float, default=7.0)
     ap.add_argument("--seed", type=int, default=1, help="try another number if the hidden side looks wrong")
     ap.add_argument("--resolution", type=int, default=512, choices=[128, 256, 512])
+    ap.add_argument("--mend", type=int, default=60, help="close pinholes when there are more than this")
     args = ap.parse_args()
+    global MEND
+    MEND = args.mend
     sys.path.insert(0, str(CACHE / "TripoSG-src"))
     args.out.mkdir(parents=True, exist_ok=True)
 

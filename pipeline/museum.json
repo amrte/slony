@@ -765,8 +765,9 @@
   },
   "paper": "#4b2847",
   "seed": 2,
-  "mirror": false,
-  "grain": 0.25
+  "grain": 0.25,
+  "mirror_below": 0.62,
+  "mend": 5
  },
  {
   "id": "143",

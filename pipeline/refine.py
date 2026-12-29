@@ -23,7 +23,7 @@ for slug in sys.argv[1:]:
     q, folder, start = queue[slug], WORK / slug, time.time()
     photo = folder / f"cut_{q.get('first', 0)}.png"
     made = subprocess.run(
-        [sys.executable, HERE / "photo_to_3d.py", photo, "--out", folder / "shape", "--steps", "20", "--seed", str(q.get("seed", 1))],
+        [sys.executable, HERE / "photo_to_3d.py", photo, "--out", folder / "shape", "--steps", "20", "--seed", str(q.get("seed", 1)), "--mend", str(q.get("mend", 60))],
         capture_output=True, text=True,
     )
     if made.returncode:

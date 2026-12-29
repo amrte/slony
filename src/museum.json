@@ -451,6 +451,23 @@
   }
  },
  {
+  "id": "staffordshire-elephant-with-a-tree",
+  "scan": false,
+  "name": "Staffordshire elephant with a tree",
+  "place": "Staffordshire, England",
+  "date": "c. 1820/30",
+  "mat": "Lead-glazed earthenware",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/40560",
+  "story": "Staffordshire potters loved to put an animal in front of a leafy tree. The leaves also keep the figure from breaking in the kiln.",
+  "paper": "#b8462c",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
   "id": "walking-elephant",
   "scan": false,
   "name": "Walking elephant",
@@ -563,6 +580,108 @@
   "url": "https://collections.artsmia.org/art/99959",
   "story": "A small rider clings to the back of an elephant with stubby legs. Brown glaze runs over both.",
   "paper": "#8db4bd",
+  "material": {
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "elephant-bead-blue-grey-stone",
+  "scan": false,
+  "name": "Elephant bead, blue-grey stone",
+  "place": "Myanmar (Burma)",
+  "date": "c. 6th–8th century",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33170",
+  "story": "A tiny stone elephant with a hole drilled through it for a string.",
+  "paper": "#c27c3a",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "elephant-bead-bright-green-stone",
+  "scan": false,
+  "name": "Elephant bead, bright green stone",
+  "place": "Myanmar (Burma)",
+  "date": "c. 6th–8th century",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33172",
+  "story": "A tiny stone elephant with a hole drilled through it for a string.",
+  "paper": "#d9939a",
+  "material": {
+   "roughness": 0.2
+  }
+ },
+ {
+  "id": "elephant-bead-dark-stone",
+  "scan": false,
+  "name": "Elephant bead, dark stone",
+  "place": "Myanmar (Burma)",
+  "date": "c. 6th–8th century",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33171",
+  "story": "A tiny stone elephant with a hole drilled through it for a string.",
+  "paper": "#b8462c",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "elephant-bead-green-stone",
+  "scan": false,
+  "name": "Elephant bead, green stone",
+  "place": "Myanmar (Burma)",
+  "date": "c. 6th–8th century",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33173",
+  "story": "A tiny stone elephant with a hole drilled through it for a string.",
+  "paper": "#2d5f91",
+  "material": {
+   "roughness": 0.2
+  }
+ },
+ {
+  "id": "elephant-bead-olive-stone",
+  "scan": false,
+  "name": "Elephant bead, olive stone",
+  "place": "Myanmar (Burma)",
+  "date": "c. 6th–8th century",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33168",
+  "story": "A tiny stone elephant with a hole drilled through it for a string.",
+  "paper": "#d6a32b",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "elephant-bead-pale-stone",
+  "scan": false,
+  "name": "Elephant bead, pale stone",
+  "place": "Myanmar (Burma)",
+  "date": "600–900",
+  "mat": "Stone",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/33167",
+  "story": "A tiny stone elephant with a hole drilled through it for a string.",
+  "paper": "#7a2422",
   "material": {
    "roughness": 0.35
   }

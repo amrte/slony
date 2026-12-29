@@ -308,6 +308,12 @@ def fill(colour, weight, points, normals, mesh, w, corner, photo):
     rng = np.random.default_rng(1)
     solid = np.where(weight > np.percentile(weight[weight > 0.02], 40))[0]
     sample = rng.choice(solid, min(15000, len(solid)), replace=False)
+    # A small painted accent (a red collar, an eye) must not spread over the blank area next to it.
+    tint = colour[sample] / (colour[sample].sum(1, keepdims=True) + 1e-3)
+    off = np.linalg.norm(tint - np.median(tint, 0), axis=1)
+    accent = off > max(0.06, 4 * np.median(off))
+    if 0 < accent.mean() < 0.12:
+        sample = sample[~accent]
     key = lambda p, n: np.c_[p, n * 0.35]  # noqa: E731
     d, i = cKDTree(key(points[sample], normals[sample])).query(
         key(np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)), k=48, eps=0.3, workers=-1
@@ -385,6 +391,7 @@ def main():
     ap.add_argument("--min-match", type=float, default=0.8, help="ignore photos whose outline fits worse than this")
     ap.add_argument("--delight", type=float, default=0.8, help="how much of the photo's own light to remove, 0 to 1")
     ap.add_argument("--no-mirror", dest="mirror", action="store_false", help="for figures that are not alike left and right")
+    ap.add_argument("--mirror-below", type=float, default=2, help="mirror only below this height, 0 to 1")
     ap.add_argument("--grain", type=float, default=0.5, help="how strong the material pattern is where nothing was photographed")
     args = ap.parse_args()
     global STRENGTH
@@ -462,6 +469,8 @@ def main():
         facing /= np.linalg.norm(facing, axis=1, keepdims=True) + 1e-9
         other, other_weight = blend(prints, there, facing, rays)
         other_weight *= np.clip((trust - 0.25) / 0.4, 0, 1)
+        low, high = verts[:, 1].min(), verts[:, 1].max()
+        other_weight *= np.clip((args.mirror_below - (points[need][:, 1] - low) / (high - low)) / 0.05, 0, 1)
         own = weight[need]
         # Keep the real photo wherever it sees well; change over quickly so that nothing is doubled.
         keep = np.clip((own - 0.06) / 0.12, 0, 1)
