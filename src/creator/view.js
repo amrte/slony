@@ -1,0 +1,286 @@
+// The table with the elephant on it: light, camera, handles and pictures.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+
+export const FINISH = { matt: { roughness: 0.82, metalness: 0, clearcoat: 0 }, glaze: { roughness: 0.35, metalness: 0, clearcoat: 0.6 }, metal: { roughness: 0.32, metalness: 1, clearcoat: 0 } };
+
+export function geometry(mesh) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(mesh.position, 3));
+  g.setIndex(new THREE.BufferAttribute(mesh.index, 1));
+  const n = mesh.position.length / 3;
+  g.setAttribute('part', new THREE.BufferAttribute(mesh.part ?? new Float32Array(n), 1));
+  g.setAttribute('thin', new THREE.BufferAttribute(mesh.thin ? Float32Array.from(mesh.thin) : new Float32Array(n), 1));
+  g.setAttribute('normal', new THREE.BufferAttribute(mesh.normal, 3));
+  g.setAttribute('shade', new THREE.BufferAttribute(mesh.shade ?? new Float32Array(n).fill(1), 1));
+  return g;
+}
+
+function light(scene, size) {
+  const d = new THREE.DirectionalLight(0xfff3e2, 2.3);
+  d.position.set(3.2, 6, 4.2);
+  d.castShadow = true;
+  d.shadow.mapSize.set(size, size);
+  d.shadow.radius = 6;
+  d.shadow.bias = -0.0008;
+  d.shadow.normalBias = 0.06;
+  Object.assign(d.shadow.camera, { left: -3.2, right: 3.2, top: 3.6, bottom: -2.4, near: 1, far: 16 });
+  scene.add(d);
+  return d;
+}
+function floor(scene) {
+  const f = new THREE.Mesh(new THREE.CircleGeometry(40, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: 1 }));
+  f.receiveShadow = true;
+  scene.add(f);
+  scene.background = new THREE.Color();
+  scene.fog = new THREE.Fog(0xffffff, 9, 26);
+  return f;
+}
+function paint(scene, ground, material, doc, flat) {
+  ground.material.color.set(doc.paper);
+  scene.background.set(doc.paper);
+  scene.fog.color.set(doc.paper);
+  material.color.set(doc.colour);
+  Object.assign(material, FINISH[doc.finish] ?? FINISH.matt);
+  if (material.flatShading !== flat) (material.flatShading = flat), (material.needsUpdate = true);
+}
+
+/** Adds the highlight, the thin places and the soft shade between parts to the standard surface. */
+const shader = (uniforms) => (s) => {
+  Object.assign(s.uniforms, uniforms);
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float thin; attribute float shade; flat varying float vPart; varying float vThin; varying float vShade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vThin = thin; vShade = shade;');
+  s.fragmentShader = s.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform float hot; uniform float showThin; flat varying float vPart; varying float vThin; varying float vShade;')
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1));
+      diffuseColor.rgb = mix(diffuseColor.rgb, lum > 0.45 ? diffuseColor.rgb * 0.72 : diffuseColor.rgb + 0.16, step(abs(vPart - hot), 0.5));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.32, 0.02), showThin * smoothstep(0.3, 0.9, vThin));`)
+    .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vShade; reflectedLight.indirectSpecular *= mix(vShade, 1.0, 0.25); reflectedLight.directDiffuse *= mix(1.0, vShade, 0.35);');
+};
+
+export class View {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true }));
+    r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFShadowMap;
+    r.toneMapping = THREE.NeutralToneMapping;
+    this.scene = new THREE.Scene();
+    this.scene.environmentIntensity = 0.8;
+    light(this.scene, 2048);
+    this.ground = floor(this.scene);
+    this.uniforms = { hot: { value: -1 }, showThin: { value: 0 } };
+    this.material = new THREE.MeshPhysicalMaterial({ side: THREE.FrontSide });
+    this.material.onBeforeCompile = shader(this.uniforms);    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
+    this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.mesh.frustumCulled = false;
+    this.scene.add(this.mesh);
+
+    this.camera = new THREE.PerspectiveCamera(27, 1, 0.1, 80);
+    this.camera.position.set(2.9, 2.5, 6.2);
+    this.orbit = new OrbitControls(this.camera, canvas);
+    Object.assign(this.orbit, { enableDamping: true, dampingFactor: 0.12, minDistance: 2, maxDistance: 16, maxPolarAngle: 1.53, zoomSpeed: 1.6 });
+    this.orbit.target.set(0.35, 0.85, 0);
+    this.orbit.addEventListener('change', () => this.draw());
+
+    this.knobs = new THREE.Group();
+    this.scene.add(this.knobs);
+    const dot = document.createElement('canvas');
+    dot.width = dot.height = 64;
+    const c = dot.getContext('2d');
+    c.fillStyle = '#17130f'; c.beginPath(); c.arc(32, 32, 30, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(32, 32, 21, 0, 7); c.fill();
+    this.dot = new THREE.CanvasTexture(dot);
+
+    // The box of tools around a shape: move, turn, size.
+    this.ghost = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.22, depthWrite: false, depthTest: false }));
+    this.ghost.visible = false;
+    this.scene.add(this.ghost);
+    this.gizmo = new TransformControls(this.camera, canvas);
+    this.gizmo.setSpace('local');
+    this.gizmo.size = 0.75;
+    this.gizmo.addEventListener('change', () => this.draw());
+    this.gizmo.addEventListener('dragging-changed', (e) => (this.orbit.enabled = !e.value));
+    this.scene.add(this.gizmo.getHelper());
+
+    new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
+    this.resize();
+    const loop = () => { requestAnimationFrame(loop); this.orbit.update(); if (this.dirty) (this.dirty = false), this.render(); };
+    loop();
+  }
+
+  async lightFrom(url) {
+    const hdr = await new HDRLoader().loadAsync(url);
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    this.hdr = hdr;
+    const p = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = p.fromEquirectangular(hdr).texture;
+    p.dispose();
+    this.draw();
+  }
+
+  resize() {
+    const { clientWidth: w, clientHeight: h } = this.canvas.parentElement;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    const m = this.margins ?? { left: 0, right: 0, bottom: 0 };
+    // Keep the elephant in the free space between the panels.
+    this.camera.fov = 27 * Math.max(1, Math.min(1.7, 1.25 / ((w * (1 - m.left - m.right)) / (h * (1 - m.bottom)))));
+    this.camera.setViewOffset(w, h, ((m.right - m.left) * w) / 2, (m.bottom * h) / 2, w, h);
+    this.camera.updateProjectionMatrix();
+    this.draw();
+  }
+  /** Turns a new elephant to its good side and steps back until all of it is in the free space. */
+  fit({ lo, hi }) {
+    const c = new THREE.Vector3(...lo).add(new THREE.Vector3(...hi)).multiplyScalar(0.5), way = new THREE.Vector3(0.44, 0.27, 1).normalize(), q = new THREE.Vector3();
+    const m = this.margins ?? { left: 0, right: 0, bottom: 0 }, wide = 1 - m.left - m.right, high = 1 - m.bottom;
+    let far = 6;
+    this.orbit.target.copy(c);
+    for (let round = 0; round < 4; round++) {
+      this.camera.position.copy(c).addScaledVector(way, far);
+      this.camera.lookAt(c);
+      this.camera.updateMatrixWorld();
+      // Measured from the middle of the free space, not of the window.
+      const x0 = m.left - m.right, y0 = m.bottom;
+      let most = 0;
+      for (let i = 0; i < 8; i++) { q.set(i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]).project(this.camera); most = Math.max(most, Math.abs(q.x - x0) / wide, Math.abs(q.y - y0) / high); }
+      far = Math.min(24, Math.max(3, far * (most / 0.8)));
+    }
+    this.camera.position.copy(c).addScaledVector(way, far);
+    this.orbit.maxDistance = Math.max(16, far * 1.6);
+    this.orbit.update();
+    this.draw();
+  }
+  setMargins(m) { this.margins = m; this.resize(); }
+  draw() { this.dirty = true; }
+  render() {
+    for (const k of this.knobs.children) k.scale.setScalar(k.position.distanceTo(this.camera.position) * (k.userData.big ? 0.021 : 0.016) * (this.camera.fov / 27));
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  show(mesh, doc) {
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = geometry(mesh);
+    this.flat = mesh.flat;
+    this.paint(doc);
+  }
+  paint(doc) { paint(this.scene, this.ground, this.material, doc, Boolean(this.flat)); this.draw(); }
+  highlight(part) { if (this.uniforms.hot.value !== part) (this.uniforms.hot.value = part), this.draw(); }
+  showThin(on) { this.uniforms.showThin.value = on ? 1 : 0; this.draw(); }
+
+  setKnobs(list) {
+    while (this.knobs.children.length > list.length) this.knobs.children.at(-1).removeFromParent();
+    list.forEach((h, i) => {
+      let k = this.knobs.children[i];
+      if (!k) {
+        k = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.dot, depthTest: false, toneMapped: false, sizeAttenuation: true }));
+        k.renderOrder = 10;
+        this.knobs.add(k);
+      }
+      k.position.set(...h.p);
+      k.material.color.set(h.ring ? '#ffc93c' : '#ffffff');
+      k.userData = { big: h.tip || h.part !== 'trunk', handle: h };
+    });
+    this.draw();
+  }
+
+  /** Mouse place to a ray from the eye. */
+  ray(e) {
+    const b = this.canvas.getBoundingClientRect();
+    const v = new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+    const c = new THREE.Raycaster();
+    c.setFromCamera(v, this.camera);
+    return c.ray;
+  }
+  /** Where a point of the table is on the screen. */
+  screen(p) {
+    const b = this.canvas.getBoundingClientRect(), v = new THREE.Vector3(...p).project(this.camera);
+    return [b.left + ((v.x + 1) / 2) * b.width, b.top + ((1 - v.y) / 2) * b.height];
+  }
+  plane(p, kind) {
+    const look = this.camera.getWorldDirection(new THREE.Vector3());
+    const n = kind === 'floor' ? new THREE.Vector3(0, 1, 0) : kind === 'side' && Math.abs(look.z) > 0.42 ? new THREE.Vector3(0, 0, 1) : look.negate();
+    return new THREE.Plane().setFromNormalAndCoplanarPoint(n, new THREE.Vector3(...p));
+  }
+
+  setShape(shape, mode) {
+    if (!shape) { this.gizmo.detach(); this.ghost.visible = false; return this.draw(); }
+    const kind = shape.kind;
+    if (this.ghost.userData.kind !== kind) {
+      this.ghost.geometry.dispose();
+      this.ghost.geometry = { ball: () => new THREE.SphereGeometry(1, 32, 20), box: () => new THREE.BoxGeometry(2, 2, 2), tube: () => new THREE.CylinderGeometry(1, 1, 2, 40), cone: () => new THREE.ConeGeometry(1, 2, 40), ring: () => new THREE.TorusGeometry(1, 0.35, 16, 48).rotateX(Math.PI / 2) }[kind]();
+      this.ghost.userData.kind = kind;
+    }
+    this.ghost.material.color.set({ add: '#5bd17a', cut: '#ff5a3c', keep: '#4aa8ff' }[shape.op]);
+    this.ghost.position.set(...shape.p);
+    this.ghost.rotation.set(...(shape.r ?? [0, 0, 0]));
+    this.ghost.scale.set(...shape.s);
+    this.ghost.visible = true;
+    this.gizmo.setMode(mode);
+    if (this.gizmo.object !== this.ghost) this.gizmo.attach(this.ghost);
+    this.draw();
+  }
+
+  picture(width = 2400) {
+    const { gizmo, knobs, ghost } = this, helper = gizmo.getHelper(), was = [helper.visible, ghost.visible, this.uniforms.hot.value, this.uniforms.showThin.value];
+    helper.visible = ghost.visible = knobs.visible = false;
+    this.uniforms.hot.value = -1; this.uniforms.showThin.value = 0;
+    const { clientWidth: w, clientHeight: h } = this.canvas.parentElement, ratio = this.renderer.getPixelRatio();
+    this.renderer.setPixelRatio(width / w);
+    this.renderer.setSize(w, h, false);
+    this.renderer.render(this.scene, this.camera);
+    return new Promise((done) => this.canvas.toBlob((b) => {
+      [helper.visible, ghost.visible, this.uniforms.hot.value, this.uniforms.showThin.value] = was;
+      knobs.visible = true;
+      this.renderer.setPixelRatio(ratio);
+      this.resize();
+      done(b);
+    }));
+  }
+}
+
+/** Small pictures for the style strip and the surprises, all from one hidden renderer. */
+export class Portraits {
+  constructor(size = 240) {
+    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }));
+    r.setSize(size, size, false);
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFShadowMap;
+    r.toneMapping = THREE.NeutralToneMapping;
+    this.scene = new THREE.Scene();
+    this.scene.environmentIntensity = 0.8;
+    light(this.scene, 1024);
+    this.ground = floor(this.scene);
+    this.material = new THREE.MeshPhysicalMaterial();
+    this.material.onBeforeCompile = shader({ hot: { value: -1 }, showThin: { value: 0 } });
+    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
+    this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.scene.add(this.mesh);
+    this.camera = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
+  }
+  lightFrom(hdr) { const p = new THREE.PMREMGenerator(this.renderer); this.scene.environment = p.fromEquirectangular(hdr).texture; p.dispose(); }
+  take(mesh, doc, canvas) {
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = geometry(mesh);
+    paint(this.scene, this.ground, this.material, doc, Boolean(mesh.flat));
+    const box = new THREE.Box3().setFromBufferAttribute(this.mesh.geometry.attributes.position), c = box.getCenter(new THREE.Vector3());
+    const way = new THREE.Vector3(0.52, 0.3, 1).normalize(), corner = new THREE.Vector3();
+    let far = box.getSize(corner).length() * 2.4;
+    // Step back until every corner is in the picture, with some paper around it.
+    for (let round = 0; round < 3; round++) {
+      this.camera.position.copy(c).addScaledVector(way, far);
+      this.camera.lookAt(c);
+      this.camera.updateMatrixWorld();
+      let most = 0;
+      for (let i = 0; i < 8; i++) { corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(this.camera); most = Math.max(most, Math.abs(corner.x), Math.abs(corner.y)); }
+      far *= most / 0.9;
+    }
+    this.renderer.render(this.scene, this.camera);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(this.renderer.domElement, 0, 0, canvas.width, canvas.height);
+  }
+}

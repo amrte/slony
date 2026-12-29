@@ -1,0 +1,522 @@
+import '@fontsource-variable/rubik';
+import { grams, toSTL, to3MF, save } from '../export.js';
+import { read, write } from '../store.js';
+import { PARTS, TRUNKS, derive, add, sub, len } from './skeleton.js';
+import { STYLES, SHAPES, plan, distance } from './styles.js';
+import { handles, nearest, drag } from './edit.js';
+import { fresh, nine, PAPERS, CLAYS } from './surprise.js';
+import { View, Portraits } from './view.js';
+
+const $ = (id) => document.getElementById(id);
+const all = (q, root = document) => [...root.querySelectorAll(q)];
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const NAMES = { body: 'Body', head: 'Head', trunk: 'Trunk', ears: 'Ears', tusks: 'Tusks', legs: 'Legs', tail: 'Tail' };
+
+const view = new View($('view'));
+window.maker = { view }; // used by the tests
+const portraits = new Portraits();
+view.lightFrom(`${import.meta.env.BASE_URL}light/studio.hdr`).then(() => { portraits.lightFrom(view.hdr); strip(); }).catch(() => {});
+
+// The document and its history
+
+let doc = valid(read('slony-draft', null)) ?? fresh();
+const past = [], future = [];
+let settled = JSON.stringify(doc); // the last state that undo knows
+let part = null, chosen = -1, tab = 'pose', stats = null;
+
+function valid(d) {
+  try {
+    if (d?.v !== 1 || !STYLES[d.style]) return null;
+    const out = { ...fresh(), ...d, look: { ...fresh().look, ...d.look }, pose: { ...fresh().pose, ...d.pose } };
+    plan(out); // throws when something essential is missing
+    return out;
+  } catch {
+    return null;
+  }
+}
+/** While dragging: show it, but do not write history yet. */
+function change(next) {
+  doc = next;
+  work.touch();
+  knobs();
+}
+/** A finished step, which undo can take back. */
+function commit(next = doc, fit = false) {
+  doc = next;
+  if (fit) work.fit = true;
+  const now = JSON.stringify(doc);
+  if (now !== settled) {
+    past.push(settled);
+    if (past.length > 400) past.shift();
+    future.length = 0;
+    settled = now;
+    write('slony-draft', doc);
+  }
+  refresh();
+}
+function travel(from, to) {
+  if (!from.length) return;
+  to.push(settled);
+  settled = from.pop();
+  doc = JSON.parse(settled);
+  write('slony-draft', doc);
+  chosen = Math.min(chosen, doc.shapes.length - 1);
+  refresh();
+}
+const undo = () => travel(past, future), redo = () => travel(future, past);
+const edit = (f) => { const next = structuredClone(doc); f(next); return next; };
+
+// The workers: a fast one for drafts while you drag, a patient one for the fine surface
+
+class Lane {
+  constructor() { this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.jobs = new Map(); this.n = 0; this.worker.onmessage = ({ data }) => { const job = this.jobs.get(data.id); this.jobs.delete(data.id); data.error ? job.bad(new Error(data.error)) : job.good(data); }; }
+  ask(d, options) { return new Promise((good, bad) => { const id = ++this.n; this.jobs.set(id, { good, bad }); this.worker.postMessage({ id, doc: d, options }); }); }
+}
+const quick = new Lane(), slow = new Lane();
+const work = {
+  version: 0, busy: false, cell: 0.05, fit: true,
+  touch() {
+    this.version++;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.fine(), 260);
+    this.draft();
+  },
+  async draft() {
+    if (this.busy) return;
+    this.busy = true;
+    const v = this.version;
+    try {
+      const mesh = await quick.ask(doc, { cell: this.cell });
+      // As fine as this computer can follow the hand.
+      this.cell = Math.min(0.075, Math.max(0.034, this.cell * (mesh.ms > 60 ? 1.08 : mesh.ms < 30 ? 0.95 : 1)));
+      if (v >= (this.shown ?? 0) && this.fineAt !== this.version) { this.shown = v; view.show(mesh, doc); }
+    } finally {
+      this.busy = false;
+    }
+    if (v !== this.version) this.draft();
+  },
+  async fine() {
+    const v = this.version, mesh = await slow.ask(doc, { cell: 0.0165, mm: +$('height').value });
+    if (v !== this.version) return;
+    this.fineAt = v;
+    if (!mesh.stats) return say('Nothing is left of the elephant. Undo the last step.');
+    say();
+    stats = mesh.stats;
+    view.show(mesh, doc);
+    if (this.fit) (this.fit = false), view.fit(stats);
+    report();
+    strip();
+  },
+};
+function say(text = '') { $('status').textContent = text; }
+
+// Style strip: your own elephant in every style
+
+const tiles = Object.entries(STYLES).map(([id, s]) => {
+  const canvas = el('canvas', { width: 176, height: 176 });
+  const b = el('button', { type: 'button', title: s.name }, canvas, el('span', { textContent: s.name }));
+  b.setAttribute('role', 'radio');
+  b.addEventListener('click', () => commit(edit((d) => { d.style = id; d.look.detail = 0.5; d.base = null; })));
+  $('styles').append(b);
+  return { id, b, canvas };
+});
+let stripRun = 0, stripFor = '';
+async function strip() {
+  const look = JSON.stringify([doc.pose, doc.look, doc.shapes, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]);
+  if (look === stripFor) return;
+  const run = ++stripRun, v = work.version;
+  for (const t of tiles) {
+    const d = { ...doc, style: t.id, base: t.id === doc.style ? doc.base : null };
+    const mesh = await slow.ask(d, { cell: 0.05, parts: false });
+    if (run !== stripRun || v !== work.version) return;
+    if (mesh.stats) portraits.take(mesh, d, t.canvas);
+    t.b.classList.add('ready');
+  }
+  stripFor = look;
+}
+
+// Panels
+
+function slider(label, value, min, max, set, ends) {
+  const input = el('input', { type: 'range', min, max, step: (max - min) / 200, value });
+  input.addEventListener('input', () => change(edit((d) => set(d, +input.value))));
+  input.addEventListener('change', () => commit());
+  return el('label', { className: 'slide' }, el('span', { textContent: label }), input, ...(ends ? [el('small', {}, el('i', { textContent: ends[0] }), el('i', { textContent: ends[1] }))] : []));
+}
+const reachOf = (p) => p.slice(1).reduce((n, q, i) => n + len(sub(q, p[i])), 0);
+const PANELS = {
+  trunk: () => [
+    el('div', { className: 'row' }, ...Object.entries({ down: 'Down', up: 'Up', forward: 'Forward', curled: 'Curled', back: 'Over the back' }).map(([k, t]) => { const b = el('button', { type: 'button', textContent: t }); b.addEventListener('click', () => commit(edit((d) => { const l = reachOf(d.pose.trunk.p) / reachOf(TRUNKS.down); d.pose.trunk.p = TRUNKS[k].map((q, i) => (i ? add(TRUNKS[k][0], sub(q, TRUNKS[k][0]), l * (reachOf(TRUNKS.down) / reachOf(TRUNKS[k]))) : [...q])); }))); return b; })),
+    slider('Length', reachOf(doc.pose.trunk.p), 0.5, 4, (d, v) => { const p = d.pose.trunk.p, k = v / reachOf(p); d.pose.trunk.p = p.map((q) => add(p[0], sub(q, p[0]), k)); }),
+    slider('Thickness', doc.pose.trunk.r[2], 0.05, 0.36, (d, v) => { const k = v / d.pose.trunk.r[2]; d.pose.trunk.r = d.pose.trunk.r.map((r) => r * k); }),
+    slider('Tip', doc.pose.trunk.r[5] / doc.pose.trunk.r[1], 0.15, 1.8, (d, v) => { const r = d.pose.trunk.r; d.pose.trunk.r = r.map((q, i) => (i < 2 ? q : r[1] * (1 + (v - 1) * ((i - 1) / 4)))); }, ['Pointed', 'Wide']),
+  ],
+  ears: () => [
+    slider('Size', doc.pose.ears.s, 0.25, 3, (d, v) => { d.pose.ears.s = v; }),
+    slider('Open', doc.pose.ears.spread, 0.15, 1.9, (d, v) => { d.pose.ears.spread = v; }, ['Folded back', 'Wide open']),
+    slider('Place', doc.pose.ears.lift, -0.4, 0.5, (d, v) => { d.pose.ears.lift = v; }, ['Low', 'High']),
+  ],
+  tusks: () => [
+    (() => { const i = el('input', { type: 'checkbox', checked: doc.pose.tusks.on }); i.addEventListener('change', () => commit(edit((d) => { d.pose.tusks.on = i.checked; }))); return el('label', { className: 'tick' }, i, 'With tusks'); })(),
+    slider('Thickness', doc.pose.tusks.r, 0.03, 0.14, (d, v) => { d.pose.tusks.r = v; }),
+  ],
+  head: () => [slider('Size', doc.pose.head.s, 0.4, 2.2, (d, v) => { d.pose.head.s = v; }), slider('Height', doc.pose.head.y, -0.7, 1.4, (d, v) => { d.pose.head.y = v; })],
+  body: () => [
+    slider('Length', doc.pose.body.l, 0.3, 1.9, (d, v) => { d.pose.body.l = v; }),
+    slider('Height', doc.pose.body.h, 0.2, 1.3, (d, v) => { d.pose.body.h = v; }),
+    slider('Width', doc.pose.body.w, 0.16, 1.3, (d, v) => { d.pose.body.w = v; }),
+  ],
+  legs: () => [
+    slider('Length', doc.pose.body.y, 0.35, 2.2, (d, v) => { d.pose.body.y = v; }),
+    slider('Thickness', doc.pose.legs.r, 0.06, 0.36, (d, v) => { d.pose.legs.r = v; }),
+    (() => { const b = el('button', { type: 'button', textContent: 'Straighten the legs' }); b.addEventListener('click', () => commit(edit((d) => { d.pose.legs.feet = [[0, 0], [0, 0], [0, 0], [0, 0]]; }))); return b; })(),
+  ],
+  tail: () => [slider('Thickness', doc.pose.tail.r, 0.03, 0.14, (d, v) => { d.pose.tail.r = v; })],
+};
+for (const p of PARTS) {
+  const input = el('input', { type: 'radio', name: 'part', value: p });
+  input.addEventListener('change', () => choose(p));
+  $('parts').append(el('label', {}, input, el('span', { textContent: NAMES[p] })));
+}
+function choose(p) {
+  part = p;
+  if (tab !== 'pose') return open('pose');
+  refreshPart();
+  knobs();
+}
+function refreshPart() {
+  for (const r of all('[name=part]')) r.checked = r.value === part;
+  $('both').parentElement.hidden = part !== 'legs';
+  $('partTools').replaceChildren(...(part ? PANELS[part]() : [el('p', { className: 'tip', textContent: 'Drag the trunk, an ear or a foot. Drag beside the elephant to turn it.' })]));
+}
+
+for (const [kind, name] of Object.entries(SHAPES)) {
+  const b = el('button', { type: 'button', textContent: name });
+  b.addEventListener('click', () => addShape(kind));
+  $('adders').append(b);
+}
+function addShape(kind) {
+  const s = derive(doc), at = add(s.body.c, [0, s.body.h + 0.08, 0]);
+  chosen = doc.shapes.length;
+  commit(edit((d) => d.shapes.push({ kind, op: 'add', p: at, r: [0, 0, 0], s: kind === 'ring' ? [0.3, 0.3, 0.3] : [0.24, 0.24, 0.24], soft: 0.25, both: false })));
+}
+function pickShape(i) { chosen = i; refresh(); }
+const onShape = (f, done = true) => { const next = edit((d) => f(d.shapes[chosen])); done ? commit(next) : change(next); };
+for (const r of all('[name=op]')) r.addEventListener('change', () => onShape((s) => { s.op = r.value; }));
+for (const r of all('[name=mode]')) r.addEventListener('change', refreshShapes);
+$('soft').addEventListener('input', () => onShape((s) => { s.soft = +$('soft').value; }, false));
+$('soft').addEventListener('change', () => commit());
+$('mirror').addEventListener('change', () => onShape((s) => { s.both = $('mirror').checked; if (s.both && Math.abs(s.p[2]) < 0.05) s.p[2] = 0.35; }));
+$('dropShape').addEventListener('click', () => { const i = chosen; chosen = -1; commit(edit((d) => d.shapes.splice(i, 1))); });
+$('copyShape').addEventListener('click', () => { const i = chosen; chosen = doc.shapes.length; commit(edit((d) => { const c = structuredClone(d.shapes[i]); c.p[0] += 0.3; d.shapes.push(c); })); });
+view.gizmo.addEventListener('objectChange', () => {
+  const g = view.ghost;
+  if (chosen < 0) return;
+  change(edit((d) => Object.assign(d.shapes[chosen], { p: g.position.toArray(), r: [g.rotation.x, g.rotation.y, g.rotation.z], s: g.scale.toArray().map((v) => Math.min(3, Math.max(0.03, Math.abs(v)))) })));
+});
+view.gizmo.addEventListener('mouseUp', () => commit());
+
+function refreshShapes() {
+  const word = { add: 'Add', cut: 'Cut', keep: 'Overlap' };
+  $('shapes').replaceChildren(...doc.shapes.map((s, i) => {
+    const b = el('button', { type: 'button', textContent: `${word[s.op]}: ${SHAPES[s.kind]}` });
+    b.setAttribute('aria-pressed', i === chosen);
+    b.addEventListener('click', () => pickShape(i === chosen ? -1 : i));
+    const eye = el('button', { type: 'button', textContent: s.off ? 'Show' : 'Hide' });
+    eye.addEventListener('click', () => commit(edit((d) => { d.shapes[i].off = !s.off; })));
+    return el('li', {}, b, eye);
+  }));
+  const s = tab === 'build' ? doc.shapes[chosen] : null;
+  $('shapeTools').hidden = !s;
+  if (s) {
+    for (const r of all('[name=op]')) r.checked = r.value === s.op;
+    $('soft').value = s.soft;
+    $('mirror').checked = Boolean(s.both);
+  }
+  view.setShape(s, all('[name=mode]').find((r) => r.checked).value);
+}
+
+function swatches(box, list, key) {
+  for (const c of list) {
+    const input = el('input', { type: 'radio', name: key, value: c });
+    input.setAttribute('aria-label', c);
+    input.addEventListener('change', () => { doc = edit((d) => { d[key] = c; }); view.paint(doc); commit(); strip(); });
+    const chip = el('span');
+    chip.style.background = c;
+    box.append(el('label', {}, input, chip));
+  }
+}
+swatches($('colours'), CLAYS, 'colour');
+swatches($('papers'), PAPERS, 'paper');
+for (const r of all('[name=finish]')) r.addEventListener('change', () => { doc = edit((d) => { d.finish = r.value; }); view.paint(doc); commit(); strip(); });
+
+for (const id of ['likeness', 'exaggerate', 'chance']) {
+  $(id).addEventListener('input', () => change(edit((d) => { d.look[id] = +$(id).value; })));
+  $(id).addEventListener('change', () => commit());
+}
+$('detailRange').addEventListener('input', () => change(edit((d) => { d.look.detail = +$('detailRange').value; })));
+$('detailRange').addEventListener('change', () => commit());
+$('roll').addEventListener('click', () => commit(edit((d) => { d.look.seed = Math.floor(Math.random() * 1e6); if (d.look.chance < 0.15) d.look.chance = 0.4; })));
+$('both').addEventListener('change', () => commit(edit((d) => { d.both = $('both').checked; })));
+
+function open(name) {
+  tab = name;
+  for (const b of all('[data-tab]')) { b.setAttribute('aria-selected', b.dataset.tab === name); $(b.dataset.tab).hidden = b.dataset.tab !== name; }
+  view.showThin(name === 'print');
+  refresh();
+}
+for (const b of all('[data-tab]')) b.addEventListener('click', () => open(b.dataset.tab));
+
+// Printing
+
+function report() {
+  const mm = +$('height').value;
+  $('heightText').textContent = `${mm} mm`;
+  if (!stats) return;
+  $('base').checked = stats.plate;
+  const [x, y, z] = stats.size.map((v) => Math.round(v * mm));
+  $('size').textContent = `${x} × ${z} × ${y} mm, about ${Math.round(grams(stats, mm))} g of PLA`;
+  const list = [
+    [stats.margin > 0.012, 'Stands by itself', 'It would tip over. Move a foot, or stand it on a plate.'],
+    [stats.pieces === 1, 'One solid piece', `${stats.pieces} loose pieces. Move them until they touch.`],
+    [!(stats.thin > 0.012), 'Thick enough everywhere', 'The orange places are thinner than 1.1 mm. Print it larger or make them thicker.'],
+  ];
+  $('checks').replaceChildren(...list.map(([ok, yes, no]) => el('li', { className: ok ? 'good' : 'bad', textContent: ok ? yes : no })));
+}
+$('height').addEventListener('input', report);
+$('height').addEventListener('change', () => work.fine());
+$('base').addEventListener('change', () => commit(edit((d) => { d.base = $('base').checked; })));
+for (const b of all('[data-format]'))
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    say('Making a fine version for printing');
+    try {
+      const mesh = await slow.ask(doc, { cell: 0.0095, mm: 0, parts: false });
+      const { lo, hi, height } = mesh.stats, p = mesh.position, turned = new Float32Array(p.length);
+      // Printers count upwards in z. The file is made for a height of 1 and scaled when it is written.
+      for (let i = 0; i < p.length; i += 3) { turned[i] = (p[i] - (lo[0] + hi[0]) / 2) / height; turned[i + 1] = -(p[i + 2] - (lo[2] + hi[2]) / 2) / height; turned[i + 2] = (p[i + 1] - lo[1]) / height; }
+      const g = { attributes: { position: { array: turned } }, index: { array: mesh.index } }, mm = +$('height').value, title = doc.name || 'My elephant';
+      const file = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'my-elephant';
+      window.maker.printed = { turned, index: mesh.index, stats: mesh.stats };
+      save(b.dataset.format === 'stl' ? toSTL(g, mm, title) : to3MF(g, mm, { title, designer: 'Made with Slony', licence: 'Your own work' }), `${file}-${mm}mm.${b.dataset.format}`);
+      say();
+    } catch (error) {
+      console.error(error);
+      say('The file could not be made. Try again.');
+    }
+    b.disabled = false;
+  });
+$('picture').addEventListener('click', async () => save(await view.picture(), 'my-elephant.png'));
+
+// Surprises
+
+let drawRun = 0;
+async function surprise(relatives = null) {
+  const run = ++drawRun, keep = Object.fromEntries(all('.keeps input').map((i) => [i.name, i.checked]));
+  $('diceTitle').textContent = relatives ? 'Nine relatives' : 'Nine new elephants';
+  if (!$('dice').open) $('dice').showModal();
+  const list = nine(relatives ?? doc, { keep, relatives: Boolean(relatives), before: [doc, ...read('slony-made', []).map((m) => m.doc)].slice(0, 40) });
+  const cards = list.map((d) => {
+    const canvas = el('canvas', { width: 400, height: 400 });
+    canvas.style.background = d.paper;
+    const use = el('button', { type: 'button', className: 'pick' }, canvas);
+    use.setAttribute('aria-label', `Use this one: ${STYLES[d.style].name}`);
+    use.addEventListener('click', () => { chosen = -1; $('dice').close(); commit({ ...structuredClone(d), both: true }, true); });
+    const kin = el('button', { type: 'button', textContent: 'Similar' });
+    kin.addEventListener('click', () => surprise(d));
+    return { d, canvas, li: el('li', { className: 'idea' }, use, kin) };
+  });
+  $('nine').replaceChildren(...cards.map((c) => c.li));
+  last = relatives;
+  for (const c of cards) {
+    const mesh = await quick.ask(c.d, { cell: 0.038, parts: false });
+    if (run !== drawRun) return;
+    if (mesh.stats) portraits.take(mesh, c.d, c.canvas);
+  }
+}
+let last = null;
+$('surprise').addEventListener('click', () => surprise());
+$('again').addEventListener('click', () => surprise(last));
+$('diceShut').addEventListener('click', () => $('dice').close());
+$('dice').addEventListener('close', () => drawRun++);
+
+// Keeping
+
+$('title').addEventListener('change', () => commit(edit((d) => { d.name = $('title').value.trim(); })));
+$('keep').addEventListener('click', async () => {
+  const small = el('canvas', { width: 240, height: 240 });
+  const mesh = await slow.ask(doc, { cell: 0.03, parts: false });
+  portraits.take(mesh, doc, small);
+  const list = read('slony-made', []);
+  list.unshift({ id: Date.now().toString(36), when: Date.now(), name: doc.name || `Elephant ${list.length + 1}`, doc, picture: small.toDataURL('image/webp', 0.8) });
+  say(write('slony-made', list) ? 'Kept in My elephants' : 'This browser has no room left. Save it to a file in My elephants.');
+  setTimeout(say, 3000);
+});
+function gallery() {
+  const list = read('slony-made', []);
+  $('made').replaceChildren(...list.map((m) => {
+    const img = el('img', { src: m.picture, alt: '' });
+    const use = el('button', { type: 'button', className: 'pick' }, img);
+    use.setAttribute('aria-label', `Open ${m.name}`);
+    use.addEventListener('click', () => { const d = valid(m.doc); if (d) { chosen = -1; $('kept').close(); commit(d, true); } });
+    const out = el('button', { type: 'button', textContent: 'File' });
+    out.addEventListener('click', () => save(new Blob([JSON.stringify({ slony: 'elephant', ...m.doc, name: m.name }, null, 1)], { type: 'application/json' }), `${m.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}.json`));
+    const drop = el('button', { type: 'button', textContent: 'Delete' });
+    drop.addEventListener('click', () => {
+      if (drop.dataset.sure) { write('slony-made', read('slony-made', []).filter((x) => x.id !== m.id)); return gallery(); }
+      drop.dataset.sure = 1;
+      drop.textContent = 'Really?';
+      setTimeout(() => { delete drop.dataset.sure; drop.textContent = 'Delete'; }, 3000);
+    });
+    return el('li', {}, use, el('strong', { textContent: m.name }), el('div', { className: 'under' }, out, drop));
+  }));
+  $('mineNote').textContent = list.length ? 'Kept in this browser only. Save the ones you love to a file as well.' : 'Nothing here yet. Press Keep under the panel on the right to store an elephant here.';
+}
+$('mineOpen').addEventListener('click', () => { gallery(); $('kept').showModal(); });
+$('mineShut').addEventListener('click', () => $('kept').close());
+$('load').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async () => {
+  let d = null;
+  try { d = valid(JSON.parse(await $('file').files[0].text())); } catch { /* told below */ }
+  $('file').value = '';
+  if (!d) return ($('mineNote').textContent = 'This file is not an elephant saved here.');
+  chosen = -1;
+  $('kept').close();
+  commit(d, true);
+});
+$('new').addEventListener('click', () => { chosen = -1; part = null; commit(fresh(), true); });
+$('centre').addEventListener('click', () => stats && view.fit(stats));
+$('undo').addEventListener('click', undo);
+$('redo').addEventListener('click', redo);
+addEventListener('keydown', (e) => {
+  if (e.target.closest?.('input:not([type=range],[type=radio],[type=checkbox]), textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+  const key = e.key?.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && key === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  if ((e.ctrlKey || e.metaKey) && key === 'y') { e.preventDefault(); redo(); }
+  if ((key === 'delete' || key === 'backspace') && chosen >= 0 && tab === 'build') { e.preventDefault(); $('dropShape').click(); }
+});
+
+// Touching the elephant
+
+let seen = {};
+/** Walks along the ray until it meets the elephant, and says which part it is. */
+function touch(e) {
+  if (seen.doc !== doc) seen = { doc, ...plan({ ...doc, style: 'clay' }) };
+  const { origin: o, direction: d } = view.ray(e), { parts, before } = seen;
+  const list = [...parts, ...before.filter((p) => p.part >= 100)];
+  let t = 1;
+  for (let i = 0; i < 90 && t < 24; i++) {
+    const q = [o.x + d.x * t, o.y + d.y * t, o.z + d.z * t];
+    let best = 1e9, who = 0;
+    for (const p of list) { const s = distance(p, ...q); if (s < best) (best = s), (who = p.part); }
+    if (q[1] < -0.05) return null;
+    if (best < 0.012) return { q, part: who };
+    t += best * 0.85;
+  }
+  return null;
+}
+let shownKnobs = [];
+function knobs() {
+  if (tab !== 'pose' || !part) return view.setKnobs((shownKnobs = []));
+  const s = derive(doc);
+  shownKnobs = handles(part, s);
+  if (part === 'trunk') { const i = 3, r = s.trunk.r[i]; shownKnobs.push({ part, id: i, ring: true, p: add(s.trunk.p[i], [0, 0, r]) }); }
+  view.setKnobs(shownKnobs);
+}
+function knobAt(e) {
+  const far = e.pointerType === 'touch' ? 30 : 17;
+  let best = null, d = far;
+  for (const h of shownKnobs) { const [x, y] = view.screen(h.p), l = Math.hypot(x - e.clientX, y - e.clientY); if (l < d) (best = h), (d = l); }
+  return best;
+}
+let held = null;
+const canvas = $('view');
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button || !e.isPrimary || (tab === 'build' && view.gizmo.axis)) return;
+  if (tab === 'build') {
+    const hit = touch(e);
+    if (hit?.part >= 100) pickShape(hit.part - 100);
+    return;
+  }
+  let h = knobAt(e), at = h?.p;
+  if (!h) {
+    const hit = touch(e);
+    if (!hit || hit.part >= 100) return;
+    const name = PARTS[hit.part];
+    if (tab !== 'pose') return;
+    if (name !== part) choose(name);
+    h = nearest(name, derive(doc), hit.q);
+    at = hit.q;
+  }
+  if (!h) return;
+  e.stopImmediatePropagation();
+  view.orbit.enabled = false;
+  canvas.setPointerCapture(e.pointerId);
+  const plane = view.plane(at, h.floor ? 'floor' : h.part === 'ears' || h.ring || h.id === 'side' ? 'free' : 'side');
+  held = { h, plane, start: doc, from: view.ray(e).intersectPlane(plane, view.camera.position.clone()), x: e.clientX, y: e.clientY };
+}, true);
+let hover = 0;
+canvas.addEventListener('pointermove', (e) => {
+  if (!held) {
+    if (e.pointerType === 'touch' || e.buttons || hover) return;
+    hover = requestAnimationFrame(() => {
+      hover = 0;
+      const k = tab === 'pose' && knobAt(e), hit = k ? null : touch(e);
+      view.highlight(tab === 'pose' && hit && hit.part < 100 ? hit.part : -1);
+      canvas.style.cursor = k || (hit && tab === 'pose') ? 'pointer' : '';
+    });
+    return;
+  }
+  if (!held.moved && Math.hypot(e.clientX - held.x, e.clientY - held.y) < 4) return;
+  held.moved = true;
+  const now = view.ray(e).intersectPlane(held.plane, view.camera.position.clone());
+  if (!now || !held.from) return;
+  const { h, from, start } = held;
+  change(drag(start, h, [h.p[0] + now.x - from.x, h.p[1] + now.y - from.y, h.p[2] + now.z - from.z]));
+});
+const drop = () => {
+  if (!held) return;
+  const { moved } = held;
+  held = null;
+  view.orbit.enabled = true;
+  if (moved) commit();
+};
+canvas.addEventListener('pointerup', drop);
+canvas.addEventListener('pointercancel', drop);
+
+// Everything on the page that shows the document
+
+let drawn = '';
+function refresh() {
+  $('undo').disabled = !past.length;
+  $('redo').disabled = !future.length;
+  for (const id of ['likeness', 'exaggerate', 'chance']) $(id).value = doc.look[id];
+  for (const t of tiles) t.b.setAttribute('aria-checked', t.id === doc.style);
+  const { detail } = STYLES[doc.style];
+  $('detail').hidden = !detail;
+  if (detail) { $('detail').querySelector('span').textContent = STYLES[doc.style].name; const [a, b] = all('#detail i'); a.textContent = detail[0]; b.textContent = detail[1]; $('detailRange').value = doc.look.detail; }
+  $('both').checked = doc.both !== false;
+  $('title').value = doc.name;
+  for (const [key, value] of [['colour', doc.colour], ['paper', doc.paper], ['finish', doc.finish]]) for (const r of all(`[name=${key}]`)) r.checked = r.value === value;
+  const p = doc.paper, dark = [1, 3, 5].reduce((n, i, k) => n + [0.2126, 0.7152, 0.0722][k] * (parseInt(p.slice(i, i + 2), 16) / 255) ** 2.2, 0) <= 0.3;
+  document.documentElement.style.setProperty('--paper', p);
+  document.documentElement.style.setProperty('--ink', dark ? '#ffffff' : '#17130f');
+  document.title = `${doc.name || 'Make an elephant'} | Slony`;
+  refreshPart();
+  refreshShapes();
+  knobs();
+  report();
+  view.paint(doc);
+  if (drawn !== settled) { drawn = settled; work.touch(); }
+}
+
+const wide = matchMedia('(min-width: 900px)');
+function margins() {
+  if (!wide.matches) return view.setMargins({ left: 0, right: 0, bottom: 0 });
+  const b = $('stage').getBoundingClientRect();
+  view.setMargins({ left: ($('ideas').offsetWidth + 24) / b.width, right: ($('tools').offsetWidth + 24) / b.width, bottom: ($('strip').offsetHeight + 8) / b.height });
+}
+new ResizeObserver(margins).observe($('stage'));
+new ResizeObserver(margins).observe($('strip'));
+Object.defineProperties(window.maker, { doc: { get: () => doc, set: (d) => commit(d) }, stats: { get: () => stats }, work: { value: work } });
+open('pose');

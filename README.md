@@ -81,3 +81,9 @@ Scans come from Sketchfab authors through the [Objaverse](https://huggingface.co
 under CC BY 4.0 or CC BY-SA 4.0. Keep the credit if you share a print or a file.
 Museum photographs are CC0 from [The Cleveland Museum of Art](https://www.clevelandart.org/open-access).
 The studio light is [Studio Small 09](https://polyhaven.com/a/studio_small_09) from Poly Haven, CC0.
+
+## Make your own elephant
+
+`create.html` is a small workshop in the browser: drag the parts of an elephant, add and cut shapes, choose one of twelve
+styles or let it surprise you, and download the result as 3MF or STL. The code is in `src/creator`, the idea behind it in
+[docs/creator/concept.md](docs/creator/concept.md).
