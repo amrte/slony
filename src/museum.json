@@ -2038,5 +2038,118 @@
    "metalness": 0.3,
    "roughness": 0.5
   }
+ },
+ {
+  "id": "standing-jade-elephant",
+  "scan": false,
+  "name": "Standing jade elephant",
+  "place": "China",
+  "mat": "Nephrite, light sage-green with a light bluish tint",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/43781",
+  "story": "A jade elephant less than 4 cm long. The only photo is black and white, so its sage green colour is missing.",
+  "paper": "#cfc3ae",
+  "material": {
+   "roughness": 0.25
+  }
+ },
+ {
+  "id": "whistle-with-an-elephant-on-top",
+  "scan": false,
+  "name": "Whistle with an elephant on top",
+  "place": "Kongo peoples",
+  "date": "late 19th century",
+  "mat": "Wood, wire",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/506809",
+  "story": "A whistle from Congo with a carved elephant standing on top, 9.5 cm long.",
+  "paper": "#c27c3a"
+ },
+ {
+  "id": "ganesha-2",
+  "scan": false,
+  "name": "Ganesha",
+  "date": "800-900",
+  "mat": "Bronze",
+  "museum": "Rijksmuseum",
+  "city": "Amsterdam, Netherlands",
+  "lic": "CC0",
+  "url": "https://www.rijksmuseum.nl/en/collection/AK-MAK-1200",
+  "story": "A bronze Ganesha from Java, only 10.8 cm tall.",
+  "paper": "#7a2422"
+ },
+ {
+  "id": "ganesha-3",
+  "scan": false,
+  "name": "Ganesha",
+  "date": "800-950",
+  "mat": "Stone",
+  "museum": "Rijksmuseum",
+  "city": "Amsterdam, Netherlands",
+  "lic": "CC0",
+  "url": "https://www.rijksmuseum.nl/en/collection/AK-MAK-237",
+  "story": "Ganesha holds an axe in one upper hand and a rosary in the other.",
+  "paper": "#d9939a"
+ },
+ {
+  "id": "ganesha-4",
+  "scan": false,
+  "name": "Ganesha",
+  "date": "850-930",
+  "mat": "Bronze",
+  "museum": "Rijksmuseum",
+  "city": "Amsterdam, Netherlands",
+  "lic": "CC0",
+  "url": "https://www.rijksmuseum.nl/en/collection/AK-MAK-251",
+  "story": "A small Ganesha, 10.9 cm tall, framed by a ring of flames.",
+  "paper": "#d6a32b"
+ },
+ {
+  "id": "ganesha-on-a-double-lotus",
+  "scan": false,
+  "name": "Ganesha on a double lotus",
+  "date": "About 1600-1699",
+  "mat": "Bronze",
+  "museum": "Rijksmuseum",
+  "city": "Amsterdam, Netherlands",
+  "lic": "CC0",
+  "url": "https://www.rijksmuseum.nl/en/collection/AK-RAK-2013-1",
+  "story": "Ganesha sits on a double lotus cushion, with four arms and an axe among his attributes.",
+  "paper": "#2d5f91"
+ },
+ {
+  "id": "painted-ganesha",
+  "scan": false,
+  "name": "Painted Ganesha",
+  "place": "Benares, India",
+  "mat": "Painted figure",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1541019",
+  "story": "A brightly painted Ganesha from Benares. He is said to be the beginning of everything and to remove all obstacles.",
+  "paper": "#4b2847"
+ },
+ {
+  "id": "ganesha-5",
+  "scan": false,
+  "name": "Ganesha",
+  "place": "Cambodia",
+  "date": "12th-13th century",
+  "mat": "Bronze",
+  "museum": "Minneapolis Institute of Art",
+  "city": "Minneapolis, USA",
+  "lic": "Public domain",
+  "url": "https://collections.artsmia.org/art/8147",
+  "story": "A Ganesha small enough to take on a journey. He was called on before any new undertaking.",
+  "paper": "#1f4e6e",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.55
+  }
  }
 ]

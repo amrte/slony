@@ -1192,6 +1192,86 @@
     "minHeight": 60,
     "floorSize": 1.0728
   },
+  "ganesha-2": {
+    "viewTriangles": 249996,
+    "printTriangles": 98068,
+    "watertight": true,
+    "gridStep": 0.000015385550160359485,
+    "size": [
+      0.7987,
+      0.6872,
+      1.0001
+    ],
+    "volume": 0.12455,
+    "area": 2.8622,
+    "minHeight": 85,
+    "floorSize": 1.0647,
+    "made": 1798581041
+  },
+  "ganesha-3": {
+    "viewTriangles": 250000,
+    "printTriangles": 91476,
+    "watertight": true,
+    "gridStep": 0.000015385565055923787,
+    "size": [
+      0.6357,
+      0.4342,
+      1.0001
+    ],
+    "volume": 0.12491,
+    "area": 2.1436,
+    "minHeight": 40,
+    "floorSize": 0.8475,
+    "made": 1798581849
+  },
+  "ganesha-4": {
+    "viewTriangles": 249996,
+    "printTriangles": 95402,
+    "watertight": true,
+    "gridStep": 0.000015385333385795373,
+    "size": [
+      0.6374,
+      0.6406,
+      1
+    ],
+    "volume": 0.11819,
+    "area": 2.2456,
+    "minHeight": 65,
+    "floorSize": 0.8536,
+    "made": 1798582423
+  },
+  "ganesha-5": {
+    "viewTriangles": 249996,
+    "printTriangles": 78464,
+    "watertight": true,
+    "gridStep": 0.000015385616333738792,
+    "size": [
+      0.6552,
+      0.4784,
+      1.0001
+    ],
+    "volume": 0.10303,
+    "area": 1.8519,
+    "minHeight": 30,
+    "floorSize": 0.8732,
+    "made": 1798584248
+  },
+  "ganesha-on-a-double-lotus": {
+    "viewTriangles": 250000,
+    "printTriangles": 113212,
+    "watertight": true,
+    "gridStep": 0.000015385201462497488,
+    "size": [
+      0.6886,
+      0.457,
+      1
+    ],
+    "volume": 0.09385,
+    "area": 2.0978,
+    "minHeight": 65,
+    "floorSize": 0.9179,
+    "made": 1798582982
+  },
   "garden-stool": {
     "viewTriangles": 118674,
     "printTriangles": 135604,
@@ -1698,6 +1778,22 @@
     "floorSize": 1.7334,
     "made": 1798555863
   },
+  "painted-ganesha": {
+    "viewTriangles": 250000,
+    "printTriangles": 138054,
+    "watertight": true,
+    "gridStep": 0.000015385683594034232,
+    "size": [
+      0.6095,
+      0.5043,
+      1.0001
+    ],
+    "volume": 0.11762,
+    "area": 2.4506,
+    "minHeight": 75,
+    "floorSize": 0.8123,
+    "made": 1798583569
+  },
   "painted-incense-burner-elephant-with-pav": {
     "viewTriangles": 249996,
     "printTriangles": 113676,
@@ -2015,6 +2111,22 @@
     "floorSize": 1.0853,
     "made": 1798527130
   },
+  "standing-jade-elephant": {
+    "viewTriangles": 249988,
+    "printTriangles": 116322,
+    "watertight": true,
+    "gridStep": 0.000022159064733065092,
+    "size": [
+      1.4403,
+      0.9327,
+      1.0001
+    ],
+    "volume": 0.54249,
+    "area": 5.4426,
+    "minHeight": 15,
+    "floorSize": 1.9208,
+    "made": 1798579777
+  },
   "teapot-elephant": {
     "viewTriangles": 182530,
     "printTriangles": 96220,
@@ -2188,6 +2300,22 @@
     "minHeight": 20,
     "floorSize": 1.7514,
     "made": 1798539951
+  },
+  "whistle-with-an-elephant-on-top": {
+    "viewTriangles": 249996,
+    "printTriangles": 89612,
+    "watertight": true,
+    "gridStep": 0.000015386477547984285,
+    "size": [
+      0.4741,
+      0.3592,
+      1.0001
+    ],
+    "volume": 0.0575,
+    "area": 1.3077,
+    "minHeight": 50,
+    "floorSize": 0.6316,
+    "made": 1798580418
   },
   "white-incense-burner-elephant-with-pagod": {
     "viewTriangles": 250000,
