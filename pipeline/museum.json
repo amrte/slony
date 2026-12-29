@@ -694,7 +694,9 @@
   "material": {
    "roughness": 0.3
   },
-  "paper": "#b8462c"
+  "paper": "#b8462c",
+  "seed": 2,
+  "mirror": false
  },
  {
   "id": "109",

@@ -131,7 +131,7 @@ def extract(lat, resolution):
         axis = np.arange(n + 1)
         grid = field(np.stack(np.meshgrid(axis, axis, axis, indexing="ij"), -1).reshape(-1, 3), n)
         grid = grid.reshape(n + 1, n + 1, n + 1)
-        core = None
+        core = half = None
         while n < resolution:
             inside = grid > 0
             near = binary_dilation(inside) & binary_dilation(~inside)
@@ -150,7 +150,7 @@ def extract(lat, resolution):
             grid = fine
             if n == 256:
                 # Look for thin shells here: at this size the walls can still be closed reliably.
-                out = grid if grid[0, 0, 0] < 0 else -grid
+                out = half = grid if grid[0, 0, 0] < 0 else -grid
                 verts, faces, _, _ = marching_cubes(out, 0.0)
                 holes = -euler(faces, len(verts)) // 2
                 if holes > 60:
@@ -159,6 +159,13 @@ def extract(lat, resolution):
                     log(f"thin shell with {holes} holes mended, {max(-euler(faces, len(verts)) // 2, 0)} left")
     if grid[0, 0, 0] > 0:  # the corner of the box is always outside; make outside negative
         grid = -grid
+    if core is None and half is not None and n > 256:
+        # Some walls only open up at full resolution.
+        verts, faces, _, _ = marching_cubes(grid, 0.0)
+        holes = -euler(faces, len(verts)) // 2
+        if holes > 60:
+            core = mend(half)
+            log(f"thin shell with {holes} holes at full size mended")
     if core is not None:  # full detail on top of the mended core
         grid = np.maximum(grid, core if core.shape == grid.shape else zoom(core, (n + 1) / core.shape[0], order=1))
     verts, faces, _, _ = marching_cubes(grid, 0.0)

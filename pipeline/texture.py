@@ -356,15 +356,24 @@ def unwrap(mesh, size):
     rows = np.arange(len(points))
     flat = np.stack([points[rows, u[direction // 2]], points[rows, v[direction // 2]]], -1)
     flat[direction % 2 == 1, 0] *= -1
+    # xatlas skips triangles smaller than 1e-7 and leaves their corners behind, which drew thin
+    # scratches across the whole texture. In larger units no triangle is that small.
+    flat = (flat - flat.min(0)) * (1000 / np.ptp(flat, axis=0).max())
 
     atlas, pack = xatlas.Atlas(), xatlas.PackOptions()
     pack.resolution, pack.padding, pack.bruteForce = size, 4, False
     faces = faces.reshape(-1, 3)
-    atlas.add_uv_mesh((flat - flat.min(0)).astype(np.float32), faces.astype(np.uint32), piece.astype(np.uint32).reshape(-1, 1))
+    atlas.add_uv_mesh(flat.astype(np.float32), faces.astype(np.uint32), piece.astype(np.uint32).reshape(-1, 1))
     atlas.generate(pack_options=pack)
     back, faces, uv = atlas[0]
     if atlas.atlas_count > 1:
         print("warning: the texture spilled onto a second sheet; use a larger --size")
+    stretch = np.linalg.norm(uv[faces] - np.roll(uv[faces], 1, 1), axis=2).max(1)
+    space = np.asarray(mesh.vertices)[source[back]][faces]
+    stretch /= np.linalg.norm(space - np.roll(space, 1, 1), axis=2).max(1) + 1e-6
+    torn = int((stretch > 6 * np.median(stretch)).sum())
+    if torn:
+        print(f"WARNING {torn} triangles are torn across the texture")
     return source[back], faces, uv, charts
 
 
