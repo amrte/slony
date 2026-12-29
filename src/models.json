@@ -747,6 +747,22 @@
     "floorSize": 2.6061,
     "made": 1798530157
   },
+  "elephant-relief": {
+    "viewTriangles": 249996,
+    "printTriangles": 108696,
+    "watertight": true,
+    "gridStep": 0.000024752655396094688,
+    "size": [
+      1.6089,
+      0.6725,
+      1.0001
+    ],
+    "volume": 0.42158,
+    "area": 4.222,
+    "minHeight": 20,
+    "floorSize": 2.146,
+    "made": 1798573740
+  },
   "elephant-riders": {
     "viewTriangles": 488228,
     "printTriangles": 101316,
@@ -824,6 +840,22 @@
     "minHeight": 20,
     "floorSize": 1.3898,
     "made": 1798546741
+  },
+  "elephant-vessel-with-rider": {
+    "viewTriangles": 249992,
+    "printTriangles": 106182,
+    "watertight": true,
+    "gridStep": 0.000016103109946617713,
+    "size": [
+      1.0467,
+      0.9242,
+      1.0001
+    ],
+    "volume": 0.36103,
+    "area": 3.3013,
+    "minHeight": 35,
+    "floorSize": 1.3956,
+    "made": 1798574643
   },
   "elephant-with-a-branch": {
     "viewTriangles": 249996,
@@ -1001,6 +1033,22 @@
     "floorSize": 2.0667,
     "made": 1798532125
   },
+  "elephant-with-three-riders-and-two-atten": {
+    "viewTriangles": 250000,
+    "printTriangles": 133894,
+    "watertight": true,
+    "gridStep": 0.00001538569599058694,
+    "size": [
+      0.9071,
+      0.5889,
+      1.0001
+    ],
+    "volume": 0.19349,
+    "area": 3.2299,
+    "minHeight": 40,
+    "floorSize": 1.2092,
+    "made": 1798575426
+  },
   "elephant-with-tucked-trunk-bank": {
     "viewTriangles": 249988,
     "printTriangles": 109818,
@@ -1016,6 +1064,22 @@
     "minHeight": 30,
     "floorSize": 1.933,
     "made": 1798534192
+  },
+  "elephant-with-two-riders-and-four-grooms": {
+    "viewTriangles": 249992,
+    "printTriangles": 111678,
+    "watertight": true,
+    "gridStep": 0.000015385649487591133,
+    "size": [
+      0.9014,
+      0.491,
+      1.0001
+    ],
+    "volume": 0.11892,
+    "area": 2.5293,
+    "minHeight": 30,
+    "floorSize": 1.2017,
+    "made": 1798576240
   },
   "ewer-in-the-form-of-an-elephant": {
     "viewTriangles": 249992,
@@ -1048,6 +1112,38 @@
     "minHeight": 30,
     "floorSize": 1.7548,
     "made": 1798552435
+  },
+  "figures-riding-an-elephant": {
+    "viewTriangles": 249992,
+    "printTriangles": 86124,
+    "watertight": true,
+    "gridStep": 0.000015682145265432506,
+    "size": [
+      1.0193,
+      0.3592,
+      1
+    ],
+    "volume": 0.12856,
+    "area": 1.9366,
+    "minHeight": 15,
+    "floorSize": 1.359,
+    "made": 1798576894
+  },
+  "fugen-bosatsu-seated-on-an-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 104276,
+    "watertight": true,
+    "gridStep": 0.000016022616166334887,
+    "size": [
+      1.0415,
+      0.8819,
+      1.0001
+    ],
+    "volume": 0.22108,
+    "area": 2.8416,
+    "minHeight": 40,
+    "floorSize": 1.3885,
+    "made": 1798577754
   },
   "gandharan-elephant": {
     "viewTriangles": 249996,
@@ -1381,6 +1477,22 @@
     "floorSize": 1.4179,
     "made": 1798568340
   },
+  "lime-pot-in-the-form-of-an-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 78322,
+    "watertight": true,
+    "gridStep": 0.000016721358017149704,
+    "size": [
+      1.0869,
+      1.0602,
+      1.0001
+    ],
+    "volume": 0.54789,
+    "area": 3.6512,
+    "minHeight": 25,
+    "floorSize": 1.4491,
+    "made": 1798578367
+  },
   "long-tusked-elephant": {
     "viewTriangles": 250000,
     "printTriangles": 76576,
@@ -1696,6 +1808,22 @@
     "area": 3.4875,
     "minHeight": 50,
     "floorSize": 2.4515
+  },
+  "royal-riders-on-an-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 104992,
+    "watertight": true,
+    "gridStep": 0.000015385398830963263,
+    "size": [
+      0.9635,
+      0.4543,
+      1.0001
+    ],
+    "volume": 0.1046,
+    "area": 2.3966,
+    "minHeight": 45,
+    "floorSize": 1.2845,
+    "made": 1798579057
   },
   "royal-stool-carried-by-an-elephant": {
     "viewTriangles": 249992,

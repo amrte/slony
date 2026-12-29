@@ -1913,5 +1913,130 @@
   "material": {
    "roughness": 0.4
   }
+ },
+ {
+  "id": "elephant-relief",
+  "scan": false,
+  "name": "Elephant relief",
+  "place": "China",
+  "date": "About 1600-1046 BCE",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/61193",
+  "story": "One of the oldest elephants here, from China's Shang dynasty more than 3,000 years ago. It is only 6 cm long.",
+  "paper": "#c27c3a",
+  "material": {
+   "metalness": 0.3,
+   "roughness": 0.6
+  }
+ },
+ {
+  "id": "elephant-vessel-with-rider",
+  "scan": false,
+  "name": "Elephant vessel with rider",
+  "place": "Thailand",
+  "date": "14th–mid-16th century",
+  "mat": "Earthenware with underglaze iron-brown decoration (Sawankhalok ware)",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/37499",
+  "story": "A pot-bellied elephant with a rider on its neck. Its raised trunk is the spout.",
+  "paper": "#2d5f91"
+ },
+ {
+  "id": "elephant-with-three-riders-and-two-atten",
+  "scan": false,
+  "name": "Elephant with three riders and two attendants",
+  "place": "Thailand (Si Satchanalai)",
+  "date": "15th century",
+  "mat": "Earthenware",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/37522",
+  "story": "Three riders sit on a harnessed war elephant while attendants guard its legs. The only photo is black and white, so the colours are missing.",
+  "paper": "#d9939a"
+ },
+ {
+  "id": "elephant-with-two-riders-and-four-grooms",
+  "scan": false,
+  "name": "Elephant with two riders and four grooms",
+  "place": "Thailand (Si Satchanalai)",
+  "date": "14th century",
+  "mat": "Earthenware",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/37521",
+  "story": "Two riders sit above and four grooms stand by the elephant's feet. The only photos are black and white, so the colours are missing.",
+  "paper": "#27463f"
+ },
+ {
+  "id": "figures-riding-an-elephant",
+  "scan": false,
+  "name": "Figures riding an elephant",
+  "place": "India (Uttar Pradesh, Kaushambi)",
+  "date": "1st century BCE",
+  "mat": "Terracotta",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38091",
+  "story": "A group rides an elephant together. This small terracotta is about 2,000 years old and has lost parts of its legs.",
+  "paper": "#1f4e6e"
+ },
+ {
+  "id": "fugen-bosatsu-seated-on-an-elephant",
+  "scan": false,
+  "name": "Fugen Bosatsu seated on an elephant",
+  "place": "Japan",
+  "mat": "Lacquered ceramic",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/47405",
+  "story": "The Buddhist figure Fugen sits on a resting elephant. Made by the lacquer artist Ogawa Haritsu.",
+  "paper": "#d6a32b",
+  "material": {
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "lime-pot-in-the-form-of-an-elephant",
+  "scan": false,
+  "name": "Lime pot in the form of an elephant",
+  "place": "Thailand (Buriram Province)",
+  "date": "late 11th–12th century",
+  "mat": "Stoneware",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/37441",
+  "story": "This little pot held lime for chewing betel. Look for the elephant's face and trunk on one side.",
+  "paper": "#b8462c",
+  "material": {
+   "roughness": 0.3
+  }
+ },
+ {
+  "id": "royal-riders-on-an-elephant",
+  "scan": false,
+  "name": "Royal riders on an elephant",
+  "place": "India (Tamil Nadu)",
+  "date": "ca. 11th century",
+  "mat": "Copper alloy",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38936",
+  "story": "Two royal riders on a walking elephant, less than 9 cm tall. The only photo is black and white, so the colours are missing.",
+  "paper": "#8db4bd",
+  "material": {
+   "metalness": 0.3,
+   "roughness": 0.5
+  }
  }
 ]
