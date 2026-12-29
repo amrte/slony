@@ -5,6 +5,8 @@ import { soft, pack, far } from './solids.js';
 import { plan, finder } from './plan.js';
 import { put } from './posing.js';
 import { height, colour, TONES } from './relief.js';
+import { rule } from './stuff.js';
+import { ALL } from './extras.js';
 import { missing, aged } from './remake.js';
 import { TWINS, redistance } from './volume.js';
 import { fresh } from './fresh.js';
@@ -501,8 +503,8 @@ async function kept(key, make) { if (!drawer.has(key)) { if (drawer.size > 12) d
 
 /** An elephant as a map of distances. Styles that are made of cubes or planes are measured as clay. */
 async function volume(doc, cell) {
-  return kept(JSON.stringify(['map', { ...doc, idea: 0, paper: 0, colour: 0, finish: 0, name: 0 }, cell]), async () => {
-    const d = { ...doc, idea: null, natural: false, base: false, ...(doc.style === 'blocks' ? { style: 'clay' } : {}) }, m = await build(d, { cell, parts: false, shade: false, keep: true });
+  return kept(JSON.stringify(['map', { ...doc, idea: 0, stuff: 0, paper: 0, colour: 0, finish: 0, name: 0 }, cell]), async () => {
+    const d = { ...doc, idea: null, stuff: null, natural: false, base: false, ...(doc.style === 'blocks' ? { style: 'clay' } : {}) }, m = await build(d, { cell, parts: false, shade: false, keep: true });
     return { map: redistance(m.field), ...m.stats, skeleton: m.job.skeleton, warp: m.job.warp };
   });
 }
@@ -526,7 +528,7 @@ async function remade(doc, { cell = 0.03, mm = 0, shade = true }) {
   if (old !== doc) (old.pose.ears.fat = 1.5 + 1.6 * y), (old.pose.tusks.r *= 1 + 0.5 * y), (old.pose.tail.r *= 1 + 0.6 * y);
   const rough = cell > 0.03, { map, lo, hi, skeleton: s, warp } = await volume(old, rough ? 0.036 : Math.max(0.0125, Math.min(0.02, cell)));
   const at = (q, part) => { const w = put(s, part, q); return warp ? warp.to(w) : w; };
-  const made = await kept(JSON.stringify(['made', { ...doc, paper: 0, colour: 0, finish: 0, name: 0 }, rough, cell]), () => (doc.idea.kind === 'missing' ? missing(map, { lo, hi }, doc.idea) : aged(map, { lo, hi }, doc.idea, doc.look.seed, { core: s.core, trunk: s.trunk, head: s.head, tusks: s.tusks, at })));
+  const made = await kept(JSON.stringify(['made', { ...doc, stuff: 0, paper: 0, colour: 0, finish: 0, name: 0 }, rough, cell]), () => (doc.idea.kind === 'missing' ? missing(map, { lo, hi }, doc.idea) : aged(map, { lo, hi }, doc.idea, doc.look.seed, { core: s.core, trunk: s.trunk, head: s.head, tusks: s.tusks, at })));
   const c = Math.max(cell, 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
   let value = made.value, field = shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), mesh = tidy(wrap(field), 0.0008);
   if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
@@ -545,8 +547,8 @@ async function remade(doc, { cell = 0.03, mm = 0, shade = true }) {
 /** From the side an elephant, from the front something else. */
 async function faces(doc, { cell = 0.03, mm = 0, shade = true }) {
   const { front = 'cat', carve = 1, bits, points } = doc.idea, rough = cell > 0.03;
-  const side = await kept(JSON.stringify(['side', { ...doc, idea: 0, paper: 0, colour: 0, finish: 0, name: 0 }, rough]), async () => {
-    const m = await build({ ...doc, idea: null, natural: false, base: false }, { cell: rough ? 0.034 : 0.022, parts: false, shade: false }), { lo, hi } = m.stats;
+  const side = await kept(JSON.stringify(['side', { ...doc, idea: 0, stuff: 0, paper: 0, colour: 0, finish: 0, name: 0 }, rough]), async () => {
+    const m = await build({ ...doc, idea: null, natural: false, base: false, stuff: null }, { cell: rough ? 0.034 : 0.022, parts: false, shade: false }), { lo, hi } = m.stats;
     return { f: silhouette(m, 'z', [lo[0] - 0.06, -0.06], [hi[0] + 0.06, hi[1] + 0.06]), lo, hi };
   }), H = side.hi[1];
   const other = await kept(JSON.stringify(['front', front, H.toFixed(2), bits, points, rough]), async () => {
@@ -589,9 +591,54 @@ async function faces(doc, { cell = 0.03, mm = 0, shade = true }) {
   return out;
 }
 
+const partly = (doc) => Object.keys(doc.stuff?.parts ?? {}).length > 0;
+/** Gives the skin its material: relief that is really there, colours, and one group of triangles for each material. */
+function made(out, doc, cell) {
+  const { all = null, parts = {} } = doc.stuff ?? {}, ids = [null, ...new Set([all, ...Object.values(parts)].filter(Boolean))];
+  if (ids.length < 2 || !out.position?.length) return out;
+  const { position: P, normal: N, index: I, part, flat } = out, n = P.length / 3, of = new Uint8Array(n), rules = ids.map((id) => id && rule(id, doc.colour)), byPart = ALL.map((name) => ids.indexOf(parts[name] || all));
+  for (let i = 0; i < n; i++) of[i] = part && part[i] < byPart.length ? byPart[part[i]] : ids.indexOf(all);
+  // Where two materials meet, and on the floor, the skin stays where it was.
+  const calm = new Float32Array(n).fill(1);
+  if (ids.length > 2 || !all) for (let round = 0; round < 2; round++) { const was = calm.slice(); for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], edge = of[a] !== of[b] || of[b] !== of[c], low = round ? Math.min(was[a], was[b], was[c]) + 0.5 : edge ? 0 : 1; for (const v of [a, b, c]) calm[v] = Math.min(calm[v], low); } }
+  const tint = new Float32Array(4 * n), glow = new Float32Array(n), e = Math.max(0.0035, cell * 0.45), v = [0, 0, 0];
+  if (out.tint) tint.set(out.tint); else tint.fill(-1);
+  const moved = flat ? P : P.slice(), turned = flat ? N : N.slice();
+  for (let i = 0; i < n; i++) {
+    const f = rules[of[i]];
+    if (!f) continue;
+    const q = 3 * i, x = P[q], y = P[q + 1], z = P[q + 2], a = N[q], b = N[q + 1], c = N[q + 2];
+    v[0] = a; v[1] = b; v[2] = c;
+    const mid = f(x, y, z, v), h = mid[4];
+    // Two directions along the skin tell how the relief leans there.
+    let tx = -c, ty = 0, tz = a; if (Math.abs(b) > 0.9) (tx = 1), (ty = 0), (tz = 0);
+    const d = tx * a + ty * b + tz * c; tx -= d * a; ty -= d * b; tz -= d * c; const l = Math.hypot(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l;
+    const sx = b * tz - c * ty, sy = c * tx - a * tz, sz = a * ty - b * tx, A = f(x + tx * e, y + ty * e, z + tz * e, v), B = f(x + sx * e, y + sy * e, z + sz * e, v), C = f(x - tx * e, y - ty * e, z - tz * e, v), D = f(x - sx * e, y - sy * e, z - sz * e, v), h1 = (A[4] - h) / e, h2 = (B[4] - h) / e;
+    // The colour is the average of five places close together, which keeps thin lines smooth.
+    let shine = 0, lit = 0;
+    for (const m of [mid, A, B, C, D]) { const w = m === mid ? 0.28 : 0.18; for (let j = 0; j < 3; j++) tint[4 * i + j] = (m === mid ? 0 : tint[4 * i + j]) + w * m[j]; m[3] >= 2 ? (lit += w * (m[3] - 2)) : (shine += w * m[3]); }
+    tint[4 * i + 3] = shine; glow[i] = lit;
+    if (flat) continue;
+    const k = calm[i] * Math.min(1, Math.max(0, (y - 0.006) * 28));
+    if (k <= 0) continue;
+    const X = a - k * (h1 * tx + h2 * sx), Y = b - k * (h1 * ty + h2 * sy), Z = c - k * (h1 * tz + h2 * sz), L = Math.hypot(X, Y, Z) || 1;
+    turned[q] = X / L; turned[q + 1] = Y / L; turned[q + 2] = Z / L;
+    moved[q] = x + a * h * k; moved[q + 1] = Math.max(0, y + b * h * k); moved[q + 2] = z + c * h * k;
+  }
+  // Triangles in order of their material
+  const sizes = new Uint32Array(ids.length), next = new Uint32Array(ids.length), index = new Uint32Array(I.length), own = (t) => (of[I[t]] === of[I[t + 1]] ? of[I[t]] : of[I[t + 2]]);
+  for (let t = 0; t < I.length; t += 3) sizes[own(t)] += 3;
+  for (let k = 1; k < ids.length; k++) next[k] = next[k - 1] + sizes[k - 1];
+  const mats = ids.map((id, k) => ({ id, start: next[k], count: sizes[k] })).filter((m) => m.count);
+  for (let t = 0; t < I.length; t += 3) { const k = own(t), at = next[k]; index[at] = I[t]; index[at + 1] = I[t + 1]; index[at + 2] = I[t + 2]; next[k] += 3; }
+  return Object.assign(out, { position: moved, normal: turned, index, tint, glow, mats });
+}
+
 /** The main entry. `cell` is the fineness; `mm` asks for the print check at that height. */
-export async function build(doc, options = {}, help = {}) {
-  const { cell = 0.03, mm = 0, parts = true, shade = true } = options;
+/** The finished elephant, in its material. */
+export async function build(doc, options = {}) { const out = await solid(doc, options); return options.keep ? out : made(out, doc, options.cell ?? 0.03); }
+async function solid(doc, options = {}, help = {}) {
+  const { cell = 0.03, mm = 0, shade = true } = options, parts = (options.parts ?? true) || partly(doc);
   if (doc.idea?.kind === 'faces') return faces(doc, options);
   if (['missing', 'aged'].includes(doc.idea?.kind)) return remade(doc, options);
   if (doc.style === 'herd' || Object.values(doc.mix ?? {}).includes('herd')) for (const p of LITTLE) await little(p);
@@ -614,14 +661,14 @@ export async function build(doc, options = {}, help = {}) {
   out.stats.plate = job.plate;
   // Help that nobody has to ask for: join loose pieces, and give a plate to what would tip over.
   if (out.stats.pieces > 1 && !job.voxel && !help.bones) {
-    const joined = await build(doc, options, { ...help, bones: true });
+    const joined = await solid(doc, options, { ...help, bones: true });
     if (joined.stats?.pieces < out.stats.pieces) return joined;
   }
   if (out.stats.pieces > 1 && !help.links) {
-    const joined = await build(doc, options, { ...help, bones: !job.voxel, links: links(mesh, Math.max(0.045, (job.voxel ?? 0) * 0.62)) });
+    const joined = await solid(doc, options, { ...help, bones: !job.voxel, links: links(mesh, Math.max(0.045, (job.voxel ?? 0) * 0.62)) });
     if (joined.stats?.pieces < out.stats.pieces) return joined;
   }
-  if (out.stats.margin < 0.015 && !help.com && (doc.base === true || (doc.base === 'auto' && !job.plate))) return build(doc, options, { ...help, com: out.stats.com });
+  if (out.stats.margin < 0.015 && !help.com && (doc.base === true || (doc.base === 'auto' && !job.plate))) return solid(doc, options, { ...help, com: out.stats.com });
   if (shade && !flat) out.shade = corners(out, job);
   if (job.natural) out.tint = tints(out, job);
   if (parts) {

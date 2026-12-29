@@ -11,6 +11,7 @@ import { fresh, another, nine, PAPERS, CLAYS } from './surprise.js';
 import { POSES, CURVES, strike, bendTrunk, vary, mirror } from './poses.js';
 import { View, Portraits } from './view.js';
 import { IDEAS, ideaTools } from './ideas.js';
+import { STUFF, KINDS_OF } from './stuff.js';
 
 const $ = (id) => document.getElementById(id);
 const all = (q, root = document) => [...root.querySelectorAll(q)];
@@ -123,7 +124,7 @@ const work = {
     if (matchMedia('(pointer: coarse)').matches || ms > 5000) return;
     await new Promise((f) => setTimeout(f, 900));
     if (v !== this.version || document.hidden) return;
-    const mesh = await slow.ask(doc, { cell: STYLES[doc.style].natural ? 0.0085 : 0.0105, mm: +$('height').value }, true);
+    const mesh = await slow.ask(doc, { cell: STYLES[doc.style].natural || doc.stuff?.all || Object.keys(doc.stuff?.parts ?? {}).length ? 0.0085 : 0.0105, mm: +$('height').value }, true);
     if (!mesh?.stats || v !== this.version) return;
     this.closeAt = v;
     view.show(mesh, doc);
@@ -163,7 +164,7 @@ let stripRun = 0, stripWait = 0;
 function strip(wait = 500) { clearTimeout(stripWait); stripWait = setTimeout(fillStrip, wait); }
 async function fillStrip() {
   if (folded) return;
-  const look = JSON.stringify([doc.idea, doc.pose, doc.odd, doc.more, doc.mix, doc.look, doc.shapes, doc.natural, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]), run = ++stripRun, v = work.version;
+  const look = JSON.stringify([doc.idea, doc.stuff, doc.pose, doc.odd, doc.more, doc.mix, doc.look, doc.shapes, doc.natural, doc.paper, doc.colour, doc.finish, Boolean(view.hdr)]), run = ++stripRun, v = work.version;
   const shelf = $('styles').getBoundingClientRect(), inSight = (t) => { const b = t.b.getBoundingClientRect(); return b.right > shelf.left && b.left < shelf.right && b.top < innerHeight && b.bottom > 0; };
   for (const t of tiles) {
     if (t.look === look || !inSight(t)) continue;
@@ -291,11 +292,33 @@ const PANELS = {
 const TUSK = [0.22, -0.2, 0.15]; // where a tusk starts
 /** Puts one part back to what it is in its pose, or takes an extra part away. */
 function resetPart(d) {
+  if (d.stuff) delete d.stuff.parts[part];
   if (EXTRAS.includes(part)) return (d.more[part] = more()[part]);
   d.pose[part] = strike(fresh(), d.pose.id ?? 'standing').pose[part];
   if (part === 'legs') d.pose.body.y = fresh().pose.body.y;
   delete d.mix[part];
+  if (d.stuff) delete d.stuff.parts[part];
 }
+
+// Materials, for all of it or for one part
+
+const stuffOf = (d) => (d.stuff ??= { all: null, parts: {} });
+const MATTER = Object.fromEntries(KINDS_OF.map((of) => [of, Object.entries(STUFF).filter(([, m]) => m.of === of)]));
+function partStuff() {
+  const pick = el('select', {}, new Option('Same as the rest', ''), ...Object.entries(MATTER).map(([of, list]) => { const g = el('optgroup', { label: of }); g.append(...list.map(([id, m]) => new Option(m.name, id, false, doc.stuff?.parts?.[part] === id))); return g; }));
+  pick.addEventListener('change', () => commit(edit((d) => { const s = stuffOf(d); if (pick.value) s.parts[part] = pick.value; else delete s.parts[part]; })));
+  return el('label', { className: 'choice' }, `${NAMES[part]} made of`, pick);
+}
+const stuffTile = (id, name) => {
+  const b = el('button', { type: 'button', title: name }, id ? el('img', { src: `${import.meta.env.BASE_URL}stuff/${id}.webp`, alt: '', loading: 'lazy', width: 160, height: 140 }) : el('i'), el('span', { textContent: name }));
+  b.setAttribute('role', 'radio');
+  b.dataset.stuff = id;
+  b.addEventListener('click', () => commit(edit((d) => { stuffOf(d).all = id || null; })));
+  return b;
+};
+$('stuff').append(stuffTile('', 'Plain colour'), ...Object.entries(MATTER).flatMap(([of, list]) => [el('h3', { textContent: of }), ...list.map(([id, m]) => stuffTile(id, m.name))]));
+$('patch').addEventListener('click', () => commit(edit((d) => { const s = stuffOf(d), ids = Object.keys(STUFF), any = () => ids[Math.floor(Math.random() * ids.length)]; s.all = any(); s.parts = Object.fromEntries(ALL.map((p) => [p, any()])); })));
+$('unpatch').addEventListener('click', () => commit(edit((d) => { d.stuff = { all: null, parts: {} }; })));
 
 /** Any part can be built in another style than the rest. */
 function partStyle() {
@@ -372,7 +395,7 @@ function choose(p) {
 function refreshPart() {
   for (const r of all('[name=part]')) r.checked = r.value === part;
   $('both').parentElement.hidden = part !== 'legs';
-  $('partTools').replaceChildren(...(part ? [...PANELS[part](), ...(PARTS.includes(part) ? [partStyle()] : []), (() => { const b = el('button', { type: 'button', textContent: EXTRAS.includes(part) ? 'Take it away' : 'Reset this part' }); b.addEventListener('click', () => commit(edit(resetPart))); return b; })()] : [el('p', { className: 'tip', textContent: 'Drag the trunk, an ear or a foot. Drag beside the elephant to turn it.' })]));
+  $('partTools').replaceChildren(...(part ? [...PANELS[part](), ...(PARTS.includes(part) ? [partStyle()] : []), partStuff(), (() => { const b = el('button', { type: 'button', textContent: EXTRAS.includes(part) ? 'Take it away' : 'Reset this part' }); b.addEventListener('click', () => commit(edit(resetPart))); return b; })()] : [el('p', { className: 'tip', textContent: 'Drag the trunk, an ear or a foot. Drag beside the elephant to turn it.' })]));
 }
 
 for (const [kind, name] of Object.entries(SHAPES)) {
@@ -742,6 +765,7 @@ function refresh() {
   for (const id of ['likeness', 'exaggerate', 'chance']) $(id).value = doc.look[id];
   for (const t of tiles) t.b.setAttribute('aria-checked', t.id === doc.style);
   $('styleList').value = doc.style;
+  for (const b of all('#stuff button')) b.setAttribute('aria-checked', b.dataset.stuff === (doc.stuff?.all ?? ''));
   const { detail } = STYLES[doc.style];
   $('detail').hidden = !detail;
   if (detail) { $('detail').querySelector('span').textContent = STYLES[doc.style].name; const [a, b] = all('#detail i'); a.textContent = detail[0]; b.textContent = detail[1]; $('detailRange').value = doc.look.detail; }

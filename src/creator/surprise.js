@@ -6,6 +6,7 @@ import { put } from './posing.js';
 import { POSES, CURVES, strike, bendTrunk, vary } from './poses.js';
 import { STYLES, EARS } from './styles.js';
 import { KINDS, more } from './extras.js';
+import { STUFF } from './stuff.js';
 
 export const PAPERS = ['#1f4e6e', '#b8462c', '#d6a32b', '#124a4b', '#d9939a', '#4b2847', '#8db4bd', '#7a2422', '#c27c3a', '#27463f', '#cfc3ae', '#2d5f91'];
 export const CLAYS = ['#efe6d8', '#d9c6a5', '#b9764a', '#6f4a2f', '#c8372d', '#e0457b', '#d2a24a', '#5b8f7a', '#2f5d8a', '#8a8f94', '#4a4744', '#17130f'];
@@ -107,6 +108,7 @@ function wild(from, keep, w) {
   if (keep.ears) p.ears = ears;
   else p.ears.s = 0.6 + R() * 0.9;
   dress(d, w, keep);
+  if (!keep.colours) { const ids = Object.keys(STUFF), x = R(); d.stuff = { all: x < 0.42 ? pick(ids) : null, parts: {} }; if (x < 0.1 + 0.12 * w) for (const p of ['trunk', 'ears', 'legs', 'tusks', 'tail', 'head', 'body', 'eyes', 'hat', 'wings', 'back', 'held']) if (R() < 0.6) d.stuff.parts[p] = pick(ids); }
   strange(d, w, keep);
   if (!keep.colours) colours(d);
   return d;
@@ -134,6 +136,7 @@ function relative(from, keep, step, odds) {
   if (!keep.trunk) { let run = [0, 0, 0]; p.trunk.p = p.trunk.p.map((q, i) => { if (!i) return q; run = run.map((v, a) => v + wave((a === 2 ? 0.1 : 0.2) * step)); return q.map((v, a) => v + run[a]); }); }
   if (!keep.ears) { p.ears.s = w(p.ears.s, 0.3, 2.4, 0.5); p.ears.spread = w(p.ears.spread, 0.2, 1.8, 0.5); }
   if (!keep.colours && R() < 0.3) colours(d);
+  if (!keep.colours && R() < 0.25 * step) { const ids = Object.keys(STUFF); d.stuff = { all: d.stuff?.all ?? null, parts: { ...d.stuff?.parts } }; R() < 0.5 ? (d.stuff.all = pick(ids)) : (d.stuff.parts[pick(PARTS)] = pick(ids)); }
   return d;
 }
 

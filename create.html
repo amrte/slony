@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Make an elephant | Slony</title>
-    <meta name="description" content="Shape your own elephant from digital clay, in 26 styles, and download it for 3D printing." />
+    <meta name="description" content="Shape your own elephant from digital clay, in 26 styles and 67 materials, and download it for 3D printing." />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/creator/creator.css" />
@@ -90,6 +90,8 @@
         </div>
 
         <div id="look" class="page" hidden>
+          <div><h2>Made of</h2><div id="stuff" class="tiles" role="radiogroup" aria-label="Material"></div></div>
+          <div class="row even"><button id="patch" type="button">Every part its own</button><button id="unpatch" type="button">Back to plain</button></div>
           <fieldset class="swatches" id="colours"><legend>Colour</legend></fieldset>
           <fieldset id="finish"><legend>Surface</legend>
             <label><input type="radio" name="finish" value="matt" /><span>Matt</span></label>
