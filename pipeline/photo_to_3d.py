@@ -191,7 +191,7 @@ def mend(grid):
 
     skin = solid[box] & ~binary_erosion(solid[box])
     outer = skin & (depth < 6 * reach)
-    back = float(np.percentile(depth[outer], 35))
+    back = float(np.percentile(depth[outer], 12))  # overlap the thin walls, so that no gap stays between
     soft = gaussian_filter(np.clip(depth - back, -3, 3), 0.9)
     grid = grid.copy()
     grid[box] = np.maximum(grid[box], soft)

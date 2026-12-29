@@ -90,6 +90,24 @@
   "paper": "#c27c3a"
  },
  {
+  "id": "elephant-on-a-square-plate",
+  "scan": false,
+  "name": "Elephant on a square plate",
+  "place": "India",
+  "date": "Collected 1883-1885",
+  "mat": "Metal",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1303123",
+  "story": "The cylinder on its back once held something. It came to Sweden with the frigate Vanadis, which sailed round the world in 1883-1885.",
+  "paper": "#8db4bd",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.5
+  }
+ },
+ {
   "id": "elephant-with-saddle",
   "scan": false,
   "name": "Elephant with saddle",
@@ -277,6 +295,20 @@
   "paper": "#4b2847"
  },
  {
+  "id": "elephant-standing-on-a-ball",
+  "scan": false,
+  "name": "Elephant standing on a ball",
+  "place": "Brazzaville, Congo",
+  "date": "Collected 1938",
+  "mat": "Ivory",
+  "museum": "Museum of World Culture",
+  "city": "Gothenburg, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91608/SMVK_VKM_objekt_28656",
+  "story": "A circus-like balancing act, carved from ivory and bought in Brazzaville.",
+  "paper": "#27463f"
+ },
+ {
   "id": "red-clay-toy-elephant",
   "scan": false,
   "name": "Red clay toy elephant",
@@ -302,6 +334,71 @@
   "url": "https://www.europeana.eu/item/91608/SMVK_VKM_objekt_6352",
   "story": "A wooden toy collected by the Swedish entomologist Rene Malaise on his journey through Burma.",
   "paper": "#7a2422"
+ },
+ {
+  "id": "elephant-and-old-man-netsuke",
+  "scan": false,
+  "name": "Elephant and old man, netsuke",
+  "place": "Japan",
+  "museum": "Vänersborg Museum",
+  "city": "Vänersborg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/916106/vbg_object_VM15368_073",
+  "story": "A toggle for hanging a pouch from a kimono sash. An old man with a staff stands close against the elephant's side.",
+  "paper": "#d6a32b",
+  "material": {
+   "roughness": 0.35
+  }
+ },
+ {
+  "id": "pull-along-elephant-with-nodding-head",
+  "scan": false,
+  "name": "Pull-along elephant with nodding head",
+  "museum": "Vänersborg Museum",
+  "city": "Vänersborg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/916106/vbg_object_VM22513",
+  "story": "A pull-along toy whose head nods when it rolls. It belonged to the daughters of a Swedish farmer.",
+  "paper": "#cfc3ae"
+ },
+ {
+  "id": "toy-elephant-trunk-raised",
+  "scan": false,
+  "name": "Toy elephant, trunk raised",
+  "museum": "Vänersborg Museum",
+  "city": "Vänersborg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/916106/vbg_object_VM16562",
+  "story": "A toy elephant trumpeting with its trunk in the air. The original has lost one of its tusks.",
+  "paper": "#c27c3a"
+ },
+ {
+  "id": "toy-elephant-walking",
+  "scan": false,
+  "name": "Toy elephant, walking",
+  "museum": "Vänersborg Museum",
+  "city": "Vänersborg, Sweden",
+  "lic": "CC BY 4.0",
+  "url": "https://www.europeana.eu/item/916106/vbg_object_VM16563",
+  "story": "A well-loved toy elephant with deeply wrinkled skin.",
+  "paper": "#8db4bd"
+ },
+ {
+  "id": "elephant-and-rider",
+  "scan": false,
+  "name": "Elephant and rider",
+  "place": "Thailand",
+  "date": "Sukhothai period, 14th–15th century or later",
+  "mat": "Stoneware with brown glaze",
+  "museum": "Art Institute of Chicago",
+  "city": "Chicago, USA",
+  "lic": "CC0",
+  "url": "https://www.artic.edu/artworks/41665",
+  "story": "A rider sits on the neck of a stocky elephant with a shiny brown glaze.",
+  "paper": "#1f4e6e",
+  "material": {
+   "roughness": 0.3
+  }
  },
  {
   "id": "joss-stick-holder-elephant-with-a-vase",

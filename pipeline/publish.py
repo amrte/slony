@@ -184,7 +184,9 @@ def on_grid(mesh):
     mesh = max(mesh.split(only_watertight=False), key=lambda m: m.volume)  # drops sealed bubbles inside
     solid = mf.Manifold(mf.Mesh(mesh.vertices.astype(np.float32), mesh.faces.astype(np.uint32)))
     out = solid.simplify(2e-4).to_mesh()
-    verts, faces = out.vert_properties[:, :3].astype(np.float64), out.tri_verts
+    # Simplifying can pinch off a speck of dust; keep the elephant.
+    whole = max(trimesh.Trimesh(out.vert_properties[:, :3], out.tri_verts, process=False).split(only_watertight=False), key=lambda m: len(m.faces))
+    verts, faces = np.asarray(whole.vertices, np.float64), np.asarray(whole.faces)
     lo = verts.min(0)
     step = (verts.max(0) - lo).max() / 65000
     grid, rng = np.round((verts - lo) / step), np.random.default_rng(0)
