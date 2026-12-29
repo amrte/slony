@@ -61,7 +61,24 @@
         <p id="credit"></p>
       </section>
 
-      <aside id="tools" aria-label="Viewing and printing">
+      <aside id="tools" aria-label="My list, viewing and printing">
+        <form id="mine">
+          <fieldset class="stars">
+            <legend class="hidden">My rating</legend>
+            <span class="what" aria-hidden="true">My rating</span>
+            <label><input type="radio" name="stars" value="1" aria-label="1 star" /><span>★</span></label>
+            <label><input type="radio" name="stars" value="2" aria-label="2 stars" /><span>★</span></label>
+            <label><input type="radio" name="stars" value="3" aria-label="3 stars" /><span>★</span></label>
+            <label><input type="radio" name="stars" value="4" aria-label="4 stars" /><span>★</span></label>
+            <label><input type="radio" name="stars" value="5" aria-label="5 stars" /><span>★</span></label>
+          </fieldset>
+          <fieldset class="ticks">
+            <legend class="hidden">My list</legend>
+            <label><input type="checkbox" name="own" />Own</label>
+            <label><input type="checkbox" name="buy" />Buy next</label>
+            <label><input type="checkbox" name="print" />Print</label>
+          </fieldset>
+        </form>
         <fieldset id="looks">
           <legend>Surface</legend>
           <label><input type="radio" name="look" value="colour" checked /><span>Real</span></label>
@@ -71,8 +88,10 @@
         <label class="slide" for="light">Light direction
           <input id="light" type="range" min="-180" max="180" value="-52" step="1" />
         </label>
-        <button id="full" type="button">Full screen</button>
-        <button id="picture" type="button">Save picture</button>
+        <div class="two">
+          <button id="full" type="button">Full screen</button>
+          <button id="picture" type="button">Save picture</button>
+        </div>
 
         <form id="print">
           <h2>3D print</h2>
@@ -100,8 +119,17 @@
         <input id="find" type="search" placeholder="Search jade, Thailand, toy" aria-label="Search the elephants" />
         <button id="shut" type="button">Close</button>
       </div>
+      <div id="sieve">
+        <button id="reset" type="button" hidden>Clear filters</button>
+      </div>
       <p id="found" role="status"></p>
       <ul id="grid"></ul>
+      <div id="move">
+        <p>Your stars, lists and checks are kept in this browser only. Save them to a file to keep them safe or to use them on another device.</p>
+        <button id="keep" type="button">Save my list</button>
+        <button id="bring" type="button">Load a saved list</button>
+        <input id="file" type="file" accept="application/json,.json" hidden />
+      </div>
     </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>

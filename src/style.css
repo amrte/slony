@@ -269,6 +269,143 @@ h2 {
 #find::placeholder {
   color: #ffffffb8;
 }
+#sieve {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 4px 12px;
+}
+#sieve select {
+  flex: 1 1 172px;
+  max-width: 280px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffffff1c;
+  color: inherit;
+  color-scheme: dark;
+  font: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#sieve #by-sort {
+  flex-basis: 232px;
+}
+#sieve select:hover {
+  background: #ffffff33;
+}
+#sieve select.on {
+  background: var(--panel-ink);
+  color: var(--panel);
+  color-scheme: light;
+  font-weight: 600;
+}
+#sieve option,
+#sieve optgroup {
+  background: var(--panel);
+  color: var(--panel-ink);
+  font-weight: 400;
+}
+#reset[hidden],
+.note[hidden] {
+  display: none;
+}
+.day {
+  grid-column: 1 / -1;
+  padding-top: 10px;
+}
+.day h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+#grid .note {
+  font-weight: 500;
+}
+.note i {
+  color: #ffc93c;
+  font-style: normal;
+  letter-spacing: 1px;
+}
+#move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+  padding-top: 18px;
+  border-top: 1px solid #ffffff30;
+}
+#move p {
+  flex: 1 1 320px;
+  font-size: 14px;
+}
+#mine {
+  display: grid;
+  gap: 4px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.two button {
+  padding-inline: 6px;
+}
+#mine .stars {
+  grid-template-columns: 1fr repeat(5, 32px);
+  align-items: center;
+  gap: 0;
+}
+#mine .what {
+  display: block;
+  min-height: 0;
+  background: none;
+}
+#mine label > span {
+  background: none;
+  color: #ffc93c;
+  font-size: 28px;
+  line-height: 1;
+  transition: transform 0.12s;
+}
+/* The stars after the chosen one stay dim; before any choice all of them do. */
+#mine .stars:not(:has(:checked)) label span,
+#mine .stars label:has(:checked) ~ label span {
+  color: #ffffff4d;
+}
+#mine .stars input:checked + span {
+  color: #ffc93c;
+}
+#mine .stars label:hover span {
+  transform: scale(1.15);
+}
+#mine .ticks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+#mine .ticks label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  cursor: pointer;
+}
+#mine .ticks input {
+  position: static;
+  width: 18px;
+  height: 18px;
+  opacity: 1;
+  accent-color: var(--panel-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  #mine .stars span {
+    transition: none;
+  }
+}
 #grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -474,6 +611,21 @@ h2 {
 }
 
 @media (max-width: 899px) {
+  #sieve {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #sieve select {
+    max-width: none;
+    width: 100%;
+  }
+  #sieve #by-sort,
+  #reset {
+    grid-column: 1 / -1;
+  }
+  #mine .stars {
+    grid-template-columns: 1fr repeat(5, 44px);
+  }
   #compare {
     order: 1;
   }
