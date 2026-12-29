@@ -8,7 +8,7 @@
   python pipeline/museum.py todo              print the next elephant that needs a shape
 
 Optional keys in the queue: skip (reason), first (photo to build the shape from), drop (photos to
-ignore), seed, thicken.
+ignore), seed, thicken, mirror (false for figures that differ left and right), grain (0 to 1).
 """
 import fcntl
 import json
@@ -126,12 +126,15 @@ def main():
                 note = run(sys.executable, HERE / "photo_to_3d.py", *order, "--out", folder / "shape", "--steps", 20, "--seed", q.get("seed", 1))[-1]
                 (folder / "shape" / "shape.ply").rename(folder / "shape.ply")
             elif task == "finish":
+                if (ROOT / "work" / "hold").exists():  # shapes go on, colouring waits
+                    print(f"held {q['slug']}", flush=True)
+                    continue
                 from PIL import Image
 
                 size = max(Image.open(folder / "photo_0.jpg").size)
                 for i in q.get("drop", []):
                     (folder / f"cut_{i}.png").unlink(missing_ok=True)
-                run(sys.executable, HERE / "texture.py", folder, "--size", 4096 if size >= 2000 else 2048)
+                run(sys.executable, HERE / "texture.py", folder, "--size", 4096 if size >= 2000 else 2048, "--grain", q.get("grain", 0.75), *([] if q.get("mirror", True) else ["--no-mirror"]))
                 note = run(sys.executable, HERE / "publish.py", folder / "model.glb", q["slug"], "--level", "--thicken", q.get("thicken", 0))[-1]
                 pictures(folder, q["slug"])
             print(f"{time.strftime('%H:%M')} {task} {q['slug']} ({time.time() - start:.0f}s) {note[:200]}", flush=True)

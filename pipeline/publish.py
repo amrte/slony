@@ -12,6 +12,7 @@ floor.png  soft contact shadow under the elephant
 """
 import argparse
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -306,6 +307,7 @@ def main():
         # Height in mm at which nearly every wall is at least 1.2 mm thick (three 0.4 mm lines).
         "minHeight": int(np.ceil(1.2 / max(thin, 1e-3) / 5) * 5),
         "floorSize": round(float(size), 4),
+        "made": int(time.time()),
     }
     (out / "info.json").write_text(json.dumps(info, indent=2))
     print(args.id, json.dumps(info))

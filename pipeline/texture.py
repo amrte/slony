@@ -19,6 +19,8 @@ from scipy.optimize import minimize
 from scipy.spatial import cKDTree
 from trimesh.ray.ray_pyembree import RayMeshIntersector
 
+from mirror import partners
+
 
 def simplify(mesh, faces):
     import pymeshlab
@@ -143,6 +145,182 @@ def find_pose(mesh, img, log):
     return r.x, iou
 
 
+STRENGTH = 1.0  # --grain changes this
+
+
+class Print:
+    """One photo, ready to be asked for the colour of any spot on the elephant."""
+
+    def __init__(self, img, pose, iou, delight, points, normals, rays, earlier):
+        self.image = np.asarray(img).astype(np.float32) / 255
+        self.pose, self.iou, self.delight, self.gain = pose, iou, delight, np.ones(3, np.float32)
+        _, (self.x0, self.y0, self.side) = framed(img, 64)
+        self.inside = distance_transform_edt(self.image[..., 3] > 0.9).astype(np.float32) / self.side
+        some = np.random.default_rng(0).choice(len(points), min(400000, len(points)), replace=False)
+        self.fit = None
+        rgb, amount = self.ask(points[some], normals[some], rays)
+        good = amount > 0.05
+        # The photo's light as a smooth function of direction. ask() divides most of it out.
+        lum = rgb.mean(1)
+        self.fit = np.linalg.lstsq(harmonics(normals[some][good]), lum[good], rcond=None)[0] / np.median(lum[good])
+        if earlier:  # match exposure and white balance to the earlier photos
+            before, sure = blend(earlier, points[some], normals[some], rays)
+            both = (sure > 0.1) & good
+            if both.sum() > 500:
+                now, _ = self.ask(points[some][both], normals[some][both], rays)
+                self.gain = np.clip(np.median(before[both], 0) / np.median(now, 0), 0.5, 2).astype(np.float32)
+
+    def pixels(self, points):
+        return (project(points, self.pose)[0] * self.side + [self.x0, self.y0]).astype(np.float32)
+
+    def look(self, picture, px):
+        # OpenCV wants an image-shaped map, so fold the list of points into rows.
+        fold = np.pad(px, ((0, -len(px) % 4096), (0, 0))).reshape(-1, 4096, 2)
+        out = cv2.remap(picture, fold[..., 0], fold[..., 1], cv2.INTER_LINEAR)
+        return out.reshape(fold.shape[0] * 4096, -1)[: len(px)]
+
+    def ask(self, points, normals, rays):
+        """Linear colour without the photo's own light, and how well the photo sees each point (0..1)."""
+        px = self.pixels(points)
+        to = camera(self.pose)[0].astype(np.float32) - points
+        to /= np.linalg.norm(to, axis=1, keepdims=True)
+        facing = (normals * to).sum(1)
+        use = facing > 0.12
+        use[use] = ~rays.intersects_any(points[use] + normals[use] * 3e-3, to[use])
+        rgb = np.clip(self.look(self.image[..., :3], px), 0, 1) ** 2.2
+        edge = np.clip(self.look(self.inside, px)[:, 0] / 0.009, 0, 1)
+        amount = np.where(use, facing**2 * edge, 0).astype(np.float32)
+        if self.fit is not None:
+            light = (harmonics(normals) @ self.fit).astype(np.float32)
+            # Trust the shadow side less: it is dark and its colour is unreliable.
+            amount *= np.clip((light - 0.35) / 0.5, 0.04, 1)
+            rgb = np.clip(rgb / np.clip(light, 0.35, 2.5)[:, None] ** self.delight * self.gain, 0, 1)
+        return rgb.astype(np.float32), amount
+
+
+def blend(prints, points, normals, rays):
+    """Where photos overlap, the one that sees the spot best wins. Averaging would smear small
+    features such as eyes, because no two photos line up perfectly."""
+    colour, share = np.zeros((len(points), 3), np.float32), np.full(len(points), 1e-12, np.float32)
+    weight = np.zeros(len(points), np.float32)
+    for p in prints:
+        rgb, amount = p.ask(points, normals, rays)
+        vote = (amount * (p.iou / 0.9) ** 2) ** 5 + 1e-9 * (amount > 0)
+        colour += rgb * vote[:, None]
+        share += vote
+        weight = np.maximum(weight, amount**1.5)
+    return colour / share[:, None], weight
+
+
+def grain(photo, points, normals, colour):
+    """Fine material pattern (speckles, wood grain, wear) taken from a calm part of the photo and
+    laid over the surface from three directions. Returns a factor around 1 for each point."""
+    img = photo.image
+    lum = np.clip(img[..., :3], 0.02, 1) ** 2.2
+    mask = photo.inside
+    scale = photo.side / 1.15 / np.ptp(points, 0).max()  # photo pixels per unit
+    span = int(photo.side * 0.16)
+    if span < 24:
+        return np.ones_like(colour)
+    soft = cv2.GaussianBlur(lum, (0, 0), span / 9)
+    fine = lum / np.maximum(soft, 0.01)
+    # Rate every possible sample by how much drawing (lines, seams, ornament) it contains.
+    tone = np.log(soft.mean(-1) + 0.02)
+    lines = cv2.GaussianBlur(np.abs(tone - cv2.GaussianBlur(tone, (0, 0), span / 3)), (0, 0), span / 3)
+    half = span // 2
+    fits = mask > 0.62 * span / photo.side
+    fits[:half], fits[-half:], fits[:, :half], fits[:, -half:] = False, False, False, False
+    if fits.sum() < 50:
+        return np.ones_like(colour)
+    # How lively is the surface as a whole? Plain figures get plain filling, ornamented ones rich.
+    detail = np.log(np.clip(fine.mean(-1), 0.4, 2.2)).astype(np.float32)
+    wide = (0, 0), span / 3
+    lively = np.sqrt(np.maximum(cv2.GaussianBlur(detail**2, *wide) - cv2.GaussianBlur(detail, *wide) ** 2, 0))
+    goal = np.percentile(lively[fits], 40)
+    # Low values are mostly light and shade on carving, which is not a colour of the surface.
+    strength = goal * np.clip((goal - 0.05) / 0.35, 0.3, 1) * STRENGTH
+    calm = fits & (lines <= np.percentile(lines[fits], 45))
+    y, x = np.argwhere(calm)[np.abs(lively[calm] - goal).argmin()]
+    tile = np.clip(fine[y - half : y + half, x - half : x + half], 0.45, 2.0)
+    tile = np.log(tile / tile.mean((0, 1))).astype(np.float32)
+    tile *= min(1.0, 0.9 * strength / (tile.std() + 1e-6))
+    print(f"material grain {tile.std():.3f}", flush=True)
+    weights = np.abs(normals) ** 6
+    weights /= weights.sum(1, keepdims=True)
+    out = np.zeros_like(colour)
+    for k, (u, v) in enumerate(((2, 1), (0, 2), (0, 1))):
+        px = points[:, [u, v]] * scale * np.array([1, -1], np.float32) + 9000
+        out += scatter(tile, px.astype(np.float32), k) * weights[:, k : k + 1]
+    return np.exp(out)
+
+
+def scatter(tile, px, seed):
+    """Cover a plane with randomly shifted and flipped pieces of the tile. Three overlapping layers
+    hide the joints, and nothing repeats."""
+    cell = tile.shape[0] * 0.6
+    total, power = np.zeros((len(px), 3), np.float32), np.full(len(px), 1e-9, np.float32)
+    for layer in range(3):
+        at = px / cell + layer / 3
+        home = np.floor(at)
+        inner = at - home
+        code = (home[:, 0] * 7919 + home[:, 1] * 104729 + layer * 31337 + seed * 611953).astype(np.int64)
+        dice = [((code * m) % 9973) / 9973 for m in (48271, 69621, 40692, 16807)]
+        turned = inner.copy()
+        turned[:, 0] = np.where(dice[0] < 0.5, inner[:, 0], 1 - inner[:, 0])
+        turned[:, 1] = np.where(dice[1] < 0.5, inner[:, 1], 1 - inner[:, 1])
+        spot = (turned * cell + np.stack(dice[2:], 1) * (tile.shape[0] - cell - 1)).astype(np.float32)
+        fold = np.pad(spot, ((0, -len(spot) % 4096), (0, 0))).reshape(-1, 4096, 2)
+        got = cv2.remap(tile, fold[..., 0], fold[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT).reshape(-1, 3)[: len(px)]
+        w = (np.sin(np.pi * inner[:, 0]) * np.sin(np.pi * inner[:, 1])).astype(np.float32) ** 1.5
+        total += got * w[:, None]
+        power += w * w
+    return total / np.sqrt(power)[:, None]  # keeps the contrast of the original
+
+
+def unshade(colour, weight, points, normals, mesh, w, corner):
+    lum = colour.mean(1)
+    seen = np.where(weight > 0.02)[0]
+    some = np.random.default_rng(2).choice(seen, min(60000, len(seen)), replace=False)
+    verts = np.asarray(mesh.vertices)
+    size = np.linalg.norm(np.ptp(verts, 0)) / 2
+    typical = np.median(lum[some])
+    # How bright is the neighbourhood (6% of the size) of each vertex, at its best?
+    tree = cKDTree(points[some])
+    d, i = tree.query(verts, k=60, distance_upper_bound=0.07 * size, workers=-1)
+    ok = np.isfinite(d)
+    values = np.where(ok, lum[some][np.minimum(i, len(some) - 1)], np.nan)
+    with np.errstate(all="ignore"):
+        import warnings
+
+        warnings.simplefilter("ignore")
+        bright = np.nanpercentile(values, 80, axis=1)
+    spread = np.percentile(lum[some], 10) / typical
+    if spread < 0.3:  # an elephant with really dark parts: leave it as photographed
+        return
+    dark = np.nan_to_num((bright < 0.5 * typical).astype(np.float32))
+    amount = np.einsum("ij,ij->i", w, dark[corner])
+    weight *= 1 - np.clip(amount * 1.5, 0, 1)
+
+
+def fill(colour, weight, points, normals, mesh, w, corner, photo):
+    """What neither photo nor mirror shows (belly, rump, inner legs): the overall colour of nearby
+    painted surface that faces a similar way, with the material's own grain on top."""
+    rng = np.random.default_rng(1)
+    solid = np.where(weight > np.percentile(weight[weight > 0.02], 40))[0]
+    sample = rng.choice(solid, min(15000, len(solid)), replace=False)
+    key = lambda p, n: np.c_[p, n * 0.35]  # noqa: E731
+    d, i = cKDTree(key(points[sample], normals[sample])).query(
+        key(np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)), k=48, eps=0.3, workers=-1
+    )
+    near = 1 / (d + 0.03) ** 3
+    smooth = (colour[sample][i] * near[..., None]).sum(1) / near.sum(1, keepdims=True)
+    need = np.where(weight < 0.12)[0]
+    guess = np.einsum("ij,ijk->ik", w[need], smooth[corner[need]])
+    guess *= grain(photo, points[need], normals[need], guess)
+    keep = np.clip((weight[need] - 0.02) / 0.1, 0, 1)[:, None]
+    colour[need] = colour[need] * keep + guess * (1 - keep)
+
+
 def unwrap(mesh, size):
     """Cut the surface into pieces that face one of six directions, flatten each, and pack them."""
     import xatlas
@@ -197,7 +375,11 @@ def main():
     ap.add_argument("--size", type=int, default=4096, help="texture size in pixels")
     ap.add_argument("--min-match", type=float, default=0.8, help="ignore photos whose outline fits worse than this")
     ap.add_argument("--delight", type=float, default=0.8, help="how much of the photo's own light to remove, 0 to 1")
+    ap.add_argument("--no-mirror", dest="mirror", action="store_false", help="for figures that are not alike left and right")
+    ap.add_argument("--grain", type=float, default=0.75, help="how strong the material pattern is where nothing was photographed")
     args = ap.parse_args()
+    global STRENGTH
+    STRENGTH = args.grain
 
     dense = trimesh.load(args.folder / "shape.ply", process=False)
     mesh = simplify(dense, args.faces) if len(dense.faces) > args.faces else dense
@@ -255,78 +437,37 @@ def main():
     normals /= np.linalg.norm(normals, axis=1, keepdims=True) + 1e-9
 
     rays = RayMeshIntersector(mesh)
-    colour, weight = np.zeros((len(where), 3), np.float32), np.zeros(len(where), np.float32)
-    share = np.zeros(len(where), np.float32)
+    prints = []
     for img, pose, iou in photos:
-        full = np.asarray(img).astype(np.float32) / 255
-        _, (x0, y0, side) = framed(img, 64)
-        xy, _z = project(points, pose)
-        px = xy * side + [x0, y0]
-        eye = camera(pose)[0]
-        to = eye.astype(np.float32) - points
-        to /= np.linalg.norm(to, axis=1, keepdims=True)
-        facing = (normals * to).sum(1)
-        use = facing > 0.15
-        use[use] = ~rays.intersects_any(points[use] + normals[use] * 3e-3, to[use])
-        inside = distance_transform_edt(full[..., 3] > 0.9) / side
-        # OpenCV wants an image-shaped map, so fold the list of points into rows.
-        fold = np.pad(px.astype(np.float32), ((0, -len(px) % 4096), (0, 0))).reshape(-1, 4096, 2)
+        prints.append(Print(img, pose, iou, args.delight, points, normals, rays, prints))
+    colour, weight = blend(prints, points, normals, rays)
+    print(f"photos cover {(weight > 0.02).mean():.0%} of the surface", flush=True)
 
-        def look(im):
-            out = cv2.remap(im.astype(np.float32), fold[..., 0], fold[..., 1], cv2.INTER_LINEAR)
-            return out.reshape(fold.shape[0] * 4096, -1)[: len(px)]
+    # The hidden side: take each spot from its partner on the photographed side.
+    pairs = partners(mesh, simplify(mesh, 24000)) if args.mirror else None
+    if pairs:
+        need = np.where(weight < 0.35)[0]
+        corner = source[faces[tri[need]]]
+        lerp = lambda values: np.einsum("ij,ij...->i...", w[need], values[corner])  # noqa: E731
+        there, facing, trust = lerp(pairs[0]), lerp(pairs[1]), lerp(pairs[2])
+        facing /= np.linalg.norm(facing, axis=1, keepdims=True) + 1e-9
+        other, other_weight = blend(prints, there, facing, rays)
+        other_weight *= np.clip((trust - 0.25) / 0.4, 0, 1)
+        own = weight[need]
+        # Keep the real photo wherever it sees well; change over quickly so that nothing is doubled.
+        keep = np.clip((own - 0.06) / 0.12, 0, 1)
+        # Much darker than its partner means a shadow in the photo, not a dark elephant.
+        shadow = (colour[need].mean(1) < 0.5 * other.mean(1)) & (other_weight > 0.03)
+        keep[shadow], own = 0, np.where(shadow, 0, own)
+        keep = np.where(other_weight > 0.04, np.maximum(keep, own > 1.5 * other_weight), 1.0)[:, None].astype(np.float32)
+        colour[need] = colour[need] * keep + other * (1 - keep)
+        weight[need] = np.maximum(own, np.where(keep[:, 0] < 0.5, other_weight, 0))
+        print(f"with the mirrored side {(weight > 0.02).mean():.0%}", flush=True)
 
-        rgb = np.clip(look(full[..., :3]), 0, 1) ** 2.2
-        edge = np.clip(look(inside)[:, 0] / 0.012, 0, 1)
-        amount = np.where(use, facing**3 * edge, 0)
-        good = amount > 0.05
-        # The photo's light as a smooth function of direction. Divide most of it out.
-        lum = rgb.mean(1)
-        pick = np.random.default_rng(0).choice(np.where(good)[0], min(60000, good.sum()), replace=False)
-        fit = np.linalg.lstsq(harmonics(normals[pick]), lum[pick], rcond=None)[0]
-        level = np.median(lum[pick])
-        light = harmonics(normals) @ fit / level
-        shade = np.clip(light, 0.35, 2.5) ** args.delight
-        # Trust the shadow side less: it is dark and its colour is unreliable.
-        amount *= np.clip((light - 0.35) / 0.5, 0.04, 1)
-        rgb = np.clip(rgb / shade[:, None], 0, 1)
-        if weight.any():
-            both = (weight > 0.1) & good
-            if both.sum() > 500:  # match exposure and white balance to the earlier photos
-                gain = np.median(colour[both] / share[both, None], 0) / np.median(rgb[both], 0)
-                rgb = np.clip(rgb * np.clip(gain, 0.5, 2), 0, 1)
-        # Where photos overlap, let the one that sees the spot best win. Averaging would smear
-        # small features such as eyes, because no two photos line up perfectly.
-        vote = (amount * (iou / 0.9) ** 2) ** 5 + 1e-9 * (amount > 0)
-        colour += rgb * vote[:, None]
-        share += vote
-        weight = np.maximum(weight, amount**1.5)
-
-    # Fill what no photo shows from the nearest painted surface that faces a similar way,
-    # trying the mirror side first because elephants are roughly symmetrical.
-    seen = weight > 0.02
-    colour[seen] /= share[seen, None]
-    print(f"photos cover {seen.mean():.0%} of the surface", flush=True)
-    rng = np.random.default_rng(1)
-    solid = np.where(weight > np.percentile(weight[seen], 40))[0]
-    sample = rng.choice(solid, min(15000, len(solid)), replace=False)
-    key = lambda p, n: np.c_[p, n * 0.35]  # noqa: E731
-    tree = cKDTree(key(points[sample], normals[sample]))
-    need = np.where(weight < 0.12)[0]
-    axis = np.asarray(mesh.face_normals * mesh.area_faces[:, None])
-    axis = np.abs(axis).sum(0)[[0, 2]].argmax() * 2  # the flank direction
-    flip = np.ones(3)
-    flip[axis] = -1
-    corners, cn = np.asarray(mesh.vertices), np.asarray(mesh.vertex_normals)
-    centre = mesh.bounds.mean(0)
-    d0, i0 = tree.query(key(corners, cn), k=48, eps=0.3, workers=-1)
-    d1, i1 = tree.query(key((corners - centre) * flip + centre, cn * flip), k=48, eps=0.3, workers=-1)
-    d, i = np.concatenate([d0, d1 + 0.02], 1), np.concatenate([i0, i1], 1)
-    near = 1 / (d + 0.03) ** 3
-    smooth = (colour[sample][i] * near[..., None]).sum(1) / near.sum(1, keepdims=True)
-    guess = np.einsum("ij,ijk->ik", w[need], smooth[source[faces[tri[need]]]])
-    blend = np.clip((weight[need] - 0.02) / 0.1, 0, 1)[:, None]
-    colour[need] = colour[need] * blend + guess * (1 - blend)
+    # Shadows that the mirror cannot settle: far darker than nearly everything around that faces the
+    # same way, over a large area. Small dark things such as eyes and painted lines stay.
+    unshade(colour, weight, points, normals, mesh, w, source[faces[tri]])
+    fill(colour, weight, points, normals, mesh, w, source[faces[tri]], prints[0])
 
     image = np.zeros((size * size, 3), np.float32)
     image[where] = np.clip(colour, 0, 1) ** (1 / 2.2)

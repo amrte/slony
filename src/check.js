@@ -5,7 +5,7 @@ const KEY = 'slony-check';
 const $ = (id) => document.getElementById(id);
 
 /** Changes when a model is remade, so that an old "Passed" does not cover a new version. */
-const version = (item) => `${item.info.viewTriangles}-${item.info.printTriangles}-${item.info.volume}`;
+const version = (item) => `${item.info.viewTriangles}-${item.info.printTriangles}-${item.info.volume}${item.info.made ? `-${item.info.made}` : ''}`;
 
 const read = (key, fallback) => {
   try {
@@ -87,8 +87,8 @@ export class Check {
     $('kind').textContent = this.scan
       ? 'This is a 3D scan, so it was not made from this picture. It shows the scan as its author published it.'
       : this.list.length > 1
-        ? 'The first photo gave the shape. The others were used for colour where they fit.'
-        : 'The shape and colours come from this one photo. The other sides are guesses.';
+        ? 'The first photo gave the shape. The others add colour where they fit; what is still hidden is mirrored or guessed.'
+        : 'The shape and colours come from this one photo. The hidden side is mirrored, the rest is guessed.';
     $('thumbs').replaceChildren(
       ...(this.list.length > 1 ? this.list : []).map((p, i) => {
         const b = document.createElement('button');

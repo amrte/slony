@@ -23,7 +23,7 @@ const scan = (author, uid, licence = 'by') => ({
 /** Made here from public-domain museum photographs. */
 const fromPhotos = (url) => ({
   author: 'Slony, after a photograph by The Cleveland Museum of Art',
-  text: 'Shape made by AI from museum photographs. Sides that the photos do not show are guesses.',
+  text: 'Shape made by AI from museum photographs. Sides that the photos do not show are mirrored or guessed.',
   source: 'Object at The Cleveland Museum of Art',
   url,
   licence: CC.cc0[0],
@@ -188,7 +188,7 @@ const fromMuseums = museum.map((m, i) => {
       author: m.scan ? (m.author ?? m.museum) : `Slony, after a photograph by ${m.museum}`,
       text: m.scan
         ? `${m.museum}, ${m.city}. 3D scan by ${m.author ?? 'the museum'}, straightened and repaired for printing.`
-        : `${m.museum}, ${m.city}. Shape made by AI from the museum's photograph. Sides that the photo does not show are guesses.`,
+        : `${m.museum}, ${m.city}. Shape made by AI from the museum's photograph. Sides that the photo does not show are mirrored or guessed.`,
       source: m.scan ? 'Original scan' : 'See the object',
       url: m.url,
       licence,

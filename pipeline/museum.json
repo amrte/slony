@@ -65,7 +65,8 @@
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Flh3.ggpht.com%2FYzRQnvm_zt2LvCLWUfacXv8arhucFyObD3LK3WksLaZ3Sz0oABYgUCUa0sK_g2Pl83fi-9UqzUynAoTO6Hmyj7mnqtBd%3Ds0&type=IMAGE",
   "story": "It holds a large branch in its trunk and rests a foot on it. Traces of red and green paint remain in the carving.",
-  "paper": "#4b2847"
+  "paper": "#4b2847",
+  "grain": 0.25
  },
  {
   "id": "404",
@@ -109,7 +110,8 @@
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fresource.culturalia.ro%2Fpublic%2F2000%2F01%2F01%2F_B-MNIR_2020_05_mai2020_P4_docpatv495%2FImagini%2F1E2A0242437F449D8D7602D3CA91DC17.tif&type=IMAGE",
   "story": "A working elephant drags a tree trunk. Laos gave it to the Romanian leader Nicolae Ceausescu on his visit in May 1978.",
-  "paper": "#cfc3ae"
+  "paper": "#cfc3ae",
+  "grain": 0.45
  },
  {
   "id": "189",
