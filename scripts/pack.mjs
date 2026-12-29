@@ -59,6 +59,13 @@ for (const id of Object.keys(index)) {
 await writeFile('src/photos.json', JSON.stringify(photos) + '\n');
 await writeFile('src/models.json', JSON.stringify(index, null, 2) + '\n');
 
+// When each elephant joined the collection. A remake keeps its first date.
+const known = JSON.parse(await readFile('src/added.json', 'utf8').catch(() => '{}'));
+const now = `${new Date().toISOString().slice(0, 19)}Z`;
+const added = Object.entries(index).map(([id]) => [id, known[id] ?? now]);
+added.sort(([a, s], [b, t]) => s.localeCompare(t) || a.localeCompare(b));
+await writeFile('src/added.json', JSON.stringify(Object.fromEntries(added), null, 1) + '\n');
+
 // The part of the museum queue that the page needs, for elephants that are finished.
 const queue = JSON.parse(await readFile('pipeline/museum.json'));
 const keys = ['name', 'place', 'date', 'mat', 'museum', 'city', 'lic', 'url', 'author', 'story', 'paper', 'yaw', 'pitch', 'material'];

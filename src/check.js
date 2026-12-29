@@ -1,5 +1,6 @@
 // Comparing an elephant with the pictures it was made from, and the owner's quality check.
 import photos from './photos.json';
+import { read, write } from './store.js';
 
 const KEY = 'slony-check';
 const $ = (id) => document.getElementById(id);
@@ -7,25 +8,9 @@ const $ = (id) => document.getElementById(id);
 /** Changes when a model is remade, so that an old "Passed" does not cover a new version. */
 const version = (item) => `${item.info.viewTriangles}-${item.info.printTriangles}-${item.info.volume}${item.info.made ? `-${item.info.made}` : ''}`;
 
-const read = (key, fallback) => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-const write = (key, value) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 export class Check {
-  constructor({ elephants, stage, open, onLayout, say }) {
-    Object.assign(this, { elephants, stage, open, onLayout, say });
+  constructor({ elephants, order, stage, open, onLayout, say }) {
+    Object.assign(this, { elephants, order, stage, open, onLayout, say });
     // ?check in the address turns the quality check on in this browser, ?check=off turns it off.
     const wish = new URLSearchParams(location.search).get('check');
     if (wish !== null) write(`${KEY}-on`, wish !== 'off');
@@ -150,6 +135,14 @@ export class Check {
     this.badges();
   }
 
+  /** Adds marks from a saved file. */
+  merge(marks) {
+    for (const [id, m] of Object.entries(marks ?? {})) if (typeof m?.version === 'string') this.marks[id] = m;
+    write(KEY, this.marks);
+    if (this.owner) this.badges();
+    if (this.item) this.verdict();
+  }
+
   verdict(typing = false) {
     if (!this.owner) return;
     const mark = this.get(this.item);
@@ -177,15 +170,16 @@ export class Check {
   }
 
   step(by) {
-    const { elephants, item } = this;
-    this.open(elephants[(elephants.indexOf(item) + by + elephants.length) % elephants.length]);
+    const list = this.order(); // as sorted and filtered in the overview
+    const at = list.indexOf(this.item);
+    this.open(list[at < 0 ? 0 : (at + by + list.length) % list.length]);
   }
 
   nextUnchecked() {
-    const { elephants, item } = this;
-    const at = elephants.indexOf(item);
-    const order = [...elephants.slice(at + 1), ...elephants.slice(0, at + 1)];
-    const found = order.find((e) => !this.get(e).verdict);
+    const list = this.order();
+    const at = list.indexOf(this.item);
+    const round = [...list.slice(at + 1), ...list.slice(0, at + 1), ...this.elephants];
+    const found = round.find((e) => !this.get(e).verdict);
     if (found) this.open(found);
   }
 

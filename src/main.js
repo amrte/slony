@@ -2,6 +2,8 @@ import '@fontsource-variable/rubik';
 import { elephants } from './catalog.js';
 import { Stage } from './stage.js';
 import { Check } from './check.js';
+import { Mine } from './mine.js';
+import { Browse, date } from './browse.js';
 import { grams, dimensions, toSTL, to3MF, save } from './export.js';
 
 const $ = (id) => document.getElementById(id);
@@ -40,8 +42,8 @@ $('shelf').append(
   }),
 );
 
-// The overview: every elephant, with search.
-const cards = elephants.map((e) => {
+// The overview: every elephant, with search, sorting and filters.
+for (const e of elephants) {
   const li = document.createElement('li');
   const a = document.createElement('a');
   a.href = `#${e.id}`;
@@ -54,44 +56,61 @@ const cards = elephants.map((e) => {
   name.textContent = e.name;
   const from = document.createElement('span');
   from.textContent = e.origin;
-  a.append(img, name, from);
+  e.note = document.createElement('span');
+  e.note.className = 'note';
+  a.append(img, name, from, e.note);
   li.append(a);
   a.addEventListener('click', () => $('hall').close());
   e.card = a;
-  return { li, words: [e.name, e.origin, e.story, e.place, e.credit.text].join(' ').toLowerCase() };
-});
-$('grid').append(...cards.map((c) => c.li));
-function search() {
-  const words = $('find').value.toLowerCase().split(/\s+/).filter(Boolean);
-  let count = 0;
-  for (const c of cards) {
-    c.li.hidden = !words.every((w) => c.words.includes(w));
-    if (!c.li.hidden) count++;
-  }
-  $('found').textContent = count ? `${count} of ${cards.length}` : 'Nothing matches. Try another word.';
+  e.item = li;
 }
-$('find').addEventListener('input', search);
-$('all').textContent = `See all ${elephants.length}`;
+
+const check = new Check({ elephants, order: () => browse.order, stage, say, onLayout: () => margins(), open: (e) => (location.hash = e.id) });
+const mine = new Mine({ elephants, say });
+const browse = new Browse({ elephants, mine, check: () => check });
+browse.update();
 $('all').addEventListener('click', () => {
-  search();
+  browse.update(); // your marks may have changed
   stage.paused = true;
   $('hall').showModal();
 });
-$('hall').addEventListener('close', () => (stage.paused = false));
+$('hall').addEventListener('close', () => {
+  stage.paused = false;
+  centre('auto');
+});
 $('shut').addEventListener('click', () => $('hall').close());
 
-const check = new Check({ elephants, stage, say, onLayout: () => margins(), open: (e) => (location.hash = e.id) });
+// Your marks live in this browser only, so they can be saved to a file and taken to another one.
+$('keep').addEventListener('click', () => {
+  const list = { slony: 1, saved: new Date().toISOString(), mine: mine.marks, check: check.marks };
+  save(new Blob([JSON.stringify(list, null, 1)], { type: 'application/json' }), 'slony-my-list.json');
+});
+$('bring').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async () => {
+  try {
+    const list = JSON.parse(await $('file').files[0].text());
+    if (!list.slony) throw new Error('not a saved list');
+    mine.merge(list.mine);
+    check.merge(list.check);
+    browse.update();
+    $('found').textContent += '. Your list was added.';
+  } catch {
+    $('found').textContent = 'This file is not a list saved here. Pick slony-my-list.json.';
+  }
+  $('file').value = '';
+});
+
+/** Bring the open elephant to the middle of the strip. */
+function centre(behavior) {
+  const shelf = $('shelf');
+  if (current?.link.parentNode === shelf) shelf.scrollTo({ left: current.link.offsetLeft - (shelf.clientWidth - current.link.offsetWidth) / 2, behavior });
+}
 
 async function open(item) {
   current?.link.removeAttribute('aria-current');
   current = item;
   item.link.setAttribute('aria-current', 'true');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const shelf = $('shelf');
-  shelf.scrollTo({
-    left: item.link.offsetLeft - (shelf.clientWidth - item.link.offsetWidth) / 2,
-    behavior: still ? 'auto' : 'smooth',
-  });
+  centre(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
   document.title = `${item.name} | Slony`;
   document.documentElement.style.setProperty('--paper', item.paper);
@@ -102,7 +121,7 @@ async function open(item) {
   const credit = $('credit');
   credit.replaceChildren(item.credit.text, ' ');
   if (item.credit.url) credit.append(link(item.credit.source, item.credit.url), ', ');
-  credit.append(item.credit.licenceUrl ? link(item.credit.licence, item.credit.licenceUrl) : item.credit.licence, '.');
+  credit.append(item.credit.licenceUrl ? link(item.credit.licence, item.credit.licenceUrl) : item.credit.licence, `. Added ${date(item.facts.added)}.`);
   $('view').setAttribute('aria-label', `3D view of ${item.name}`);
   document.querySelector('[name=look][value=colour]').checked = true;
   $('height').max = Math.max(250, item.info.minHeight);
@@ -111,6 +130,7 @@ async function open(item) {
   $('height').value = Math.max(Math.min(100, Math.floor(200 / longest / 5) * 5), item.info.minHeight);
   measure();
   check.change(item);
+  mine.change(item);
 
   stage.setPaper(item.paper);
   say('Loading');

@@ -3,6 +3,7 @@
 import models from './models.json';
 import museum from './museum.json';
 import photos from './photos.json';
+import { factsOf } from './facts.js';
 
 const CC = {
   by: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
@@ -184,6 +185,7 @@ const fromMuseums = museum.map((m, i) => {
     pitch: m.pitch,
     material: m.material,
     place: `${m.museum}, ${m.city}`,
+    record: m,
     credit: {
       author: m.scan ? (m.author ?? m.museum) : `Slony, after a photograph by ${m.museum}`,
       text: m.scan
@@ -197,4 +199,4 @@ const fromMuseums = museum.map((m, i) => {
   };
 });
 
-export const elephants = [...list, ...fromMuseums].filter((e) => models[e.id]).map((e) => ({ ...e, info: models[e.id] }));
+export const elephants = [...list, ...fromMuseums].filter((e) => models[e.id]).map((e) => ({ ...e, info: models[e.id], facts: factsOf(e, e.record) }));
