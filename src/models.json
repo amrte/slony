@@ -104,7 +104,8 @@
     "volume": 0.26628,
     "area": 3.9776,
     "minHeight": 25,
-    "floorSize": 1.7005
+    "floorSize": 1.7005,
+    "made": 1798513035
   },
   "elephant-mount-of-indra": {
     "viewTriangles": 249992,
@@ -275,7 +276,8 @@
     "volume": 0.23074,
     "area": 3.6776,
     "minHeight": 40,
-    "floorSize": 1.9815
+    "floorSize": 1.9815,
+    "made": 1798513352
   },
   "howdah-elephant": {
     "viewTriangles": 30838,
@@ -305,7 +307,8 @@
     "volume": 0.35902,
     "area": 4.3239,
     "minHeight": 30,
-    "floorSize": 2.1316
+    "floorSize": 2.1316,
+    "made": 1798513190
   },
   "joss-stick-holder-elephant-with-a-vase": {
     "viewTriangles": 249996,
@@ -523,7 +526,8 @@
     "volume": 0.24226,
     "area": 2.6792,
     "minHeight": 30,
-    "floorSize": 1.2378
+    "floorSize": 1.2378,
+    "made": 1798513557
   },
   "seated-ganesha-2": {
     "viewTriangles": 63950,
