@@ -21,7 +21,8 @@
   "story": "Green, yellow and brown glazes run together over the body, the way English potters of the time liked them. It is 14 cm long.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#4b2847"
  },
  {
   "id": "318",
@@ -43,7 +44,8 @@
   "story": "The figure leans its head slightly to the right. Its glaze is streaked brown and beige like wood.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "paper": "#2d5f91"
  },
  {
   "id": "234",
@@ -86,7 +88,8 @@
   "material": {
    "metalness": 0.4,
    "roughness": 0.5
-  }
+  },
+  "paper": "#d6a32b"
  },
  {
   "id": "306",
@@ -105,7 +108,8 @@
    "https://resource.culturalia.ro/public/2000/01/01/_B-MNIR_2020_05_mai2020_P4_docpatv495/Imagini/1E2A0242437F449D8D7602D3CA91DC17.tif"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fresource.culturalia.ro%2Fpublic%2F2000%2F01%2F01%2F_B-MNIR_2020_05_mai2020_P4_docpatv495%2FImagini%2F1E2A0242437F449D8D7602D3CA91DC17.tif&type=IMAGE",
-  "story": "A working elephant drags a tree trunk. Laos gave it to the Romanian leader Nicolae Ceausescu on his visit in May 1978."
+  "story": "A working elephant drags a tree trunk. Laos gave it to the Romanian leader Nicolae Ceausescu on his visit in May 1978.",
+  "paper": "#cfc3ae"
  },
  {
   "id": "189",
@@ -124,7 +128,8 @@
    "https://collections.smvk.se/carlotta-em/web/image/zoom/1958350/image.jpg"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1958350%2Fimage.jpg&type=IMAGE",
-  "story": "A hollow clay elephant with lines scratched into its back and sides. One hind leg broke on its way to the museum and was repaired."
+  "story": "A hollow clay elephant with lines scratched into its back and sides. One hind leg broke on its way to the museum and was repaired.",
+  "paper": "#c27c3a"
  },
  {
   "id": "190",
@@ -147,7 +152,9 @@
   "material": {
    "metalness": 0.4,
    "roughness": 0.5
-  }
+  },
+  "seed": 2,
+  "paper": "#8db4bd"
  },
  {
   "id": "181",
@@ -170,7 +177,8 @@
   "material": {
    "metalness": 0.4,
    "roughness": 0.45
-  }
+  },
+  "paper": "#d9939a"
  },
  {
   "id": "183",
@@ -193,7 +201,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#b8462c"
  },
  {
   "id": "182",
@@ -216,7 +225,8 @@
   "material": {
    "metalness": 0.5,
    "roughness": 0.45
-  }
+  },
+  "paper": "#2d5f91"
  },
  {
   "id": "205",
@@ -235,7 +245,8 @@
    "https://collections.smvk.se/carlotta-em/web/image/zoom/1952351/image.jpg"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1952351%2Fimage.jpg&type=IMAGE",
-  "story": "The trunk points straight ahead between two long tusks, and a checked pattern is cut into the back."
+  "story": "The trunk points straight ahead between two long tusks, and a checked pattern is cut into the back.",
+  "paper": "#d6a32b"
  },
  {
   "id": "186",
@@ -258,7 +269,8 @@
   "material": {
    "metalness": 0.2,
    "roughness": 0.6
-  }
+  },
+  "paper": "#cfc3ae"
  },
  {
   "id": "188",
@@ -280,7 +292,8 @@
   "story": "Carved from dark ironwood by an artisan in Kandy. It is about 40 cm long and wears a saddle and harness.",
   "material": {
    "roughness": 0.45
-  }
+  },
+  "paper": "#c27c3a"
  },
  {
   "id": "198",
@@ -302,7 +315,8 @@
   "story": "A cheerful elephant in grey soapstone, brought home from China by travelling members of a Swedish friendship society.",
   "material": {
    "roughness": 0.4
-  }
+  },
+  "paper": "#7a2422"
  },
  {
   "id": "185",
@@ -324,7 +338,8 @@
   "story": "Smooth brown wood with small tusks cut from ivory and the trunk held high.",
   "material": {
    "roughness": 0.45
-  }
+  },
+  "paper": "#1f4e6e"
  },
  {
   "id": "207",
@@ -347,7 +362,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#8db4bd"
  },
  {
   "id": "195",
@@ -369,7 +385,8 @@
   "story": "The elephant lies curled up with its trunk touching one ear. The jade is grey with streaks of brown.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#124a4b"
  },
  {
   "id": "240",
@@ -391,7 +408,8 @@
   "story": "A toggle for hanging a pouch from a kimono sash, carved as a woman riding a resting elephant. It is signed Chikusen.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "paper": "#d9939a"
  },
  {
   "id": "219",
@@ -410,7 +428,8 @@
    "https://samlingar.goteborgsstadsmuseum.se/carlotta/web/image/zoom/2180185/GM_18683_15.bild1.jpg"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsamlingar.goteborgsstadsmuseum.se%2Fcarlotta%2Fweb%2Fimage%2Fzoom%2F2180185%2FGM_18683_15.bild1.jpg&type=IMAGE",
-  "story": "A tiny grey elephant with a red blanket, made for a dolls' house."
+  "story": "A tiny grey elephant with a red blanket, made for a dolls' house.",
+  "paper": "#b8462c"
  },
  {
   "id": "224",
@@ -429,7 +448,8 @@
    "https://samlingar.goteborgsstadsmuseum.se/carlotta/web/image/zoom/1113434/GM_22688_a.bild1.jpg"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsamlingar.goteborgsstadsmuseum.se%2Fcarlotta%2Fweb%2Fimage%2Fzoom%2F1113434%2FGM_22688_a.bild1.jpg&type=IMAGE",
-  "story": "A toy elephant pressed from composition, a mix like sawdust and glue, then painted."
+  "story": "A toy elephant pressed from composition, a mix like sawdust and glue, then painted.",
+  "paper": "#4b2847"
  },
  {
   "id": "247",
@@ -448,7 +468,8 @@
    "https://collections.smvk.se/carlotta-vkm/web/image/zoom/1082649/zoom"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F1082649%2Fzoom&type=IMAGE",
-  "story": "A circus-like balancing act, carved from ivory and bought in Brazzaville."
+  "story": "A circus-like balancing act, carved from ivory and bought in Brazzaville.",
+  "paper": "#27463f"
  },
  {
   "id": "251",
@@ -467,7 +488,8 @@
    "https://collections.smvk.se/carlotta-vkm/web/image/zoom/601634/zoom"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F601634%2Fzoom&type=IMAGE",
-  "story": "A toy of fired clay. Bengali clay figures like this are shaped by hand or pressed in a mould."
+  "story": "A toy of fired clay. Bengali clay figures like this are shaped by hand or pressed in a mould.",
+  "paper": "#2d5f91"
  },
  {
   "id": "246",
@@ -486,7 +508,8 @@
    "https://collections.smvk.se/carlotta-vkm/web/image/zoom/1079398/zoom"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-vkm%2Fweb%2Fimage%2Fzoom%2F1079398%2Fzoom&type=IMAGE",
-  "story": "A wooden toy collected by the Swedish entomologist Rene Malaise on his journey through Burma."
+  "story": "A wooden toy collected by the Swedish entomologist Rene Malaise on his journey through Burma.",
+  "paper": "#7a2422"
  },
  {
   "id": "241",
@@ -508,7 +531,8 @@
   "story": "A toggle for hanging a pouch from a kimono sash. An old man with a staff stands close against the elephant's side.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "paper": "#d6a32b"
  },
  {
   "id": "222",
@@ -527,7 +551,8 @@
    "http://mm.dimu.org/image/032uLX4mjA8i?dimension=1200x1200"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fmm.dimu.org%2Fimage%2F032uLX4mjA8i%3Fdimension%3D1200x1200&type=IMAGE",
-  "story": "A pull-along toy whose head nods when it rolls. It belonged to the daughters of a Swedish farmer."
+  "story": "A pull-along toy whose head nods when it rolls. It belonged to the daughters of a Swedish farmer.",
+  "paper": "#cfc3ae"
  },
  {
   "id": "220",
@@ -546,7 +571,8 @@
    "http://mm.dimu.org/image/042uLWxChfyT?dimension=1200x1200"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fmm.dimu.org%2Fimage%2F042uLWxChfyT%3Fdimension%3D1200x1200&type=IMAGE",
-  "story": "A toy elephant trumpeting with its trunk in the air. One tusk has been lost in play."
+  "story": "A toy elephant trumpeting with its trunk in the air. One tusk has been lost in play.",
+  "paper": "#c27c3a"
  },
  {
   "id": "218",
@@ -565,7 +591,8 @@
    "http://mm.dimu.org/image/012uLWxChfyV?dimension=1200x1200"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fmm.dimu.org%2Fimage%2F012uLWxChfyV%3Fdimension%3D1200x1200&type=IMAGE",
-  "story": "A well-loved toy elephant with deeply wrinkled skin."
+  "story": "A well-loved toy elephant with deeply wrinkled skin.",
+  "paper": "#8db4bd"
  },
  {
   "id": "110",
@@ -587,7 +614,8 @@
   "story": "A rider sits on the neck of a stocky elephant with a shiny brown glaze.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#1f4e6e"
  },
  {
   "id": "118",
@@ -609,7 +637,8 @@
   "story": "The flower-shaped vase on its back held burning joss sticks. The pale blue-green glaze is called qingbai.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#124a4b"
  },
  {
   "id": "111",
@@ -632,7 +661,8 @@
   "material": {
    "metalness": 0.4,
    "roughness": 0.5
-  }
+  },
+  "paper": "#d9939a"
  },
  {
   "id": "115",
@@ -654,7 +684,8 @@
   "story": "Staffordshire potters loved to put an animal in front of a leafy tree. The leaves also keep the figure from breaking in the kiln.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#b8462c"
  },
  {
   "id": "109",
@@ -673,7 +704,8 @@
    "https://www.artic.edu/iiif/2/b5b99292-33bb-d79b-7677-99c4de926bdc/full/1686,/0/default.jpg"
   ],
   "thumb": "https://www.artic.edu/iiif/2/b5b99292-33bb-d79b-7677-99c4de926bdc/full/400,/0/default.jpg",
-  "story": "A carved elephant from the Deccan in India, covered in fine ornament from head to tail."
+  "story": "A carved elephant from the Deccan in India, covered in fine ornament from head to tail.",
+  "paper": "#2d5f91"
  },
  {
   "id": "406",
@@ -696,7 +728,8 @@
   "material": {
    "metalness": 0.6,
    "roughness": 0.4
-  }
+  },
+  "paper": "#7a2422"
  },
  {
   "id": "407",
@@ -718,7 +751,8 @@
   "story": "This elephant sits like a dog and wears a red collar. It was made in the reign of the Qianlong Emperor.",
   "material": {
    "roughness": 0.2
-  }
+  },
+  "paper": "#4b2847"
  },
  {
   "id": "143",
@@ -741,7 +775,8 @@
   "story": "A bright red money box with sharp, simple lines.",
   "material": {
    "roughness": 0.4
-  }
+  },
+  "paper": "#27463f"
  },
  {
   "id": "136",
@@ -764,7 +799,8 @@
   "story": "A plain, heavy money box in black painted iron.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "paper": "#d6a32b"
  },
  {
   "id": "132",
@@ -788,7 +824,8 @@
   "material": {
    "metalness": 0.7,
    "roughness": 0.35
-  }
+  },
+  "paper": "#cfc3ae"
  },
  {
   "id": "135",
@@ -811,7 +848,8 @@
   "story": "A money box in the blue and white of Dutch Delftware, with a windmill on its side.",
   "material": {
    "roughness": 0.2
-  }
+  },
+  "paper": "#1f4e6e"
  },
  {
   "id": "137",
@@ -834,7 +872,8 @@
   "story": "A small rider clings to the back of an elephant with stubby legs. Brown glaze runs over both.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "paper": "#8db4bd"
  },
  {
   "id": "149",
@@ -857,7 +896,8 @@
   "story": "A tiny stone elephant with a hole drilled through it for a string.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#c27c3a"
  },
  {
   "id": "155",
@@ -880,7 +920,8 @@
   "story": "A tiny stone elephant with a hole drilled through it for a string.",
   "material": {
    "roughness": 0.2
-  }
+  },
+  "paper": "#d9939a"
  },
  {
   "id": "151",
@@ -903,7 +944,8 @@
   "story": "A tiny stone elephant with a hole drilled through it for a string.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#b8462c"
  },
  {
   "id": "154",
@@ -926,7 +968,8 @@
   "story": "A tiny stone elephant with a hole drilled through it for a string.",
   "material": {
    "roughness": 0.2
-  }
+  },
+  "paper": "#2d5f91"
  },
  {
   "id": "150",
@@ -949,7 +992,8 @@
   "story": "A tiny stone elephant with a hole drilled through it for a string.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#d6a32b"
  },
  {
   "id": "156",
@@ -972,7 +1016,8 @@
   "story": "A tiny stone elephant with a hole drilled through it for a string.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "paper": "#7a2422"
  },
  {
   "id": "152",
@@ -995,7 +1040,8 @@
   "story": "This began as a pull-along toy with a ringing bell and was later turned into a money box.",
   "material": {
    "roughness": 0.45
-  }
+  },
+  "paper": "#cfc3ae"
  },
  {
   "id": "145",
@@ -1018,7 +1064,8 @@
   "story": "A money box with a trick: a man pops out of the howdah on the elephant's back.",
   "material": {
    "roughness": 0.45
-  }
+  },
+  "paper": "#8db4bd"
  },
  {
   "id": "153",
@@ -1041,7 +1088,8 @@
   "story": "A money box worked by pulling the elephant's tail.",
   "material": {
    "roughness": 0.5
-  }
+  },
+  "paper": "#c27c3a"
  },
  {
   "id": "147",
@@ -1064,7 +1112,8 @@
   "story": "A money box on wheels with a small locked tower on the elephant's back.",
   "material": {
    "roughness": 0.5
-  }
+  },
+  "paper": "#4b2847"
  },
  {
   "id": "148",
@@ -1087,7 +1136,8 @@
   "story": "A money box in the shape of an elephant with its trunk curled in.",
   "material": {
    "roughness": 0.45
-  }
+  },
+  "paper": "#d9939a"
  },
  {
   "id": "138",
@@ -1110,7 +1160,8 @@
   "story": "A money box with much of its paint worn away by many hands.",
   "material": {
    "roughness": 0.6
-  }
+  },
+  "paper": "#1f4e6e"
  },
  {
   "id": "139",
@@ -1133,7 +1184,8 @@
   "story": "A rounded little money box with a glossy orange glaze and a slot in its back.",
   "material": {
    "roughness": 0.2
-  }
+  },
+  "paper": "#124a4b"
  },
  {
   "id": "141",
@@ -1156,7 +1208,8 @@
   "story": "A turquoise money box cast in aluminium, with its trunk curled up.",
   "material": {
    "roughness": 0.45
-  }
+  },
+  "paper": "#27463f"
  },
  {
   "id": "371",
@@ -1178,7 +1231,8 @@
   "story": "A boy leans over a resting elephant. The stone's grey and brown patches were left in place by the carver.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#b8462c"
  },
  {
   "id": "372",
@@ -1200,7 +1254,8 @@
   "story": "One attendant scrubs or climbs over the elephant while another stands behind it. The whole scene is under 7 cm long.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#2d5f91"
  },
  {
   "id": "169",
@@ -1225,7 +1280,8 @@
   "story": "A luxury doorbell from St Petersburg. The jade elephant wears gold, rubies and emeralds, and stands on a stepped base.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#7a2422"
  },
  {
   "id": "171",
@@ -1254,7 +1310,8 @@
   "drop": [
    3
   ],
-  "first": 1
+  "first": 1,
+  "paper": "#d6a32b"
  },
  {
   "id": "40",
@@ -1283,7 +1340,8 @@
   },
   "drop": [
    1
-  ]
+  ],
+  "paper": "#4b2847"
  },
  {
   "id": "32",
@@ -1305,7 +1363,8 @@
   "story": "A monkey plays with an elephant on a toggle only 3.8 cm tall, made to hang a pouch from a kimono sash.",
   "material": {
    "roughness": 0.4
-  }
+  },
+  "paper": "#1f4e6e"
  },
  {
   "id": "13",
@@ -1330,7 +1389,8 @@
   "story": "Two boys ride a trumpeting elephant carved from vivid green stone.",
   "material": {
    "roughness": 0.2
-  }
+  },
+  "paper": "#c27c3a"
  },
  {
   "id": "43",
@@ -1353,7 +1413,8 @@
   "story": "An elephant with a vase on its back is a wish for peace, because the words sound alike in Chinese.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#cfc3ae"
  },
  {
   "id": "105",
@@ -1377,7 +1438,8 @@
   "story": "Two people sit in a seat on the elephant's back while the driver sits on its neck. It is only 11 cm tall.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#8db4bd"
  },
  {
   "id": "30",
@@ -1396,7 +1458,8 @@
    "https://images.metmuseum.org/CRDImages/eg/original/DP245775.jpg"
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/eg/web-large/DP245775.jpg",
-  "story": "More than 5,000 years old, shaped from Nile mud before the first pharaohs. Elephants still lived in Egypt then."
+  "story": "More than 5,000 years old, shaped from Nile mud before the first pharaohs. Elephants still lived in Egypt then.",
+  "paper": "#124a4b"
  },
  {
   "id": "60",
@@ -1420,7 +1483,8 @@
   "story": "A teapot from the workshop of Ralph Wood the Younger in England. The trunk is the spout, the tail is the handle, and a small rider sits on the lid.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#d9939a"
  },
  {
   "id": "64",
@@ -1442,7 +1506,8 @@
   "story": "A painted terracotta elephant with real ivory tusks, dressed for a procession. It is about 56 cm long.",
   "material": {
    "roughness": 0.6
-  }
+  },
+  "paper": "#b8462c"
  },
  {
   "id": "47",
@@ -1468,7 +1533,8 @@
   "story": "A small pouring vessel, 12 cm tall. The body is the jug and the raised trunk is the spout.",
   "material": {
    "roughness": 0.45
-  }
+  },
+  "paper": "#27463f"
  },
  {
   "id": "84c94065",
@@ -1749,7 +1815,8 @@
   "story": "A white porcelain teapot in a colourful harness. The raised trunk is the spout. The only photo is black and white, so the colours are missing.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#4b2847"
  },
  {
   "id": "217",
@@ -1768,7 +1835,8 @@
    "https://www.esbirky.cz/img.php?id=7446887"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.esbirky.cz%2Fimg.php%3Fid%3D7446887&type=IMAGE",
-  "story": "A toy cut from light wood, painted black with red ears and white dots."
+  "story": "A toy cut from light wood, painted black with red ears and white dots.",
+  "paper": "#cfc3ae"
  },
  {
   "id": "215",
@@ -1791,7 +1859,8 @@
   "material": {
    "metalness": 0.7,
    "roughness": 0.35
-  }
+  },
+  "paper": "#b8462c"
  },
  {
   "id": "206",
@@ -1813,7 +1882,8 @@
   "story": "A small white elephant from the museum on Ruhnu, an island in the Baltic Sea.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#2d5f91"
  },
  {
   "id": "210",
@@ -1832,7 +1902,8 @@
    "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=3cae7c49-668f-4a19-a324-95065a26414d"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3D3cae7c49-668f-4a19-a324-95065a26414d&type=IMAGE",
-  "story": "A cream-coloured toy elephant with a red blanket, lifting its trunk in greeting."
+  "story": "A cream-coloured toy elephant with a red blanket, lifting its trunk in greeting.",
+  "paper": "#27463f"
  },
  {
   "id": "211",
@@ -1851,7 +1922,8 @@
    "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=b334919e-3b5c-4191-91f0-8e049a043416"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3Db334919e-3b5c-4191-91f0-8e049a043416&type=IMAGE",
-  "story": "A grey plastic elephant from the 1950s, walking on its own little stand."
+  "story": "A grey plastic elephant from the 1950s, walking on its own little stand.",
+  "paper": "#c27c3a"
  },
  {
   "id": "257",
@@ -1873,7 +1945,8 @@
   "story": "Guanyin, the Buddhist figure of compassion, rides a standing elephant. Made in China in pure white porcelain.",
   "material": {
    "roughness": 0.2
-  }
+  },
+  "paper": "#7a2422"
  },
  {
   "id": "343",
@@ -1895,7 +1968,8 @@
   "story": "A round, dark-glazed pot with an elephant's head and four short feet, from the time of Angkor.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#d9939a"
  },
  {
   "id": "358",
@@ -1917,7 +1991,8 @@
   "story": "A toggle for hanging a pouch from a kimono sash, with a richly patterned blanket.",
   "material": {
    "roughness": 0.4
-  }
+  },
+  "paper": "#d6a32b"
  },
  {
   "id": "347",
@@ -1939,7 +2014,8 @@
   "story": "A toggle for hanging a pouch from a kimono sash. The elephant wears a long decorated cloth with tassels.",
   "material": {
    "roughness": 0.4
-  }
+  },
+  "paper": "#8db4bd"
  },
  {
   "id": "341",
@@ -1961,7 +2037,8 @@
   "story": "Smoke from the incense rose through the pagoda on the elephant's back.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "paper": "#124a4b"
  },
  {
   "id": "363",
@@ -1983,7 +2060,8 @@
   "story": "A small lidded box for incense, shaped as a figure riding a resting elephant.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#1f4e6e"
  },
  {
   "id": "356",
@@ -2005,7 +2083,8 @@
   "story": "A boy in Chinese dress sits on a round white elephant that holds burning incense.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#4b2847"
  },
  {
   "id": "340",
@@ -2028,7 +2107,8 @@
   "material": {
    "metalness": 0.4,
    "roughness": 0.45
-  }
+  },
+  "paper": "#cfc3ae"
  },
  {
   "id": "344",
@@ -2050,7 +2130,8 @@
   "story": "The driver sits high on a round elephant whose body is a small jar.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "paper": "#2d5f91"
  },
  {
   "id": "360",
@@ -2072,7 +2153,8 @@
   "story": "A toggle for hanging a pouch from a kimono sash, made of brightly painted pottery.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "paper": "#b8462c"
  },
  {
   "id": "339",
@@ -2094,7 +2176,8 @@
   "story": "A white elephant carries a painted pavilion with openings for the incense smoke.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#27463f"
  },
  {
   "id": "349",
@@ -2113,7 +2196,8 @@
    "https://colbase.nich.go.jp/media/tnm/TJ-4834-4/image/slideshow_s/TJ-4834-4_E0135032.jpg"
   ],
   "thumb": "https://colbase.nich.go.jp/media/tnm/TJ-4834-4/image/slideshow_s/TJ-4834-4_E0135032.jpg",
-  "story": "Samantabhadra, known as Fugen in Japan and Puxian in China, always travels by elephant."
+  "story": "Samantabhadra, known as Fugen in Japan and Puxian in China, always travels by elephant.",
+  "paper": "#c27c3a"
  },
  {
   "id": "334",
@@ -2135,7 +2219,8 @@
   "story": "A white elephant lifts its trunk under a pagoda. Smoke came out through the tower's windows.",
   "material": {
    "roughness": 0.2
-  }
+  },
+  "paper": "#7a2422"
  },
  {
   "id": "213",
@@ -2154,7 +2239,8 @@
    "http://img.rmo.nl/imageproxy/proxy.aspx?maxwidth=500&cache=yes&filename=275749.jpg"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fimg.rmo.nl%2Fimageproxy%2Fproxy.aspx%3Fmaxwidth%3D500%26cache%3Dyes%26filename%3D275749.jpg&type=IMAGE",
-  "story": "A dark wooden elephant of the kind sold to travellers, kept today in a museum of antiquities."
+  "story": "A dark wooden elephant of the kind sold to travellers, kept today in a museum of antiquities.",
+  "paper": "#d9939a"
  },
  {
   "id": "228",
@@ -2177,7 +2263,8 @@
   "material": {
    "metalness": 0.6,
    "roughness": 0.4
-  }
+  },
+  "paper": "#d6a32b"
  },
  {
   "id": "203",
@@ -2196,7 +2283,8 @@
    "https://collections.smvk.se/carlotta-em/web/image/zoom/1227907/1954.01.1824_alt.jpg"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1227907%2F1954.01.1824_alt.jpg&type=IMAGE",
-  "story": "Carved for travellers in the Lower Congo. The photo shows it from behind, so its face is a guess."
+  "story": "Carved for travellers in the Lower Congo. The photo shows it from behind, so its face is a guess.",
+  "paper": "#124a4b"
  },
  {
   "id": "178",
@@ -2219,7 +2307,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#8db4bd"
  },
  {
   "id": "187",
@@ -2242,7 +2331,8 @@
   "material": {
    "metalness": 0.4,
    "roughness": 0.5
-  }
+  },
+  "paper": "#cfc3ae"
  },
  {
   "id": "204",
@@ -2265,7 +2355,8 @@
   "material": {
    "metalness": 0.4,
    "roughness": 0.5
-  }
+  },
+  "paper": "#b8462c"
  },
  {
   "id": "299",
@@ -2284,7 +2375,8 @@
    "https://collections.smvk.se/carlotta-em/web/image/zoom/2383892/bild-1947.20.0008_2.jpg"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F2383892%2Fbild-1947.20.0008_2.jpg&type=IMAGE",
-  "story": "A royal stool 48 cm high, cut from one piece of wood. An elephant and two people hold up the seat."
+  "story": "A royal stool 48 cm high, cut from one piece of wood. An elephant and two people hold up the seat.",
+  "paper": "#c27c3a"
  },
  {
   "id": "192",
@@ -2306,7 +2398,8 @@
   "story": "This little elephant curls its trunk inwards and has lines cut into its back.",
   "material": {
    "roughness": 0.4
-  }
+  },
+  "paper": "#2d5f91"
  },
  {
   "id": "193",
@@ -2328,7 +2421,8 @@
   "story": "It rolls its trunk up over its forehead. Pale glaze covers only the upper half.",
   "material": {
    "roughness": 0.45
-  }
+  },
+  "paper": "#d9939a"
  },
  {
   "id": "312",
@@ -2347,7 +2441,8 @@
    "https://samlingar.goteborgsstadsmuseum.se/carlotta/web/image/zoom/262781/GM_30188.jpg"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsamlingar.goteborgsstadsmuseum.se%2Fcarlotta%2Fweb%2Fimage%2Fzoom%2F262781%2FGM_30188.jpg&type=IMAGE",
-  "story": "A wind-up toy: the elephant pulls a cart with big red wheels."
+  "story": "A wind-up toy: the elephant pulls a cart with big red wheels.",
+  "paper": "#d6a32b"
  },
  {
   "id": "262",
@@ -2370,7 +2465,8 @@
   "material": {
    "metalness": 0.6,
    "roughness": 0.45
-  }
+  },
+  "paper": "#1f4e6e"
  },
  {
   "id": "216",
@@ -2392,7 +2488,8 @@
   "story": "A ceramic elephant with a decorated seat on its back. The only photo is black and white, so the colours are missing.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#4b2847"
  },
  {
   "id": "123",
@@ -2411,7 +2508,8 @@
    "https://www.artic.edu/iiif/2/2bd2792e-d23f-abb6-a4e6-7a62501d5522/full/1686,/0/default.jpg"
   ],
   "thumb": "https://www.artic.edu/iiif/2/2bd2792e-d23f-abb6-a4e6-7a62501d5522/full/400,/0/default.jpg",
-  "story": "A sturdy elephant with a bell on a rope round its body, from the ancient region of Gandhara."
+  "story": "A sturdy elephant with a bell on a rope round its body, from the ancient region of Gandhara.",
+  "paper": "#8db4bd"
  },
  {
   "id": "124",
@@ -2430,7 +2528,8 @@
    "https://www.artic.edu/iiif/2/56d7f210-ae23-de8e-d67d-9a0b60cf0a2a/full/1686,/0/default.jpg"
   ],
   "thumb": "https://www.artic.edu/iiif/2/56d7f210-ae23-de8e-d67d-9a0b60cf0a2a/full/400,/0/default.jpg",
-  "story": "This elephant once carried part of a building on its back, in the ancient region of Gandhara."
+  "story": "This elephant once carried part of a building on its back, in the ancient region of Gandhara.",
+  "paper": "#cfc3ae"
  },
  {
   "id": "108",
@@ -2453,7 +2552,8 @@
   "material": {
    "metalness": 0.5,
    "roughness": 0.45
-  }
+  },
+  "paper": "#b8462c"
  },
  {
   "id": "126",
@@ -2472,7 +2572,8 @@
    "https://www.artic.edu/iiif/2/5aa666af-832a-d53c-7bf5-c9b96d76e51c/full/1686,/0/default.jpg"
   ],
   "thumb": "https://www.artic.edu/iiif/2/5aa666af-832a-d53c-7bf5-c9b96d76e51c/full/400,/0/default.jpg",
-  "story": "A clay tile with an elephant in relief, about 800 years old."
+  "story": "A clay tile with an elephant in relief, about 800 years old.",
+  "paper": "#7a2422"
  },
  {
   "id": "113",
@@ -2491,7 +2592,8 @@
    "https://www.artic.edu/iiif/2/a628f00e-ccf7-d719-c8a7-81db81bece67/full/1686,/0/default.jpg"
   ],
   "thumb": "https://www.artic.edu/iiif/2/a628f00e-ccf7-d719-c8a7-81db81bece67/full/400,/0/default.jpg",
-  "story": "A worn clay elephant from a child's toy cart, around 2,000 years old."
+  "story": "A worn clay elephant from a child's toy cart, around 2,000 years old.",
+  "paper": "#27463f"
  },
  {
   "id": "370",
@@ -2513,7 +2615,8 @@
   "story": "White porcelain elephants carry figures and candle holders on mounts of gilt bronze. They were made to stand in pairs.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#124a4b"
  },
  {
   "id": "408",
@@ -2532,7 +2635,8 @@
    "https://media.getty.edu/iiif/image/438dee35-7ff0-46df-a181-f8dc1226a245/full/!2000,2000/0/default.jpg"
   ],
   "thumb": "https://media.getty.edu/iiif/image/438dee35-7ff0-46df-a181-f8dc1226a245/full/!400,400/0/default.jpg",
-  "story": "A Roman marble elephant in a harness, stepping out of its stone frame."
+  "story": "A Roman marble elephant in a harness, stepping out of its stone frame.",
+  "paper": "#c27c3a"
  },
  {
   "id": "131",
@@ -2555,7 +2659,8 @@
   "story": "A money box from the circus: clowns perform around an elephant on a tub.",
   "material": {
    "roughness": 0.45
-  }
+  },
+  "paper": "#2d5f91"
  },
  {
   "id": "146",
@@ -2575,7 +2680,8 @@
    "https://2.api.artsmia.org/full/27858.jpg"
   ],
   "thumb": "https://1.api.artsmia.org/400/27858.jpg",
-  "story": "Shiva and Parvati ride together on an elephant, carved in fine detail."
+  "story": "Shiva and Parvati ride together on an elephant, carved in fine detail.",
+  "paper": "#1f4e6e"
  },
  {
   "id": "140",
@@ -2638,7 +2744,8 @@
   "story": "A lime jar with a small elephant's head and four feet, covered in dark glaze.",
   "material": {
    "roughness": 0.3
-  }
+  },
+  "paper": "#d9939a"
  },
  {
   "id": "142",
@@ -2661,7 +2768,8 @@
   "story": "A round bottle with an elephant's head on its shoulder.",
   "material": {
    "roughness": 0.35
-  }
+  },
+  "paper": "#d6a32b"
  },
  {
   "id": "369",
@@ -2680,7 +2788,8 @@
    "https://ids.si.edu/ids/deliveryService?id=FS-7498_01"
   ],
   "thumb": "https://ids.si.edu/ids/deliveryService?id=FS-7498_01&max=400",
-  "story": "The leg of a throne, 35 cm high. A lion rears up above an elephant in deep, twisting carving."
+  "story": "The leg of a throne, 35 cm high. A lion rears up above an elephant in deep, twisting carving.",
+  "paper": "#4b2847"
  },
  {
   "id": "174",
@@ -2700,7 +2809,8 @@
    "https://openaccess-cdn.clevelandart.org/1962.242/1962.242_alt0_print.jpg"
   ],
   "thumb": "https://openaccess-cdn.clevelandart.org/1962.242/1962.242_web.jpg",
-  "story": "A bull and an elephant push against each other, carved in ivory and darkened in the hollows."
+  "story": "A bull and an elephant push against each other, carved in ivory and darkened in the hollows.",
+  "paper": "#b8462c"
  },
  {
   "id": "73",
@@ -2729,7 +2839,8 @@
   "drop": [
    2,
    3
-  ]
+  ],
+  "paper": "#8db4bd"
  },
  {
   "id": "83",
@@ -2752,7 +2863,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.55
-  }
+  },
+  "paper": "#cfc3ae"
  },
  {
   "id": "34",
@@ -2775,7 +2887,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.55
-  }
+  },
+  "paper": "#7a2422"
  },
  {
   "id": "20",
@@ -2802,7 +2915,8 @@
   "material": {
    "roughness": 0.4
   },
-  "first": 1
+  "first": 1,
+  "paper": "#124a4b"
  },
  {
   "id": "4",
@@ -2826,7 +2940,8 @@
   "material": {
    "metalness": 0.3,
    "roughness": 0.6
-  }
+  },
+  "paper": "#c27c3a"
  },
  {
   "id": "59",
@@ -2845,7 +2960,8 @@
    "https://images.metmuseum.org/CRDImages/as/original/1989_238_41_O.jpg"
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1989_238_41_O.jpg",
-  "story": "A pot-bellied elephant with a rider on its neck. Its raised trunk is the spout."
+  "story": "A pot-bellied elephant with a rider on its neck. Its raised trunk is the spout.",
+  "paper": "#2d5f91"
  },
  {
   "id": "22",
@@ -2864,7 +2980,8 @@
    "https://images.metmuseum.org/CRDImages/as/original/1984_474_237865.jpg"
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1984_474_237865.jpg",
-  "story": "Three riders sit on a harnessed war elephant while attendants guard its legs. The only photo is black and white, so the colours are missing."
+  "story": "Three riders sit on a harnessed war elephant while attendants guard its legs. The only photo is black and white, so the colours are missing.",
+  "paper": "#d9939a"
  },
  {
   "id": "36",
@@ -2885,7 +3002,8 @@
    "https://images.metmuseum.org/CRDImages/as/original/1978_537_215770.jpg"
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/1978_537_215771.jpg",
-  "story": "Two riders sit above and four grooms stand by the elephant's feet. The only photos are black and white, so the colours are missing."
+  "story": "Two riders sit above and four grooms stand by the elephant's feet. The only photos are black and white, so the colours are missing.",
+  "paper": "#27463f"
  },
  {
   "id": "10",
@@ -2905,7 +3023,8 @@
    "https://images.metmuseum.org/CRDImages/as/original/DP-18252-008.jpg"
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-18252-007.jpg",
-  "story": "A group rides an elephant together. This small terracotta is about 2,000 years old and has lost parts of its legs."
+  "story": "A group rides an elephant together. This small terracotta is about 2,000 years old and has lost parts of its legs.",
+  "paper": "#1f4e6e"
  },
  {
   "id": "78",
@@ -2933,7 +3052,8 @@
   "drop": [
    1,
    2
-  ]
+  ],
+  "paper": "#d6a32b"
  },
  {
   "id": "41",
@@ -2959,7 +3079,8 @@
   },
   "drop": [
    1
-  ]
+  ],
+  "paper": "#b8462c"
  },
  {
   "id": "102",
@@ -2982,7 +3103,8 @@
   "material": {
    "metalness": 0.3,
    "roughness": 0.5
-  }
+  },
+  "paper": "#8db4bd"
  },
  {
   "id": "94",
@@ -3004,7 +3126,8 @@
   "story": "A jade elephant less than 4 cm long. The only photo is black and white, so its sage green colour is missing.",
   "material": {
    "roughness": 0.25
-  }
+  },
+  "paper": "#cfc3ae"
  },
  {
   "id": "82",
@@ -3023,7 +3146,8 @@
    "https://images.metmuseum.org/CRDImages/mi/original/midp2012.340-04.jpg"
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/mi/web-large/midp2012.340-04.jpg",
-  "story": "A whistle from Congo with a carved elephant standing on top, 9.5 cm long."
+  "story": "A whistle from Congo with a carved elephant standing on top, 9.5 cm long.",
+  "paper": "#c27c3a"
  },
  {
   "id": "387",
@@ -3042,7 +3166,8 @@
    "https://iiif.micr.io/FXEKn/full/max/0/default.jpg"
   ],
   "thumb": "https://iiif.micr.io/FXEKn/full/400,/0/default.jpg",
-  "story": "A bronze Ganesha from Java, only 10.8 cm tall."
+  "story": "A bronze Ganesha from Java, only 10.8 cm tall.",
+  "paper": "#7a2422"
  },
  {
   "id": "393",
@@ -3061,7 +3186,8 @@
    "https://iiif.micr.io/JGVoX/full/max/0/default.jpg"
   ],
   "thumb": "https://iiif.micr.io/JGVoX/full/400,/0/default.jpg",
-  "story": "Ganesha holds an axe in one upper hand and a rosary in the other."
+  "story": "Ganesha holds an axe in one upper hand and a rosary in the other.",
+  "paper": "#d9939a"
  },
  {
   "id": "401",
@@ -3080,7 +3206,8 @@
    "https://iiif.micr.io/ekmNO/full/max/0/default.jpg"
   ],
   "thumb": "https://iiif.micr.io/ekmNO/full/400,/0/default.jpg",
-  "story": "A small Ganesha, 10.9 cm tall, framed by a ring of flames."
+  "story": "A small Ganesha, 10.9 cm tall, framed by a ring of flames.",
+  "paper": "#d6a32b"
  },
  {
   "id": "381",
@@ -3099,7 +3226,8 @@
    "https://iiif.micr.io/ZgCLT/full/max/0/default.jpg"
   ],
   "thumb": "https://iiif.micr.io/ZgCLT/full/400,/0/default.jpg",
-  "story": "Ganesha sits on a double lotus cushion, with four arms and an axe among his attributes."
+  "story": "Ganesha sits on a double lotus cushion, with four arms and an axe among his attributes.",
+  "paper": "#2d5f91"
  },
  {
   "id": "184",
@@ -3118,7 +3246,8 @@
    "https://collections.smvk.se/carlotta-em/web/image/zoom/1557123/image.jpg"
   ],
   "thumb": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fcollections.smvk.se%2Fcarlotta-em%2Fweb%2Fimage%2Fzoom%2F1557123%2Fimage.jpg&type=IMAGE",
-  "story": "A brightly painted Ganesha from Benares. He is said to be the beginning of everything and to remove all obstacles."
+  "story": "A brightly painted Ganesha from Benares. He is said to be the beginning of everything and to remove all obstacles.",
+  "paper": "#4b2847"
  },
  {
   "id": "158",
@@ -3142,7 +3271,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.55
-  }
+  },
+  "paper": "#1f4e6e"
  },
  {
   "id": "159",
@@ -3190,7 +3320,8 @@
    "metalness": 0.35,
    "roughness": 0.5
   },
-  "first": 1
+  "first": 1,
+  "paper": "#b8462c"
  },
  {
   "id": "37",
@@ -3213,7 +3344,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#8db4bd"
  },
  {
   "id": "101",
@@ -3232,7 +3364,8 @@
    "https://images.metmuseum.org/CRDImages/as/original/DP158921.jpg"
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP158921.jpg",
-  "story": "Ganesha dances in red sandstone, almost life-size at 91 cm."
+  "story": "Ganesha dances in red sandstone, almost life-size at 91 cm.",
+  "paper": "#124a4b"
  },
  {
   "id": "26",
@@ -3255,7 +3388,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#cfc3ae"
  },
  {
   "id": "52",
@@ -3278,7 +3412,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#27463f"
  },
  {
   "id": "46",
@@ -3297,7 +3432,8 @@
    "https://images.metmuseum.org/CRDImages/as/original/DT8235.jpg"
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT8235.jpg",
-  "story": "Ganesha sits on a throne held up by lions, carved in dark stone."
+  "story": "Ganesha sits on a throne held up by lions, carved in dark stone.",
+  "paper": "#c27c3a"
  },
  {
   "id": "42",
@@ -3320,7 +3456,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#d9939a"
  },
  {
   "id": "0",
@@ -3343,7 +3480,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#7a2422"
  },
  {
   "id": "65",
@@ -3363,7 +3501,8 @@
    "https://images.metmuseum.org/CRDImages/as/original/DP-23993-002.jpg"
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DP-23993-001.jpg",
-  "story": "A stone Ganesha from Kashmir, 15 cm tall."
+  "story": "A stone Ganesha from Kashmir, 15 cm tall.",
+  "paper": "#d6a32b"
  },
  {
   "id": "81",
@@ -3386,7 +3525,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#b8462c"
  },
  {
   "id": "5",
@@ -3412,7 +3552,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#2d5f91"
  },
  {
   "id": "19",
@@ -3435,7 +3576,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#4b2847"
  },
  {
   "id": "66",
@@ -3458,7 +3600,8 @@
   "material": {
    "metalness": 0.4,
    "roughness": 0.45
-  }
+  },
+  "paper": "#1f4e6e"
  },
  {
   "id": "50",
@@ -3481,7 +3624,8 @@
   "material": {
    "metalness": 0.35,
    "roughness": 0.5
-  }
+  },
+  "paper": "#8db4bd"
  },
  {
   "id": "100",
@@ -3500,6 +3644,7 @@
    "https://images.metmuseum.org/CRDImages/as/original/DT7384.jpg"
   ],
   "thumb": "https://images.metmuseum.org/CRDImages/as/web-large/DT7384.jpg",
-  "story": "One of the earliest Ganeshas from Cambodia, about 1,350 years old. His arms have broken off."
+  "story": "One of the earliest Ganeshas from Cambodia, about 1,350 years old. His arms have broken off.",
+  "paper": "#c27c3a"
  }
 ]

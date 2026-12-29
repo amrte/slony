@@ -89,6 +89,21 @@
     "minHeight": 25,
     "floorSize": 1.7005
   },
+  "elephant-mount-of-indra": {
+    "viewTriangles": 249992,
+    "printTriangles": 128618,
+    "watertight": true,
+    "gridStep": 0.00001768029836507944,
+    "size": [
+      1.1492,
+      0.6563,
+      1.0001
+    ],
+    "volume": 0.26789,
+    "area": 4.3643,
+    "minHeight": 70,
+    "floorSize": 1.5323
+  },
   "elephant-pulling-a-log": {
     "viewTriangles": 250000,
     "printTriangles": 87938,
@@ -148,6 +163,36 @@
     "area": 5.0344,
     "minHeight": 20,
     "floorSize": 1.5043
+  },
+  "elephant-with-saddle": {
+    "viewTriangles": 249996,
+    "printTriangles": 92870,
+    "watertight": true,
+    "gridStep": 0.00002429653131044828,
+    "size": [
+      0.5756,
+      1.5793,
+      1
+    ],
+    "volume": 0.21844,
+    "area": 3.1384,
+    "minHeight": 20,
+    "floorSize": 2.1063
+  },
+  "elephant-with-stretched-trunk": {
+    "viewTriangles": 249992,
+    "printTriangles": 83708,
+    "watertight": true,
+    "gridStep": 0.000023953991669874926,
+    "size": [
+      1.557,
+      0.5921,
+      1.0001
+    ],
+    "volume": 0.20441,
+    "area": 2.9386,
+    "minHeight": 25,
+    "floorSize": 2.0766
   },
   "ewer-in-the-form-of-an-elephant": {
     "viewTriangles": 249992,
@@ -284,6 +329,21 @@
     "minHeight": 75,
     "floorSize": 1.5893
   },
+  "long-tusked-elephant": {
+    "viewTriangles": 250000,
+    "printTriangles": 78280,
+    "watertight": true,
+    "gridStep": 0.000048719079677875225,
+    "size": [
+      3.1667,
+      1.3382,
+      1.0001
+    ],
+    "volume": 0.82434,
+    "area": 7.8021,
+    "minHeight": 20,
+    "floorSize": 4.2248
+  },
   "metal-elephant": {
     "viewTriangles": 180782,
     "printTriangles": 152294,
@@ -329,6 +389,21 @@
     "floorSize": 1.8315,
     "gridStep": 0.00002113028122828557
   },
+  "painted-brass-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 76434,
+    "watertight": true,
+    "gridStep": 0.00002451463295863225,
+    "size": [
+      1.5935,
+      0.6332,
+      1
+    ],
+    "volume": 0.1891,
+    "area": 2.6689,
+    "minHeight": 30,
+    "floorSize": 2.125
+  },
   "rotunda-elephant": {
     "viewTriangles": 123851,
     "printTriangles": 215520,
@@ -343,6 +418,21 @@
     "area": 3.4875,
     "minHeight": 50,
     "floorSize": 2.4515
+  },
+  "saddled-elephant": {
+    "viewTriangles": 249996,
+    "printTriangles": 103494,
+    "watertight": true,
+    "gridStep": 0.000017244439858656662,
+    "size": [
+      1.1209,
+      0.4709,
+      1.0001
+    ],
+    "volume": 0.23733,
+    "area": 3.6137,
+    "minHeight": 25,
+    "floorSize": 1.4945
   },
   "sandstone-elephant": {
     "viewTriangles": 250000,
@@ -403,6 +493,21 @@
     "area": 3.4951,
     "minHeight": 20,
     "floorSize": 1.3957
+  },
+  "soapstone-elephant": {
+    "viewTriangles": 250000,
+    "printTriangles": 94478,
+    "watertight": true,
+    "gridStep": 0.00002040362001365653,
+    "size": [
+      1.3262,
+      0.7724,
+      1
+    ],
+    "volume": 0.36619,
+    "area": 3.8587,
+    "minHeight": 30,
+    "floorSize": 1.7684
   },
   "teapot-elephant": {
     "viewTriangles": 182530,

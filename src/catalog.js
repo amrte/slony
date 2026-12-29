@@ -2,6 +2,7 @@
 // yaw and pitch (radians) set the opening view; paper is the backdrop colour.
 import models from './models.json';
 import museum from './museum.json';
+import photos from './photos.json';
 
 const CC = {
   by: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
@@ -179,7 +180,7 @@ const fromMuseums = museum.map((m, i) => {
     origin: capital([[m.place, m.date].filter(Boolean).join(', '), m.mat].filter(Boolean).join('. ')),
     story: m.story ?? '',
     paper: m.paper ?? PAPERS[i % PAPERS.length],
-    yaw: m.yaw ?? 0.2,
+    yaw: m.yaw ?? photos[m.id]?.[0]?.yaw ?? 0.2, // open at the angle of the photo
     pitch: m.pitch,
     material: m.material,
     place: `${m.museum}, ${m.city}`,

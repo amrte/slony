@@ -10,6 +10,7 @@
   "lic": "CC0",
   "url": "https://www.metmuseum.org/art/collection/search/199448",
   "story": "Green, yellow and brown glazes run together over the body, the way English potters of the time liked them. It is 14 cm long.",
+  "paper": "#4b2847",
   "material": {
    "roughness": 0.3
   }
@@ -25,6 +26,7 @@
   "lic": "CC BY 4.0",
   "url": "https://www.europeana.eu/item/1176/item_6L3EEGUL56WJ7WOB2LEKTSH5AR6CYLRW",
   "story": "The figure leans its head slightly to the right. Its glaze is streaked brown and beige like wood.",
+  "paper": "#2d5f91",
   "material": {
    "roughness": 0.35
   }
@@ -54,6 +56,7 @@
   "lic": "CC0",
   "url": "https://www.rijksmuseum.nl/en/collection/AK-MAK-268",
   "story": "An oil lamp whose elephant body held the oil, with a rider sitting behind the head.",
+  "paper": "#d6a32b",
   "material": {
    "metalness": 0.4,
    "roughness": 0.5
@@ -70,7 +73,8 @@
   "city": "Bucharest, Romania",
   "lic": "CC BY-SA 4.0",
   "url": "https://www.europeana.eu/item/951/Culturalia_783caa50_6e71_4b20_b287_e1ff69a17d15",
-  "story": "A working elephant drags a tree trunk. Laos gave it to the Romanian leader Nicolae Ceausescu on his visit in May 1978."
+  "story": "A working elephant drags a tree trunk. Laos gave it to the Romanian leader Nicolae Ceausescu on his visit in May 1978.",
+  "paper": "#cfc3ae"
  },
  {
   "id": "black-clay-elephant",
@@ -82,7 +86,124 @@
   "city": "Stockholm, Sweden",
   "lic": "CC0",
   "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1936357",
-  "story": "A hollow clay elephant with lines scratched into its back and sides. One hind leg broke on its way to the museum and was repaired."
+  "story": "A hollow clay elephant with lines scratched into its back and sides. One hind leg broke on its way to the museum and was repaired.",
+  "paper": "#c27c3a"
+ },
+ {
+  "id": "elephant-with-saddle",
+  "scan": false,
+  "name": "Elephant with saddle",
+  "place": "India",
+  "date": "Collected 1883-1885",
+  "mat": "Brass",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1303061",
+  "story": "A saddled elephant that came to Sweden with the frigate Vanadis, which sailed round the world in 1883-1885.",
+  "paper": "#d9939a",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "elephant-with-stretched-trunk",
+  "scan": false,
+  "name": "Elephant with stretched trunk",
+  "place": "India",
+  "date": "Collected 1883-1885",
+  "mat": "Metal",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1856394",
+  "story": "It stretches its trunk far forward. It came to Sweden with the frigate Vanadis, which sailed round the world in 1883-1885.",
+  "paper": "#b8462c",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "elephant-mount-of-indra",
+  "scan": false,
+  "name": "Elephant, mount of Indra",
+  "place": "South India",
+  "mat": "Brass",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1303068",
+  "story": "The elephant is the mount of the Hindu god Indra. The flat top on its back is where a figure would sit.",
+  "paper": "#2d5f91",
+  "material": {
+   "metalness": 0.5,
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "long-tusked-elephant",
+  "scan": false,
+  "name": "Long-tusked elephant",
+  "place": "Congo",
+  "mat": "Wood",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1307891",
+  "story": "The trunk points straight ahead between two long tusks, and a checked pattern is cut into the back.",
+  "paper": "#d6a32b"
+ },
+ {
+  "id": "painted-brass-elephant",
+  "scan": false,
+  "name": "Painted brass elephant",
+  "place": "India",
+  "date": "Collected 1883-1885",
+  "mat": "Brass, painted red and yellow",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1204661",
+  "story": "Painted red and yellow, with rings on its feet and back. It came to Sweden with the frigate Vanadis, which sailed round the world in 1883-1885.",
+  "paper": "#cfc3ae",
+  "material": {
+   "metalness": 0.2,
+   "roughness": 0.6
+  }
+ },
+ {
+  "id": "saddled-elephant",
+  "scan": false,
+  "name": "Saddled elephant",
+  "place": "Sri Lanka",
+  "mat": "Lacquered wood",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1024006",
+  "story": "Carved from dark ironwood by an artisan in Kandy. It is about 40 cm long and wears a saddle and harness.",
+  "paper": "#c27c3a",
+  "material": {
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "soapstone-elephant",
+  "scan": false,
+  "name": "Soapstone elephant",
+  "place": "China",
+  "mat": "Soapstone",
+  "museum": "Museum of Ethnography",
+  "city": "Stockholm, Sweden",
+  "lic": "CC0",
+  "url": "https://www.europeana.eu/item/91619/SMVK_EM_objekt_1059633",
+  "story": "A cheerful elephant in grey soapstone, brought home from China by travelling members of a Swedish friendship society.",
+  "paper": "#7a2422",
+  "material": {
+   "roughness": 0.4
+  }
  },
  {
   "id": "joss-stick-holder-elephant-with-a-vase",
@@ -96,6 +217,7 @@
   "lic": "CC0",
   "url": "https://www.artic.edu/artworks/195395",
   "story": "The flower-shaped vase on its back held burning joss sticks. The pale blue-green glaze is called qingbai.",
+  "paper": "#124a4b",
   "material": {
    "roughness": 0.25
   }
@@ -111,7 +233,8 @@
   "city": "Chicago, USA",
   "lic": "CC0",
   "url": "https://www.artic.edu/artworks/148353",
-  "story": "A carved elephant from the Deccan in India, covered in fine ornament from head to tail."
+  "story": "A carved elephant from the Deccan in India, covered in fine ornament from head to tail.",
+  "paper": "#2d5f91"
  },
  {
   "id": "ewer-in-the-form-of-an-elephant",
@@ -125,6 +248,7 @@
   "lic": "CC0",
   "url": "https://www.metmuseum.org/art/collection/search/73810",
   "story": "A small pouring vessel, 12 cm tall. The body is the jug and the raised trunk is the spout.",
+  "paper": "#27463f",
   "material": {
    "roughness": 0.45
   }
