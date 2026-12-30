@@ -80,8 +80,8 @@ const shader = (uniforms, micro = [0, 0, 0, 0], own = 0) => (s) => {
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if (micro.w > 0.0 && (living < 0.5 || (vTint.w > -0.5 && vTint.w < 0.06))) { vec3 p = vAt * micro.xyz; float a = grain(p); vec3 g = vec3(grain(p + vec3(0.6, 0, 0)), grain(p + vec3(0, 0.6, 0)), grain(p + vec3(0, 0, 0.6))) - a; g -= vFace * dot(g, vFace); float near = clamp(1.6 - fwidth(p.x + p.y + p.z) * 0.55, 0.0, 1.0); normal = normalize(normal - mat3(viewMatrix) * g * micro.w * 2.2 * near); }`)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vTint.rgb * vGlow * 2.6;')
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vTint.w > -0.5 && own < 0.5) roughnessFactor = vTint.w > 1.0 ? mix(0.3, 0.13, clamp(vTint.w * 2.0 - 2.0, 0.0, 1.0)) : mix(0.86, 0.3, clamp(vTint.w, 0.0, 1.0));')
-    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (vTint.w > -0.5) metalnessFactor = clamp(vTint.w, 0.0, 1.0) * (1.0 - clamp(vTint.w * 2.0 - 2.0, 0.0, 1.0));')
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vTint.w > -0.5 && own < 0.5) roughnessFactor = vTint.w > 1.0 ? (vTint.w < 1.2 ? mix(0.3, 0.55, vTint.w * 5.0 - 5.0) : mix(0.55, 0.13, clamp((vTint.w - 1.2) / 0.3, 0.0, 1.0))) : mix(0.86, 0.3, clamp(vTint.w, 0.0, 1.0));')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (vTint.w > -0.5) metalnessFactor = clamp(vTint.w, 0.0, 1.0) * (1.0 - clamp(vTint.w * 5.0 - 5.0, 0.0, 1.0)); // up to 1 metal, from 1.2 satin, at 1.5 glass')
     .replace('#include <color_fragment>', `#include <color_fragment>
       if (vTint.w > -0.5) { diffuseColor.rgb = vTint.rgb; if (micro.w > 0.0 && living < 0.5) diffuseColor.rgb *= 1.0 + (n3(vAt * micro.xyz * 0.7) - 0.5) * micro.w * 1.4; }
       float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1));
