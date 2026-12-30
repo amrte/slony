@@ -2,6 +2,7 @@
 // P is the finished elephant (value, tint, box, feet, head), at(x, y, z) tells where on which limb a point lies.
 import { noise, rough, cells, near, hash } from './relief.js';
 import { ALL } from './extras.js';
+import { tinted } from './tint.js';
 import { anatomy } from './anatomy.js';
 import { oneLine, frost } from './threads.js';
 import { vincent, gustav, piet, hokusai } from './painters.js';
@@ -39,11 +40,11 @@ export const CRAFTS = {
 };
 
 /* ---------- Knitting ---------- */
-const WOOL = [['#e9dfcb', '#2b3a55', '#b2362e', '#7f8f86'], ['#c9c2b6', '#5b3f33', '#e8dcc4', '#8c4a3a'], ['#2f5d62', '#efe3c8', '#d98a3a', '#a33b2e'], ['#8e3b46', '#f0e2cf', '#2f3e46', '#d9a441']].map((p) => p.map(lin));
+export const WOOL = [['#e9dfcb', '#2b3a55', '#b2362e', '#7f8f86'], ['#c9c2b6', '#5b3f33', '#e8dcc4', '#8c4a3a'], ['#2f5d62', '#efe3c8', '#d98a3a', '#a33b2e'], ['#8e3b46', '#f0e2cf', '#2f3e46', '#d9a441']].map((p) => p.map(lin));
 // A Norwegian yoke, row by row; the number is the colour of the yarn. Rows run around the limb.
 const NORDIC = ['000000000000', '010000010000', '101000101000', '010111010000', '001121100000', '011222110000', '112222211000', '011222110000', '001121100000', '010111010000', '101000101000', '010000010000', '000000000000', '333333333333', '000000000000', '100100100100', '110110110110', '222222222222', '110110110110', '100100100100', '000000000000', '333333333333', '000000000000', '000010000010'].map((r) => [...r].map(Number));
-function knit(P, at, { size = 0.5, seed = 0 }) {
-  const w = 0.062 + 0.04 * size, h = w * 0.68, r = w * 0.235, wool = WOOL[seed % WOOL.length];
+function knit(P, at, { size = 0.5, seed = 0, inks, set = {} }) {
+  const w = 0.062 + 0.04 * size, h = w * 0.68, r = w * (0.2 + 0.07 * (set.fat ?? 0.5)), wool = tinted(WOOL[seed % WOOL.length], inks), motif = set.motif ?? 'nordic';
   let last = { col: 0, row: 0, along: 0, seam: 9, limb: null, z: 0 };
   /** Distance to the yarn. A stitch is a V: two legs that rise outwards, come up in the middle and dive under the next row. */
   const yarn = (d, q) => {
@@ -81,16 +82,17 @@ function knit(P, at, { size = 0.5, seed = 0 }) {
       else if (part === L.tail) c = (row + 300) % 4 < 2 ? 1 : 0;
       else if (part === L.ears) c = Math.hypot((last.col - 399.5) * w, (last.row - 399.5) * h) > 0.35 * q.limb.a / 0.8 ? 2 : 0;
       const yarn3 = wool[c], twist = 0.5 + 0.5 * Math.sin(last.along * TAU * 3.2 + (d / r) * 2.2), fuzz = noise(x * 60, y * 60, z * 60);
-      return dim(yarn3, (deep > r * 0.3 ? 0.3 : 0.5 + 0.5 * ramp(-0.35, 0.95, last.z)) * (0.86 + 0.2 * twist + 0.12 * fuzz) * (0.62 + 0.38 * ramp(0, 0.03, seam)), 0);
+      return dim(motif === 'plain' ? wool[part === L.ears || c === 1 && part === L.legs ? 1 : 0] : motif === 'stripes' ? wool[Math.floor((row + 400) / 3) % 4] : yarn3, (deep > r * 0.3 ? 0.3 : 0.5 + 0.5 * ramp(-0.35, 0.95, last.z)) * (0.86 + 0.2 * twist + 0.12 * fuzz) * (0.62 + 0.38 * ramp(0, 0.03, seam)), 0);
     },
   };
 }
 const e0 = 0.0105;
 
 /* ---------- Wickerwork ---------- */
-const WILLOW = ['#b98a52', '#a4733d', '#c79c62', '#8f6233'].map(lin), DARK = lin('#5d3a20'), PEEL = lin('#d8b57e');
-function wicker(P, at, { size = 0.5 }) {
-  const h = 0.03 + 0.022 * size, r = h * 0.47, w = h * 2.15, amp = r * 0.95; let last = { rod: 0, stake: false, wave: 0 };
+export const WILLOWS = [{ rod: lin('#ab7a45'), dark: lin('#5d3a20'), peel: lin('#d8b57e') }];
+function wicker(P, at, { size = 0.5, inks, set = {} }) {
+  const { rod: ROD, dark: DARK, peel: PEEL } = tinted(WILLOWS[0], inks), WILLOW = [1.12, 0.86, 1.32, 0.68].map((k) => ROD.map((v) => v * k)), bands = Math.round(14 - 11 * (set.bands ?? 0.05));
+  const h = 0.03 + 0.022 * size, r = h * 0.47, w = h * 2.15, amp = r * (0.35 + 1.2 * (set.deep ?? 0.5)); let last = { rod: 0, stake: false, wave: 0 };
   /** Rods go in front of one stake and behind the next; the row above does the opposite. */
   const weave = (d, q) => {
     const l = q.limb; let n, a, v;
@@ -112,7 +114,7 @@ function wicker(P, at, { size = 0.5 }) {
       const a = weave(d, q), b = bind(d, q); if (b < Math.min(a, d + r) + 0.002) { const t = Math.cos((q.T * TAU * q.R) / 0.0125 * Math.PI); return dim(DARK, 0.85 + 0.35 * t + g, 0.04); }
       if (d + r * 1.1 < a + 0.004) return dim(DARK, 0.35);
       if (last.stake) return dim(DARK, 0.95 + g, 0.03);
-      const k = hash(last.rod, 7), band = q.limb.part === L.body || q.limb.part === L.legs || q.limb.part === L.trunk ? Math.floor(q.S / h) % 14 : 5, tone = band === 0 || band === 1 ? DARK : band === 2 ? PEEL : WILLOW[Math.floor(k * 4) % 4];
+      const k = hash(last.rod, 7), band = q.limb.part === L.body || q.limb.part === L.legs || q.limb.part === L.trunk ? Math.floor(q.S / h) % bands : 5, tone = (set.bands ?? 0.05) < 0.01 ? WILLOW[Math.floor(k * 4) % 4] : band === 0 || band === 1 ? DARK : band === 2 ? PEEL : WILLOW[Math.floor(k * 4) % 4];
       return dim(tone, 0.86 + 0.24 * hash(last.rod, 3) + g + 0.1 * Math.cos(Math.PI * last.wave), 0.035);
     },
   };
@@ -122,21 +124,21 @@ function wicker(P, at, { size = 0.5 }) {
 const GOLD = lin('#e0a83c'), GOLD2 = lin('#c98f2c'), GOLD3 = lin('#f3c766');
 
 /* ---------- Kintsugi: broken once, and more beautiful for it ---------- */
-const GLAZES = [
-  { name: 'celadon', thin: lin('#c3d3bd'), deep: lin('#6f9383'), line: lin('#8a7f62'), clay: lin('#8d6a4b') },
-  { name: 'milk', thin: lin('#f1ece0'), deep: lin('#d3c9b4'), line: lin('#8f7e68'), clay: lin('#b08a62') },
-  { name: 'night', thin: lin('#38424f'), deep: lin('#10141d'), line: lin('#59646f'), clay: lin('#5b4030') },
-  { name: 'cobalt', thin: lin('#f3f4f1'), deep: lin('#cfd9e2'), line: lin('#b9c4cc'), clay: lin('#c9a67c'), paint: lin('#1d3d94') }];
-function kintsugi(P, at, { size = 0.5, seed = 0 }) {
+export const GLAZES = [
+  { name: 'celadon', thin: lin('#c3d3bd'), deep: lin('#6f9383'), line: lin('#8a7f62'), clay: lin('#8d6a4b'), paint: lin('#7a4a2a'), gold: lin('#e6b34c') },
+  { name: 'milk', thin: lin('#f1ece0'), deep: lin('#d3c9b4'), line: lin('#8f7e68'), clay: lin('#b08a62'), paint: lin('#7a4a2a'), gold: lin('#e6b34c') },
+  { name: 'night', thin: lin('#38424f'), deep: lin('#10141d'), line: lin('#59646f'), clay: lin('#5b4030'), paint: lin('#7a4a2a'), gold: lin('#e6b34c') },
+  { name: 'cobalt', thin: lin('#f3f4f1'), deep: lin('#cfd9e2'), line: lin('#b9c4cc'), clay: lin('#c9a67c'), paint: lin('#1d3d94'), gold: lin('#e6b34c') }];
+function kintsugi(P, at, { size = 0.5, seed = 0, inks, set = {} }) {
   // It fell on one spot: small pieces there, large ones far away.
-  const G = GLAZES[seed % GLAZES.length], rnd = (i, j) => hash(i, j, seed * 13 + 5), mid = P.at([0.35, 1.0, 0.33], 0), n = Math.round(20 + 34 * size), dots = [], span = P.hi.map((v, i) => v - P.lo[i]);
+  const G = { ...tinted(GLAZES[seed % GLAZES.length], inks) }, AU = G.gold, GOLD2 = AU.map((v) => v * 0.66), GOLD3 = AU.map((v) => Math.min(1, v * 1.28 + 0.03)), painted = set.paint ?? (G.name === 'cobalt' ? 1 : 0), wide = 0.45 + 1.1 * (set.width ?? 0.5), rnd = (i, j) => hash(i, j, seed * 13 + 5), mid = P.at([0.35, 1.0, 0.33], 0), n = Math.round(20 + 34 * size), dots = [], span = P.hi.map((v, i) => v - P.lo[i]);
   for (let i = 0; dots.length < n && i < 4000; i++) {
     const v = [0, 1, 2].map((a) => P.lo[a] + rnd(i, a) * span[a]), d = P.value(...v); if (Math.abs(d) > 0.07) continue;
     const far = Math.hypot(v[0] - mid[0], v[1] - mid[1], v[2] - mid[2]), gap = (0.13 + 0.42 * clamp(far / 1.3)) * (1.15 - 0.4 * size);
     if (dots.every((q) => Math.hypot(q[0] - v[0], q[1] - v[1], q[2] - v[2]) > gap)) dots.push(v);
   }
   // Two pieces were never found; gold took their place.
-  const order = dots.map((v, i) => [Math.hypot(v[0] - mid[0], v[1] - mid[1], v[2] - mid[2]), i]).sort((a, b) => a[0] - b[0]), lost = new Set([order[0][1], order[Math.min(5, order.length - 1)][1]]), off = dots.map((_, i) => (rnd(i, 9) - 0.5) * 0.013);
+  const order = dots.map((v, i) => [Math.hypot(v[0] - mid[0], v[1] - mid[1], v[2] - mid[2]), i]).sort((a, b) => a[0] - b[0]), lost = new Set([0, 5, 9, 14, 3, 18, 24].slice(0, Math.round(set.lost ?? 2)).filter((i) => i < order.length).map((i) => order[i][1])), off = dots.map((_, i) => (rnd(i, 9) - 0.5) * 0.013);
   const hit = { edge: 9, id: 0, knot: 9 };
   const shard = (x, y, z) => {
     // Cracks in clay run a little crooked
@@ -145,7 +147,7 @@ function kintsugi(P, at, { size = 0.5, seed = 0 }) {
     let e = 9, k = 9; const o = dots[id]; for (let i = 0; i < dots.length; i++) if (i !== id) { const q = dots[i], d = (X - q[0]) ** 2 + (Y - q[1]) ** 2 + (Z - q[2]) ** 2, w = (d - a) / (2 * Math.hypot(q[0] - o[0], q[1] - o[1], q[2] - o[2])); if (w < e) (k = e), (e = w); else if (w < k) k = w; }
     hit.edge = e; hit.id = id; hit.knot = k; return hit;
   };
-  const seam = (h, x, y, z) => 0.0095 + 0.006 * noise(x * 11, y * 11, z * 11) + 0.013 * ramp(0.05, 0.0, h.knot);
+  const seam = (h, x, y, z) => wide * (0.0095 + 0.006 * noise(x * 11, y * 11, z * 11) + 0.013 * ramp(0.05, 0.0, h.knot));
   const brush = (q) => { // cobalt flowers and bands under the glaze
     const l = q.limb; if (l.tusk) return 0; if (l.sheet) {
       // One large flower that fills the ear, and a border of small waves
@@ -172,7 +174,7 @@ function kintsugi(P, at, { size = 0.5, seed = 0 }) {
       // Glaze runs into the hollows and is thin on the edges
       const pool = clamp(0.35 - dent * 26 + 0.5 * (rough(x * 3, y * 2, z * 3) - 0.45)); let c = mix(G.thin, G.deep, pool);
       const net = cells(x * 15 + 3 * noise(x * 6, y * 6, z * 6), y * 15, z * 15); if (G.name !== 'cobalt') c = mix(c, G.line, 0.42 * ramp(0.085, 0.02, net));
-      if (G.paint) c = mix(c, G.paint, brush(q) * (0.72 + 0.35 * noise(x * 11, y * 11, z * 11)));
+      if (painted > 0) c = mix(c, G.paint, painted * brush(q) * (0.72 + 0.35 * noise(x * 11, y * 11, z * 11)));
       if (q.limb.tusk) c = mix(c, G.thin, 0.8);
       const shell = dim(c, 0.95 + 0.1 * noise(x * 7, y * 7, z * 7), 1.5); return gold ? mix(shell, gold, gild) : shell;
     },
@@ -181,11 +183,11 @@ function kintsugi(P, at, { size = 0.5, seed = 0 }) {
 const softly = (a, b, k) => { const h = Math.max(0, k - Math.abs(a - b)); return Math.min(a, b) - (h * h) / (4 * k); };
 
 /* ---------- Cloisonné: gold wire set on edge, and glass melted in between ---------- */
-const GLASS = [
-  { ground: '#1b98a5', deep: '#0f6f84', petals: ['#c3262f', '#f0e6cf', '#e8a13a', '#20408f'], leaf: '#2f8a4c', band: '#1c2f77' },
-  { ground: '#16245f', deep: '#0c1540', petals: ['#e9dfc9', '#d8484a', '#f0b13e', '#3aa3a8'], leaf: '#4a9a58', band: '#8c1d2a' },
-  { ground: '#8c1c25', deep: '#5f0f18', petals: ['#f3d9a8', '#1f8f93', '#f6f0e2', '#e8a13a'], leaf: '#3c8b57', band: '#16245f' },
-  { ground: '#efe4cb', deep: '#d9c79f', petals: ['#d2555f', '#7f9fcf', '#e8a13a', '#6b4b95'], leaf: '#5f9a63', band: '#1b7f8f' }].map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v.map(lin) : lin(v)])));
+export const GLASS = [
+  { ground: '#1b98a5', deep: '#0f6f84', petals: ['#c3262f', '#f0e6cf', '#e8a13a', '#20408f'], leaf: '#2f8a4c', band: '#1c2f77', wire: '#e0a83c' },
+  { ground: '#16245f', deep: '#0c1540', petals: ['#e9dfc9', '#d8484a', '#f0b13e', '#3aa3a8'], leaf: '#4a9a58', band: '#8c1d2a', wire: '#e0a83c' },
+  { ground: '#8c1c25', deep: '#5f0f18', petals: ['#f3d9a8', '#1f8f93', '#f6f0e2', '#e8a13a'], leaf: '#3c8b57', band: '#16245f', wire: '#e0a83c' },
+  { ground: '#efe4cb', deep: '#d9c79f', petals: ['#d2555f', '#7f9fcf', '#e8a13a', '#6b4b95'], leaf: '#5f9a63', band: '#1b7f8f', wire: '#e0a83c' }].map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v.map(lin) : lin(v)])));
 /** A petal: pointed at the top, round below. Distance in the units of the tile. */
 const petal = (x, y, a, long, wide, cx = 0, cy = 0) => { const c = Math.cos(a), s = Math.sin(a), X = Math.abs((x - cx) * c + (y - cy) * s), Y = ((y - cy) * c - (x - cx) * s) / long; if (Y < 0) return Math.hypot(X, Y * long); const w = wide * Math.sin(Math.PI * clamp(Y) ** 0.8) ** 0.75 * (1 - 0.35 * Y); return Y > 1 ? Math.hypot(X, (Y - 1) * long) : (X - w) * 0.85; };
 const LOTUS = [[0, 0.33, 0.105, 0], [0.62, 0.33, 0.1, 1], [-0.62, 0.33, 0.1, 1], [1.22, 0.33, 0.1, 2], [-1.22, 0.33, 0.1, 2], [2.0, 0.25, 0.085, 3], [-2.0, 0.25, 0.085, 3], [Math.PI, 0.2, 0.08, 1]];
@@ -205,8 +207,8 @@ function flowers(G) {
     out.wire = wire * s; out.c = c ?? G.ground; out.shade = shade; out.own = c !== null; return out;
   };
 }
-function enamel(P, at, { size = 0.5, seed = 0 }) {
-  const G = GLASS[seed % GLASS.length], out = { wire: 9, c: G.ground, k: 1, shade: 0 }, one = flowers(G), tile = (...a) => Object.assign(out, one(...a));
+function enamel(P, at, { size = 0.5, seed = 0, inks, set = {} }) {
+  const G = tinted(GLASS[seed % GLASS.length], inks), GOLD = G.wire, GOLD2 = G.wire.map((v) => v * 0.72), out = { wire: 9, c: G.ground, k: 1, shade: 0 }, one = flowers(G), tile = (...a) => Object.assign(out, one(...a));
   const scales = (u, v, s) => { let row = Math.floor(v * 2), best = null; for (let j = row + 1; j >= row - 1; j--) { const X = u - Math.round(u - (j & 1) * 0.5) - (j & 1) * 0.5, Y = v - j / 2, R = Math.hypot(X, Y); if (R < 0.56) { best = [R, j]; } } const [R, j] = best ?? [0.5, 0], e = Math.min(Math.abs(R - 0.55), Math.abs(R - 0.26)); out.wire = e * s; out.c = R < 0.26 ? [G.petals[1], G.petals[0], G.leaf][((j % 3) + 3) % 3] : [G.ground, G.band][((j % 2) + 2) % 2]; out.shade = R; out.own = R < 0.26; return out; };
   const pattern = (q) => {
     const l = q.limb;
@@ -224,14 +226,14 @@ function enamel(P, at, { size = 0.5, seed = 0 }) {
     if (l.part === L.trunk || l.part === L.tail) return scales(u, v, s);
     const row = Math.floor(v), x = u + (((row % 2) + 2) % 2) * 0.5, col = Math.floor(x); return tile(x - col - 0.5, v - row - 0.5, s, (((col % N) + N) % N) * 2 + (((row % 2) + 2) % 2));
   };
-  const line = 0.0062, bands = (q) => { const l = q.limb; if (l.sheet || l.tusk) return 9; const S = q.S, near = [q.seam - 0.004]; if (l.part === L.legs) near.push(Math.abs(S - 0.075) - 0.006, Math.abs(S - 0.135) - 0.006); if (l.part === L.trunk) near.push(Math.abs(S - l.long + 0.1) - 0.006); return Math.min(...near); };
+  const line = 0.0036 + 0.0056 * (set.wire ?? 0.47), high = 0.003 + 0.011 * (set.high ?? 0.5), bands = (q) => { const l = q.limb; if (l.sheet || l.tusk) return 9; const S = q.S, near = [q.seam - 0.004]; if (l.part === L.legs) near.push(Math.abs(S - 0.075) - 0.006, Math.abs(S - 0.135) - 0.006); if (l.part === L.trunk) near.push(Math.abs(S - l.long + 0.1) - 0.006); return Math.min(...near); };
   const EYE = (x, y, z) => { let m = [9, 9, 0], o = 9; for (const e of P.eyes) { const v = [x - e.c[0], y - e.c[1], z - e.c[2]], g = Math.hypot(...v); if (g > o || g > e.r * 2.6) continue; o = g; const a = v[0] * e.n[0] + v[1] * e.n[1] + v[2] * e.n[2]; m = [Math.sqrt(Math.max(0, g * g - a * a)), a, e.r]; } return m; };
   return {
     pad: 0.02,
     value: (x, y, z) => {
       const d = P.value(x, y, z); if (Math.abs(d) > 0.05) return d - 0.006; const q = at(x, y, z); if (q.limb.sheet) q.Vv = q.limb.v2 ?? sheetV(q, x, y, z);
       if (q.limb.tusk) return d - 0.004; const w = Math.min(pattern(q).wire - line, bands(q)), [b, , r] = EYE(x, y, z), eye = b < 0.5 ? Math.abs(b - r * 1.5) - 0.011 : 9, up = Math.min(w, eye);
-      return d - 0.0085 * ramp(0.004, -0.0035, up) + 0.0022 * ramp(0.004, 0.022, up) * (0.4 + noise(x * 50, y * 50, z * 50));
+      return d - high * ramp(0.004, -0.0035, up) + 0.0022 * ramp(0.004, 0.022, up) * (0.4 + noise(x * 50, y * 50, z * 50));
     },
     tint: (x, y, z) => {
       const q = at(x, y, z); if (q.limb.sheet) q.Vv = sheetV(q, x, y, z); const gold = dim(mix(GOLD2, GOLD, 0.6 + 0.4 * noise(x * 20, y * 20, z * 20)), 1.05, 0.95); if (q.limb.tusk) return gold;
@@ -247,9 +249,9 @@ const sheetV = (q, x, y, z) => { const { c, R } = q.limb; return (x - c[0]) * R[
 
 /* ---------- Bismuth: crystals that grow faster at their edges than in the middle of a face ---------- */
 /** Light on a thin skin of oxide: straw, pink, violet, blue, green, and again. */
-const FILM = ['#d9b25a', '#d98a4f', '#cf5f86', '#8a55b5', '#3f6fc4', '#2ba3b8', '#46b987', '#a9c95a', '#e0c05e'].map(lin), film = (t) => { const v = ((t % 1) + 1) % 1 * 8, i = Math.floor(v); return mix(FILM[i], FILM[i + 1], v - i); };
-function bismuth(P, at, { size = 0.5, seed = 1 }) {
-  const k = 0.72 + 0.56 * size, list = [], rnd = (i, j) => hash(i, j, 77 + seed), span = P.hi.map((v, i) => v - P.lo[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const FILM = ['#d9b25a', '#d98a4f', '#cf5f86', '#8a55b5', '#3f6fc4', '#2ba3b8', '#46b987', '#a9c95a', '#e0c05e'].map(lin), filmOf = (t) => { const v = ((t % 1) + 1) % 1 * 8, i = Math.floor(v); return mix(FILM[i], FILM[i + 1], v - i); };
+function bismuth(P, at, { size = 0.5, seed = 1, set = {} }) {
+  const shift = set.hue ?? 0, rich = 0.15 + 1.35 * (set.rich ?? 0.63), film = (t) => { const c = filmOf(t + shift), g = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; return c.map((v) => Math.max(0.004, g + (v - g) * rich)); }, sinkage = 0.25 + 0.74 * (set.deep ?? 0.5), k = 0.72 + 0.56 * size, list = [], rnd = (i, j) => hash(i, j, 77 + seed), span = P.hi.map((v, i) => v - P.lo[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const frame = (v, i) => { const q = at(...v), l = q.limb; let e = 1e9, g = [0, 1, 0], u = [1, 0, 0]; if (l.nodes) for (let j = 0; j < l.nodes.length - 1; j++) { const a = l.nodes[j], b = l.nodes[j + 1], d = Math.hypot(v[0] - (a[0] + b[0]) / 2, v[1] - (a[1] + b[1]) / 2, v[2] - (a[2] + b[2]) / 2); if (d < e) { e = d; const s = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1; g = [(b[0] - a[0]) / s, (b[1] - a[1]) / s, (b[2] - a[2]) / s]; u = l.ups[j]; } } else if (l.R) { g = l.R.slice(6, 9); u = l.R.slice(3, 6); }
     const m = dot(u, g); u = u.map((x, j) => x - m * g[j]); const s = Math.hypot(...u) || 1; u = u.map((x) => x / s); const w = [g[1] * u[2] - g[2] * u[1], g[2] * u[0] - g[0] * u[2], g[0] * u[1] - g[1] * u[0]], a = (rnd(i, 5) - 0.5) * 0.5, c = Math.cos(a), n = Math.sin(a); return [g, u.map((x, j) => x * c + w[j] * n), w.map((x, j) => x * c - u[j] * n)]; };
   const boxes = new Map(), B = 0.12, keyOf = (a, b, c) => a + 512 + 1024 * (b + 512 + 1024 * (c + 512));
@@ -273,7 +275,7 @@ function bismuth(P, at, { size = 0.5, seed = 1 }) {
   /** One hopper crystal: a cube whose faces go down in a square spiral staircase. */
   const crystal = (q, x, y, z) => {
     const w = [x - q.c[0], y - q.c[1], z - q.c[2]], p = q.R.map((e) => dot(w, e)), a = p.map((v, j) => Math.abs(v) - q.hs[j]), i = a[0] > a[1] ? (a[0] > a[2] ? 0 : 2) : a[1] > a[2] ? 1 : 2, I = (i + 1) % 3, J = (i + 2) % 3, u = p[I] / q.hs[I], v = p[J] / q.hs[J], m = Math.max(Math.abs(u), Math.abs(v)), side = Math.abs(u) > Math.abs(v) ? (u > 0 ? 0 : 2) : v > 0 ? 1 : 3, along = side === 0 ? v : side === 1 ? -u : side === 2 ? -v : u, turn = q.hand * (side + 0.5 + (0.5 * along) / Math.max(1e-6, m)) / 4;
-    const n = i === 0 || q.hs[0] === q.h ? q.n : 1, t = clamp(1 - m) * n, s = Math.max(0, Math.floor(t + (((turn % 1) + 1) % 1) - 0.55)), sink = (s / q.n) * q.hs[i] * 0.62, top = a[i] + sink, edge = Math.max(a[I], a[J]);
+    const n = i === 0 || q.hs[0] === q.h ? q.n : 1, t = clamp(1 - m) * n, s = Math.max(0, Math.floor(t + (((turn % 1) + 1) % 1) - 0.55)), sink = (s / q.n) * q.hs[i] * sinkage, top = a[i] + sink, edge = Math.max(a[I], a[J]);
     return [edge > 0 ? Math.max(top, edge) : top * 0.8, s, i];
   };
   const field = (x, y, z) => { hit.d = 9; for (const q of near(x, y, z)) { const [d, s, f] = crystal(q, x, y, z); if (d < hit.d) (hit.d = d), (hit.step = s), (hit.q = q), (hit.face = f); } return hit; };
@@ -284,10 +286,10 @@ function bismuth(P, at, { size = 0.5, seed = 1 }) {
   };
 }
 
-const SOFT = { ground: lin('#eeeae2'), petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'].map(lin), leaf: lin('#3f7a4a') };
-const MAKERS = { knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(SOFT)), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
+export const SOFT = { ground: lin('#eeeae2'), petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'].map(lin), leaf: lin('#3f7a4a') };
+const MAKERS = { knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
 /** `draft`: too coarse for stitches, so only the body in its colours. */
 export function craft(P, at, idea, draft) {
-  const m = (MAKERS[idea.craft] ?? knit)(P, at, idea), pad = m.pad + 0.02;
+  const m = (MAKERS[idea.craft] ?? knit)(P, at, { ...idea, set: idea.set?.[idea.craft], inks: idea.inks?.[idea.craft] }), pad = m.pad + 0.02;
   return { lo: [P.lo[0] - pad, 0, P.lo[2] - pad], hi: P.hi.map((v) => v + pad), value: draft ? (x, y, z) => Math.max(P.value(x, y, z) - m.pad * 0.3, -y) : (x, y, z) => Math.max(m.value(x, y, z), -y), tint: m.tint };
 }

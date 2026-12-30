@@ -1,6 +1,7 @@
 // More crafts: some are grown by the same rules as in nature, some are made the way a workshop in Agra or New York made them.
 import { noise, rough, cells, near as nearest, hash } from './relief.js';
 import { ALL } from './extras.js';
+import { tinted } from './tint.js';
 
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ramp = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, L = Object.fromEntries(ALL.map((n, i) => [n, i]));
 const lin = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -10,11 +11,11 @@ const wall = (P, x, y, z, e) => { const g = P.grad(x, y, z, e), l = Math.hypot(.
 const paint = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Array.isArray(v) ? v.map(lin) : lin(v)]));
 
 /* ---------- Coral: two substances that spread at different speeds draw these lines by themselves (Turing, 1952) ---------- */
-const REEF = [paint({ top: '#e2875a', rim: '#f3c08c', deep: '#3d6f55' }), paint({ top: '#efe4cc', rim: '#fbf5e6', deep: '#a88a66' }), paint({ top: '#8d63b8', rim: '#cfa6e0', deep: '#2f5d6b' }), paint({ top: '#1a1a1e', rim: '#2c2c33', deep: '#efe8d8' })];
+export const REEF = [paint({ top: '#e2875a', rim: '#f3c08c', deep: '#3d6f55' }), paint({ top: '#efe4cc', rim: '#fbf5e6', deep: '#a88a66' }), paint({ top: '#8d63b8', rim: '#cfa6e0', deep: '#2f5d6b' }), paint({ top: '#1a1a1e', rim: '#2c2c33', deep: '#efe8d8' })];
 /** The roomiest place inside the body. */
 const belly = (P, at) => { let best = [9, [0, 1, 0]]; for (let x = P.lo[0]; x < P.hi[0]; x += 0.05) for (let y = 0.2; y < P.hi[1]; y += 0.05) { const d = P.value(x, y, 0) + 0.02 * Math.abs(x - P.mid[0]); if (d < best[0] && at(x, y, 0).limb.part === L.body) best = [d, [x, y, 0]]; } return best[1]; };
-export function coral(P, at, { size = 0.5, seed = 0 }) {
-  const wave = 0.085 + 0.075 * size, g = wave / 5.1, tone = REEF[seed % 4], ink = seed % 4 === 3, n = P.lo.map((v, i) => Math.ceil((P.hi[i] - v) / g) + 7), lo = P.lo.map((v) => v - 3 * g), id = new Int32Array(n[0] * n[1] * n[2]).fill(-1), spots = [];
+export function coral(P, at, { size = 0.5, seed = 0, inks, set = {} }) {
+  const wave = 0.085 + 0.075 * size, g = wave / 5.1, tone = tinted(REEF[seed % 4], inks), bold = 0.3 + 1.4 * (set.high ?? 0.5), ink = seed % 4 === 3, n = P.lo.map((v, i) => Math.ceil((P.hi[i] - v) / g) + 7), lo = P.lo.map((v) => v - 3 * g), id = new Int32Array(n[0] * n[1] * n[2]).fill(-1), spots = [];
   // Only a thin layer around the skin takes part
   for (let k = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++) if (Math.abs(P.value(lo[0] + i * g, lo[1] + j * g, lo[2] + k * g)) < 1.95 * g) { id[i + n[0] * (j + n[1] * k)] = spots.length; spots.push(i + n[0] * (j + n[1] * k)); }
   const N = spots.length, side = new Int32Array(6 * N), step = [1, -1, n[0], -n[0], n[0] * n[1], -n[0] * n[1]];
@@ -33,7 +34,7 @@ export function coral(P, at, { size = 0.5, seed = 0 }) {
     pad: 0.05,
     value: (x, y, z) => {
       const d = P.value(x, y, z); if (Math.abs(d) > 0.08) return d - 0.03; const q = at(x, y, z), bead = P.bead(x, y, z), calm = ramp(-0.01, 0.03, eye(x, y, z)) * (1 - plain(q)) * ramp(0.0, 0.03, y); if (calm <= 0) return Math.min(d, bead);
-      const v = read(x, y, z), high = wave * (ink ? 0.09 : 0.3), top = ramp(-0.75, 0.55, v), groove = ink ? 0 : 0.2 * ramp(0.72, 0.98, v), t = ink ? 0 : (teeth(x, y, z) - 0.5) * 0.36 * (1 - 0.5 * top);
+      const v = read(x, y, z), high = wave * (ink ? 0.09 : 0.3) * bold, top = ramp(-0.75, 0.55, v), groove = ink ? 0 : 0.2 * ramp(0.72, 0.98, v), t = ink ? 0 : (teeth(x, y, z) - 0.5) * 0.72 * (set.teeth ?? 0.5) * (1 - 0.5 * top);
       return Math.min((d - high * calm * (q.limb.sheet ? Math.max(0.04, (top - groove + t) * 0.8) : top - groove + t - 0.35)) * 0.8, bead);
     },
     tint: (x, y, z) => {
@@ -45,11 +46,11 @@ export function coral(P, at, { size = 0.5, seed = 0 }) {
 }
 
 /* ---------- A tree that grows until it fills the elephant ---------- */
-const SEASON = [
+export const SEASON = [
   { name: 'spring', leaves: ['#7fa33a', '#a6bf4e', '#5e8a30'], bark: '#5a4633', many: 1 }, { name: 'blossom', leaves: ['#f3c3cf', '#e99bb3', '#fbe6ea'], bark: '#4b3a33', many: 1 },
   { name: 'autumn', leaves: ['#d9772b', '#c2452a', '#e5ab3c'], bark: '#4d3b2c', many: 0.9 }, { name: 'winter', leaves: ['#ffffff'], bark: '#6b5a48', many: 0 }].map((s) => ({ ...s, leaves: s.leaves.map(lin), bark: lin(s.bark) }));
-export function tree(P, at, { size = 0.5, seed = 0 }) {
-  const S = SEASON[seed % 4], rnd = (i, j) => hash(i, j, 31 + 7 * Math.floor(seed / 4)), span = P.hi.map((v, i) => v - P.lo[i]), food = [], step = 0.03;
+export function tree(P, at, { size = 0.5, seed = 0, inks, set = {} }) {
+  const S = { ...tinted(SEASON[seed % 4], inks) }; S.many = set.leaves ?? S.many; const grand = 0.55 + 0.9 * (set.leaf ?? 0.5), rnd = (i, j) => hash(i, j, 31 + 7 * Math.floor(seed / 4)), span = P.hi.map((v, i) => v - P.lo[i]), food = [], step = 0.03;
   // Space that is still free pulls the branches towards it (Runions, Lane and Prusinkiewicz, 2007)
   const put = (v) => food.push({ v, d: 9, n: -1, on: true });
   for (let i = 0; i < 60000 && food.length < 3600; i++) { const v = [0, 1, 2].map((a) => P.lo[a] + rnd(i, a) * span[a]), d = P.value(...v); if (d > -0.012 || d < -0.3 || (d < -0.09 && rnd(i, 4) > 0.22)) continue; put(v); }
@@ -68,7 +69,7 @@ export function tree(P, at, { size = 0.5, seed = 0 }) {
   const fat = (i) => Math.min(0.085, flow[i] ** (1 / e)) * (0.8 + 0.5 * size), B = 0.055, reach = 0.032, box = new Map(), key = (a, b, c) => a + 512 + 1024 * (b + 512 + 1024 * (c + 512)), into = (o, lo, hi) => { for (let a = Math.floor((lo[0] - reach) / B); a <= Math.floor((hi[0] + reach) / B); a++) for (let b = Math.floor((lo[1] - reach) / B); b <= Math.floor((hi[1] + reach) / B); b++) for (let c = Math.floor((lo[2] - reach) / B); c <= Math.floor((hi[2] + reach) / B); c++) { const k = key(a, b, c); box.has(k) ? box.get(k).push(o) : box.set(k, [o]); } };
   for (let i = 0; i < nodes.length; i++) if (up[i] >= 0) { const a = nodes[up[i]], b = nodes[i], ra = up[up[i]] >= 0 ? Math.min(fat(up[i]), fat(i) * 1.6) : fat(up[i]) * 1.5, rb = fat(i), r = Math.max(ra, rb); into({ a, b, ra, rb }, a.map((v, k) => Math.min(v, b[k]) - r), a.map((v, k) => Math.max(v, b[k]) + r)); }
   // Leaves sit at the ends and look outwards
-  for (let i = 0; i < nodes.length; i++) { if (!S.many || flow[i] > tip ** e * 3.2) continue; for (let j = 0; j < 2; j++) { if (rnd(i, 60 + j) > S.many * 0.8 || P.eyes.some((q) => Math.hypot(q.c[0] - nodes[i][0], q.c[1] - nodes[i][1], q.c[2] - nodes[i][2]) < 0.1)) continue; const p = nodes[i], n = wall(P, ...p, 0.03), d = P.value(...p); if (d < -0.085 || at(...p).limb.tusk || (at(...p).limb.part === L.legs && rnd(i, 66) < 0.75)) continue; let t = [rnd(i, 70 + j) - 0.5, rnd(i, 80 + j) - 0.7, rnd(i, 90 + j) - 0.5]; const m = dot(t, n); t = t.map((v, k) => v - m * n[k] + 0.3 * n[k]); const l = Math.hypot(...t) || 1; t = t.map((v) => v / l); let s = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]]; const e2 = Math.hypot(...s); if (e2 < 0.3) continue; s = s.map((v) => v / e2); const h = (S.name === 'blossom' ? 0.026 : 0.034) * (0.8 + 0.5 * rnd(i, 95 + j)), c = p.map((v, k) => v + t[k] * h * 0.85 + n[k] * 0.004), q = { leaf: true, c, t, s, n: [t[1] * s[2] - t[2] * s[1], t[2] * s[0] - t[0] * s[2], t[0] * s[1] - t[1] * s[0]], h, k: Math.floor(rnd(i, 99 + j) * S.leaves.length) }; into(q, c.map((v) => v - h * 1.2), c.map((v) => v + h * 1.2)); } }
+  for (let i = 0; i < nodes.length; i++) { if (!S.many || flow[i] > tip ** e * 3.2) continue; for (let j = 0; j < 2; j++) { if (rnd(i, 60 + j) > S.many * 0.8 || P.eyes.some((q) => Math.hypot(q.c[0] - nodes[i][0], q.c[1] - nodes[i][1], q.c[2] - nodes[i][2]) < 0.1)) continue; const p = nodes[i], n = wall(P, ...p, 0.03), d = P.value(...p); if (d < -0.085 || at(...p).limb.tusk || (at(...p).limb.part === L.legs && rnd(i, 66) < 0.75)) continue; let t = [rnd(i, 70 + j) - 0.5, rnd(i, 80 + j) - 0.7, rnd(i, 90 + j) - 0.5]; const m = dot(t, n); t = t.map((v, k) => v - m * n[k] + 0.3 * n[k]); const l = Math.hypot(...t) || 1; t = t.map((v) => v / l); let s = [n[1] * t[2] - n[2] * t[1], n[2] * t[0] - n[0] * t[2], n[0] * t[1] - n[1] * t[0]]; const e2 = Math.hypot(...s); if (e2 < 0.3) continue; s = s.map((v) => v / e2); const h = grand * (S.name === 'blossom' ? 0.026 : 0.034) * (0.8 + 0.5 * rnd(i, 95 + j)), c = p.map((v, k) => v + t[k] * h * 0.85 + n[k] * 0.004), q = { leaf: true, c, t, s, n: [t[1] * s[2] - t[2] * s[1], t[2] * s[0] - t[0] * s[2], t[0] * s[1] - t[1] * s[0]], h, k: Math.floor(rnd(i, 99 + j) * S.leaves.length) }; into(q, c.map((v) => v - h * 1.2), c.map((v) => v + h * 1.2)); } }
   const hit = { d: 9, leaf: null, r: 0 };
   const field = (x, y, z) => {
     let wood = reach, leaf = reach, own = null, r = 0; for (const o of box.get(key(Math.floor(x / B), Math.floor(y / B), Math.floor(z / B))) ?? []) {
@@ -86,12 +87,12 @@ export function tree(P, at, { size = 0.5, seed = 0 }) {
 }
 
 /* ---------- Soapstone from Agra: lace cut out of one stone, with a calf inside ---------- */
-const STONE = [paint({ a: '#d8b98c', b: '#b98a58', vein: '#8a5f3c' }), paint({ a: '#9fb79a', b: '#6f927a', vein: '#cfdcc4' }), paint({ a: '#eeeae2', b: '#dcd6ca', vein: '#b9b2a6' }), paint({ a: '#b9807a', b: '#8f544f', vein: '#e2b9ae' })];
-export function lace(P, at, { size = 0.5, seed = 0 }, tile) {
-  const S = STONE[seed % 4], inlay = seed % 4 === 2, thick = 0.05, N = Math.round(13 - 6 * size), G = paint({ ground: '#eeeae2', deep: '#dcd6ca', petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'], leaf: '#3f7a4a', band: '#22201f' });
+export const STONE = [paint({ a: '#d8b98c', b: '#b98a58', vein: '#8a5f3c' }), paint({ a: '#9fb79a', b: '#6f927a', vein: '#cfdcc4' }), paint({ a: '#eeeae2', b: '#dcd6ca', vein: '#b9b2a6' }), paint({ a: '#b9807a', b: '#8f544f', vein: '#e2b9ae' })];
+export function lace(P, at, { size = 0.5, seed = 0, inks, set = {} }, tile) {
+  const S = tinted(STONE[seed % 4], inks), inlay = (set.flowers ?? (seed % 4 === 2 ? 'inlaid' : 'carved')) === 'inlaid', young = set.calf ?? 0.9, deep = 0.2 + 1.6 * (set.deep ?? 0.5), thick = 0.05, N = Math.round(13 - 6 * size), G = tinted(paint({ ground: '#eeeae2', deep: '#dcd6ca', petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'], leaf: '#3f7a4a', band: '#22201f' }), inks);
   // The calf stands on the floor of the belly, right under the middle
   const k = 0.42, m = belly(P, at); let floor = m[1]; while (floor > 0.05 && P.value(m[0], floor, m[2]) < -thick * 1.05) floor -= 0.005; let roof = m[1]; while (roof < 3 && P.value(m[0], roof, m[2]) < -thick * 1.2) roof += 0.005;
-  const K = Math.min(k, ((roof - floor) * 0.92) / P.hi[1]), calf = (x, y, z) => { const X = (x - m[0]) / K + P.mid[0], Y = (y - floor + 0.012) / K, Z = (z - m[2]) / K; return X < P.lo[0] - 0.2 || X > P.hi[0] + 0.2 || Y > P.hi[1] + 0.2 || Math.abs(Z) > 1.2 ? 0.1 : Math.max(P.value(X, Math.max(Y, 0.002), Z), -Y - 0.06) * K; };
+  const K = Math.max(0.02, Math.min(k, ((roof - floor) * 0.92) / P.hi[1]) * (0.35 + 0.72 * young)), calf = (x, y, z) => { if (young < 0.02) return 0.1; const X = (x - m[0]) / K + P.mid[0], Y = (y - floor + 0.012) / K, Z = (z - m[2]) / K; return X < P.lo[0] - 0.2 || X > P.hi[0] + 0.2 || Y > P.hi[1] + 0.2 || Math.abs(Z) > 1.2 ? 0.1 : Math.max(P.value(X, Math.max(Y, 0.002), Z), -Y - 0.06) * K; };
   const hollow = (d, q) => Math.max(d + thick, q.limb.part === L.body ? 0.055 - q.seam : 0.05);
   /** Hexagons with a small star in every corner between them, cut straight through towards the spine. */
   const holes = (q) => {
@@ -105,7 +106,7 @@ export function lace(P, at, { size = 0.5, seed = 0 }, tile) {
     value: (x, y, z) => {
       const d = P.value(x, y, z); if (d > 0.05) return d; const q = at(x, y, z), bead = P.bead(x, y, z), h = holes(q), cut = d > -thick - 0.02 ? h : 9; let v = d;
       // A raised rim around every opening, and shallow flowers on head, legs and ears
-      if (h < 0.05 && h > -0.03) v -= 0.0065 * ramp(0.022, 0.008, Math.abs(h - 0.012)); else { const p = d > -0.03 ? relief(q) : null; if (p && !inlay) v += 0.0085 * ramp(0.012, 0.004, p.wire) - 0.004 * (p.own ? 1 : 0); }
+      if (h < 0.05 && h > -0.03) v -= 0.0065 * ramp(0.022, 0.008, Math.abs(h - 0.012)); else { const p = d > -0.03 ? relief(q) : null; if (p && !inlay) v += deep * (0.0085 * ramp(0.012, 0.004, p.wire) - 0.004 * (p.own ? 1 : 0)); }
       const shell = Math.max(v, -hollow(d, q), -cut); return Math.min(shell, Math.max(calf(x, y, z), -9), bead);
     },
     tint: (x, y, z) => {
@@ -119,9 +120,9 @@ export function lace(P, at, { size = 0.5, seed = 0 }, tile) {
 }
 
 /* ---------- A lamp from Tiffany: hundreds of pieces of coloured glass, soldered together, lit from inside ---------- */
-const LAMP = [paint({ sky: ['#2f6fa8', '#4f9fc0', '#7fc4c8', '#274f96'], petals: ['#e0508a', '#f0a3c0', '#ffc04a', '#a14fc0'], leaf: '#5aa03f', skin: ['#3f8fb0', '#7fc0a8'] }), paint({ sky: ['#f0b040', '#e8893a', '#f6d27a', '#d9622f'], petals: ['#b0282c', '#e8503a', '#ffe39a', '#8a2f5f'], leaf: '#6f9a3a', skin: ['#f0c060', '#e89a4a'] }), paint({ sky: ['#3f8a5a', '#7fb860', '#b8d070', '#2f6f6a'], petals: ['#f4f0dc', '#e8c0d8', '#ffd060', '#c060a0'], leaf: '#2f7a40', skin: ['#8fc070', '#5fa078'] }), paint({ sky: ['#5a3f8f', '#8a5fb8', '#3f4f9f', '#b88fd0'], petals: ['#9fc4f0', '#e0d0ff', '#ffe08a', '#5f7fe0'], leaf: '#4f9a78', skin: ['#7f6fc0', '#b08fd8'] })];
-export function lamp(P, at, { size = 0.5, seed = 0 }, petal) {
-  const C = LAMP[seed % 4], big = 1.2 - 0.5 * size, out = { lead: 9, c: null, id: 0 }, FL = [[0, 0.3, 0.115], [1.257, 0.3, 0.115], [2.513, 0.3, 0.115], [3.77, 0.3, 0.115], [5.027, 0.3, 0.115]];
+export const LAMP = [paint({ sky: ['#2f6fa8', '#4f9fc0', '#7fc4c8', '#274f96'], petals: ['#e0508a', '#f0a3c0', '#ffc04a', '#a14fc0'], leaf: '#5aa03f', skin: ['#3f8fb0', '#7fc0a8'] }), paint({ sky: ['#f0b040', '#e8893a', '#f6d27a', '#d9622f'], petals: ['#b0282c', '#e8503a', '#ffe39a', '#8a2f5f'], leaf: '#6f9a3a', skin: ['#f0c060', '#e89a4a'] }), paint({ sky: ['#3f8a5a', '#7fb860', '#b8d070', '#2f6f6a'], petals: ['#f4f0dc', '#e8c0d8', '#ffd060', '#c060a0'], leaf: '#2f7a40', skin: ['#8fc070', '#5fa078'] }), paint({ sky: ['#5a3f8f', '#8a5fb8', '#3f4f9f', '#b88fd0'], petals: ['#9fc4f0', '#e0d0ff', '#ffe08a', '#5f7fe0'], leaf: '#4f9a78', skin: ['#7f6fc0', '#b08fd8'] })];
+export function lamp(P, at, { size = 0.5, seed = 0, inks, set = {} }, petal) {
+  const C = tinted(LAMP[seed % 4], inks), power = 0.1 + 1.05 * (set.glow ?? 0.5), big = 1.2 - 0.5 * size, out = { lead: 9, c: null, id: 0 }, FL = [[0, 0.3, 0.115], [1.257, 0.3, 0.115], [2.513, 0.3, 0.115], [3.77, 0.3, 0.115], [5.027, 0.3, 0.115]];
   /** Hand-cut background pieces: bent rows of uneven glass. */
   const sky = (u, v, s, n, off) => { const V = v + 0.12 * Math.sin(u * TAU / Math.max(1, n) * 2), row = Math.floor(V), f = V - row, shift = hash(row, off, 3), U = u + shift + 0.18 * Math.sin(TAU * f), col = Math.floor(U), w = U - col, id = hash(((col % n) + n) % n, row, off); return [Math.min(f, 1 - f, w, 1 - w) * s, id]; };
   const pattern = (q) => {
@@ -135,33 +136,34 @@ export function lamp(P, at, { size = 0.5, seed = 0 }, petal) {
     }
     const many = N * (l.part === L.trunk ? 2 : 3), [e, g] = sky(q.T * many, q.V * many * 0.8, (TAU * q.R) / many, many, l.id); out.lead = Math.min(out.lead, e); const pal = l.part === L.head || l.part === L.trunk ? C.skin : C.sky; out.c = pal[Math.floor(g * pal.length * 0.999)]; out.id = g; return out;
   };
-  const line = 0.0072;
+  const line = 0.0042 + 0.0062 * (set.lead ?? 0.48);
   return {
     pad: 0.02,
     value: (x, y, z) => { const d = P.value(x, y, z), bead = P.bead(x, y, z); if (Math.abs(d) > 0.05) return Math.min(d - 0.006, bead); const q = at(x, y, z); if (q.limb.tusk) return Math.min(d, bead); const w = Math.min(pattern(q).lead, q.seam); return Math.min(d - 0.0085 * Math.sqrt(clamp(1 - (w / (line * 1.25)) ** 2)) - 0.003 * ramp(0.01, 0.03, w) * (0.3 + noise(x * 26, y * 26, z * 26)), bead); },
     tint: (x, y, z) => {
-      if (P.bead(x, y, z) < 0.004) return [0.01, 0.01, 0.012, 1.5]; const q = at(x, y, z); if (q.limb.tusk) return [0.95, 0.72, 0.4, 2.3]; const g = P.grad(x, y, z), l = Math.hypot(...g) || 1, p = pattern(q); if (Math.min(p.lead, q.seam) < line || (y < 0.02 && g[1] / l < -0.4)) return [0.075, 0.062, 0.05, 0.75];
+      if (P.bead(x, y, z) < 0.004) return [0.01, 0.01, 0.012, 1.5]; const q = at(x, y, z); if (q.limb.tusk) return [0.95, 0.72, 0.4, 2 + 0.3 * power]; const g = P.grad(x, y, z), l = Math.hypot(...g) || 1, p = pattern(q); if (Math.min(p.lead, q.seam) < line || (y < 0.02 && g[1] / l < -0.4)) return [0.075, 0.062, 0.05, 0.75];
       // Streaks and clouds in the glass, brighter in the middle of the belly where the bulb is
-      const streak = 0.72 + 0.5 * noise(x * 9 + p.id * 20, y * 26, z * 9 + p.id * 9) + 0.16 * noise(x * 60, y * 60, z * 60), warm = mix(p.c, [1, 0.86, 0.6], 0.1), far = Math.hypot(x - P.mid[0], y - P.hi[1] * 0.55, z) / 1.3; return dim(warm, streak * (0.85 + 0.3 * p.id), 2 + 0.62 - 0.3 * clamp(far));
+      const streak = 0.72 + 0.5 * noise(x * 9 + p.id * 20, y * 26, z * 9 + p.id * 9) + 0.16 * noise(x * 60, y * 60, z * 60), warm = mix(p.c, [1, 0.86, 0.6], 0.1), far = Math.hypot(x - P.mid[0], y - P.hi[1] * 0.55, z) / 1.3; return dim(warm, streak * (0.85 + 0.3 * p.id), 2 + (0.62 - 0.3 * clamp(far)) * power);
     },
   };
 }
 
 /* ---------- Magnetic liquid: it climbs along the lines of the field and freezes into spikes ---------- */
-export function ferro(P, at, { size = 0.5, seed = 0 }) {
-  const gap = 0.085 + 0.06 * size, rnd = (i, j) => hash(i, j, 91 + seed), span = P.hi.map((v, i) => v - P.lo[i]), list = [], B = 0.12, box = new Map(), key = (a, b, c) => a + 512 + 1024 * (b + 512 + 1024 * (c + 512)), of = (v) => key(Math.floor(v[0] / B), Math.floor(v[1] / B), Math.floor(v[2] / B));
+export const OILS = [{ oil: lin('#707276'), eye: lin('#d9623c'), tusk: lin('#bcbcbf') }];
+export function ferro(P, at, { size = 0.5, seed = 0, inks, set = {} }) {
+  const O = tinted(OILS[0], inks), tall = 0.3 + 1.4 * (set.spikes ?? 0.5), wideness = 0.35 + 1.3 * (set.reach ?? 0.5), gap = 0.085 + 0.06 * size, rnd = (i, j) => hash(i, j, 91 + seed), span = P.hi.map((v, i) => v - P.lo[i]), list = [], B = 0.12, box = new Map(), key = (a, b, c) => a + 512 + 1024 * (b + 512 + 1024 * (c + 512)), of = (v) => key(Math.floor(v[0] / B), Math.floor(v[1] / B), Math.floor(v[2] / B));
   // Two magnets: one in the chest, one in the forehead
-  const poles = [[belly(P, at), 1.35], [P.head, 0.75]], force = (v, q) => { let f = 0; for (const [c, k] of poles) f += k / (1 + 3.4 * Math.hypot(v[0] - c[0], v[1] - c[1], v[2] - c[2]) ** 2); const l = q.limb; return clamp((f - 0.24) * 1.45) * (l.sheet ? 0.3 : l.tusk ? 0 : l.part === L.legs ? 0.55 * ramp(0.12, 0.5, v[1]) : 1); };
+  const poles = [[belly(P, at), 1.35], [P.head, 0.75]], force = (v, q) => { let f = 0; for (const [c, k] of poles) f += k / (1 + 3.4 * Math.hypot(v[0] - c[0], v[1] - c[1], v[2] - c[2]) ** 2); const l = q.limb; return clamp((f - 0.24) * 1.45 * wideness) * (l.sheet ? 0.3 : l.tusk ? 0 : l.part === L.legs ? 0.55 * ramp(0.12, 0.5, v[1]) : 1); };
   for (let i = 0; i < 60000; i++) {
     let v = [0, 1, 2].map((a) => P.lo[a] + rnd(i, a) * span[a]), d = P.value(...v); if (Math.abs(d) > 0.05) continue; let n = wall(P, ...v, 0.02); v = v.map((x, a) => x - n[a] * d); d = P.value(...v); v = v.map((x, a) => x - n[a] * d); if (v[1] < 0.05) continue;
     const f = force(v, at(...v)); if (f < 0.04 || P.eyes.some((e) => Math.hypot(e.c[0] - v[0], e.c[1] - v[1], e.c[2] - v[2]) < 0.075)) continue; const a = gap * (0.55 + 0.5 * f), c = v.map((x) => Math.floor(x / B)); let free = true;
     for (let p = -1; p <= 1 && free; p++) for (let q = -1; q <= 1 && free; q++) for (let r = -1; r <= 1 && free; r++) for (const o of box.get(key(c[0] + p, c[1] + q, c[2] + r)) ?? []) if (Math.hypot(o.v[0] - v[0], o.v[1] - v[1], o.v[2] - v[2]) < (o.a + a) * 0.5) { free = false; break; }
-    if (!free) continue; n = wall(P, ...v, 0.045); const o = { v, n, a, h: a * (0.35 + 2.3 * f * f) }; list.push(o); const k = of(v); box.has(k) ? box.get(k).push(o) : box.set(k, [o]);
+    if (!free) continue; n = wall(P, ...v, 0.045); const o = { v, n, a, h: a * (0.35 + 2.3 * f * f) * tall }; list.push(o); const k = of(v); box.has(k) ? box.get(k).push(o) : box.set(k, [o]);
   }
   const wide = new Map(), around = (x, y, z) => { const c = [x, y, z].map((v) => Math.floor(v / B)), k = key(...c); let l = wide.get(k); if (!l) { l = []; for (let p = -2; p <= 2; p++) for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) for (const o of box.get(key(c[0] + p, c[1] + q, c[2] + r)) ?? []) { const m = c.map((v) => (v + 0.5) * B); if (Math.hypot(m[0] - o.v[0], m[1] - o.v[1], m[2] - o.v[2]) < B * 0.87 + o.h + 0.05) l.push(o); } wide.set(k, l); } return l; };
   return {
     pad: 0.16,
     value: (x, y, z) => { const d = P.value(x, y, z), bead = P.bead(x, y, z); if (d > 0.2 || d < -0.05) return Math.min(d, bead); let v = d; for (const o of around(x, y, z)) { const w = [x - o.v[0], y - o.v[1], z - o.v[2]], t = dot(w, o.n), r = Math.sqrt(Math.max(0, dot(w, w) - t * t)); if (t < -0.03 || r > o.a * 0.8) continue; const s = clamp(t / o.h), R = o.a * 0.56 * (1 - s) ** 1.45 + 0.0042 * (1 - s) + 0.002; v = softly(v, t > o.h ? Math.hypot(r, t - o.h) : (r - R) * 0.72, 0.012); } return Math.min(v, bead); },
-    tint: (x, y, z) => (P.bead(x, y, z) < 0.004 ? [0.7, 0.12, 0.05, 1.5] : at(x, y, z).limb.tusk && P.value(x, y, z) < 0.01 ? [0.5, 0.5, 0.52, 1] : [0.16, 0.168, 0.19, 1]),
+    tint: (x, y, z) => (P.bead(x, y, z) < 0.004 ? [...O.eye, 1.5] : at(x, y, z).limb.tusk && P.value(x, y, z) < 0.01 ? [...O.tusk, 1] : [...O.oil, 1]),
   };
 }

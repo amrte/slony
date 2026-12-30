@@ -9,6 +9,7 @@ import { RECIPES } from './family.js';
 import { nameOf, sibling } from './marriage.js';
 import { JOBS, MOVES, STACKS } from './works.js';
 import { CRAFTS } from './crafts.js';
+import { DIALS, settings, colourOf, nameOf as nameOf2 } from './dials.js';
 
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
@@ -44,10 +45,21 @@ function inked(text) {
 }
 
 /** The controls of each idea. `ui` holds the helpers of the page. */
-export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, theatre, bloom, kin, parts }) => {
+export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, draw, theatre, bloom, kin, parts }) => {
   const tune = (label, key, min, max, ends, whole) => slider(label, doc().idea[key], min, max, (d, v) => { d.idea[key] = whole ? Math.round(v) : v; }, ends);
   const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
   const note = (textContent) => el('p', { className: 'tip', textContent });
+  /** What was chosen, as one row; the other pictures fold out below it. */
+  let unfolded = true;
+  const folder = (name, picture, tiles) => { const box = el('details', { className: 'folder', open: unfolded }, el('summary', {}, el('img', { src: `${import.meta.env.BASE_URL}kinds/${picture}.webp`, alt: '', width: 72, height: 63 }), el('b', { textContent: name }), el('span', { textContent: 'Change' })), tiles); box.addEventListener('toggle', () => { unfolded = box.open; }); return box; };
+  /** The colours and sliders of one creation, from the table in dials.js. */
+  const own = (...between) => {
+    const { idea } = doc(), name = nameOf2(idea), D = DIALS[name], now = settings(idea), at = (d, key) => ((d.idea[key] ??= {})[name] ??= {}), changed = Object.keys(idea.inks?.[name] ?? {}).length + Object.keys(idea.set?.[name] ?? {}).length;
+    return [...(D.colours ? [inks(Object.entries(D.colours).map(([key, text]) => [text, colourOf(idea, key), (d, v) => { at(d, 'inks')[key] = v; }]))] : []), ...between,
+      ...Object.entries(D.picks ?? {}).map(([key, [text, words]]) => choice(text, words, now[key], (d, v) => { at(d, 'set')[key] = v; })),
+      ...Object.entries(D.dials ?? {}).filter(([, v]) => !v[6] || v[6](idea, now)).map(([key, [text, low, high, , ends, whole]]) => slider(text, now[key], low, high, (d, v) => { at(d, 'set')[key] = whole ? Math.round(v) : v; }, ends)),
+      ...(changed ? [button('Back to how it was', () => change((d) => { if (d.idea.inks) delete d.idea.inks[name]; if (d.idea.set) delete d.idea.set[name]; }))] : [])];
+  };
   const pair = (...kids) => el('div', { className: 'row even' }, ...kids);
   /** A choice in pictures, if need be in groups. */
   const pictures = (label, prefix, groups, now, set) => {
@@ -88,14 +100,19 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
       return [pictures('Its job', 'job', { '': names(JOBS) }, job, (d, v) => { d.idea.job = v; }), ...(job === 'teapot' ? [choice('The lid', { beside: 'Beside it, for printing', on: 'On the pot, to look at' }, doc().idea.lid ?? 'beside', (d, v) => { d.idea.lid = v; })] : []), note(tell[job])];
     },
     craft: () => {
-      const { craft, seed } = doc().idea, c = CRAFTS[craft];
-      return [pictures('How it is made', 'craft', { '': names(CRAFTS) }, craft, (d, v) => { d.idea.craft = v; d.idea.seed = 0; }), slider('Size', doc().idea.size, 0, 1, (d, v) => { d.idea.size = v; }, c.slide), ...(c.looks ? [choice('Colours', Object.fromEntries(c.looks.map((n, i) => [i, n])), String(seed % c.looks.length), (d, v) => { d.idea.seed = (d.idea.seed ?? 0) - (seed % c.looks.length) + +v; })] : []), ...(c.again ? [button(c.again, () => change((d) => { d.idea.seed = (d.idea.seed ?? 0) + (c.looks?.length ?? 1); }))] : []), note(c.tell)];
+      const { idea } = doc(), { craft, seed = 0 } = idea, c = CRAFTS[craft], n = c.looks?.length ?? 1;
+      return [
+        folder(c.name, `craft-${craft}`, pictures('How it is made', 'craft', { '': names(CRAFTS) }, craft, (d, v) => { unfolded = false; d.idea.craft = v; d.idea.seed = 0; })), note(c.tell),
+        ...(c.looks ? [choice('Set of colours', Object.fromEntries(c.looks.map((t, i) => [i, t])), String(seed % n), (d, v) => { d.idea.seed = (d.idea.seed ?? 0) - (seed % n) + +v; if (d.idea.inks) delete d.idea.inks[craft]; })] : []),
+        ...own(slider('Size', idea.size, 0, 1, (d, v) => { d.idea.size = v; }, c.slide)),
+        ...(c.again ? [button(c.again, () => change((d) => { d.idea.seed = (d.idea.seed ?? 0) + n; }))] : []),
+      ];
     },
     move: () => {
       const { way } = doc().idea, tell = { links: 'Ball joints inside the trunk. Lay it on its side to print, and make it 120 mm or more.', wheels: 'The axles turn inside the feet. Print it 100 mm or more, and turn the wheels gently loose.', rocker: 'Touch it and it rocks.', beest: 'After the Strandbeests of Theo Jansen. Each leg is eleven bars and one crank, in the lengths he found. On screen it walks; the print is a sculpture in the middle of a step. Print it 150 mm or more. Pose and parts do not change it.', marbles: 'In at the trunk, down the spiral in the belly, out at the back. The report under Print says how large the ball may be.' };
-      return [pictures('How it moves', 'move', { '': names(MOVES) }, way, (d, v) => { d.idea.way = v; }), ...(way === 'links' ? [tune('Links', 'n', 0, 1, ['Few', 'Many'])] : way === 'beest' ? [slider('Legs', doc().idea.rows ?? 4, 3, 6, (d, v) => { d.idea.rows = Math.round(v); }, ['6', '12']), ...bloom('Let it walk', 'elephant-walking')] : []), note(tell[way])];
+      return [pictures('How it moves', 'move', { '': names(MOVES) }, way, (d, v) => { d.idea.way = v; }), ...(way === 'links' ? [tune('Links', 'n', 0, 1, ['Few', 'Many'])] : way === 'beest' ? [slider('Legs', doc().idea.rows ?? 4, 3, 6, (d, v) => { d.idea.rows = Math.round(v); }, ['6', '12']), ...bloom('Let it walk', 'elephant-walking'), ...own()] : []), note(tell[way])];
     },
-    stack: () => [pictures('How they stand', 'stack', { '': names(STACKS) }, doc().idea.form, (d, v) => { d.idea.form = v; }), ...(doc().idea.form === 'world' ? [] : [tune('Elephants', 'n', 2, 8, doc().idea.form === 'bloom' ? ['25', '58'] : ['Two', 'Eight'], true)]), ...(doc().idea.form === 'bloom' ? [...bloom(), note('They stand at the golden angle, like the seeds of a sunflower. After every turn of 137.5° each one is where the next one was, one step further and a little older. To see it with a real print, spin it 550 times a minute and film it with 24 pictures a second.')] : [])],
+    stack: () => [pictures('How they stand', 'stack', { '': names(STACKS) }, doc().idea.form, (d, v) => { d.idea.form = v; }), ...(doc().idea.form === 'world' ? [] : [tune('Elephants', 'n', 2, 8, doc().idea.form === 'bloom' ? ['25', '58'] : ['Two', 'Eight'], true)]), ...(doc().idea.form === 'bloom' ? [...bloom(), ...own(), note('They stand at the golden angle, like the seeds of a sunflower. After every turn of 137.5° each one is where the next one was, one step further and a little older. To see it with a real print, spin it 550 times a minute and film it with 24 pictures a second.')] : [])],
     sung: () => [tune('How loud', 'loud', 0.1, 1, ['Whisper', 'Shout'])],
     faces: () => {
       const { front, text } = doc().idea, extra = [];

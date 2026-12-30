@@ -172,3 +172,18 @@ details[open] > summary::after { transform: rotate(225deg) translate(-3px, -3px)
   #finer { right: 12px; bottom: 62px; font-size: 13px; }
   #nine { grid-template-columns: 1fr 1fr; }
 }
+
+.inks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.inks label { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; line-height: 1.2; cursor: pointer; }
+.inks input { flex: none; width: 34px; height: 34px; padding: 0; border: 2px solid #ffffff40; border-radius: 9px; background: none; overflow: hidden; cursor: pointer; }
+.inks input::-webkit-color-swatch-wrapper { padding: 0; }
+.inks input::-webkit-color-swatch { border: 0; }
+.inks input::-moz-color-swatch { border: 0; }
+
+.folder summary { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 6px; border-radius: 10px; background: #ffffff14; cursor: pointer; list-style: none; }
+.folder summary::-webkit-details-marker { display: none; }
+.folder summary img { flex: none; width: 60px; height: 52px; border-radius: 7px; object-fit: cover; }
+.folder summary b { flex: 1; font-weight: 600; line-height: 1.25; }
+.folder summary span { font-size: 13px; opacity: 0.75; }
+.folder[open] summary span { visibility: hidden; }
+.folder .tiles { margin-top: 10px; }

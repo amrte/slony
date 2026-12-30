@@ -1,3 +1,4 @@
+import { nameOf } from './dials.js';
 import { BUILDS, sized, mixed } from './builds.js';
 import { SHOWS } from './shows.js';
 import { placed, toPDF } from './paper.js';
@@ -184,6 +185,8 @@ const reachOf = (p) => p.slice(1).reduce((n, q, i) => n + len(sub(q, p[i])), 0);
 const steady = (d) => { d.base ??= 'auto'; };
 /** A slider for one number of the pose; `rest` is what it is when nothing was changed. */
 const dial = (label, part, key, min, max, rest = 0, ends) => slider(label, doc.pose[part][key] ?? rest, min, max, (d, v) => { d.pose[part][key] = Math.abs(v - rest) < (max - min) * 0.012 ? rest : v; steady(d); }, ends);
+/** Colours one beside the other, each with its name. */
+const inks = (list) => el('div', { className: 'inks' }, ...list.map(([name, value, set]) => { const i = el('input', { type: 'color', value }); i.addEventListener('input', () => change(edit((d) => set(d, i.value)))); i.addEventListener('change', () => { commit(); refreshIdeas(); }); return el('label', {}, i, el('span', { textContent: name })); }));
 const choice = (label, options, value, set) => {
   const pick = el('select', {}, ...Object.entries(options).map(([k, t]) => new Option(t, k, false, k === value)));
   pick.addEventListener('change', () => commit(edit((d) => { set(d, pick.value); steady(d); })));
@@ -332,7 +335,7 @@ $('calm').addEventListener('click', () => commit(edit((d) => { d.odd = odd(); d.
 let theatre = false, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** A crossing can get a job, too: then the idea keeps in mind what it was. */
 const of = (d) => (d.idea?.kind === 'cross' ? structuredClone(d.idea) : d.idea?.of ?? null);
-const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); const steps = spinning && doc.idea?.kind === 'move' && doc.idea.way === 'beest' ? Math.round(doc.idea.rows ?? 4) : 0; if (steps !== (view.walking ?? 0)) view.walk(steps > 0, steps); };
+const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); const go = spinning && doc.idea?.kind === 'move' && doc.idea.way === 'beest', steps = go ? JSON.stringify([Math.round(doc.idea.rows ?? 4), doc.idea.set?.beest ?? {}, doc.idea.inks?.beest]) : ''; if (steps !== (view.walking ?? '')) view.walk(go, doc.idea ?? {}); };
 let kindList = true; // the list of all kinds, or the one that was chosen
 for (const [id, k] of Object.entries(IDEAS)) {
   const input = el('input', { type: 'radio', name: 'idea', value: id }), pick = () => { theatre = false; kindList = id === 'one'; };
@@ -348,7 +351,7 @@ let sitting = Promise.resolve();
 const portrait = (d, canvas) => { sitting = sitting.then(async () => { if (!canvas.isConnected) await new Promise((f) => setTimeout(f, 60)); const mesh = await quick.ask({ ...d, base: false }, { cell: 0.05, parts: false }); if (mesh.stats) portraits.take(mesh, d, canvas); }).catch(() => {}); };
 const kin = marriages({ el, $, read, portrait });
 const IDEA_TOOLS = ideaTools({
-  parts: () => choose('body'), kin, el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
+  parts: () => choose('body'), kin, inks, el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
   bloom: (what = 'Let it bloom', file = 'elephant-bloom') => {
     const i = el('input', { type: 'checkbox', checked: spinning }), b = el('button', { type: 'button', textContent: 'Save a film' }); i.addEventListener('change', () => { spinning = i.checked; play(); });
     b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'Filming'; spinning = i.checked = true; play(); const f = await view.film(6).catch(() => null); b.disabled = false; b.textContent = f ? 'Save a film' : 'This browser cannot film'; if (f) { const a = el('a', { href: URL.createObjectURL(f.blob), download: `${file}.${f.ending}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } });
@@ -536,6 +539,7 @@ for (const [id, b] of Object.entries(BUILDS)) {
 $('mixShape').addEventListener('click', () => commit(edit((d) => { mixed(d); d.look.chance = 0; d.pose.build = 'mixed'; }), true));
 $('detailRange').addEventListener('input', () => change(edit((d) => { d.look.detail = +$('detailRange').value; })));
 $('detailRange').addEventListener('change', () => commit());
+$('toColours').addEventListener('click', () => { kindList = false; open('magic'); refreshIdeas(); });
 $('natural').addEventListener('change', () => commit(edit((d) => { d.natural = $('natural').checked; })));
 $('both').addEventListener('change', () => commit(edit((d) => { d.both = $('both').checked; })));
 
@@ -933,6 +937,10 @@ function refresh() {
   $('detail').hidden = !detail;
   if (detail) { $('detail').querySelector('span').textContent = STYLES[doc.style].name; const [a, b] = all('#detail i'); a.textContent = detail[0]; b.textContent = detail[1]; $('detailRange').value = doc.look.detail; }
   $('both').checked = doc.both !== false;
+  // Paint is only offered where it can be seen: many elephants bring their own colours.
+  const kind2 = doc.idea?.kind, own = nameOf(doc.idea ?? {}), painted = doc.natural === false || !(own === 'beest' || ['craft', 'cross', 'child'].includes(kind2) || STYLES[doc.style].natural);
+  $('colours').hidden = $('finish').hidden = !painted; $('ownColour').hidden = painted; $('toColours').hidden = painted || !own;
+  $('ownColour').textContent = own ? 'This one has its own colours. You can change each of them.' : 'This one wears the real colours of its animal. Untick “Real materials” to paint it, or choose what it is made of above.';
   $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung', 'cross', 'child', 'job', 'move', 'stack', 'craft'].includes(doc.idea.kind) : STYLES[doc.style].natural);
   $('natural').checked = doc.natural !== false;
   for (const b of all('#poses button')) b.setAttribute('aria-checked', b.dataset.pose === (doc.pose.id ?? 'standing'));

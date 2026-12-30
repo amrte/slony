@@ -629,7 +629,7 @@ async function working(doc, cell, tall, base) {
     const bead = (x, y, z) => { let m = 9; for (const e of eyes) m = Math.min(m, Math.hypot(x - e.c[0], y - e.c[1], z - e.c[2]) - e.r * 0.85); return m; };
     // For the anatomical model: the same elephant once more, with ears so small that they do not hide the shoulder
     const bare = doc.idea.craft === 'anatomy' ? { ...(await whole({ ...doc, style: 'natural', natural: true, look: { ...doc.look, detail: 0 }, pose: { ...doc.pose, ears: { ...doc.pose.ears, s: 0.25 } } }, cell, base)), heads: bones.skeleton.heads } : null;
-    return craft({ ...P, bare, eyes, bead, sheets: where.list.filter((l) => l.sheet) }, where, { ...doc.idea, draft: cell > 0.026, memo: (k, f) => grown(JSON.stringify([k, { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), f) }, cell > 0.026);
+    return Object.assign(craft({ ...P, bare, eyes, bead, sheets: where.list.filter((l) => l.sheet) }, where, { ...doc.idea, draft: cell > 0.026, memo: (k, f) => grown(JSON.stringify([k, { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), f) }, cell > 0.026), { bones });
   }
   const { idea } = doc, wide = idea.way === 'marbles' ? structuredClone(doc) : doc, as = (id, d = doc) => strike(structuredClone(d), id), P = await whole((wide !== doc && (wide.pose.trunk.r = wide.pose.trunk.r.map((v) => Math.max(v, 0.15))), wide), cell, base), up = P.trunk.p.at(-1)[1] > P.trunk.p[0][1] + 0.15;
   if (idea.kind === 'job') {
@@ -637,7 +637,7 @@ async function working(doc, cell, tall, base) {
     return job(P, idea, P.hi[1] / tall);
   }
   if (idea.kind === 'move') { const Q = idea.way === 'marbles' && !up ? await whole(as('trumpeting', wide), cell, base) : ['wheels', 'rocker'].includes(idea.way) && P.feet.length < 3 ? await whole(as('standing'), cell, base) : P; return move(Q, idea, Q.hi[1] / tall); }
-  if (idea.form === 'bloom') { const maps = []; for (let i = 0; i < 12; i++) maps.push(await whole(stride(doc, i / 12), Math.max(cell * 1.4, 0.022), base)); return bloom(maps, idea); }
+  if (idea.form === 'bloom') { const maps = []; for (let i = 0; i < 12; i++) maps.push(await whole(stride(doc, i / 12, idea.set?.bloom?.swing), Math.max(cell * 1.4, 0.022), base)); return bloom(maps, idea); }
   const bearer = await whole(as('standing'), cell, base);
   return stack(bearer, idea, { top: P, turtle: idea.form === 'world' ? await whole(strike({ ...fresh(), idea: { kind: 'cross', of: { kind: 'cross', animal: 'tortoise', d: 0.5 } } }, 'standing'), cell, base) : null });
 }
@@ -675,7 +675,7 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
   const out = { position: mesh.position, index: mesh.index, normal: mesh.normal, flat: false, ...seen, part: new Float32Array(mesh.position.length / 3) };
   if (keep) out.field = field;
   if (shade) out.shade = gloom(out, value);
-  if (partly(doc) && source && doc.idea.kind !== 'missing') { const ask = finder(source); for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part; }
+  if (partly(doc) && (source || made.bones) && doc.idea.kind !== 'missing') { const ask = finder(source ?? made.bones); for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part; }
   if (doc.natural !== false && made.tint) { const { position: p, normal: n } = out; out.tint = new Float32Array((p.length / 3) * 4); const w = 0.4 * c, fine = doc.idea.kind === 'craft', plated = laid; for (let i = 0; i < p.length / 3; i++) {
     const x = p[3 * i], y = p[3 * i + 1], z = p[3 * i + 2], u = [n[3 * i], n[3 * i + 1], n[3 * i + 2]]; let c = fine && plated && y < 0.066 && made.value(x, y, z) > 0.012 ? [0.055, 0.036, 0.024, 1.5] : made.tint(x, y, z, u);
     if (c && fine) { // thin lines: a colour is what the small patch around this point looks like
@@ -745,7 +745,7 @@ function made(out, doc, cell) {
   // Where two materials meet, and on the floor, the skin stays where it was.
   const calm = new Float32Array(n).fill(1);
   if (ids.length > 2 || !all) for (let round = 0; round < 2; round++) { const was = calm.slice(); for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], edge = of[a] !== of[b] || of[b] !== of[c], low = round ? Math.min(was[a], was[b], was[c]) + 0.5 : edge ? 0 : 1; for (const v of [a, b, c]) calm[v] = Math.min(calm[v], low); } }
-  const tint = new Float32Array(4 * n), glow = new Float32Array(n), e = Math.max(0.0035, cell * 0.45), v = [0, 0, 0];
+  const tint = new Float32Array(4 * n), glow = out.glow?.length === n ? out.glow.slice() : new Float32Array(n), e = Math.max(0.0035, cell * 0.45), v = [0, 0, 0];
   if (out.tint) tint.set(out.tint); else tint.fill(-1);
   for (let i = 0; i < n; i++) if (tint[4 * i + 3] >= 2) (glow[i] = tint[4 * i + 3] - 2), (tint[4 * i + 3] = 0);
   const moved = flat ? P : P.slice(), turned = flat ? N : N.slice();
