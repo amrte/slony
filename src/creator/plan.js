@@ -95,7 +95,7 @@ function crossed(doc, kin) {
   const from = own.trunk.p[0], line = own.trunk.p.map((q) => turned(bodyTurn(ref), turned(headTurn(ref), sub(q, from)))), H = flipped(headTurn(p)), B = flipped(bodyTurn(p));
   p.trunk = { ...own.trunk, p: line.map((q) => add(p.trunk.p[0], turned(H, turned(B, q)))) };
   p.head.nod += clamp((own.head.nod ?? 0) - (ref.head.nod ?? 0), -1.4, 1.4); p.head.turn = clamp(p.head.turn + (own.head.turn ?? 0) - (ref.head.turn ?? 0), -1.5, 1.5); p.head.tilt += (own.head.tilt ?? 0) - (ref.head.tilt ?? 0);
-  p.ears = { ...own.ears, s: own.ears.s * (kin.head ? kin.ears ?? 0.8 : 1) }; p.tusks = own.tusks;
+  p.ears = { ...own.ears, s: own.ears.s * (kin.head ? kin.ears ?? 0.8 : 1), ...(kin.ear && !own.ears.shape ? { shape: kin.ear, lift: own.ears.lift + 0.3, droop: (own.ears.droop ?? 0) - 0.45 } : {}) }; p.tusks = own.tusks;
   return d;
 }
 const apart = (a, b) => a.trunk.p.reduce((s, q, i) => s + len(sub(q, b.trunk.p[i] ?? q)), 0) + Math.abs((a.head.turn ?? 0) - (b.head.turn ?? 0)) + Math.abs((a.head.tilt ?? 0) - (b.head.tilt ?? 0));
@@ -164,7 +164,7 @@ function dressed({ big, small }, doc, s) {
 export function freeEars(job, doc) {
   const s = job.skeleton, set = doc.pose.ears, heads = s?.allHeads ?? s?.heads ?? []; if (!heads[0]?.ears.length || (set.s ?? 1) < 0.2) return null;
   const flesh = [...job.groups.flatMap((g) => g.before), ...job.after].filter((p) => !p.op && (p.part === P.body || p.part === P.legs || p.part === P.feet) && p.t !== FLAT && size(p) > 0.05).map((p) => ({ p: pack(p), c: p.t === CAP ? [0, 1, 2].map((i) => (p.c[i] + p.e[i]) / 2) : p.c, r: size(p) + (p.t === CAP ? len(sub(p.c, p.e)) / 2 + Math.max(p.a, p.b) : 0) })); if (!flesh.length) return null;
-  const name = { asian: 'earAsian', round: 'earRound', leaf: 'earLeaf', butterfly: 'earButterfly', bat: 'earBat' }[set.shape] ?? 'earAfrican', edge = smooth(LEAVES[name]), spots = [...edge.filter((_, i) => i % 3 === 0), ...edge.filter((_, i) => i % 6 === 0).map(([u, v]) => [0.12 + u * 0.68, v * 0.66])].filter(([u, v]) => Math.hypot(u, v) > 0.36), big = name === 'earAsian' ? 0.7 : 0.82, form = s.form.ears, odd = form.droop || (form.tall ?? 1) !== 1 || (form.wide ?? 1) !== 1;
+  const name = { asian: 'earAsian', round: 'earRound', leaf: 'earLeaf', butterfly: 'earButterfly', bat: 'earBat', cat: 'earCat' }[set.shape] ?? 'earAfrican', edge = smooth(LEAVES[name]), spots = [...edge.filter((_, i) => i % 3 === 0), ...edge.filter((_, i) => i % 6 === 0).map(([u, v]) => [0.12 + u * 0.68, v * 0.66])].filter(([u, v]) => Math.hypot(u, v) > 0.36), big = name === 'earAsian' ? 0.7 : 0.82, form = s.form.ears, odd = form.droop || (form.tall ?? 1) !== 1 || (form.wide ?? 1) !== 1;
   const out = [], head = heads[0], need = 0.052;
   for (const e of head.ears) {
     const ear = (w, t) => { const flat = [Math.sin(w), 0, Math.cos(w) * e.z], c = Math.cos(t), i = Math.sin(t); return { ...e, dir: [-Math.cos(w), 0, Math.sin(w) * e.z], up: [-flat[0] * i, c, -flat[2] * i], n: [flat[0] * c, i, flat[2] * c] }; };

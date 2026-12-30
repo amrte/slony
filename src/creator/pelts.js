@@ -31,6 +31,7 @@ export const PELTS = {
   calfhide: { h: (S, T, R, x, y, z) => 0.004 * noise(x * 22, y * 34, z * 22), c: (S, T, R, x, y, z) => dim(mix(hex('#6f665f'), hex('#a08a80'), clamp(0.5 + rough(x * 5, y * 5, z * 5))), 0.95 + 0.2 * noise(x * 24, y * 40, z * 24), 0.02) },
   mane: { h: (S, T, R, x, y, z) => 0.012 * strands(x, y, z), c: (S, T, R, x, y, z) => dim(mix(hex('#33201a'), hex('#6b3c1c'), clamp(0.5 + strands(x, y, z))), 1) },
   lion: { h: fur(0.004), c: coat('#cf9f5f', '#a8743c', '#ecd9b4', { at: 0.72 }) },
+  cat: { h: fur(0.0035), c: (S, T, R, x, y, z) => { const w = noise(x * 3, y * 3, z * 3), t = (y < 0.62 ? y * 6.4 : x * 6.6 + 0.12 * Math.sin(y * 14)) + 0.5 * w, v = Math.abs((((t % 1) + 1) % 1) - 0.5) * 2, low = ramp(0.7, 0.55, y) * ramp(0.16, 0.05, Math.abs(z)); return dim(mix(mix(hex('#9a8f80'), hex('#322c27'), 0.85 * ramp(0.56, 0.72, v + 0.12 * noise(x * 12, y * 12, z * 12)) * (1 - low)), hex('#e6ddcd'), 0.6 * low), 0.92 + 0.22 * strands(x, y, z)); } },
   camel: { h: (S, T, R, x, y, z) => 0.009 * strands(x, y, z, 0.8) + 0.006 * noise(x * 9, y * 9, z * 9), c: coat('#c69a62', '#8f6334', '#d9b988', { at: 0.75 }) },
   kangaroo: { h: fur(0.0045), c: (S, T, R, x, y, z) => { const front = ramp(-0.02, 0.2, x - 0.0 - (1.2 - y) * 0.1) * ramp(0.2, 0.08, Math.abs(z)); return dim(mix(hex('#94603c'), hex('#e3cba6'), front * 0.75), 0.92 + 0.2 * strands(x, y, z) + 0.12 * rough(x * 3, y * 3, z * 3)); } },
   zebra: { h: fur(0.0022), c: (S, T, R, x, y, z) => {

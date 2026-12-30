@@ -216,7 +216,7 @@ const PANELS = {
     choice('End of the trunk', { '': 'As the style has it', plain: 'Two nostrils', finger: 'One finger (Asian)', fingers: 'Two fingers (African)', bell: 'Trumpet' }, doc.pose.trunk.end ?? '', (d, v) => { d.pose.trunk.end = v; }),
   ],
   ears: () => [
-    choice('Shape', { african: 'African', asian: 'Asian', round: 'Round', butterfly: 'Butterfly', leaf: 'Leaf', bat: 'Bat' }, doc.pose.ears.shape ?? 'african', (d, v) => { d.pose.ears.shape = v; }),
+    choice('Shape', { african: 'African', asian: 'Asian', round: 'Round', butterfly: 'Butterfly', leaf: 'Leaf', bat: 'Bat', cat: 'Cat' }, doc.pose.ears.shape ?? 'african', (d, v) => { d.pose.ears.shape = v; }),
     slider('Size', doc.pose.ears.s, 0.25, 3, (d, v) => { d.pose.ears.s = v; }),
     dial('Height', 'ears', 'tall', 0.4, 2.2, 1, ['Low', 'Tall']),
     dial('Width', 'ears', 'wide', 0.4, 2.2, 1, ['Narrow', 'Wide']),
