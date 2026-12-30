@@ -646,7 +646,7 @@ async function family(doc, cell, base) { return child(await parent(doc.idea.a, c
 
 /** From a function of space to a finished, checked elephant. */
 function finished(doc, made, { cell, mm, shade, keep, source }) {
-  const c = Math.max(cell, doc.idea.kind === 'move' ? 0.0072 : 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
+  const c = Math.max(cell, doc.idea.kind === 'move' ? 0.0072 : doc.idea.craft === 'fur' ? 0.0128 : 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
   let value = made.value, field = shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), closedIn = doc.idea.kind === 'eaten' && doc.idea.belly === 'glass', mesh = tidy(wrap(field), 0.0008, closedIn);
   if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
   let seen = inspect(mesh, field, mm), laid = false;
@@ -676,9 +676,9 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
   if (keep) out.field = field;
   if (shade) out.shade = gloom(out, value);
   if (partly(doc) && (source || made.bones) && doc.idea.kind !== 'missing') { const ask = finder(source ?? made.bones); for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part; }
-  if (doc.natural !== false && made.tint) { const { position: p, normal: n } = out; out.tint = new Float32Array((p.length / 3) * 4); const w = 0.4 * c, fine = doc.idea.kind === 'craft', plated = laid; for (let i = 0; i < p.length / 3; i++) {
+  if (doc.natural !== false && made.tint) { const { position: p, normal: n } = out; out.tint = new Float32Array((p.length / 3) * 4); const w = 0.4 * c, fine = doc.idea.kind === 'craft', soft = doc.idea.craft === 'fur', plated = laid; for (let i = 0; i < p.length / 3; i++) {
     const x = p[3 * i], y = p[3 * i + 1], z = p[3 * i + 2], u = [n[3 * i], n[3 * i + 1], n[3 * i + 2]]; let c = fine && plated && y < 0.066 && made.value(x, y, z) > 0.012 ? [0.055, 0.036, 0.024, 1.5] : made.tint(x, y, z, u);
-    if (c && fine) { // thin lines: a colour is what the small patch around this point looks like
+    if (c && fine && !soft) { // thin lines: a colour is what the small patch around this point looks like
       const a = Math.abs(u[1]) < 0.8 ? [u[2], 0, -u[0]] : [0, -u[2], u[1]], l = Math.hypot(...a) || 1, s = a.map((v) => (v / l) * w), t = [u[1] * s[2] - u[2] * s[1], u[2] * s[0] - u[0] * s[2], u[0] * s[1] - u[1] * s[0]], sum = c.slice();
       for (const [e, f] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const q = made.tint(x + e * s[0] + f * t[0], y + e * s[1] + f * t[1], z + e * s[2] + f * t[2], u); for (let k = 0; k < 4; k++) sum[k] += q[k]; }
       c = sum.map((v) => v / 5);

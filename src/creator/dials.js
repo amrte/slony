@@ -4,6 +4,7 @@ import { REEF, SEASON, STONE, LAMP, OILS } from './grown.js';
 import { OPAL, BEADS, STRIPS } from './pieces.js';
 import { NIGHT, LEAF, PLANES, SEA } from './painters.js';
 import { LINES, ICE } from './threads.js';
+import { FURS } from './fur.js';
 import { FLESH } from './anatomy.js';
 import { TONES } from './beest.js';
 import { PLATES } from './works.js';
@@ -11,7 +12,9 @@ import { hex, pick } from './tint.js';
 
 const list = (...names) => Object.fromEntries(names.map((n, i) => [i, n])), of = (all) => (seed = 0) => all[seed % all.length];
 /** colours: key in the palette → its name. dials: name, lowest, highest, usual value (or what it is for this look), what the ends mean. picks: a choice of words. */
+const coat = (key) => (s) => FURS[s % FURS.length].set[key];
 export const DIALS = {
+  fur: { palette: of(FURS), colours: { base: 'Coat', second: 'Second colour', third: 'Third colour', tip: 'Tips of the hair' }, picks: { coat: ['Pattern of the coat', { plain: 'One colour', belly: 'Pale belly, dark legs', spots: 'Spots', rosettes: 'Rosettes', stripes: 'Stripes', patches: 'Patches', points: 'Like a panda' }, coat('coat')], shine: ['Hair', { dry: 'Dry', silky: 'Silky', wet: 'Wet' }, coat('shine')] }, dials: { long: ['Length', 0, 1, coat('long'), ['Short', 'Very long']], tuft: ['Tufts', 0, 1, coat('tuft'), ['Fine', 'Thick']], curl: ['Curl', 0, 1, coat('curl'), ['Straight', 'Curly']], stand: ['Lies', 0, 1, coat('stand'), ['Flat', 'Stands up']], mess: ['Brushed', 0, 1, coat('mess'), ['Neat', 'Wild']], mane: ['Mane', 0, 1, coat('mane'), ['None', 'Huge']], scale: ['Size of the pattern', 0, 1, coat('scale'), ['Small', 'Large'], false, (i, v) => ['spots', 'rosettes', 'stripes', 'patches'].includes(v.coat)] } },
   knit: { palette: of(WOOL), colours: list('Main wool', 'Second wool', 'Third wool', 'Fourth wool'), picks: { motif: ['Pattern', { nordic: 'Norwegian', stripes: 'Stripes', plain: 'Plain' }, 'nordic'] }, dials: { fat: ['Yarn', 0, 1, 0.5, ['Thin', 'Fluffy']] } },
   wicker: { palette: of(WILLOWS), colours: { rod: 'Rods', dark: 'Dark rods', peel: 'Pale rods' }, dials: { deep: ['Weave', 0, 1, 0.5, ['Flat', 'Deep']], bands: ['Dark rings', 0, 1, 0.05, ['None', 'Many']] } },
   gold: { palette: of(GLAZES), colours: { thin: 'Glaze', deep: 'Glaze in the hollows', gold: 'Gold', line: 'Fine cracks', paint: 'Painted flowers' }, dials: { width: ['Seams', 0, 1, 0.5, ['Fine', 'Broad']], lost: ['Lost pieces', 0, 7, 2, ['None', 'Seven'], true], paint: ['Painted flowers', 0, 1, (s) => (s % 4 === 3 ? 1 : 0), ['None', 'Strong']] } },

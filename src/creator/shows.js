@@ -2,6 +2,9 @@
 const cross = (animal, d = 0.5) => ({ kind: 'cross', animal, d }), craft = (name, seed = 0, of = null, size = 0.5) => ({ idea: { kind: 'craft', craft: name, seed, size, ...(of ? { of: cross(of) } : {}) } });
 export const SHOWS = {
   beads: { name: 'Beaded', doc: craft('beads'), pose: 'standing' },
+  panda: { name: 'Panda', doc: craft('fur', 5), pose: 'sitting' },
+  highland: { name: 'Highland elephant', doc: craft('fur', 1), pose: 'standing' },
+  calico: { name: 'Calico kangaroo', doc: craft('fur', 6, 'kangaroo'), pose: 'standing' },
   giraffe: { name: 'Knitted giraffe', doc: craft('knit', 0, 'giraffe'), pose: 'standing' },
   walker: { name: 'Walking machine', doc: { idea: { kind: 'move', way: 'beest', rows: 4 } }, pose: 'standing' },
   bonsai: { name: 'Blossom peacock', doc: craft('tree', 1, 'peacock'), pose: 'standing' },
