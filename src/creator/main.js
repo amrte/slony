@@ -1,3 +1,4 @@
+import { SHOWS } from './shows.js';
 import { placed, toPDF } from './paper.js';
 import '@fontsource-variable/rubik';
 import { grams, toSTL, to3MF, save } from '../export.js';
@@ -642,6 +643,11 @@ async function surprise(relatives = null) {
 let last = null;
 $('oddness').addEventListener('change', () => surprise(last));
 $('surprise').addEventListener('click', () => surprise());
+for (const [id, show] of Object.entries(SHOWS)) {
+  const b = el('button', { type: 'button', title: show.name }, el('img', { src: `${import.meta.env.BASE_URL}kinds/show-${id}.webp`, alt: '', loading: 'lazy', width: 200, height: 175 }), el('span', { textContent: show.name }));
+  b.dataset.show = id; b.addEventListener('click', () => { chosen = -1; part = null; theatre = false; kindList = false; $('why').hidden = true; commit(strike({ ...fresh(), paper: doc.paper, ...structuredClone(show.doc) }, show.pose), true); });
+  $('shows').append(b);
+}
 $('again').addEventListener('click', () => surprise(last));
 $('diceShut').addEventListener('click', () => $('dice').close());
 $('dice').addEventListener('close', () => drawRun++);
