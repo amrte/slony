@@ -528,6 +528,8 @@ function gloom({ position, normal }, value) {
   }
   return out;
 }
+/** Lines that took long to grow: the close-up uses the same ones. */
+const garden = new Map(); function grown(key, make) { if (!garden.has(key)) { if (garden.size > 3) garden.delete(garden.keys().next().value); garden.set(key, make()); } return garden.get(key); }
 const drawer = new Map(); // outlines that were worked out before
 async function kept(key, make) { if (!drawer.has(key)) { if (drawer.size > 26) drawer.delete(drawer.keys().next().value); drawer.set(key, await make()); } return drawer.get(key); }
 
@@ -627,7 +629,7 @@ async function working(doc, cell, tall, base) {
     const bead = (x, y, z) => { let m = 9; for (const e of eyes) m = Math.min(m, Math.hypot(x - e.c[0], y - e.c[1], z - e.c[2]) - e.r * 0.85); return m; };
     // For the anatomical model: the same elephant once more, with ears so small that they do not hide the shoulder
     const bare = doc.idea.craft === 'anatomy' ? { ...(await whole({ ...doc, style: 'natural', natural: true, look: { ...doc.look, detail: 0 }, pose: { ...doc.pose, ears: { ...doc.pose.ears, s: 0.25 } } }, cell, base)), heads: bones.skeleton.heads } : null;
-    return craft({ ...P, bare, eyes, bead, sheets: where.list.filter((l) => l.sheet) }, where, doc.idea, cell > 0.026);
+    return craft({ ...P, bare, eyes, bead, sheets: where.list.filter((l) => l.sheet) }, where, { ...doc.idea, draft: cell > 0.026, memo: (k, f) => grown(JSON.stringify([k, { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), f) }, cell > 0.026);
   }
   const { idea } = doc, wide = idea.way === 'marbles' ? structuredClone(doc) : doc, as = (id, d = doc) => strike(structuredClone(d), id), P = await whole((wide !== doc && (wide.pose.trunk.r = wide.pose.trunk.r.map((v) => Math.max(v, 0.15))), wide), cell, base), up = P.trunk.p.at(-1)[1] > P.trunk.p[0][1] + 0.15;
   if (idea.kind === 'job') {

@@ -106,7 +106,10 @@ details[open] > summary::after { transform: rotate(225deg) translate(-3px, -3px)
 #stuff { max-height: 330px; }
 .tiles h3 { grid-column: 1 / -1; margin: 8px 0 0; font-size: 14px; font-weight: 600; }
 .tiles i { background: #ffffff1c; }
-#shows { overflow: visible; max-height: none; }
+#shows, #builds { overflow: visible; max-height: none; }
+#whole { display: grid; gap: 14px; }
+#whole h3 { margin-top: 4px; }
+#whole[hidden] { display: none; }
 #look .even button { padding: 0 6px; font-size: 15px; }
 #partList, #more { grid-template-columns: repeat(4, 1fr); }
 #partTools, #shapeTools { display: grid; gap: 14px; }

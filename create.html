@@ -51,11 +51,6 @@
           <div class="row even"><button id="sing" type="button">Use my voice</button><button id="sleep" type="button">Dream machine</button></div>
           <h3>Or begin with one of these</h3>
           <div id="shows" class="tiles many"></div>
-          <h3>The whole elephant</h3>
-          <label class="slide" for="likeness"><span>Likeness</span><input id="likeness" type="range" min="0" max="1" step="0.01" /><small><i>A hint</i><i>Real elephant</i></small></label>
-          <label class="slide" for="exaggerate"><span>Exaggeration</span><input id="exaggerate" type="range" min="0" max="1" step="0.01" /><small><i>Natural</i><i>Extreme</i></small></label>
-          <label class="slide" for="chance"><span>Chance</span><input id="chance" type="range" min="0" max="1" step="0.01" /><small><i>Strict</i><i>Wild</i></small></label>
-          <button id="roll" type="button">Roll the chance again</button>
         </div>
 
         <div id="magic" class="page" hidden>
@@ -79,6 +74,13 @@
           <fieldset id="partList"><legend>Body</legend></fieldset>
           <fieldset id="more" class="parts"><legend>Extras</legend></fieldset>
           <div id="partTools"></div>
+          <section id="whole">
+            <h3>Shape of the whole body</h3>
+            <div id="builds" class="tiles many" role="radiogroup" aria-label="Shape of the whole body"></div>
+            <button id="mixShape" type="button">Mix a new shape</button>
+            <label class="slide" for="exaggerate"><span>Cartoon</span><input id="exaggerate" type="range" min="0" max="1" step="0.01" /><small><i>Off</i><i>Huge ears and trunk</i></small></label>
+            <label class="slide" for="melt" id="meltRow"><span>Melt it together</span><input id="melt" type="range" min="0" max="1" step="0.01" /><small><i>Off</i><i>One smooth lump</i></small></label>
+          </section>
           <label class="tick"><input id="both" type="checkbox" checked />Both sides together</label>
           <details id="weird"><summary>More of everything, bent and twisted</summary>
             <div class="page"><div id="counts"></div><div id="bends"></div><button id="calm" type="button">Back to normal</button></div>

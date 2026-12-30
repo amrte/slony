@@ -3,6 +3,7 @@
 import { noise, rough, cells, near, hash } from './relief.js';
 import { ALL } from './extras.js';
 import { anatomy } from './anatomy.js';
+import { oneLine, frost } from './threads.js';
 import { vincent, gustav, piet } from './painters.js';
 import { radiolarian, beads, quilled } from './pieces.js';
 import { coral, tree, lace, lamp, ferro } from './grown.js';
@@ -29,6 +30,8 @@ export const CRAFTS = {
   vincent: { name: 'After Van Gogh', slide: ['Fine brush', 'Broad brush'], looks: ['Starry night', 'Wheat field', 'Almond blossom'], again: 'Paint it again', tell: 'Thousands of thick strokes of paint. They follow the body and turn around every star, as in the night sky of 1889.' },
   gustav: { name: 'After Klimt', slide: ['Small patterns', 'Large patterns'], looks: ['The kiss', 'Water', 'Garden'], again: 'Gild it again', tell: 'Gold with spirals, eyes in triangles, rings and standing rectangles, as in his golden years around 1907.' },
   piet: { name: 'After Mondrian', slide: ['Many planes', 'Few planes'], looks: ['Three colours', 'Softer', 'On black'], again: 'Divide it again', tell: 'Black lines, white planes, and very little red, blue and yellow. Here they go around an elephant.' },
+  line: { name: 'One single line', slide: ['Fine line', 'Coarse line'], looks: ['Rainbow', 'Lettuce', 'Shell', 'Sea'], again: 'Grow it again', tell: 'A small ring grew longer and longer on the skin, and made room for itself. It is still one closed line, from the ears to the feet. Follow the colour once around the elephant.' },
+  frost: { name: 'Ice and frost', slide: ['Small stars', 'Large stars'], looks: ['Glacier', 'Evening', 'Lagoon', 'Rose'], again: 'Freeze it again', tell: 'Every star has six arms, and every arm branches at sixty degrees, until it meets the next one. Icicles hang where it drips.' },
   radiolarian: { name: 'Glass from the deep sea', slide: ['Fine lattice', 'Wide lattice'], looks: ['Opal', 'Amber', 'Glowing', 'Sea green'], again: 'Grow again', tell: 'Radiolarians are tiny sea creatures with a skeleton of glass, one lattice inside the other. Ernst Haeckel drew thousands of them.' },
   anatomy: { name: 'Anatomical model', slide: ['A window', 'No skin'], tell: 'On one side the skin is off, and the ear with it. The large muscles lie where an elephant has them, from the trapezius to the bundles of the trunk. It is a sculpture, not a textbook.' },
   bismuth: { name: 'Bismuth crystal', slide: ['Fine crystals', 'Big crystals'], again: 'Grow another', tell: 'This metal grows faster at the edges than in the middle, so every face becomes a staircase. A thin skin of oxide makes the colours.' },
@@ -281,7 +284,7 @@ function bismuth(P, at, { size = 0.5, seed = 1 }) {
 }
 
 const SOFT = { ground: lin('#eeeae2'), petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'].map(lin), leaf: lin('#3f7a4a') };
-const MAKERS = { knit, wicker, gold: kintsugi, enamel, bismuth, coral, tree, vincent, gustav, piet, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(SOFT)), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
+const MAKERS = { knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(SOFT)), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
 /** `draft`: too coarse for stitches, so only the body in its colours. */
 export function craft(P, at, idea, draft) {
   const m = (MAKERS[idea.craft] ?? knit)(P, at, idea), pad = m.pad + 0.02;
