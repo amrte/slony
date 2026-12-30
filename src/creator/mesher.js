@@ -623,7 +623,9 @@ async function working(doc, cell, tall, base) {
     const of = doc.idea.of ?? null, P = await whole({ ...doc, style: 'natural', natural: true, look: { ...doc.look, detail: 0 } }, cell, base), bones = await kept(JSON.stringify(['limbs', { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), () => planned({ ...doc, style: 'natural', base: false, stuff: null, idea: of }));
     const where = finderOf(bones), eyes = where.eyes.slice(0, 12).map((e) => { let c = e.c; for (let i = 0; i < 6; i++) { const n = P.grad(...c, 0.03), l = Math.hypot(...n) || 1, d = P.value(...c); c = c.map((v, k) => v - (n[k] / l) * d); } const n = P.grad(...c, 0.03), l = Math.hypot(...n) || 1, u = n.map((v) => v / l); return { c: c.map((v, k) => v + u[k] * 0.012), n: u, r: Math.min(0.045, Math.max(0.026, e.r * 0.95)) }; });
     const bead = (x, y, z) => { let m = 9; for (const e of eyes) m = Math.min(m, Math.hypot(x - e.c[0], y - e.c[1], z - e.c[2]) - e.r * 0.85); return m; };
-    return craft({ ...P, eyes, bead, sheets: where.list.filter((l) => l.sheet) }, where, doc.idea, cell > 0.026);
+    // For the anatomical model: the same elephant once more, with ears so small that they do not hide the shoulder
+    const bare = doc.idea.craft === 'anatomy' ? { ...(await whole({ ...doc, style: 'natural', natural: true, look: { ...doc.look, detail: 0 }, pose: { ...doc.pose, ears: { ...doc.pose.ears, s: 0.25 } } }, cell, base)), heads: bones.skeleton.heads } : null;
+    return craft({ ...P, bare, eyes, bead, sheets: where.list.filter((l) => l.sheet) }, where, doc.idea, cell > 0.026);
   }
   const { idea } = doc, wide = idea.way === 'marbles' ? structuredClone(doc) : doc, as = (id, d = doc) => strike(structuredClone(d), id), P = await whole((wide !== doc && (wide.pose.trunk.r = wide.pose.trunk.r.map((v) => Math.max(v, 0.15))), wide), cell, base), up = P.trunk.p.at(-1)[1] > P.trunk.p[0][1] + 0.15;
   if (idea.kind === 'job') {
