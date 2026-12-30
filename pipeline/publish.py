@@ -89,6 +89,8 @@ def filled(verts, faces, thicken=0.0, resolution=420):
     near = binary_dilation(near, iterations=2 + reach)
     q = lo + np.argwhere(near) * h
     wind[near] = igl.fast_winding_number(verts, faces, q)
+    if wind.max() < 0.5 and wind.min() < -0.5:
+        raise SystemExit("The scan is inside out: turn its faces round first.")
     field = (np.clip(wind, 0, 1) - 0.5) * 2 * band
     dist = np.sqrt(igl.point_mesh_squared_distance(q, verts, faces)[0])
     field[near] = np.where(wind[near] > 0.5, 1, -1) * np.minimum(dist, band)
