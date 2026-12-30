@@ -5,6 +5,7 @@ import { ALL } from './extras.js';
 import { tinted } from './tint.js';
 import { anatomy } from './anatomy.js';
 import { oneLine, frost } from './threads.js';
+import { furry, FURS } from './fur.js';
 import { vincent, gustav, piet, hokusai } from './painters.js';
 import { radiolarian, beads, quilled } from './pieces.js';
 import { coral, tree, lace, lamp, ferro } from './grown.js';
@@ -17,6 +18,7 @@ const seg = (px, py, pz, ax, ay, az, bx, by, bz) => { const ex = bx - ax, ey = b
 const around = (R, w, by = 2) => { const n = (TAU * R) / w, k = Math.round(Math.log(Math.max(n, 6) / 6) / Math.log(1.32)); return Math.max(by, by * Math.round((6 * 1.32 ** k) / by)); };
 
 export const CRAFTS = {
+  fur: { name: 'Real fur', slide: ['Fine', 'Coarse'], looks: FURS.map((f) => f.name), again: 'Brush it differently', tell: 'Every tuft is a bent cone of hair. It lies from the head to the tail and down the legs, as on a living animal.' },
   knit: { name: 'Knitted', slide: ['Fine wool', 'Thick wool'], looks: ['Winter', 'Sheep', 'Harbour', 'Berries'], tell: 'Every stitch is a real loop of yarn, with a Norwegian pattern around the chest.' },
   wicker: { name: 'Wickerwork', slide: ['Fine rods', 'Thick rods'], tell: 'Willow goes in front of one stake and behind the next, row by row, like in a real basket.' },
   gold: { name: 'Mended with gold', slide: ['A few pieces', 'Many pieces'], looks: ['Celadon', 'Milk', 'Night', 'Cobalt'], again: 'Drop it again', tell: 'Kintsugi: in Japan a broken bowl is mended with gold lacquer, and the scar is the best part of it.' },
@@ -287,7 +289,7 @@ function bismuth(P, at, { size = 0.5, seed = 1, set = {} }) {
 }
 
 export const SOFT = { ground: lin('#eeeae2'), petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'].map(lin), leaf: lin('#3f7a4a') };
-const MAKERS = { knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
+const MAKERS = { fur: furry, knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
 /** `draft`: too coarse for stitches, so only the body in its colours. */
 export function craft(P, at, idea, draft) {
   const m = (MAKERS[idea.craft] ?? knit)(P, at, { ...idea, set: idea.set?.[idea.craft], inks: idea.inks?.[idea.craft] }), pad = m.pad + 0.02;
