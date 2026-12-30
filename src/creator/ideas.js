@@ -15,6 +15,7 @@ export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
   cross: { name: 'An impossible crossing', tip: 'The head is always an elephant’s. Its pose decides where it looks and what the trunk does.', start: { animal: 'lion', d: 0.7 } },
   craft: { name: 'Unusual crafts', tip: 'Knitted, woven, mended with gold, grown from crystal. Pose and parts work as before.', start: { craft: 'knit', size: 0.5, seed: 0 }, keeps: true },
+  geometry: { name: 'Geometry and waves', tip: 'Elephants made of sines, circles and solids. Pose and parts work as before.', as: 'craft', start: { craft: 'minimal', size: 0.5, seed: 0 }, keeps: true },
   child: { name: 'A child of two', tip: 'Marry two elephants: yours, or any of the gallery. Their child can be married again.', start: {} },
   job: { name: 'An elephant with a job', tip: 'Real, hollow, usable things. Made for the size you choose under Print.', start: { job: 'teapot', lid: 'beside' }, keeps: true },
   move: { name: 'It really moves', tip: 'Most of them are printed in one go, already put together. The gaps are part of the model.', start: { way: 'links', n: 0.5 }, keeps: true },
@@ -26,6 +27,8 @@ export const IDEAS = {
   missing: { name: 'The missing elephant', tip: 'Everything is there except the elephant. You only see it because it is not there.', start: { form: 'half' } },
   sung: { name: 'A voice', tip: 'Time runs from tail to trunk, high notes on its back, low ones below. For another sound choose “Use my voice”.', hidden: true, start: {} },
 };
+/** The page of an idea. Some crafts have a page of their own. */
+export const kindOf = (idea) => (idea?.kind === 'craft' ? (CRAFTS[idea.craft]?.group ?? 'craft') : idea?.kind);
 const names = (list) => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, f.name]));
 
 /** A word as a small black and white picture, letters close together on one bar. */
@@ -45,7 +48,7 @@ function inked(text) {
 }
 
 /** The controls of each idea. `ui` holds the helpers of the page. */
-export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, draw, theatre, bloom, night, move, kin, parts }) => {
+export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, draw, theatre, bloom, night, move, reel, kin, parts }) => {
   const tune = (label, key, min, max, ends, whole) => slider(label, doc().idea[key], min, max, (d, v) => { d.idea[key] = whole ? Math.round(v) : v; }, ends);
   const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
   const note = (textContent) => el('p', { className: 'tip', textContent });
@@ -76,7 +79,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
     }
     return box;
   };
-  return {
+  const tools = {
     moments: () => {
       const { film } = doc().idea, still = ['nod', 'sweep'].includes(film);
       return [
@@ -99,10 +102,11 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
       const { job } = doc().idea, tell = { teapot: 'The trunk pours. Ordinary printing plastic is not safe for food or hot tea, so keep it for show.', pot: 'Three holes in the belly let the water out.', pens: 'Five holes for pencils up to 8 mm.', bank: 'Coins up to 26 mm go in at the back. The plug for the belly is printed beside it.', whistle: 'Blow in at the tail. Drawn like a recorder, but nobody has printed and blown it yet. Print it 100 mm high or more.', chess: 'King, queen, bishop, knight, rook and pawn. For a whole set print the pawn sixteen times, bishop, knight and rook four times each, king and queen twice.' };
       return [pictures('Its job', 'job', { '': names(JOBS) }, job, (d, v) => { d.idea.job = v; }), ...(job === 'teapot' ? [choice('The lid', { beside: 'Beside it, for printing', on: 'On the pot, to look at' }, doc().idea.lid ?? 'beside', (d, v) => { d.idea.lid = v; })] : []), note(tell[job])];
     },
+    geometry: () => tools.craft(),
     craft: () => {
       const { idea } = doc(), { craft, seed = 0 } = idea, c = CRAFTS[craft], n = c.looks?.length ?? 1;
       return [
-        folder(c.name, `craft-${craft}`, pictures('How it is made', 'craft', { '': names(CRAFTS) }, craft, (d, v) => { unfolded = false; d.idea.craft = v; d.idea.seed = 0; })), note(c.tell), ...(craft === 'starlamp' ? night() : []), ...(craft === 'puppet' ? move() : []),
+        folder(c.name, `craft-${craft}`, pictures(c.group ? 'Made from' : 'How it is made', 'craft', { '': names(Object.fromEntries(Object.entries(CRAFTS).filter(([, o]) => o.group === c.group))) }, craft, (d, v) => { unfolded = false; d.idea.craft = v; d.idea.seed = 0; })), note(c.tell), ...(craft === 'starlamp' ? night() : []), ...(craft === 'puppet' ? move() : []), ...(craft === 'fourier' ? reel() : []),
         ...(c.looks ? [choice('Set of colours', Object.fromEntries(c.looks.map((t, i) => [i, t])), String(seed % n), (d, v) => { d.idea.seed = (d.idea.seed ?? 0) - (seed % n) + +v; if (d.idea.inks) delete d.idea.inks[craft]; })] : []),
         ...own(slider('Size', idea.size, 0, 1, (d, v) => { d.idea.size = v; }, c.slide)),
         ...(c.again ? [button(c.again, () => change((d) => { d.idea.seed = (d.idea.seed ?? 0) + n; }))] : []),
@@ -137,4 +141,5 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
       ];
     },
   };
+  return tools;
 };

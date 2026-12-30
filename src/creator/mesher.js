@@ -701,6 +701,7 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
   const out = { position: mesh.position, index: mesh.index, normal: mesh.normal, flat: false, ...seen, part: new Float32Array(mesh.position.length / 3) };
   if (keep) out.field = field;
   if (made.bodies) { out.puppet = { joints: made.puppet, ranges: mesh.ranges }; if (keep === 'test') out.solids = made.bodies; out.stats.joints = made.puppet.length; }
+  if (made.wheels) out.wheels = made.wheels;
   if (made.lamp) (out.lamp = made.lamp), (out.stats.open = (100 * made.lamp.open) / (made.lamp.tall || 100));
   if (shade) out.shade = gloom(out, value);
   if (partly(doc) && (source || made.bones) && doc.idea.kind !== 'missing') { const ask = finder(source ?? made.bones); for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part; }

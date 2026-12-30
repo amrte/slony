@@ -221,7 +221,7 @@ export class View {
   }
 
   show(mesh, doc) {
-    cancelAnimationFrame(this.jig); this.still = null; this.puppet = mesh.puppet ?? null;
+    cancelAnimationFrame(this.jig); this.still = null; this.puppet = mesh.puppet ?? null; this.wheels = mesh.wheels ?? this.wheels ?? null;
     this.lamp = mesh.lamp ?? null;
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
@@ -350,6 +350,17 @@ export class View {
     if (names) for (const o of lamp.names) { const h = hit(o.d), k = document.createElement('canvas'), x = k.getContext('2d'); k.width = 512; k.height = 72; x.font = '500 38px "Rubik Variable", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#9fb4e6'; x.fillText(o.name, 256, 38); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(k), transparent: true, opacity: 0.75, fog: false, depthWrite: false, depthTest: false })); s.position.copy(h.p).addScaledVector(h.n, 0.05); s.scale.set(2.2, 0.31, 1); g.add(s); }
     // Light also falls out below, between the legs
     const spill = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), glow(0.5, haze)); spill.material.color.copy(light); spill.scale.setScalar(1.5); spill.position.set(from.x, 0.006, from.z); g.add(spill); this.scene.add(g); this.draw();
+  }
+  /** The turning circles draw the outline before your eyes: each sits on the rim of the one before it. */
+  wheel(on, set) {
+    cancelAnimationFrame(this.reel); if (this.cogs) (this.scene.remove(this.cogs), this.cogs.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }), (this.cogs = null)); this.cogOf = on ? set : null; if (!on) return this.draw();
+    const g = (this.cogs = new THREE.Group()), { list, z } = set, TAU = Math.PI * 2, at = (t) => { const out = [[list[0][1], list[0][2]]]; for (let i = 1; i < list.length; i++) { const [k, a, b] = list[i], c = Math.cos(TAU * k * t), s = Math.sin(TAU * k * t), p = out[i - 1]; out.push([p[0] + a * c - b * s, p[1] + a * s + b * c]); } return out; };
+    const plain = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity === 1 }), ring = plain('#ffffff', 0.55), arm = plain('#ffffff', 0.95), ink = plain('#ffd34d', 1), rings = [], arms = [], rod = new THREE.CylinderGeometry(1, 1, 1, 8);
+    for (let i = 1; i < list.length; i++) { const r = Math.hypot(list[i][1], list[i][2]), o = r > 0.006 ? new THREE.Mesh(new THREE.TorusGeometry(r, 0.0028, 6, 72), ring) : null, q = new THREE.Mesh(rod, arm); if (o) g.add(o); g.add(q); rings.push(o); arms.push(q); }
+    class Path extends THREE.Curve { getPoint(t, v = new THREE.Vector3()) { const p = at(t).at(-1); return v.set(p[0], p[1], z); } }
+    const steps = 900, line = new THREE.Mesh(new THREE.TubeGeometry(new Path(), steps, 0.0085, 6, true), ink), pen = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 12), ink), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(); line.frustumCulled = false; g.add(line, pen); this.scene.add(g); const began = performance.now();
+    this.turnTo = (t) => { const p = at(t); for (let i = 1; i < p.length; i++) { rings[i - 1]?.position.set(p[i - 1][0], p[i - 1][1], z); v.set(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1], 0); const l = v.length() || 1e-6, a = arms[i - 1]; a.position.set((p[i][0] + p[i - 1][0]) / 2, (p[i][1] + p[i - 1][1]) / 2, z); a.quaternion.setFromUnitVectors(up, v.divideScalar(l)); const w = Math.max(0.0022, 0.006 * Math.min(1, l * 4)); a.scale.set(w, l, w); } pen.position.set(...p.at(-1), z); line.geometry.setDrawRange(0, Math.floor(t * steps) * 36); this.draw(); };
+    const loop = () => { if (this.cogs !== g) return; this.turnTo(Math.min(1, (((performance.now() - began) / 1000) % 13) / 11)); this.reel = requestAnimationFrame(loop); }; loop();
   }
   /** The jointed puppet moves: every part turns about its own joint, never further than the socket lets it. */
   dance(on) {
