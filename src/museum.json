@@ -2151,5 +2151,137 @@
    "metalness": 0.35,
    "roughness": 0.55
   }
+ },
+ {
+  "id": "ganesha-7",
+  "scan": false,
+  "name": "Ganesha",
+  "place": "South India, Medieval period, Chola dynasty(10th-13th centur",
+  "date": "c. 1070",
+  "mat": "bronze",
+  "museum": "The Cleveland Museum of Art",
+  "city": "Cleveland, USA",
+  "lic": "CC0",
+  "url": "https://clevelandart.org/art/1970.62",
+  "story": "Ganesha stands on a lotus with four arms. He lost his human head to his father Shiva and was given an elephant's head instead.",
+  "paper": "#b8462c",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "dancing-ganesha-2",
+  "scan": false,
+  "name": "Dancing Ganesha",
+  "place": "Nepal (Licchav)",
+  "date": "13th century(?)",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39220",
+  "story": "A dancing Ganesha only 10 cm tall, from Nepal. The only photo is black and white, so the colours are missing.",
+  "paper": "#8db4bd",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "dancing-ganesha-3",
+  "scan": false,
+  "name": "Dancing Ganesha",
+  "place": "India, Madhya Pradesh",
+  "date": "ca. 10th century",
+  "mat": "Red sandstone",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/74100",
+  "story": "Ganesha dances in red sandstone, almost life-size at 91 cm.",
+  "paper": "#124a4b"
+ },
+ {
+  "id": "ganesha-8",
+  "scan": false,
+  "name": "Ganesha",
+  "place": "India (South India)",
+  "date": "16th–17th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39782",
+  "story": "A small bronze Ganesha for worship at home. The only photo is black and white, so the colours are missing.",
+  "paper": "#cfc3ae",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "ganesha-9",
+  "scan": false,
+  "name": "Ganesha",
+  "place": "India (South India)",
+  "date": "17th–18th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39256",
+  "story": "A pocket-sized Ganesha, 6.7 cm tall. The only photo is black and white, so the colours are missing.",
+  "paper": "#27463f",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "ganesha-on-a-lion-throne",
+  "scan": false,
+  "name": "Ganesha on a lion throne",
+  "place": "India",
+  "date": "ca. 10th century",
+  "mat": "Schist",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38463",
+  "story": "Ganesha sits on a throne held up by lions, carved in dark stone.",
+  "paper": "#c27c3a"
+ },
+ {
+  "id": "seated-ganesha-3",
+  "scan": false,
+  "name": "Seated Ganesha",
+  "place": "Thailand",
+  "date": "ca. 15th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39111",
+  "story": "Ganesha as he was imagined in northern Thailand: calm, slim and upright.",
+  "paper": "#7a2422",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "seated-ganesha-4",
+  "scan": false,
+  "name": "Seated Ganesha",
+  "place": "India, Kashmir",
+  "date": "mid-9th century",
+  "mat": "Stone",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38404",
+  "story": "A stone Ganesha from Kashmir, 15 cm tall.",
+  "paper": "#d6a32b"
  }
 ]

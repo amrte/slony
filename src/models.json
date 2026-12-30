@@ -235,6 +235,38 @@
     "minHeight": 50,
     "floorSize": 0.665
   },
+  "dancing-ganesha-2": {
+    "viewTriangles": 250000,
+    "printTriangles": 62582,
+    "watertight": true,
+    "gridStep": 0.000015385556085003863,
+    "size": [
+      0.4969,
+      0.4265,
+      1.0001
+    ],
+    "volume": 0.04565,
+    "area": 1.3378,
+    "minHeight": 55,
+    "floorSize": 0.6621,
+    "made": 1798585423
+  },
+  "dancing-ganesha-3": {
+    "viewTriangles": 250016,
+    "printTriangles": 80858,
+    "watertight": true,
+    "gridStep": 0.000015385274315317825,
+    "size": [
+      0.5927,
+      0.3133,
+      1
+    ],
+    "volume": 0.05456,
+    "area": 1.7804,
+    "minHeight": 50,
+    "floorSize": 0.7897,
+    "made": 1798590752
+  },
   "decorated-elephant-netsuke": {
     "viewTriangles": 250000,
     "printTriangles": 135596,
@@ -1256,6 +1288,54 @@
     "floorSize": 0.8732,
     "made": 1798584248
   },
+  "ganesha-7": {
+    "viewTriangles": 249982,
+    "printTriangles": 95236,
+    "watertight": true,
+    "gridStep": 0.00001538542443847221,
+    "size": [
+      0.499,
+      0.3849,
+      1.0001
+    ],
+    "volume": 0.04206,
+    "area": 1.3049,
+    "minHeight": 65,
+    "floorSize": 0.665,
+    "made": 1798584863
+  },
+  "ganesha-8": {
+    "viewTriangles": 250000,
+    "printTriangles": 106786,
+    "watertight": true,
+    "gridStep": 0.00001538567989661645,
+    "size": [
+      0.6222,
+      0.5462,
+      1.0001
+    ],
+    "volume": 0.08949,
+    "area": 1.9044,
+    "minHeight": 55,
+    "floorSize": 0.8292,
+    "made": 1798586619
+  },
+  "ganesha-9": {
+    "viewTriangles": 249992,
+    "printTriangles": 102656,
+    "watertight": true,
+    "gridStep": 0.000015385474899309113,
+    "size": [
+      0.5948,
+      0.3851,
+      1.0001
+    ],
+    "volume": 0.05727,
+    "area": 1.653,
+    "minHeight": 70,
+    "floorSize": 0.7927,
+    "made": 1798587271
+  },
   "ganesha-on-a-double-lotus": {
     "viewTriangles": 250000,
     "printTriangles": 113212,
@@ -1271,6 +1351,22 @@
     "minHeight": 65,
     "floorSize": 0.9179,
     "made": 1798582982
+  },
+  "ganesha-on-a-lion-throne": {
+    "viewTriangles": 249984,
+    "printTriangles": 87628,
+    "watertight": true,
+    "gridStep": 0.000015386104826533343,
+    "size": [
+      0.7845,
+      0.3345,
+      1.0001
+    ],
+    "volume": 0.12387,
+    "area": 2.3734,
+    "minHeight": 35,
+    "floorSize": 1.0458,
+    "made": 1798587876
   },
   "garden-stool": {
     "viewTriangles": 118674,
@@ -2015,6 +2111,38 @@
     "area": 2.068,
     "minHeight": 50,
     "floorSize": 0.7933
+  },
+  "seated-ganesha-3": {
+    "viewTriangles": 249992,
+    "printTriangles": 90072,
+    "watertight": true,
+    "gridStep": 0.000015385052527115198,
+    "size": [
+      0.6085,
+      0.3895,
+      1
+    ],
+    "volume": 0.07995,
+    "area": 1.6763,
+    "minHeight": 90,
+    "floorSize": 0.8111,
+    "made": 1798589058
+  },
+  "seated-ganesha-4": {
+    "viewTriangles": 250000,
+    "printTriangles": 97278,
+    "watertight": true,
+    "gridStep": 0.00001538541780044817,
+    "size": [
+      0.6529,
+      0.3837,
+      1.0001
+    ],
+    "volume": 0.14933,
+    "area": 2.2502,
+    "minHeight": 35,
+    "floorSize": 0.87,
+    "made": 1798589879
   },
   "sitting-elephant": {
     "viewTriangles": 291384,
