@@ -10,6 +10,8 @@ A page next to the gallery where you build your own elephant and print it.
 
 **Your own formula** (`formula.js`, `formulabox.js`): type f(x) = anything and the elephant follows it in one of four ways: cut into layers along the graph, turned on a lathe, hills and valleys, or everything that solves f = 0. The text goes through a small parser of its own and is never run as code. It reads what people write (sin²x, 2x(x+1), |x|, 0,5x, x²+y²=1) and says in plain words what is missing. Values are brought to −1 to 1 first, so that every formula fits every elephant. `level()` cuts off the poles of tan(x) and 1/x.
 
+**Posture** (`poses.js`, `posing.js`, `skeleton.js`): when the head turns, the neck swings along and carries it to the side, so that the ears stay clear of the shoulders. A trunk hangs in front of the face and turns with it. `aside()` leads the trunk between the tusks and lets it turn away only below them, in every pose, for every trunk curve and when it is pulled by hand.
+
 **To begin with** (`shows.js`): 38 finished elephants on the Start page, one tap each.
 
 **Body shapes** (`builds.js`, under Parts): nine shapes in pictures, a button that mixes new ones, and two sliders, Cartoon and Melt it together. A control is only shown where it changes something.

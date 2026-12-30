@@ -53,7 +53,9 @@ export function joints(p, body, centre, high, one = false) {
   const put = (q) => add(C, turned(B, sub(bow.to(q), body.c))), take = (q) => bow.from(add(body.c, turned(flipped(B), sub(q, C))));
   const at = (q) => { const m = bow.turn(q); return m ? times(B, m) : B; };
   const heads = (c, turn) => {
-    const M = times(at(c), times(times(round(turn), H), round(-turn))), place = put(c), back = flipped(M);
+    const M = times(at(c), times(times(round(turn), H), round(-turn))), back = flipped(M);
+    // A head does not spin on the spot: the neck swings along and carries it to the side, free of the shoulder
+    const T = p.head.turn ?? 0, reach = 0.46 * (body.l / 0.78), far = reach + 0.16 * (1 - Math.cos(T)), swing = [Math.cos(T * 0.55) * far - reach, 0, Math.sin(T * 0.55) * far], place = T ? add(put(c), turned(times(at(c), round(turn)), swing)) : put(c);
     return { M, c, put: (q) => add(place, turned(M, sub(q, c))), take: (q) => add(c, turned(back, sub(q, place))) };
   };
   return { B, C, put, take, at, heads, head: heads(centre, 0) };

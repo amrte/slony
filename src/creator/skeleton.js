@@ -108,6 +108,23 @@ export function factors({ likeness: l, exaggerate: e, chance: c, seed }) {
 
 const spin = (p, c, a) => { const x = p[0] - c[0], z = p[2] - c[2], k = Math.cos(a), s = Math.sin(a); return [c[0] + x * k - z * s, p[1], c[2] + x * s + z * k]; };
 
+/** A trunk never goes through a tusk: it hangs between them and turns aside only below. The tusks give way a little. */
+function aside(line, r, tusks, size) {
+  const free = tusks.map((t) => { const [p, w] = curve(t.p, 12, [t.r, t.r * 0.8, t.r * 0.45].slice(0, t.p.length)); return { t, p, w }; }), air = 0.022 * size, N = 40, last = line.length - 1; let P = line.map((q) => [...q]); const long = P.slice(1).map((q, i) => len(sub(q, P[i])));
+  for (let round = 0; round < 90; round++) {
+    const [c, w] = curve(P, N, r), push = P.map(() => [0, 0, 0]); let worst = 0;
+    for (const f of free) for (let j = 5; j <= 12; j++) for (let i = 5; i <= N; i++) {
+      const a = f.p[j], b = c[i], d = sub(b, a), l = len(d) || 1e-6, deep = w[i] + f.w[j] + air - l; if (deep <= 0) continue; worst = Math.max(worst, deep);
+      // Away from the tusk, towards the middle of the face, and down
+      const side = Math.sign(a[2]) || 1, n = d.map((v) => v / l), g = [n[0] * 0.5, n[1] * 0.5 - (i > N * 0.3 ? 0.45 : 0.1), n[2] * 0.4 - side * 0.6], m = len(g) || 1, t = (i / N) * last, k = Math.min(last - 1, Math.floor(t)), h = t - k, by = (deep * 0.3) / m;
+      for (const [q, part] of [[k, 1 - h], [k + 1, h]]) if (q > 0) for (let x = 0; x < 3; x++) if (Math.abs(g[x] * by * part) > Math.abs(push[q][x])) push[q][x] = g[x] * by * part;
+      const tip = f.t.p.at(-1), out = Math.abs(tip[2] - (f.z0 ??= tip[2])); if (out < 0.09 * size) { const o = side * deep * 0.04 * (j / 12); f.t.p[1][2] += o * 0.6; tip[2] += o; f.p.forEach((q, u) => { q[2] += (o * u) / 12; }); }
+    }
+    if (worst < 0.003) break; P = P.map((q, i) => add(q, push[i])); for (let i = 1; i <= last; i++) { const e = sub(P[i], P[i - 1]); P[i] = add(P[i - 1], e, long[i - 1] / (len(e) || 1)); }
+  }
+  return P;
+}
+
 /** The pose as it is drawn, in straight world positions (before any twisting). */
 export function derive(doc) {
   const p = doc.pose, f = factors(doc.look), o = { ...odd(), ...doc.odd }, e = doc.look.exaggerate;
@@ -134,7 +151,7 @@ export function derive(doc) {
 
   const spread = clamp(p.ears.spread * f.spread, 0.15, 1.9), ears = [], tusks = [], eyes = [];
   for (let i = 0; i < o.ears; i++) for (const z of [1, -1]) {
-    const w = clamp(spread + i * 0.34 * (i % 2 ? 1 : -1), 0.1, 2.3), size = p.ears.s * f.ears * s * (1 + 0.16 * i);
+    const w = clamp(spread + z * (p.ears.apart ?? 0) + i * 0.34 * (i % 2 ? 1 : -1), 0.1, 2.3), size = p.ears.s * f.ears * s * (1 + 0.16 * i);
     const dir = [-Math.cos(w), 0, Math.sin(w) * z], base = add(centre, onFace([-0.08 - 0.13 * i, 0.05 + p.ears.lift + 0.05 * i, 0.24 * z]), s);
     ears.push({ base, dir, up: [0, 1, 0], n: [Math.sin(w), 0, Math.cos(w) * z], s: size, shape: p.ears.shape, fat: p.ears.fat, c: add(base, dir, 0.27 * size) });
   }
@@ -143,6 +160,7 @@ export function derive(doc) {
     const d = p.tusks.tip.map((v, n) => (v - [0.22, -0.2, 0.15][n]) * k), b = [a[0] + d[0], a[1] + d[1] + 0.13 * i * s, a[2] + (d[2] + 0.12 * i * s) * z];
     tusks.push({ p: [a, [mix(a[0], b[0], 0.5) + (p.tusks.bow ?? 0) * 0.06 * s, Math.min(a[1], b[1]) - 0.03 * s + (b[1] - a[1]) * 0.1 - (p.tusks.bow ?? 0) * 0.19 * s * Math.max(0.5, len(d)), mix(a[2], b[2], 0.6)], b], r: p.tusks.r * s * f.tusks });
   }
+  if (tusks.length && trunks.length) trunks[0].p = aside(trunks[0].p, r, tusks, s);
   const E = { ...{ kind: 'plain', s: 1, x: 0, y: 0 }, ...doc.more?.eyes };
   if (f.eyes > 0.1) for (let i = 0; i < o.eyes; i++) {
     // Two sit where they belong; one looks from the middle; more of them go all around the head.
