@@ -222,7 +222,7 @@ export class View {
 
   show(mesh, doc) {
     this.flow(null); cancelAnimationFrame(this.jig); this.still = null; this.puppet = mesh.puppet ?? null; this.wheels = mesh.wheels ?? this.wheels ?? null;
-    this.lamp = mesh.lamp ?? null;
+    this.lamp = mesh.lamp ?? null; this.fold(null); this.card = mesh.card ?? null;
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
     this.mesh.material = dressed(this, mesh, this.material);
@@ -379,6 +379,15 @@ export class View {
     const loop = () => { if (this.cogs !== g) return; this.turnTo(Math.min(1, (((performance.now() - began) / 1000) % 13) / 11)); this.reel = requestAnimationFrame(loop); }; loop();
   }
   /** The jointed puppet moves: every part turns about its own joint, never further than the socket lets it. */
+  /** A pop-up card opens and closes. All of it hangs on parallelograms, so one slant of the whole model is the whole movement. */
+  fold(way) {
+    cancelAnimationFrame(this.leaf); const mesh = this.mesh; this.folding = null; mesh.matrixAutoUpdate = true; mesh.updateMatrix(); if (!way || !this.card) return this.draw();
+    const { sin, cos } = this.card, open = Math.atan2(sin, cos), shut = 0.045, began = performance.now(), soft = (t) => { const v = Math.min(1, Math.max(0, t)); return v * v * v * (v * (6 * v - 15) + 10); }; this.folding = way; mesh.matrixAutoUpdate = false;
+    const loop = () => {
+      if (this.folding !== way || this.mesh !== mesh) return; const t = (performance.now() - began) / 1000, u = t % 7.2, s = way === 'once' ? 1 - soft((t - 0.25) / 1.9) : u < 3.6 ? soft((u - 1.6) / 2) : 1 - soft((u - 4.2) / 2.2);
+      if (way === 'once' && t > 2.3) return this.fold(null); const a = open + (shut - open) * s; mesh.matrix.set(1, 0, 0, 0, 0, Math.sin(a) / sin, 0, 0, 0, (Math.cos(a) - cos) / sin, 1, 0, 0, 0, 0, 1); mesh.matrixWorldNeedsUpdate = true; this.draw(); this.leaf = requestAnimationFrame(loop);
+    }; loop();
+  }
   dance(on) {
     cancelAnimationFrame(this.jig); const old = this.still; this.still = null; if (old && old.mesh === this.mesh) { old.pos.array.set(old.p); old.nor.array.set(old.n); old.pos.needsUpdate = old.nor.needsUpdate = true; } if (!on || !this.puppet?.ranges) return this.draw();
     const { joints, ranges } = this.puppet, g = this.mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal; if (ranges.reduce((a, r) => a + r[2], 0) !== pos.count) return;

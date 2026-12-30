@@ -33,27 +33,33 @@ export const kindOf = (idea) => (idea?.kind === 'craft' ? (CRAFTS[idea.craft]?.g
 const names = (list) => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, f.name]));
 
 /** A word as a small black and white picture, letters close together on one bar. */
-function inked(text) {
-  const h = 110, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), font = `900 ${h}px "Rubik Variable", sans-serif`;
+export function inked(text, h = 110) {
+  const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), font = `900 ${h}px "Rubik Variable", sans-serif`;
   x.font = font;
-  c.width = Math.min(620, Math.ceil(x.measureText(text).width) + 40); c.height = h * 2;
-  x.font = font; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.letterSpacing = '-4px';
+  c.width = Math.min(h > 60 ? 620 : 900, Math.ceil(x.measureText(text).width) + 40); c.height = h * 2;
+  x.font = font; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.letterSpacing = `${h > 60 ? -4 : 1}px`;
   x.fillText(text, 20, h, c.width - 40);
   const { data } = x.getImageData(0, 0, c.width, c.height), on = (i, j) => data[4 * (i + c.width * j) + 3] > 110;
   let [l, r, t, b] = [c.width, 0, c.height, 0];
   for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) if (on(i, j)) (l = Math.min(l, i)), (r = Math.max(r, i)), (t = Math.min(t, j)), (b = Math.max(b, j));
   if (r <= l) return null;
   const w = r - l + 1, H = b - t + 1, bytes = new Uint8Array(Math.ceil((w * H) / 8));
-  for (let j = 0; j < H; j++) for (let i = 0; i < w; i++) if (on(l + i, t + j) || j > H * 0.93) { const n = i + w * j; bytes[n >> 3] |= 1 << (n & 7); }
+  for (let j = 0; j < H; j++) for (let i = 0; i < w; i++) if (on(l + i, t + j) || (h > 60 && j > H * 0.93)) { const n = i + w * j; bytes[n >> 3] |= 1 << (n & 7); }
   return { w, h: H, data: btoa(String.fromCharCode(...bytes)) };
 }
 
 /** The controls of each idea. `ui` holds the helpers of the page. */
-export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, draw, theatre, bloom, night, move, reel, flow, kin, parts }) => {
+export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, draw, theatre, bloom, night, move, reel, flow, leaf, kin, parts }) => {
   const tune = (label, key, min, max, ends, whole) => slider(label, doc().idea[key], min, max, (d, v) => { d.idea[key] = whole ? Math.round(v) : v; }, ends);
   const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
   const note = (textContent) => el('p', { className: 'tip', textContent });
   const writing = formulaBox({ el, doc, change });
+  /** Words that stand on the front edge of the pop-up card. */
+  const greeting = () => {
+    const i = el('input', { type: 'text', className: 'word', maxLength: 26, value: doc().idea.set?.popup?.words?.text ?? '', placeholder: 'For example: Happy birthday' }); i.setAttribute('aria-label', 'Your words on the card');
+    i.addEventListener('change', () => { const text = i.value.trim(), bits = text && inked(text, 52); change((d) => { const s = ((d.idea.set ??= {}).popup ??= {}); if (bits) s.words = { text, ...bits }; else delete s.words; }); });
+    return el('label', { className: 'field' }, el('span', { textContent: 'Your words on the card' }), i);
+  };
   /** What was chosen, as one row; the other pictures fold out below it. */
   let unfolded = true;
   const folder = (name, picture, tiles) => { const box = el('details', { className: 'folder', open: unfolded }, el('summary', {}, el('img', { src: `${import.meta.env.BASE_URL}kinds/${picture}.webp`, alt: '', width: 72, height: 63 }), el('b', { textContent: name }), el('span', { textContent: 'Change' })), tiles); box.addEventListener('toggle', () => { unfolded = box.open; }); return box; };
@@ -108,7 +114,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
     craft: () => {
       const { idea } = doc(), { craft, seed = 0 } = idea, c = CRAFTS[craft], n = c.looks?.length ?? 1;
       return [
-        folder(c.name, `craft-${craft}`, pictures(c.group ? 'Made from' : 'How it is made', 'craft', { '': names(Object.fromEntries(Object.entries(CRAFTS).filter(([, o]) => o.group === c.group))) }, craft, (d, v) => { unfolded = false; d.idea.craft = v; d.idea.seed = 0; })), note(c.tell), ...(craft === 'formula' ? [writing(), ...(moves(idea) ? flow() : [])] : []), ...(craft === 'starlamp' ? night() : []), ...(craft === 'puppet' ? move() : []), ...(craft === 'fourier' ? reel() : []),
+        folder(c.name, `craft-${craft}`, pictures(c.group ? 'Made from' : 'How it is made', 'craft', { '': names(Object.fromEntries(Object.entries(CRAFTS).filter(([, o]) => o.group === c.group))) }, craft, (d, v) => { unfolded = false; d.idea.craft = v; d.idea.seed = 0; })), note(c.tell), ...(craft === 'formula' ? [writing(), ...(moves(idea) ? flow() : [])] : []), ...(craft === 'starlamp' ? night() : []), ...(craft === 'puppet' ? move() : []), ...(craft === 'fourier' ? reel() : []), ...(craft === 'popup' ? [greeting(), ...(idea.set?.popup?.build === 'slots' ? [] : leaf(idea.set?.popup?.build === 'sheet'))] : []),
         ...(!idea.of || idea.of.kind === 'cross' ? [choice('Body', { '': 'Elephant', ...Object.fromEntries(Object.entries(CROSS).sort((a, b) => (b[0] === 'cat') - (a[0] === 'cat') || a[1].name.localeCompare(b[1].name)).map(([id, k]) => [id, k.name])) }, idea.of?.animal ?? '', (d, v) => { if (v) d.idea.of = { kind: 'cross', animal: v, d: 0.5 }; else delete d.idea.of; })] : []),
         ...(c.looks ? [choice(craft === 'cat' ? 'Cat' : 'Set of colours', Object.fromEntries(c.looks.map((t, i) => [i, t])), String(seed % n), (d, v) => { d.idea.seed = (d.idea.seed ?? 0) - (seed % n) + +v; if (d.idea.inks) delete d.idea.inks[craft]; if (craft === 'cat' && d.idea.set) delete d.idea.set.cat; })] : []),
         ...own(slider('Size', idea.size, 0, 1, (d, v) => { d.idea.size = v; }, c.slide)),
