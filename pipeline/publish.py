@@ -238,6 +238,7 @@ def main():
     ap.add_argument("--cut", type=float, default=0.012, help="share of the height sliced off to flatten the feet")
     ap.add_argument("--alpha", type=float, default=0.35, help="print detail in %% of size; smaller is finer")
     ap.add_argument("--base", type=float, default=0, help="add a printed plinth of this height (share of height)")
+    ap.add_argument("--stand", type=float, default=0, help="put it on a dark plate of this height, for fragments that never stood by themselves")
     ap.add_argument("--thicken", type=float, default=0, help="grow the print by this share of the height, for thin ears")
     ap.add_argument("--print-faces", type=int, default=400000)
     args = ap.parse_args()
@@ -272,6 +273,31 @@ def main():
     for p in parts:
         p.apply_transform(fit)
 
+    if args.stand:
+        # The figure sinks a little into a plate with a bevelled edge, wide enough for its weight.
+        lo, hi = np.min([p.bounds[0] for p in parts], 0), np.max([p.bounds[1] for p in parts], 0)
+        h, w, d = args.stand, (hi[0] - lo[0]) / 2 * 1.02, max((hi[2] - lo[2]) / 2 * 1.25, 0.16)
+        ring = lambda k, y: np.array([[-w * k, y, -d * k], [w * k, y, -d * k], [w * k, y, d * k], [-w * k, y, d * k]])  # noqa: E731
+        v = np.concatenate([ring(1, 0), ring(1, h * 0.72), ring(0.965, h)])
+        v[:, 0] += (lo[0] + hi[0]) / 2
+        v[:, 2] += (lo[2] + hi[2]) / 2
+        f = [[0, 1, 2], [0, 2, 3], [8, 10, 9], [8, 11, 10]]
+        for k in (0, 4):
+            for i in range(4):
+                a, b = k + i, k + (i + 1) % 4
+                f += [[a, a + 4, b], [b, a + 4, b + 4]]
+        plate = trimesh.Trimesh(v, f, process=False)
+        plate.unmerge_vertices()
+        if plate.volume < 0:
+            plate.invert()
+        dark = trimesh.visual.material.PBRMaterial(baseColorFactor=[0.035, 0.033, 0.032, 1.0], metallicFactor=0.0, roughnessFactor=0.55)
+        plate.visual = trimesh.visual.TextureVisuals(uv=np.zeros((len(plate.vertices), 2)), material=dark)
+        for p in parts:
+            p.apply_translation([0, h - 0.014, 0])
+        parts.append(plate)
+        top = max(p.bounds[1][1] for p in parts)
+        for p in parts:
+            p.apply_scale(1 / top)
     whole = trimesh.util.concatenate([trimesh.Trimesh(p.vertices, p.faces, process=False) for p in parts])
     rays = RayMeshIntersector(whole)
     scene = trimesh.Scene()

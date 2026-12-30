@@ -3429,6 +3429,8 @@
   "url": "https://www.metmuseum.org/art/collection/search/74100",
   "note": "Relief, flat on the back",
   "slug": "dancing-ganesha-3",
+  "lean": 1,
+  "stand": 0.05,
   "seed": 2,
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DP158921.jpg"
