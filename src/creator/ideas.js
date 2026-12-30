@@ -44,7 +44,7 @@ function inked(text) {
 }
 
 /** The controls of each idea. `ui` holds the helpers of the page. */
-export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, theatre, kin, parts }) => {
+export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, theatre, bloom, kin, parts }) => {
   const tune = (label, key, min, max, ends, whole) => slider(label, doc().idea[key], min, max, (d, v) => { d.idea[key] = whole ? Math.round(v) : v; }, ends);
   const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
   const note = (textContent) => el('p', { className: 'tip', textContent });
@@ -95,7 +95,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
       const { way } = doc().idea, tell = { links: 'Ball joints inside the trunk. Lay it on its side to print, and make it 120 mm or more.', wheels: 'The axles turn inside the feet. Print it 100 mm or more, and turn the wheels gently loose.', rocker: 'Touch it and it rocks.', marbles: 'In at the trunk, down the spiral in the belly, out at the back. The report under Print says how large the ball may be.' };
       return [pictures('How it moves', 'move', { '': names(MOVES) }, way, (d, v) => { d.idea.way = v; }), ...(way === 'links' ? [tune('Links', 'n', 0, 1, ['Few', 'Many'])] : []), note(tell[way])];
     },
-    stack: () => [pictures('How they stand', 'stack', { '': names(STACKS) }, doc().idea.form, (d, v) => { d.idea.form = v; }), ...(doc().idea.form === 'world' ? [] : [tune('Elephants', 'n', 2, 8, ['Two', 'Eight'], true)])],
+    stack: () => [pictures('How they stand', 'stack', { '': names(STACKS) }, doc().idea.form, (d, v) => { d.idea.form = v; }), ...(doc().idea.form === 'world' ? [] : [tune('Elephants', 'n', 2, 8, doc().idea.form === 'bloom' ? ['25', '58'] : ['Two', 'Eight'], true)]), ...(doc().idea.form === 'bloom' ? [...bloom(), note('They stand at the golden angle, like the seeds of a sunflower. After every turn of 137.5° each one is where the next one was, one step further and a little older. To see it with a real print, spin it 550 times a minute and film it with 24 pictures a second.')] : [])],
     sung: () => [tune('How loud', 'loud', 0.1, 1, ['Whisper', 'Shout'])],
     faces: () => {
       const { front, text } = doc().idea, extra = [];

@@ -11,9 +11,11 @@ import { missing, aged, eaten, sung } from './remake.js';
 import { THINGS } from './things.js';
 import { TWINS, redistance } from './volume.js';
 import { child, fromGallery, skinOf, stood } from './family.js';
-import { job, move, stack, RANKS } from './works.js';
+import { job, move, stack, RANKS, bloom } from './works.js';
+import { stride } from './moments.js';
 import { look } from './volume.js';
 import { finderOf } from './limbs.js';
+import { unfold, pack as pages, print } from './paper.js';
 import { craft } from './crafts.js';
 import { plan as planned } from './plan.js';
 import { fresh } from './fresh.js';
@@ -526,7 +528,7 @@ function gloom({ position, normal }, value) {
   return out;
 }
 const drawer = new Map(); // outlines that were worked out before
-async function kept(key, make) { if (!drawer.has(key)) { if (drawer.size > 12) drawer.delete(drawer.keys().next().value); drawer.set(key, await make()); } return drawer.get(key); }
+async function kept(key, make) { if (!drawer.has(key)) { if (drawer.size > 26) drawer.delete(drawer.keys().next().value); drawer.set(key, await make()); } return drawer.get(key); }
 
 /** An elephant as a map of distances. Styles that are made of cubes or planes are measured as clay. */
 async function volume(doc, cell) {
@@ -629,6 +631,7 @@ async function working(doc, cell, tall, base) {
     return job(P, idea, P.hi[1] / tall);
   }
   if (idea.kind === 'move') { const Q = idea.way === 'marbles' && !up ? await whole(as('trumpeting', wide), cell, base) : ['wheels', 'rocker'].includes(idea.way) && P.feet.length < 3 ? await whole(as('standing'), cell, base) : P; return move(Q, idea, Q.hi[1] / tall); }
+  if (idea.form === 'bloom') { const maps = []; for (let i = 0; i < 12; i++) maps.push(await whole(stride(doc, i / 12), Math.max(cell * 1.4, 0.022), base)); return bloom(maps, idea); }
   const bearer = await whole(as('standing'), cell, base);
   return stack(bearer, idea, { top: P, turtle: idea.form === 'world' ? await whole(strike({ ...fresh(), idea: { kind: 'cross', of: { kind: 'cross', animal: 'tortoise', d: 0.5 } } }, 'standing'), cell, base) : null });
 }
@@ -814,4 +817,34 @@ async function solid(doc, options = {}, help = {}) {
     for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part;
   }
   return out;
+}
+
+/** The point of a triangle that is nearest to p. */
+function onFace(p, a, b, c) {
+  const s = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]], d = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], at = (v, w) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * v + (c[i] - a[i]) * w), ab = s(b, a), ac = s(c, a), ap = s(p, a), d1 = d(ab, ap), d2 = d(ac, ap); if (d1 <= 0 && d2 <= 0) return at(0, 0);
+  const bp = s(p, b), d3 = d(ab, bp), d4 = d(ac, bp); if (d3 >= 0 && d4 <= d3) return at(1, 0); const vc = d1 * d4 - d3 * d2; if (vc <= 0 && d1 >= 0 && d3 <= 0) return at(d1 / (d1 - d3), 0);
+  const cp = s(p, c), d5 = d(ab, cp), d6 = d(ac, cp); if (d6 >= 0 && d5 <= d6) return at(0, 1); const vb = d5 * d2 - d1 * d6; if (vb <= 0 && d2 >= 0 && d6 <= 0) return at(0, d2 / (d2 - d6));
+  const va = d3 * d6 - d5 * d4; if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const w = (d4 - d3) / (d4 - d3 + d5 - d6); return at(1 - w, w); } const n = 1 / (va + vb + vc); return at(vb * n, vc * n);
+}
+/** The elephant in few flat faces, for folding from paper: a mesh to look at, and the pattern itself. */
+export async function folded(doc, { count = 180, mm = 200, base, plain = false }) {
+  const m = await build({ ...doc, base: false, both: false }, { cell: 0.02, parts: false, shade: false, keep: true, base });
+  // Everything grows a little: ears and tails must be wide enough to be folded.
+  // Wire and splinters need more of it, until they run together.
+  let few = null; const map = m.field && redistance(m.field);
+  for (const more of map ? [0.03, 0.06, 0.1] : [0]) {
+    const c = 0.034, rough = map ? tidy(wrap(shaped((x, y, z) => Math.max(look(map, x, y, z) - more, -y), m.stats.lo.map((v) => v - more - 0.09), m.stats.hi.map((v) => v + more + 0.09), c)), 0.02) : m;
+    few = await facets(rough, count, (o) => inspect(o).stats.margin > 0.012); if (few.index.length / 3 < Math.max(700, count * 2.2)) break;
+  }
+  if (few.index.length / 3 > 1500) throw new Error('too fine for paper');
+  const high = few.position.reduce((s, v, i) => (i % 3 === 1 ? Math.max(s, v) : s), 0), k = mm / high;
+  const n = m.position.length / 3, own = [1, 3, 5].map((i) => { const v = parseInt(doc.colour.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }), col = new Array(4 * n), step = Math.max(1, Math.floor(n / 130000)), dots = [], ink = []; for (let i = 0; i < n; i += step) { dots.push(m.position[3 * i], m.position[3 * i + 1], m.position[3 * i + 2]); m.tint && m.tint[4 * i + 3] >= 0 ? ink.push(m.tint[4 * i], m.tint[4 * i + 1], m.tint[4 * i + 2], 0.02) : ink.push(...own, 0.02); }
+  const skin = plain ? null : skinOf(dots, ink), curve = (v) => Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055))), eyes = [];
+  // Eyes are drawn anew, round and with a light in them.
+  if (!doc.idea || doc.idea.kind === 'cross' || doc.idea.kind === 'craft') for (const e of finderOf(planned({ ...doc, style: 'natural', base: false, stuff: null, idea: doc.idea?.kind === 'craft' ? doc.idea.of ?? null : doc.idea })).eyes.slice(0, 4)) { let near = 1e9, c = null; for (let i = 0; i < few.index.length; i += 3) { const q = onFace(e.c, ...[0, 1, 2].map((j) => few.position.slice(3 * few.index[i + j], 3 * few.index[i + j] + 3))), d = Math.hypot(q[0] - e.c[0], q[1] - e.c[1], q[2] - e.c[2]); if (d < near) (near = d), (c = q); } if (c) eyes.push({ c, r: Math.min(0.05, Math.max(0.034, e.r * 1.15)) }); }
+  const paint = (p, N) => { const x = p[0] / k, y = p[1] / k, z = p[2] / k; for (const e of eyes) { const d = Math.hypot(x - e.c[0], y - e.c[1], z - e.c[2]); if (d < e.r) return Math.hypot(x - e.c[0], y - e.c[1] - e.r * 0.35, z - e.c[2]) < e.r * 0.24 ? [1, 1, 1] : [0.012, 0.01, 0.01]; if (d < e.r * 1.28) return [0.62, 0.56, 0.46]; } return (skin && skin(x, y, z, N)) ?? own; };
+  const design = unfold({ position: few.position, index: few.index }, k), sheets = pages(design), skins = plain ? null : sheets.map((s) => print(design, s, (p, N) => { const c = paint(p, N); return [curve(c[0]), curve(c[1]), curve(c[2])]; }));
+  // To look at: every face cut into small ones, so that they can carry the pattern of the skin
+  const S = 7, P = [], N = [], T = [], I = []; design.F.forEach((f, t) => { const [a, b, c] = f.map((i) => few.position.slice(3 * i, 3 * i + 3)), g = P.length / 3, id = []; for (let i = 0; i <= S; i++) for (let j = 0; j <= S - i; j++) { const u = i / S, v = j / S, w = 1 - u - v, p = [0, 1, 2].map((x) => a[x] * w + b[x] * u + c[x] * v); id.push([i, j]); P.push(...p); N.push(...design.normal[t]); T.push(...(plain ? [0.86, 0.84, 0.8] : paint(p.map((x) => x * k), design.normal[t]).slice(0, 3)), 0.02); } const at = (i, j) => g + i * (S + 1) - (i * (i - 1)) / 2 + j; for (let i = 0; i < S; i++) for (let j = 0; j < S - i; j++) { I.push(at(i, j), at(i + 1, j), at(i, j + 1)); if (j < S - i - 1) I.push(at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)); } });
+  const seen = inspect(few); return { position: new Float32Array(P), normal: new Float32Array(N), index: new Uint32Array(I), tint: new Float32Array(T), flat: true, stats: { ...seen.stats, faces: design.F.length, isles: design.isles.length, sheets: sheets.length, loose: design.loose.length }, design: { flat: design.flat, isles: design.isles.map(({ tris, tabs, folds, cuts, marks }) => ({ tris, tabs, folds, cuts, marks })) }, sheets: sheets.map((s) => s.map(({ o, turn, shift }) => ({ o: design.isles.indexOf(o), turn, shift }))), skins };
 }
