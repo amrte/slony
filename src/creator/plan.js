@@ -99,23 +99,30 @@ function crossed(doc, kin) {
   return d;
 }
 const apart = (a, b) => a.trunk.p.reduce((s, q, i) => s + len(sub(q, b.trunk.p[i] ?? q)), 0) + Math.abs((a.head.turn ?? 0) - (b.head.turn ?? 0)) + Math.abs((a.head.tilt ?? 0) - (b.head.tilt ?? 0));
+/** For dragging the trunk of a crossing: the elephant it is drawn on, and the way back to the stored pose. */
+export function trunkOf(doc) {
+  const kin = CROSS[doc.idea.animal] ?? CROSS.lion, { s, final } = animal(kin, doc, { ...crossed(doc, kin), mix: {} }), own = doc.pose, plain = structuredClone(doc);
+  const ref = [false, true].map((flip) => strike(structuredClone(doc), own.id ?? 'standing', flip).pose).sort((a, b) => apart(a, own) - apart(b, own))[0], p = final.pose, was = POSES[p.id] ?? {}, look = { body: p.body, head: { ...p.head, nod: p.head.nod - clamp((own.head.nod ?? 0) - (ref.head.nod ?? 0), -1.4, 1.4), turn: clamp(ref.head.turn ?? 0, -0.96, 0.96), tilt: ref.head.tilt ?? 0 } };
+  const H = headTurn(look), B = bodyTurn(look), h = flipped(headTurn(ref)), b = flipped(bodyTurn(ref));
+  return { s, on: final, back: (trunk) => { const from = own.trunk.p[0], root = trunk.p[0]; plain.pose.trunk = { ...own.trunk, r: trunk.r, p: trunk.p.map((q) => add(from, turned(h, turned(b, turned(B, turned(H, sub(q, root))))))) }; return structuredClone(plain); } };
+}
 const TONE = { wings: { bird: 'swanwing', bat: 'manedark', butterfly: 'flampink', bee: 'beewing' }, hat: { party: 'flowerpink', top: 'ink', crown: 'gold', fez: 'comb', bow: 'comb', horn: 'spinetip', horns: 'hoof', antlers: 'spinedark' }, held: { ball: 'comb', flower: 'flowerpink', star: 'gold', heart: 'comb', balloon: 'comb', umbrella: 'roofblue', branch: 'oakleaf' }, back: { hump: null, humps: null, plates: 'hoof', spikes: 'spinetip', shell: 'scuterim', saddle: 'oakwood', tower: 'oakwood' }, hair: 'manedark', feet: { toes: 'nail', claws: 'hoof', boots: 'comb', wheels: 'locored' }, eyes: { big: 'cream', sleepy: 'lid', glasses: 'ink' }, mouth: { tongue: 'comb', open: 'flesh' }, tail: { heart: 'comb', star: 'gold', ball: 'manedark', tuft: 'manedark', fish: 'peaturq' } };
 /** The animal in the size and shape that the settings ask for, and a skeleton for its extra parts. */
 function animal(kin, doc, d) {
   const make = (s, e) => coated(kin.build(s, doc.idea.d ?? 0.5, e), kin.coat, doc.idea.head), first = derive(d);
   if (!kin.head) return { s: first, built: make(first, d), dress: first };
   const w = wishes(doc), one = make(first, d), solids = [...one.groups.flatMap((g) => [...g.before, ...g.after]), ...one.late].filter((p) => p.set), R = reshaper(solids, first.head.c, w, { limbs: kin.limbs !== false, tailAt: kin.tailAt ?? null }), F = R.frame();
-  let s = first, built = one;
+  let s = first, built = one, final = d;
   if (!w.none) {
     // The head is built anew where the neck now ends; the body follows the rule.
     const e = structuredClone(d); e.pose.head.x += R.head[0] - first.head.c[0]; e.pose.head.y += R.head[1] - first.head.c[1];
-    s = derive(e);
+    s = derive(e); final = e;
     // The pattern of the head goes on where that of the neck ends.
     const a = first.head.c, b = s.head.c, k = (first.heads[0]?.s ?? 1) / (s.heads[0]?.s ?? 1), home = (x, y, z) => [a[0] + (x - b[0]) * k, a[1] + (y - b[1]) * k, a[2] + (z - b[2]) * k];
     const two = make(s, e), still = (g) => g.before[0]?.set;
     built = { ...two, groups: [...one.groups.filter(still).map((g) => ({ ...g, before: g.before.map(R.solid), after: g.after.map(R.solid), post: g.post && { ...g.post, back: R.back, whole: true } })), ...two.groups.filter((g) => !still(g)).map((g) => ({ ...g, post: g.post && { ...g.post, back: home } }))], late: [...one.late.filter((p) => p.set).map(R.solid), ...two.late.filter((p) => !p.set)] };
   }
-  return { s, built, dress: { ...s, core: F.core, body: F.core, legs: F.legs, tail: F.tail } };
+  return { s, built, final, dress: { ...s, core: F.core, body: F.core, legs: F.legs, tail: F.tail } };
 }
 /** Several moments of one elephant in a single solid, like a photo with a long exposure. */
 function moments(doc, help) {
@@ -240,17 +247,26 @@ export function plan(doc, help = {}) {
     lo[2] = Math.min(lo[2], -side - 0.1); hi[2] = Math.max(hi[2], side + 0.1);
   }
   const bumps = doc.look.chance > 0.05 && ['facet', 'melted', 'clay'].includes(doc.style) ? doc.look.chance * 0.03 : 0;
-  const parts = place([...clay(s, 0.1), ...[...big, ...small].filter((q) => !q.op), ...s.eyes.map((e) => ell(e.c, [e.r * 1.25, e.r * 1.25, e.r * 1.25], ALL.indexOf('eyes')))], s), shapes = [...groups[0].before, ...after].filter((p) => p.part >= 100);
+  // On another animal its own solids tell the parts apart; what an elephant does not have counts as body.
+  const parts = kin && cross.head ? [...groups.flatMap((g) => g.before), ...after].filter((p) => !p.op && p.part !== undefined && p.part < 100).map((p) => ({ ...p, k: 0, part: p.part < PARTS.length || HEADY.includes(p.part) || !p.set ? p.part : [...big, ...small].some((o) => o.part === p.part) ? p.part : 0 })) : place([...clay(s, 0.1), ...[...big, ...small].filter((q) => !q.op), ...s.eyes.map((e) => ell(e.c, [e.r * 1.25, e.r * 1.25, e.r * 1.25], ALL.indexOf('eyes')))], s), shapes = [...groups[0].before, ...after].filter((p) => p.part >= 100);
   return { plate, skeleton: s, warp, groups, after, bumps, lo, hi, parts, shapes, blend: main.blend, natural: (cross || style.natural) && doc.natural !== false, facets: cross ? undefined : style.facets?.(d), voxel: cross || mix.length ? undefined : style.voxel?.(d) };
 }
 
 /** Tells which part is nearest to a point, and how far it is. Used for pointing. */
 export function finder(job) {
-  const parts = job.parts.map(pack), shapes = job.shapes.filter((p) => !p.op).map(pack), { warp } = job;
+  const parts = job.parts.map(pack), shapes = job.shapes.filter((p) => !p.op).map(pack), { warp } = job, many = parts.length > 90, boxes = new Map(), size = 0.16;
+  /** With many solids only those near a place are asked. */
+  const around = (v) => {
+    if (!many) return parts;
+    const c = v.map((x) => Math.floor(x / size)), key = c[0] + 512 + 1024 * (c[1] + 512 + 1024 * (c[2] + 512));
+    let near = boxes.get(key);
+    if (!near) { const m = c.map((x) => (x + 0.5) * size), d = parts.map((p) => far(p, ...m)), least = Math.min(...d); near = parts.filter((_, i) => d[i] < Math.max(least, 0) + size * 1.8); boxes.set(key, near); }
+    return near;
+  };
   return (q) => {
     const v = warp ? warp.from(q) : q;
     let best = 1e9, part = 0;
-    for (const p of parts) { const d = far(p, v[0], v[1], v[2]); if (d < best) (best = d), (part = p.part); }
+    for (const p of around(v)) { const d = far(p, v[0], v[1], v[2]); if (d < best) (best = d), (part = p.part); }
     for (const p of shapes) { const d = far(p, q[0], q[1], q[2]); if (d < best) (best = d), (part = p.part); }
     return { d: best / (warp?.stretch ?? 1), part };
   };

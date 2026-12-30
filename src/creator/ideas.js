@@ -11,16 +11,16 @@ import { JOBS, MOVES, STACKS } from './works.js';
 
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
-  moments: { name: 'All moments at once', tip: 'One elephant at several moments in a single sculpture, like a photo with a long exposure.', start: { film: 'walk', n: 6, way: 1, fade: 0.5 } },
-  faces: { name: 'Two faces', tip: 'From the side it is your elephant, from the front something else.', start: { front: 'cat', carve: 1 } },
-  missing: { name: 'The missing elephant', tip: 'Everything is there except the elephant. You only see it because it is not there.', start: { form: 'half' } },
-  aged: { name: 'After a very long time', tip: 'Wind, rain and roots have had their way with it.', start: { place: 'jungle', years: 0.6 } },
-  eaten: { name: 'It ate something', tip: 'The belly is hollow, and you can see what is in it.', start: { thing: 'piano', belly: 'window', s: 1 } },
   cross: { name: 'An impossible crossing', tip: 'The head is always an elephant’s. Its pose decides where it looks and what the trunk does.', start: { animal: 'lion', d: 0.7 } },
   child: { name: 'A child of two', tip: 'Marry two elephants: yours, or any of the gallery. Their child can be married again.', start: {} },
   job: { name: 'An elephant with a job', tip: 'Real, hollow, usable things. Made for the size you choose under Print.', start: { job: 'teapot', lid: 'beside' }, keeps: true },
   move: { name: 'It really moves', tip: 'Printed in one go, already put together. The gaps are part of the model.', start: { way: 'links', n: 0.5 }, keeps: true },
   stack: { name: 'Towers and parades', tip: 'Your elephant, several times. The one on top keeps your pose.', start: { form: 'tower', n: 4 }, keeps: true },
+  eaten: { name: 'It ate something', tip: 'The belly is hollow, and you can see what is in it.', start: { thing: 'piano', belly: 'window', s: 1 } },
+  aged: { name: 'After a very long time', tip: 'Wind, rain and roots have had their way with it.', start: { place: 'jungle', years: 0.6 } },
+  moments: { name: 'All moments at once', tip: 'One elephant at several moments in a single sculpture, like a photo with a long exposure.', start: { film: 'walk', n: 6, way: 1, fade: 0.5 } },
+  faces: { name: 'Two faces', tip: 'From the side it is your elephant, from the front something else.', start: { front: 'cat', carve: 1 } },
+  missing: { name: 'The missing elephant', tip: 'Everything is there except the elephant. You only see it because it is not there.', start: { form: 'half' } },
   sung: { name: 'A voice', tip: 'Time runs from tail to trunk, high notes on its back, low ones below. For another sound choose “Use my voice”.', hidden: true, start: {} },
 };
 const names = (list) => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, f.name]));
@@ -47,10 +47,19 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
   const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
   const note = (textContent) => el('p', { className: 'tip', textContent });
   const pair = (...kids) => el('div', { className: 'row even' }, ...kids);
-  const families = (box) => {
-    const list = box.matches('select') ? box : box.querySelector('select'), now = list.value, by = Object.fromEntries([...list.options].map((o) => [o.value, o]));
-    list.replaceChildren(...Object.entries(FAMILIES).map(([label, kin]) => { const g = el('optgroup', { label }); g.append(...Object.keys(kin).map((k) => by[k])); return g; }));
-    list.value = now;
+  /** A choice in pictures, if need be in groups. */
+  const pictures = (label, prefix, groups, now, set) => {
+    const box = el('div', { className: 'tiles many' });
+    box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-label', label);
+    for (const [name, list] of Object.entries(groups)) {
+      if (name) box.append(el('h3', { textContent: name }));
+      box.append(...Object.entries(list).map(([id, text]) => {
+        const b = el('button', { type: 'button', title: text }, el('img', { src: `${import.meta.env.BASE_URL}kinds/${prefix}-${id}.webp`, alt: '', loading: 'lazy', width: 200, height: 175 }), el('span', { textContent: text }));
+        b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', id === now); b.dataset.pick = id;
+        b.addEventListener('click', () => change((d) => set(d, id)));
+        return b;
+      }));
+    }
     return box;
   };
   return {
@@ -66,7 +75,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
     missing: () => [choice('What is left', names(HOLES), doc().idea.form, (d, v) => { d.idea.form = v; })],
     aged: () => [choice('Where it stood', names(PLACES), doc().idea.place, (d, v) => { d.idea.place = v; }), tune('Time', 'years', 0, 1, ['Yesterday', '3000 years'])],
     eaten: () => [choice('What it ate', names(THINGS), doc().idea.thing, (d, v) => { d.idea.thing = v; }), choice('The belly', names(BELLIES), doc().idea.belly, (d, v) => { d.idea.belly = v; d.stuff ??= { all: null, parts: {} }; if (v === 'glass') d.stuff.all ??= 'glass'; else if (d.stuff.all === 'glass') d.stuff.all = null; }), tune('How big', 's', 0.5, 1.15, ['A bite', 'Too much'])],
-    cross: () => [families(choice('Crossed with', names(CROSS), doc().idea.animal, (d, v) => { d.idea.animal = v; })), ...(CROSS[doc().idea.animal]?.coat ? [choice('Skin of the head', names(HEADS), doc().idea.head ?? 'same', (d, v) => { d.idea.head = v; })] : []), button('Another one', () => change((d) => { const all = Object.keys(CROSS).filter((k) => k !== d.idea.animal); d.idea.animal = all[Math.floor(Math.random() * all.length)]; })), button('Change its parts', parts), note('Body, legs, neck, trunk, ears, tail, and extra parts such as wings or a hat are under Pose.'), ...(doc().idea.animal === 'boa' ? [tune('The snake', 'd', 0, 1, ['Closed', 'Open'])] : [])],
+    cross: () => [pictures('Crossed with', 'cross', Object.fromEntries(Object.entries(FAMILIES).map(([n, l]) => [n, names(l)])), doc().idea.animal, (d, v) => { d.idea.animal = v; }), ...(CROSS[doc().idea.animal]?.coat ? [choice('Skin of the head', names(HEADS), doc().idea.head ?? 'same', (d, v) => { d.idea.head = v; })] : []), button('Another one', () => change((d) => { const all = Object.keys(CROSS).filter((k) => k !== d.idea.animal); d.idea.animal = all[Math.floor(Math.random() * all.length)]; })), button('Change its parts', parts), note('Body, legs, neck, trunk, ears, tail, and extra parts such as wings or a hat are under Parts. Or click them on the elephant.'), ...(doc().idea.animal === 'boa' ? [tune('The snake', 'd', 0, 1, ['Closed', 'Open'])] : [])],
     child: () => {
       const { idea } = doc(), parent = (key, who) => { const p = idea[key], b = el('button', { type: 'button' }, kin.face(p), el('span', { textContent: nameOf(p) }), el('small', { textContent: `${who}. Change` })); b.addEventListener('click', () => kin.ask(who.toLowerCase(), (q) => change((d) => { d.idea[key] = q; }))); return b; };
       const round = (key, who) => (idea[key].gallery ? [slider(`Turn the ${who}`, idea[key].turn ?? 0, -Math.PI, Math.PI, (d, v) => { d.idea[key].turn = v; })] : []);
@@ -74,13 +83,13 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
     },
     job: () => {
       const { job } = doc().idea, tell = { teapot: 'The trunk pours. Ordinary printing plastic is not safe for food or hot tea, so keep it for show.', pot: 'Three holes in the belly let the water out.', pens: 'Five holes for pencils up to 8 mm.', bank: 'Coins up to 26 mm go in at the back. The plug for the belly is printed beside it.', whistle: 'Blow in at the tail. Drawn like a recorder, but nobody has printed and blown it yet. Print it 100 mm high or more.', chess: 'King, queen, bishop, knight, rook and pawn. For a whole set print the pawn sixteen times, bishop, knight and rook four times each, king and queen twice.' };
-      return [choice('Its job', names(JOBS), job, (d, v) => { d.idea.job = v; }), ...(job === 'teapot' ? [choice('The lid', { beside: 'Beside it, for printing', on: 'On the pot, to look at' }, doc().idea.lid ?? 'beside', (d, v) => { d.idea.lid = v; })] : []), note(tell[job])];
+      return [pictures('Its job', 'job', { '': names(JOBS) }, job, (d, v) => { d.idea.job = v; }), ...(job === 'teapot' ? [choice('The lid', { beside: 'Beside it, for printing', on: 'On the pot, to look at' }, doc().idea.lid ?? 'beside', (d, v) => { d.idea.lid = v; })] : []), note(tell[job])];
     },
     move: () => {
       const { way } = doc().idea, tell = { links: 'Ball joints inside the trunk. Lay it on its side to print, and make it 120 mm or more.', wheels: 'The axles turn inside the feet. Print it 100 mm or more, and turn the wheels gently loose.', rocker: 'Touch it and it rocks.', marbles: 'In at the trunk, down the spiral in the belly, out at the back. The report under Print says how large the ball may be.' };
-      return [choice('How', names(MOVES), way, (d, v) => { d.idea.way = v; }), ...(way === 'links' ? [tune('Links', 'n', 0, 1, ['Few', 'Many'])] : []), note(tell[way])];
+      return [pictures('How it moves', 'move', { '': names(MOVES) }, way, (d, v) => { d.idea.way = v; }), ...(way === 'links' ? [tune('Links', 'n', 0, 1, ['Few', 'Many'])] : []), note(tell[way])];
     },
-    stack: () => [choice('How', names(STACKS), doc().idea.form, (d, v) => { d.idea.form = v; }), ...(doc().idea.form === 'world' ? [] : [tune('Elephants', 'n', 2, 8, ['Two', 'Eight'], true)])],
+    stack: () => [pictures('How they stand', 'stack', { '': names(STACKS) }, doc().idea.form, (d, v) => { d.idea.form = v; }), ...(doc().idea.form === 'world' ? [] : [tune('Elephants', 'n', 2, 8, ['Two', 'Eight'], true)])],
     sung: () => [tune('How loud', 'loud', 0.1, 1, ['Whisper', 'Shout'])],
     faces: () => {
       const { front, text } = doc().idea, extra = [];

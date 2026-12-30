@@ -15,63 +15,100 @@
         <canvas id="view" tabindex="0" role="img" aria-label="Your elephant" aria-describedby="how"></canvas>
         <p id="how" class="hidden">Drag a part of the elephant to change it. Drag beside it to turn it. Every change can also be made with the sliders.</p>
         <p id="status" role="status"></p>
+        <p id="finer" aria-hidden="true" hidden>Adding details</p>
+        <p id="hint" hidden><b>Choose a part</b> on the elephant to change it. <b>Pull</b> it to bend it. Pull beside it to turn around.</p>
+        <span id="tag" aria-hidden="true" hidden></span>
+        <div id="quick" role="group" aria-label="The chosen part" hidden><button id="less" type="button" aria-label="Smaller">−</button><strong id="quickName"></strong><button id="greater" type="button" aria-label="Larger">+</button><button id="quickShut" type="button" aria-label="Done with this part">×</button></div>
       </div>
 
       <header>
         <a class="brand" href="./">Slony</a>
         <div class="acts">
-          <button id="centre" type="button">Centre</button>
           <button id="undo" type="button" disabled>Undo</button>
           <button id="redo" type="button" disabled>Redo</button>
+          <button id="centre" type="button">Centre</button>
           <button id="mineOpen" type="button">My elephants</button>
           <button id="new" type="button">New</button>
         </div>
       </header>
 
-      <section id="ideas" aria-label="Ideas">
-        <button id="surprise" type="button" class="main">Surprise me</button>
-        <form id="say"><input id="word" class="word" type="text" maxlength="60" placeholder="Type anything" aria-label="Type anything and get its elephant" autocomplete="off" enterkeyhint="go" /></form>
-        <button id="sing" type="button">Use my voice</button>
-        <button id="sleep" type="button">Dream machine</button>
-        <p id="why" class="tip" role="status" hidden></p>
-        <label class="slide" for="likeness"><span>Likeness</span><input id="likeness" type="range" min="0" max="1" step="0.01" /><small><i>A hint</i><i>Real elephant</i></small></label>
-        <label class="slide" for="exaggerate"><span>Exaggeration</span><input id="exaggerate" type="range" min="0" max="1" step="0.01" /><small><i>Natural</i><i>Extreme</i></small></label>
-        <label class="slide" for="chance"><span>Chance</span><input id="chance" type="range" min="0" max="1" step="0.01" /><small><i>Strict</i><i>Wild</i></small></label>
-        <button id="roll" type="button">Roll the chance again</button>
-      </section>
+      <nav id="rail" role="tablist" aria-label="Steps">
+        <button type="button" role="tab" data-tab="start" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Start</span></button>
+        <button type="button" role="tab" data-tab="magic" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v-5a6 6 0 0 1 6-6h4a5 5 0 0 1 5 5v2c0 2 .6 3 2 3"/><path d="M4 17h3v-3h5v3h3v-4"/><path d="M14 9c-1.6 1-1.6 3.4 0 4.5"/><path d="M4 12c-1.4.4-1.8 1.6-1.6 3"/></svg><span>Kind</span></button>
+        <button type="button" role="tab" data-tab="pose" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="5" r="2"/><path d="M13 7l-2 6 3 3 1 5"/><path d="M11 13l-3 3-3 1"/><path d="M12 9l5 2 3-2"/><path d="M12 9L8 9 6 12"/></svg><span>Pose</span></button>
+        <button type="button" role="tab" data-tab="parts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Parts</span></button>
+        <button type="button" role="tab" data-tab="look" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c3 0 4-1.4 4-3.2 0-1.5 1-2.3 2.2-2.3 1.4 0 2.5 1 2.5 2.4 0 2.4-2.6 3.6-5.2 3.6-1.400 0-2.700-.2-3.500-.5z"/><path d="M11 13L18.500 4.300a1.600 1.600 0 0 1 2.300 2.200L13.500 14.700"/></svg><span>Skin</span></button>
+        <button type="button" role="tab" data-tab="build" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span>Add</span></button>
+        <button type="button" role="tab" data-tab="print" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v4H4zM12 8v4M9.500 12h5l-2.500 3z"/><path d="M4 20h16M7 20v-2.500h10V20"/></svg><span>Print</span></button>
+      </nav>
 
-      <aside id="tools" aria-label="Shaping and printing">
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" data-tab="pose" aria-selected="true">Pose</button>
-          <button type="button" role="tab" data-tab="weird" aria-selected="false">Weird</button>
-          <button type="button" role="tab" data-tab="magic" aria-selected="false">Ideas</button>
-          <button type="button" role="tab" data-tab="build" aria-selected="false">Build</button>
-          <button type="button" role="tab" data-tab="look" aria-selected="false">Look</button>
-          <button type="button" role="tab" data-tab="print" aria-selected="false">Print</button>
-        </div>
-
-        <div id="pose" class="page">
-          <div id="poses" role="radiogroup" aria-label="Pose"></div>
-          <div class="row even"><button id="vary" type="button">Vary it</button><button id="mirrorPose" type="button">Other side</button></div>
-          <fieldset id="parts"><legend>Body parts</legend></fieldset>
-          <fieldset id="more" class="parts"><legend>Extra parts</legend></fieldset>
-          <div id="partTools"></div>
-          <label class="tick"><input id="both" type="checkbox" checked />Both sides together</label>
-        </div>
-
-        <div id="weird" class="page" hidden>
-          <div id="counts"></div>
-          <div id="bends"></div>
-          <button id="calm" type="button">Back to normal</button>
+      <aside id="tools" aria-label="Settings">
+        <div id="start" class="page">
+          <h2>Start</h2>
+          <button id="surprise" type="button" class="main">Surprise me</button>
+          <form id="say"><input id="word" class="word" type="text" maxlength="60" placeholder="Type anything" aria-label="Type anything and get its elephant" autocomplete="off" enterkeyhint="go" /><button type="submit">Make it</button></form>
+          <p id="why" class="tip" role="status" hidden></p>
+          <div class="row even"><button id="sing" type="button">Use my voice</button><button id="sleep" type="button">Dream machine</button></div>
+          <h3>The whole elephant</h3>
+          <label class="slide" for="likeness"><span>Likeness</span><input id="likeness" type="range" min="0" max="1" step="0.01" /><small><i>A hint</i><i>Real elephant</i></small></label>
+          <label class="slide" for="exaggerate"><span>Exaggeration</span><input id="exaggerate" type="range" min="0" max="1" step="0.01" /><small><i>Natural</i><i>Extreme</i></small></label>
+          <label class="slide" for="chance"><span>Chance</span><input id="chance" type="range" min="0" max="1" step="0.01" /><small><i>Strict</i><i>Wild</i></small></label>
+          <button id="roll" type="button">Roll the chance again</button>
         </div>
 
         <div id="magic" class="page" hidden>
-          <fieldset id="ideaKind"><legend>What is an elephant?</legend></fieldset>
-          <p class="tip" id="ideaTip"></p>
-          <div id="ideaTools"></div>
+          <div id="kindAll"><h2>What is it?</h2><fieldset id="ideaKind" class="cards2"><legend class="hidden">Kind of elephant</legend></fieldset></div>
+          <div id="kindOne" hidden>
+            <button id="kindBack" type="button">All kinds</button>
+            <h2 id="kindName"></h2>
+            <p class="tip" id="ideaTip"></p>
+            <div id="ideaTools"></div>
+          </div>
+        </div>
+
+        <div id="pose" class="page" hidden>
+          <h2>Pose</h2>
+          <div class="row even"><button id="vary" type="button">Vary it</button><button id="mirrorPose" type="button">Other side</button></div>
+          <div id="poses" role="radiogroup" aria-label="Pose"></div>
+        </div>
+
+        <div id="parts" class="page" hidden>
+          <h2>Parts</h2>
+          <fieldset id="partList"><legend>Body</legend></fieldset>
+          <fieldset id="more" class="parts"><legend>Extras</legend></fieldset>
+          <div id="partTools"></div>
+          <label class="tick"><input id="both" type="checkbox" checked />Both sides together</label>
+          <details id="weird"><summary>More of everything, bent and twisted</summary>
+            <div class="page"><div id="counts"></div><div id="bends"></div><button id="calm" type="button">Back to normal</button></div>
+          </details>
+        </div>
+
+        <div id="look" class="page" hidden>
+          <h2>Skin</h2>
+          <details id="styleBox" open><summary>Style</summary>
+            <div id="styles" class="tiles" role="radiogroup" aria-label="Style"></div>
+            <label id="detail" class="slide" for="detailRange" hidden><span></span><input id="detailRange" type="range" min="0" max="1" step="0.01" /><small><i></i><i></i></small></label>
+          </details>
+          <details><summary>Made of</summary>
+            <div id="stuff" class="tiles" role="radiogroup" aria-label="Material"></div>
+            <div class="row even"><button id="patch" type="button">Every part its own</button><button id="unpatch" type="button">Back to plain</button></div>
+          </details>
+          <details open><summary>Colour</summary>
+            <fieldset class="swatches" id="colours"><legend class="hidden">Colour</legend></fieldset>
+            <fieldset id="finish"><legend>Surface</legend>
+              <label><input type="radio" name="finish" value="matt" /><span>Matt</span></label>
+              <label><input type="radio" name="finish" value="glaze" /><span>Glazed</span></label>
+              <label><input type="radio" name="finish" value="metal" /><span>Metal</span></label>
+            </fieldset>
+            <label class="tick" id="naturalRow" hidden><input id="natural" type="checkbox" />Real materials</label>
+            <fieldset class="swatches" id="papers"><legend>Background</legend></fieldset>
+          </details>
+          <button id="picture" type="button">Save picture</button>
         </div>
 
         <div id="build" class="page" hidden>
+          <h2>Add shapes</h2>
+          <p class="tip" id="buildTip">Balls, boxes and drawn shapes. Add them, or cut them out of the elephant.</p>
           <div id="adders"></div>
           <ul id="shapes"></ul>
           <div id="shapeTools" hidden>
@@ -93,21 +130,8 @@
           </div>
         </div>
 
-        <div id="look" class="page" hidden>
-          <div><h2>Made of</h2><div id="stuff" class="tiles" role="radiogroup" aria-label="Material"></div></div>
-          <div class="row even"><button id="patch" type="button">Every part its own</button><button id="unpatch" type="button">Back to plain</button></div>
-          <fieldset class="swatches" id="colours"><legend>Colour</legend></fieldset>
-          <fieldset id="finish"><legend>Surface</legend>
-            <label><input type="radio" name="finish" value="matt" /><span>Matt</span></label>
-            <label><input type="radio" name="finish" value="glaze" /><span>Glazed</span></label>
-            <label><input type="radio" name="finish" value="metal" /><span>Metal</span></label>
-          </fieldset>
-          <label class="tick" id="naturalRow" hidden><input id="natural" type="checkbox" />Real materials</label>
-          <fieldset class="swatches" id="papers"><legend>Paper</legend></fieldset>
-          <button id="picture" type="button">Save picture</button>
-        </div>
-
         <div id="print" class="page" hidden>
+          <h2>Print</h2>
           <label class="slide" for="height"><span>Height</span> <output id="heightText" for="height"></output><input id="height" type="range" min="30" max="250" step="5" value="100" /></label>
           <p id="size"></p>
           <ul id="checks"></ul>
@@ -123,15 +147,6 @@
           <button id="keep" type="button">Keep</button>
         </div>
       </aside>
-
-      <div id="strip">
-        <div id="now">
-          <label class="choice" for="styleList">Style<select id="styleList"></select></label>
-        <label id="detail" class="slide" for="detailRange" hidden><span></span><input id="detailRange" type="range" min="0" max="1" step="0.01" /><small><i></i><i></i></small></label>
-          <button id="fold" type="button" aria-expanded="true" aria-controls="styles">Hide styles</button>
-        </div>
-        <div id="styles" role="radiogroup" aria-label="Style"></div>
-      </div>
     </main>
 
     <dialog id="dice" aria-labelledby="diceTitle">
