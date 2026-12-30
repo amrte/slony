@@ -3429,6 +3429,7 @@
   "url": "https://www.metmuseum.org/art/collection/search/74100",
   "note": "Relief, flat on the back",
   "slug": "dancing-ganesha-3",
+  "seed": 2,
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DP158921.jpg"
   ],
@@ -3525,6 +3526,7 @@
   "url": "https://www.metmuseum.org/art/collection/search/38985",
   "note": "Displayed behind glass; busy background",
   "slug": "ganesha-seated-on-two-lions",
+  "seed": 2,
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/1980_529_1.jpg"
   ],
