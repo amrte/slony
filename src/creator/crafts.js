@@ -13,6 +13,7 @@ import { formula } from './formula.js';
 import { minimal, prisms, chladni, filled } from './geometry.js';
 import { inlay } from './inlay.js';
 import { popup } from './popup.js';
+import { fractal } from './fractal.js';
 import { cats, CATS } from './cats.js';
 import { balls, kagome, tiles } from './tilings.js';
 import { sunflower, optics, dome } from './patterns.js';
@@ -34,6 +35,7 @@ export const CRAFTS = {
   prisms: { group: 'geometry', name: 'Twisted prisms', slide: ['Shallow', 'Deep'], looks: ['Red and ivory', 'Lagoon', 'Brass', 'Steel'], tell: 'Trunk, legs and body become polygons that turn as they go, like the columns of a cathedral.' },
   chladni: { group: 'geometry', name: 'Figures of sound', slide: ['Fine lines', 'Broad lines'], looks: ['Steel plate', 'Violin wood', 'Blue plate', 'Red sand'], tell: 'Sand on a plate that sounds gathers where the plate rests. Ernst Chladni showed it in 1787. Here two waves cross on the skin of the elephant.' },
   filled: { group: 'geometry', name: 'Solids without gaps', slide: ['Small solids', 'Large solids'], looks: ['Garnet', 'Ice', 'Basalt', 'Sherbet'], tell: 'Only few solids fill space without leaving a gap. Bees, bubbles and basalt found them by themselves.' },
+  fractal: { group: 'geometry', name: 'Endless cubes and pyramids', slide: ['Small figures', 'Large figures'], looks: ['Night and gold', 'Sandstone', 'Glacier', 'Neon'], tell: 'Every cube has square holes through it, and so has every smaller cube around the holes, and so on for ever. Karl Menger thought of this sponge in 1926. Cut it across its corner and stars appear. The pyramids come from Wacław Sierpiński’s triangle of 1915.' },
   balls: { group: 'geometry', name: 'Balls in balls', slide: ['Small balls', 'Large balls'], looks: ['Circus', 'Sea foam', 'Wood', 'Sweets'], tell: 'First the largest ball that fits, then the largest one for the gaps that are left, and so on, down to the smallest. Cut it open to see how it goes on inside.' },
   tiles: { group: 'geometry', name: 'Tiles that never repeat', slide: ['Small tiles', 'Large tiles'], looks: ['Lisbon', 'Terracotta', 'Moss', 'Marble'], tell: 'Only two kinds of tile cover the skin without a gap, and yet the pattern never repeats. Roger Penrose found it in 1974.' },
   sunflower: { group: 'geometry', name: 'Golden angle', slide: ['Small seeds', 'Large seeds'], looks: ['Sunflower', 'Cactus', 'Porcelain', 'Rose'], tell: 'Every seed is turned by 137.5 degrees against the one before, as in a sunflower. No other angle fills the skin so evenly: move the slider for the angle and watch the spirals fall apart into rows.' },
@@ -316,7 +318,7 @@ function bismuth(P, at, { size = 0.5, seed = 1, set = {} }) {
 }
 
 export const SOFT = { ground: lin('#eeeae2'), petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'].map(lin), leaf: lin('#3f7a4a') };
-const MAKERS = { popup, inlay, balls, kagome, tiles, cat: cats, sunflower, optics, dome, formula, fourier, minimal, prisms, chladni, filled, fur: furry, starlamp, puppet, knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
+const MAKERS = { fractal, popup, inlay, balls, kagome, tiles, cat: cats, sunflower, optics, dome, formula, fourier, minimal, prisms, chladni, filled, fur: furry, starlamp, puppet, knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
 /** `draft`: too coarse for stitches, so only the body in its colours. */
 export function craft(P, at, idea, draft) {
   const dressed = (m) => { const pad = m.pad + 0.02; return { lo: m.box && !draft ? m.box.lo : [P.lo[0] - pad, 0, P.lo[2] - pad], hi: m.box && !draft ? m.box.hi : P.hi.map((v) => v + pad), wheels: m.wheels, card: m.card, lamp: m.lamp, bodies: draft ? null : m.bodies, puppet: m.puppet, again: m.again && ((ids) => dressed(m.again(ids))), loose: draft || !m.bodies ? undefined : m.bodies.length, value: draft ? (x, y, z) => Math.max(P.value(x, y, z) - m.pad * 0.3, -y) : (x, y, z) => Math.max(m.value(x, y, z), -y), tint: m.tint }; };
