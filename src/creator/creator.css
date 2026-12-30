@@ -190,3 +190,6 @@ details[open] > summary::after { transform: rotate(225deg) translate(-3px, -3px)
 
 #stuffTools { display: grid; gap: 12px; }
 #stuffTools:empty { display: none; }
+
+/* Settings that only show in the dark room */
+body:not(.darkroom) .indark { display: none; }
