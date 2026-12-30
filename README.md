@@ -84,6 +84,6 @@ The studio light is [Studio Small 09](https://polyhaven.com/a/studio_small_09) f
 
 ## Make your own elephant
 
-`create.html` is a small workshop in the browser: choose one of 31 poses, shape 15 parts from belly to wings, bend and twist it, add, cut
+`create.html` is a small workshop in the browser: choose one of 31 poses, shape 15 parts from belly to wings, dress it from hat to shoes (84 pieces, all adjustable), bend and twist it, add, cut
 and draw shapes, let it grow from a word or your voice, choose from 27 styles, cross it with 45 animals, plants, mushrooms and buildings, build it from waves, circles and solids or from a formula you type, share it as a link, make it in 23 crafts (knitted, mended with gold, stained glass, beadwork, coral, an anatomical model and more), print a paper pattern of it, marry it with an elephant of the gallery, let the dream machine run, give it a job (teapot, whistle, chess set), let it roll, rock or carry marbles, build towers and 89 materials (also one per part), show several moments at once, give it a second face from the front, leave only its hole or let it stand in the rain forest for a thousand years, or let it surprise you, and download the result as 3MF or STL. The code is in `src/creator`, the idea behind it in
 [docs/creator/concept.md](docs/creator/concept.md).
