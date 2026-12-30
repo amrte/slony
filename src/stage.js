@@ -1,16 +1,21 @@
 // The photo studio: a paper backdrop, one large softbox, a studio environment map and a turntable.
+// Or outdoors: the same turntable on open ground under a low sun or the moon (creator/light.js).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { installSoftShadows, setRadius, setUpLamp } from './softshadow.js';
+import { Light, MOODS, lightOf } from './creator/light.js';
 
 const SAMPLES = 24; // hidden frames averaged into a finished still
-const LIGHT_SIZE = 0.62; // softbox radius; the elephant is 1 unit tall
+const LIGHT_SIZE = 0.62; // usual softbox radius; the elephant is 1 unit tall
 const LIGHT_DISTANCE = 4.6;
 const LIGHT_ANGLE = 0.42;
 const FADE = 500; // ms, from the live picture to the finished one
+
+/** The lights of the gallery. By day it is the studio: a large softbox from the left. */
+export const LIGHTS = { ...MOODS, day: { ...MOODS.day, turn: -51.566, high: 48.701, soft: 0.5 } };
 
 installSoftShadows();
 
@@ -35,16 +40,8 @@ function useBakedOcclusion(material) {
   material.customProgramCacheKey = () => 'baked-ao';
 }
 
-function studioPaper(uniforms) {
-  // Flat floor that curves up into a wall, like a paper roll in a studio.
-  const profile = [new THREE.Vector2(0.0001, 0)];
-  for (let r = 0.5; r <= 5; r += 0.5) profile.push(new THREE.Vector2(r, 0));
-  for (let a = 0; a <= 24; a++) {
-    const t = (a / 24) * (Math.PI / 2);
-    profile.push(new THREE.Vector2(5 + Math.sin(t) * 4, 4 - Math.cos(t) * 4));
-  }
-  profile.push(new THREE.Vector2(9, 16));
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide, envMapIntensity: 0.9 });
+/** Paper or ground that takes the soft shade baked under the elephant. */
+function shaded(material, uniforms) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -66,6 +63,19 @@ function studioPaper(uniforms) {
          reflectedLight.indirectSpecular *= sky;`,
       );
   };
+  return material;
+}
+
+function studioPaper(uniforms) {
+  // Flat floor that curves up into a wall, like a paper roll in a studio.
+  const profile = [new THREE.Vector2(0.0001, 0)];
+  for (let r = 0.5; r <= 5; r += 0.5) profile.push(new THREE.Vector2(r, 0));
+  for (let a = 0; a <= 24; a++) {
+    const t = (a / 24) * (Math.PI / 2);
+    profile.push(new THREE.Vector2(5 + Math.sin(t) * 4, 4 - Math.cos(t) * 4));
+  }
+  profile.push(new THREE.Vector2(9, 16));
+  const material = shaded(new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide, envMapIntensity: 0.9 }), uniforms);
   const geometry = new THREE.LatheGeometry(profile, 128);
   // The viewer always stands on the +z side. Keep the paper flat there, so that a camera far back
   // and close to the floor does not end up behind the curve.
@@ -120,10 +130,16 @@ export class Stage {
     this.bounce = new THREE.HemisphereLight(0x000000, 0xffffff, 0.35);
     this.scene.add(...this.lamps, this.lampTarget, this.bounce);
 
+    this.ground = new THREE.Mesh(new THREE.CircleGeometry(40, 64).rotateX(-Math.PI / 2), shaded(new THREE.MeshStandardMaterial({ roughness: 1 }), this.floor));
+    this.ground.receiveShadow = true;
+    this.scene.add(this.ground);
+    this.sun = new Light(renderer, this.scene, this.ground, touch ? 1536 : 2048, { grain: 0, near: 0.75, blaze: 2.2 });
+
     this.view = { yaw: 0.55, pitch: 0.16, zoom: 1 };
     this.goal = { ...this.view };
-    this.lightAngle = -0.9;
-    this.lightHeight = 0.85;
+    this.light = lightOf(null, LIGHTS);
+    this.colour = '#7d2a26';
+    this.lampSize = LIGHT_SIZE;
     this.look = 'colour';
     this.filament = new THREE.MeshPhysicalMaterial({ color: '#d9d4c8', roughness: 0.45, sheen: 0.2 });
     this.clay = new THREE.MeshStandardMaterial({ color: '#b9b2a9', roughness: 0.85 });
@@ -178,18 +194,62 @@ export class Stage {
     const hdr = await new HDRLoader().loadAsync(url);
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
-    this.scene.environmentIntensity = 0.75;
+    this.studio = pmrem.fromEquirectangular(hdr).texture;
     hdr.dispose();
     pmrem.dispose();
-    this.restart();
+    this.relight();
   }
 
   setPaper(colour) {
-    this.paper.material.color.set(colour);
-    this.bounce.groundColor.set(colour);
+    this.colour = colour;
+    this.relight();
+  }
+
+  /** One of LIGHTS, with everything that was changed about it. */
+  setLight(light) {
+    this.light = light;
+    this.relight();
+  }
+
+  relight() {
+    const L = this.light;
+    const outdoors = Boolean(L.sky);
+    const colour = L.ground ?? this.colour;
+    for (const o of [...this.lamps, this.bounce, this.paper]) o.visible = !outdoors;
+    this.ground.visible = this.sun.lamp.visible = outdoors;
     this.scene.background = new THREE.Color(colour);
+    if (outdoors) this.sun.set(L, colour);
+    else {
+      this.sun.dome.visible = false;
+      this.paper.material.color.set(colour);
+      this.bounce.groundColor.set(colour);
+      this.lampSize = LIGHT_SIZE * 6 ** (L.soft - 0.5);
+      for (const lamp of this.lamps) {
+        lamp.color.set(L.sun);
+        lamp.intensity = (110 / this.lamps.length) * 2 ** ((L.strong - 0.5) * 2.6);
+      }
+      const fill = 2 ** ((0.5 - L.dark) * 3.2);
+      this.bounce.intensity = 0.35 * fill;
+      this.scene.environment = this.studio ?? null;
+      this.scene.environmentIntensity = 0.75 * fill;
+      this.focus();
+    }
     this.restart();
+  }
+
+  /** The colour of the page around the picture. */
+  tone() {
+    return this.sun.tone(this.light, this.light.ground ?? this.colour);
+  }
+
+  /** The elephant stands before the sun: the light moves behind it, and the eye goes down to the ground. */
+  against() {
+    this.goal.pitch = -0.035;
+    this.goal.zoom = 1;
+    // Between the elephant and the edge of the free space, so that no panel hides the sun
+    const { left = 0, right = 0 } = this.margins ?? {};
+    const free = Math.atan(Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect * (1 - left - right));
+    return { turn: 180 - Math.round(THREE.MathUtils.radToDeg(free) * 0.62), high: Math.min(this.light.high, 9) };
   }
 
   /** Load a view model. Returns false if another elephant was chosen meanwhile. */
@@ -302,10 +362,17 @@ export class Stage {
     const box = new THREE.Box3().setFromObject(this.turntable);
     const size = box.getSize(new THREE.Vector3());
     this.reach = Math.hypot(size.x, size.z) / 2;
-    // Aim the shadow cameras tightly at the elephant, for crisp detail.
-    const around = Math.min(Math.hypot(this.reach, 0.62) * 1.08 + LIGHT_SIZE * 0.1, LIGHT_DISTANCE * 0.4);
-    for (const lamp of this.lamps) lamp.shadow.focus = Math.min(Math.asin(around / LIGHT_DISTANCE) / LIGHT_ANGLE, 1);
+    this.sun.box.c.set(0, size.y / 2, 0);
+    this.sun.box.r = Math.hypot(this.reach, size.y / 2) * 1.04;
+    if (this.light.sky) this.sun.aim(this.light);
+    this.focus();
     this.restart();
+  }
+
+  /** Aim the shadow cameras tightly at the elephant, for crisp detail. */
+  focus() {
+    const around = Math.min(Math.hypot(this.reach ?? 0.6, 0.62) * 1.08 + this.lampSize * 0.1, LIGHT_DISTANCE * 0.4);
+    for (const lamp of this.lamps) lamp.shadow.focus = Math.min(Math.asin(around / LIGHT_DISTANCE) / LIGHT_ANGLE, 1);
   }
 
   resize() {
@@ -488,31 +555,13 @@ export class Stage {
 
   /** Render the scene: a live frame, or hidden sample n of the still with its own lamp spots and sub-pixel shift. */
   draw(target, n, still) {
-    const { renderer, lamps } = this;
+    const { renderer } = this;
     this.turntable.rotation.y = this.view.yaw;
     this.floor.floorTurn.value = this.view.yaw;
     this.placeCamera();
 
-    const dir = new THREE.Vector3(
-      Math.sin(this.lightAngle) * Math.cos(this.lightHeight),
-      Math.sin(this.lightHeight),
-      Math.cos(this.lightAngle) * Math.cos(this.lightHeight),
-    );
-    const side = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
-    const up = dir.clone().cross(side);
-    const spots = still ? lamps.length * SAMPLES : lamps.length;
-    lamps.forEach((lamp, k) => {
-      // Spread the spots evenly over the round face of the softbox.
-      const i = still ? k * SAMPLES + n : k;
-      const r = LIGHT_SIZE * Math.sqrt((i + 0.5) / spots);
-      const phi = i * 2.399963;
-      lamp.position
-        .copy(this.lampTarget.position)
-        .addScaledVector(dir, LIGHT_DISTANCE)
-        .addScaledVector(side, r * Math.cos(phi))
-        .addScaledVector(up, r * Math.sin(phi));
-      setRadius(lamp, (LIGHT_SIZE * 1.1) / Math.sqrt(still ? 40 : lamps.length), n);
-    });
+    if (this.light.sky) this.sun.sample(still ? n : 0);
+    else this.placeLamps(n, still);
 
     const { width, height } = this.sum[0];
     const jx = still ? halton(n + 1, 2) - 0.5 : 0;
@@ -520,6 +569,27 @@ export class Stage {
     this.camera.setViewOffset(width, height, this.offset[0] + jx, this.offset[1] + jy, width, height);
     renderer.setRenderTarget(target);
     renderer.render(this.scene, this.camera);
+  }
+
+  /** Spread the small lamps evenly over the round face of the softbox; every hidden sample takes other places. */
+  placeLamps(n, still) {
+    const { lamps, lampSize } = this;
+    const [turn, high] = [this.light.turn, this.light.high].map(THREE.MathUtils.degToRad);
+    const dir = new THREE.Vector3(Math.sin(turn) * Math.cos(high), Math.sin(high), Math.cos(turn) * Math.cos(high));
+    const side = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
+    const up = dir.clone().cross(side);
+    const spots = still ? lamps.length * SAMPLES : lamps.length;
+    lamps.forEach((lamp, k) => {
+      const i = still ? k * SAMPLES + n : k;
+      const r = lampSize * Math.sqrt((i + 0.5) / spots);
+      const phi = i * 2.399963;
+      lamp.position
+        .copy(this.lampTarget.position)
+        .addScaledVector(dir, LIGHT_DISTANCE)
+        .addScaledVector(side, r * Math.cos(phi))
+        .addScaledVector(up, r * Math.sin(phi));
+      setRadius(lamp, (lampSize * 1.1) / Math.sqrt(still ? 40 : lamps.length), n);
+    });
   }
 
   sample() {

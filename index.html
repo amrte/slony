@@ -86,9 +86,20 @@
           <label><input type="radio" name="look" value="clay" /><span>Clay</span></label>
           <label><input type="radio" name="look" value="print" /><span>Print</span></label>
         </fieldset>
-        <label class="slide" for="light">Light direction
+        <fieldset id="moods">
+          <legend>Light</legend>
+        </fieldset>
+        <details id="lamp">
+          <summary>Adjust the light</summary>
+          <label class="slide" for="light">Where it comes from
           <input id="light" type="range" min="-180" max="180" value="-52" step="1" />
-        </label>
+          <small><span>Behind, from the left</span><span>Behind, from the right</span></small>
+          </label>
+          <div id="lampDials"></div>
+          <div id="lampInks"></div>
+          <button id="against" type="button">Look into the light</button>
+          <button id="ownLight" type="button" hidden>Undo my changes to the light</button>
+        </details>
         <div class="two">
           <button id="full" type="button">Full screen</button>
           <button id="picture" type="button">Save picture</button>

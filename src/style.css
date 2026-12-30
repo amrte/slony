@@ -169,6 +169,62 @@ input[type='range'] {
   accent-color: var(--panel-ink);
   cursor: pointer;
 }
+#moods {
+  grid-template-columns: repeat(4, 1fr);
+}
+#moods span {
+  font-size: 14px;
+}
+#lamp summary {
+  min-height: 32px;
+  cursor: pointer;
+}
+#lamp[open] {
+  display: grid;
+  gap: 12px;
+}
+#lampDials {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+#lamp small {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+#lampInks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+#lampInks label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+#lampInks [hidden] {
+  display: none;
+}
+#lampInks input {
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+#lamp button {
+  width: 100%;
+}
+#lamp button + button {
+  margin-top: 8px;
+}
+#lamp [hidden] {
+  display: none;
+}
 button {
   min-height: 44px;
   padding: 0 16px;
@@ -662,6 +718,14 @@ h2 {
   }
   #tools {
     order: 3;
+  }
+}
+@media (max-width: 899px) {
+  /* The elephant stays in view while its light is being changed */
+  .lighting #stage {
+    position: sticky;
+    z-index: 2;
+    top: 0;
   }
 }
 @media (min-width: 900px) {

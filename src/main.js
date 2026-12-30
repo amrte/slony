@@ -1,6 +1,8 @@
 import '@fontsource-variable/rubik';
 import { elephants } from './catalog.js';
-import { Stage } from './stage.js';
+import { Stage, LIGHTS } from './stage.js';
+import { lightOf, tidyLight } from './creator/light.js';
+import { read, write } from './store.js';
 import { Check } from './check.js';
 import { Mine } from './mine.js';
 import { Browse, date } from './browse.js';
@@ -65,7 +67,7 @@ for (const e of elephants) {
   e.item = li;
 }
 
-const check = new Check({ elephants, order: () => browse.order, stage, say, onLayout: () => margins(), open: (e) => (location.hash = e.id) });
+const check = new Check({ elephants, order: () => browse.order, stage, say, onLayout: () => (margins(), relight()), open: (e) => (location.hash = e.id) });
 const mine = new Mine({ elephants, say });
 const browse = new Browse({ elephants, mine, check: () => check });
 browse.update();
@@ -113,8 +115,6 @@ async function open(item) {
   centre(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
   document.title = `${item.name} | Slony`;
-  document.documentElement.style.setProperty('--paper', item.paper);
-  document.documentElement.style.setProperty('--ink', inkFor(item.paper));
   $('name').textContent = item.name;
   $('origin').textContent = item.origin;
   $('story').textContent = item.story;
@@ -134,6 +134,7 @@ async function open(item) {
   mine.change(item);
 
   stage.setPaper(item.paper);
+  relight();
   say('Loading');
   try {
     const shown = await stage.load(item, (e) => {
@@ -182,10 +183,81 @@ $('looks').addEventListener('change', async (e) => {
   }
   if (current === item) say();
 });
-$('light').addEventListener('input', (e) => {
-  stage.lightAngle = (e.target.value * Math.PI) / 180;
-  stage.restart();
-});
+
+// The light: daylight in the studio, or outdoors in the morning, the evening or at night. It stays for the next elephants.
+let light = tidyLight(read('slony-light', null), LIGHTS);
+/** The page around the picture takes the colour behind the elephant. */
+function tone() {
+  const paper = stage.tone();
+  document.documentElement.style.setProperty('--paper', paper);
+  document.documentElement.style.setProperty('--ink', inkFor(paper));
+}
+function relight() {
+  // The photo is compared in plain daylight: colours cannot be judged at night.
+  const L = lightOf({ light }, LIGHTS);
+  stage.setLight(check?.on ? lightOf(null, LIGHTS) : L);
+  if (current) tone();
+  for (const r of document.querySelectorAll('[name=mood]')) r.checked = r.value === L.mood;
+  for (const input of document.querySelectorAll('[data-lamp]')) {
+    const value = L[input.dataset.lamp] ?? (input.dataset.lamp === 'ground' ? stage.colour : null);
+    input.parentElement.hidden = value === null;
+    if (value !== null) input.value = value;
+  }
+  $('ownLight').hidden = !light || Object.keys(light).every((k) => k === 'mood');
+}
+function setLight(change) {
+  light = tidyLight(change, LIGHTS);
+  write('slony-light', light ?? null);
+  relight();
+}
+const part = (tag, props, ...kids) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
+};
+for (const [id, name] of [['day', 'Day'], ['morning', 'Morning'], ['evening', 'Evening'], ['moon', 'Moon']]) {
+  const input = part('input', { type: 'radio', name: 'mood', value: id });
+  input.addEventListener('change', () => (setLight({ mood: id }), watch()));
+  $('moods').append(part('label', {}, input, part('span', { textContent: name })));
+}
+$('light').dataset.lamp = 'turn';
+for (const [key, label, min, max, ends] of [
+  ['high', 'How high it stands', 3, 85, ['On the horizon', 'Overhead']],
+  ['soft', 'Edges of the shadow', 0, 1, ['Sharp', 'Soft']],
+  ['dark', 'Depth of the shadow', 0, 1, ['Bright', 'Dark']],
+  ['strong', 'Strength', 0, 1, ['Weak', 'Strong']],
+]) {
+  const input = part('input', { type: 'range', min, max, step: (max - min) / 200 });
+  input.dataset.lamp = key;
+  $('lampDials').append(part('label', { className: 'slide' }, label, input, part('small', {}, ...ends.map((textContent) => part('span', { textContent })))));
+}
+for (const [key, label] of [['sun', 'Light'], ['sky', 'Sky'], ['ground', 'Ground']]) {
+  const input = part('input', { type: 'color' });
+  input.dataset.lamp = key;
+  $('lampInks').append(part('label', {}, input, label));
+}
+for (const input of document.querySelectorAll('[data-lamp]')) {
+  input.addEventListener('input', () => setLight({ ...light, [input.dataset.lamp]: input.type === 'color' ? input.value : +input.value }));
+}
+$('against').addEventListener('click', () => setLight({ ...light, ...stage.against() }));
+$('ownLight').addEventListener('click', () => setLight({ mood: light?.mood }));
+$('lamp').addEventListener('toggle', () => $('lamp').open && watch());
+/** On a phone the elephant stays above the buttons while its light is changed, until you scroll on. */
+function watch() {
+  if (innerWidth >= 900) return;
+  document.body.classList.add('lighting');
+  scrollBy({ top: $('moods').getBoundingClientRect().top - $('stage').offsetHeight - 14 });
+}
+addEventListener(
+  'scroll',
+  () => {
+    const seam = $('stage').offsetHeight;
+    if ($('lamp').getBoundingClientRect().bottom < seam || $('moods').getBoundingClientRect().top > innerHeight) document.body.classList.remove('lighting');
+  },
+  { passive: true },
+);
+relight();
+
 $('picture').addEventListener('click', async () => {
   save(await stage.picture(), `${current.id}.png`);
 });
