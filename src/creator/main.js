@@ -15,7 +15,7 @@ import { fresh, another, nine, PAPERS, CLAYS } from './surprise.js';
 import { POSES, CURVES, strike, bendTrunk, vary, mirror } from './poses.js';
 import { View, Portraits } from './view.js';
 import { IDEAS, ideaTools } from './ideas.js';
-import { STUFF, KINDS_OF } from './stuff.js';
+import { STUFF, KINDS_OF, nature } from './stuff.js';
 import { fromWords, fromVoice, sample } from './origins.js';
 import { voices } from './voice.js';
 import { marriages, wed, ofDoc, ofGallery, SLUGS, thanks } from './marriage.js';
@@ -287,8 +287,21 @@ const MATTER = Object.fromEntries(KINDS_OF.map((of) => [of, Object.entries(STUFF
 function partStuff() {
   const pick = el('select', {}, new Option('Same as the rest', ''), ...Object.entries(MATTER).map(([of, list]) => { const g = el('optgroup', { label: of }); g.append(...list.map(([id, m]) => new Option(m.name, id, false, doc.stuff?.parts?.[part] === id))); return g; }));
   pick.addEventListener('change', () => commit(edit((d) => { const s = stuffOf(d); if (pick.value) s.parts[part] = pick.value; else delete s.parts[part]; })));
-  return el('label', { className: 'choice' }, `${NAMES[part]} made of`, pick);
+  const own2 = doc.stuff?.parts?.[part];
+  return [el('label', { className: 'choice' }, `${NAMES[part]} made of`, pick), ...(own2 ? stuffDials(own2) : [])];
 }
+/** The settings of one material: size, relief, shine and a colour over it. */
+function stuffDials(id) {
+  const t = doc.stuff?.tune?.[id] ?? {}, set = (key) => (d, v) => { ((stuffOf(d).tune ??= {})[id] ??= {})[key] = v; }, { pattern, relief } = nature(id);
+  const { roughness = 0.5 } = STUFF[id].pbr ?? {};
+  return [
+    ...(pattern ? [slider('Size of the pattern', t.scale ?? 0, -1.2, 1.2, set('scale'), ['Fine', 'Coarse'])] : []), ...(relief ? [slider('Relief', t.high ?? 1, 0, 2.2, set('high'), ['Smooth', 'Deep'])] : []),
+    slider('Shine', t.shine ?? clamp1((0.95 - roughness) / 0.93), 0, 1, set('shine'), ['Dull', 'Mirror']),
+    inks([['Colour over it', t.colour ?? '#d9423a', (d, v) => { set('colour')(d, v); }]]), ...(t.colour ? [slider('How much of it', t.much ?? 0.7, 0, 1, set('much'), ['None', 'All'])] : []),
+    ...(Object.keys(t).length ? [(() => { const b = el('button', { type: 'button', textContent: 'Back to the real material' }); b.addEventListener('click', () => commit(edit((d) => { delete d.stuff.tune[id]; }))); return b; })()] : []),
+  ];
+}
+const clamp1 = (v) => Math.min(1, Math.max(0, v));
 const stuffTile = (id, name) => {
   const b = el('button', { type: 'button', title: name }, id ? el('img', { src: `${import.meta.env.BASE_URL}stuff/${id}.webp`, alt: '', loading: 'lazy', width: 160, height: 140 }) : el('i'), el('span', { textContent: name }));
   b.setAttribute('role', 'radio');
@@ -407,7 +420,7 @@ function refreshPart() {
   $('whole').hidden = Boolean(part) || !shapes(doc);
   for (const r of all('[name=part]')) r.checked = r.value === part;
   $('both').parentElement.hidden = part !== 'legs';
-  $('partTools').replaceChildren(...(part ? [...toolsOf(part), ...(PARTS.includes(part) && !crossing() ? [partStyle()] : []), partStuff(), (() => { const b = el('button', { type: 'button', textContent: EXTRAS.includes(part) ? 'Take it away' : 'Reset this part' }); b.addEventListener('click', () => commit(edit(resetPart))); return b; })()] : [el('p', { className: 'tip', textContent: 'Drag the trunk, an ear or a foot. Drag beside the elephant to turn it.' })]));
+  $('partTools').replaceChildren(...(part ? [...toolsOf(part), ...(PARTS.includes(part) && !crossing() ? [partStyle()] : []), ...partStuff(), (() => { const b = el('button', { type: 'button', textContent: EXTRAS.includes(part) ? 'Take it away' : 'Reset this part' }); b.addEventListener('click', () => commit(edit(resetPart))); return b; })()] : [el('p', { className: 'tip', textContent: 'Drag the trunk, an ear or a foot. Drag beside the elephant to turn it.' })]));
 }
 
 for (const [kind, name] of Object.entries(SHAPES)) {
@@ -941,6 +954,7 @@ function refresh() {
   const kind2 = doc.idea?.kind, own = nameOf(doc.idea ?? {}), painted = doc.natural === false || !(own === 'beest' || ['craft', 'cross', 'child'].includes(kind2) || STYLES[doc.style].natural);
   $('colours').hidden = $('finish').hidden = !painted; $('ownColour').hidden = painted; $('toColours').hidden = painted || !own;
   $('ownColour').textContent = own ? 'This one has its own colours. You can change each of them.' : 'This one wears the real colours of its animal. Untick “Real materials” to paint it, or choose what it is made of above.';
+  const all0 = doc.stuff?.all, open0 = JSON.stringify([all0, Object.keys(doc.stuff?.tune?.[all0] ?? {}).sort()]); if ($('stuffTools').dataset.now !== open0) { $('stuffTools').dataset.now = open0; $('stuffTools').replaceChildren(...(all0 ? stuffDials(all0) : [])); }
   $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung', 'cross', 'child', 'job', 'move', 'stack', 'craft'].includes(doc.idea.kind) : STYLES[doc.style].natural);
   $('natural').checked = doc.natural !== false;
   for (const b of all('#poses button')) b.setAttribute('aria-checked', b.dataset.pose === (doc.pose.id ?? 'standing'));

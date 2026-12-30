@@ -99,15 +99,17 @@ const OWN = { silver: [30, 300, 300, 0.12], rust: [170, 170, 170, 0.7], concrete
 function dressed(owner, mesh, base) {
   if (!mesh.mats) return base;
   owner.shelf ??= new Map();
-  return mesh.mats.map(({ id }) => {
+  return mesh.mats.map(({ id, shine }) => {
     if (!id) return base;
-    if (!owner.shelf.has(id)) {
+    const key = shine === undefined ? id : `${id} ${Math.round(shine * 20)}`;
+    if (!owner.shelf.has(key)) {
       const { pbr, of } = STUFF[id], m = new THREE.MeshPhysicalMaterial({ ...pbr, ...(pbr.transmission ? {} : {}) });
       m.onBeforeCompile = shader(owner.uniforms, OWN[id] ?? GRAIN[of], 1);
       m.customProgramCacheKey = () => `stuff${m.flatShading}`;
-      owner.shelf.set(id, m);
+      if (shine !== undefined) { const s = Math.round(shine * 20) / 20; m.roughness = Math.max(0.02, 0.95 - 0.93 * s); m.clearcoat = Math.max(0, s * 1.6 - 0.6); m.clearcoatRoughness = 0.3 - 0.25 * s; }
+      owner.shelf.set(key, m);
     }
-    const m = owner.shelf.get(id), flat = Boolean(mesh.flat);
+    const m = owner.shelf.get(key), flat = Boolean(mesh.flat);
     if (m.flatShading !== flat) (m.flatShading = flat), (m.needsUpdate = true);
     return m;
   });

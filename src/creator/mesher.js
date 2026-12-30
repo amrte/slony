@@ -740,7 +740,7 @@ const partly = (doc) => Object.keys(doc.stuff?.parts ?? {}).length > 0;
 function made(out, doc, cell) {
   const { all = null, parts = {} } = doc.stuff ?? {}, ids = [null, ...new Set([all, ...Object.values(parts)].filter(Boolean))];
   if ((ids.length < 2 && !out.tint) || !out.position?.length) return out;
-  const { position: P, normal: N, index: I, part, flat } = out, n = P.length / 3, of = new Uint8Array(n), rules = ids.map((id) => id && rule(id, doc.colour)), byPart = ALL.map((name) => ids.indexOf(parts[name] || all));
+  const { position: P, normal: N, index: I, part, flat } = out, n = P.length / 3, of = new Uint8Array(n), rules = ids.map((id) => id && rule(id, doc.colour, doc.stuff.tune?.[id])), byPart = ALL.map((name) => ids.indexOf(parts[name] || all));
   for (let i = 0; i < n; i++) of[i] = part && part[i] < byPart.length ? byPart[part[i]] : part?.[i] === 200 ? 0 : Math.max(0, ids.indexOf(all));
   // Where two materials meet, and on the floor, the skin stays where it was.
   const calm = new Float32Array(n).fill(1);
@@ -774,7 +774,7 @@ function made(out, doc, cell) {
   const sizes = new Uint32Array(ids.length), next = new Uint32Array(ids.length), index = new Uint32Array(I.length), own = (t) => (of[I[t]] === of[I[t + 1]] ? of[I[t]] : of[I[t + 2]]);
   for (let t = 0; t < I.length; t += 3) sizes[own(t)] += 3;
   for (let k = 1; k < ids.length; k++) next[k] = next[k - 1] + sizes[k - 1];
-  const mats = ids.map((id, k) => ({ id, start: next[k], count: sizes[k] })).filter((m) => m.count);
+  const mats = ids.map((id, k) => ({ id, start: next[k], count: sizes[k], shine: doc.stuff?.tune?.[id]?.shine })).filter((m) => m.count);
   for (let t = 0; t < I.length; t += 3) { const k = own(t), at = next[k]; index[at] = I[t]; index[at + 1] = I[t + 1]; index[at + 2] = I[t + 2]; next[k] += 3; }
   return Object.assign(out, { position: moved, normal: turned, index, tint, glow, mats });
 }
