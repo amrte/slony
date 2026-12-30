@@ -8,7 +8,9 @@ A page next to the gallery where you build your own elephant and print it.
 
 **Geometry and waves** (`geometry.js`, `fourier.js`): six surfaces of sines and cosines that never end (gyroid, Schwarz P, diamond and others) as two mazes in two colours; limbs that are turning polygons, stars and fluted columns; the figures of Chladni, where two waves on the skin cancel out; polyhedra that fill space without gaps; and the elephant of von Neumann. For that one the outline is taken apart into turning circles (a Fourier series). Every layer uses more of them than the one outside it. It works with any pose and crossing, and with the ten numbers that Mayer, Khairy and Howard published in 2010. On screen the circles draw it.
 
-**To begin with** (`shows.js`): 35 finished elephants on the Start page, one tap each.
+**Your own formula** (`formula.js`, `formulabox.js`): type f(x) = anything and the elephant follows it in one of four ways: cut into layers along the graph, turned on a lathe, hills and valleys, or everything that solves f = 0. The text goes through a small parser of its own and is never run as code. It reads what people write (sin²x, 2x(x+1), |x|, 0,5x, x²+y²=1) and says in plain words what is missing. Values are brought to −1 to 1 first, so that every formula fits every elephant. `level()` cuts off the poles of tan(x) and 1/x.
+
+**To begin with** (`shows.js`): 38 finished elephants on the Start page, one tap each.
 
 **Body shapes** (`builds.js`, under Parts): nine shapes in pictures, a button that mixes new ones, and two sliders, Cartoon and Melt it together. A control is only shown where it changes something.
 
