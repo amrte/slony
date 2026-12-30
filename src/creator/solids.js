@@ -55,7 +55,7 @@ LEAVES.forewing = [[0, 0.1], [0.2, 0.17], [0.5, 0.23], [0.8, 0.22], [0.95, 0.13]
 LEAVES.hindwing = Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * 6.283185 + 3.1416, k = Math.cos(a), r = 0.5 * (1 + 0.035 * Math.cos(a * 11) * Math.max(0, k + 0.5)); return [0.5 + r * k, r * 0.96 * Math.sin(a) * (0.72 + 0.28 * Math.min(1, (0.5 + 0.5 * k) * 1.6))]; });
 LEAVES.beewing = [[0, 0.04], [0.16, 0.1], [0.42, 0.19], [0.7, 0.21], [0.9, 0.14], [1, 0.0], [0.93, -0.14], [0.76, -0.24], [0.54, -0.28], [0.32, -0.21], [0.14, -0.1], [0, -0.04]];
 /** Outlines are given by a few points; a smooth line goes through them. */
-const smooth = (p) => (p.length > 27 ? p : p.flatMap((b, i) => { const n = p.length, a = p[(i + n - 1) % n], c = p[(i + 1) % n], d = p[(i + 2) % n]; return [0, 0.25, 0.5, 0.75].map((t) => [0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3))); }));
+export const smooth = (p) => (p.length > 27 ? p : p.flatMap((b, i) => { const n = p.length, a = p[(i + n - 1) % n], c = p[(i + 1) % n], d = p[(i + 2) % n]; return [0, 0.25, 0.5, 0.75].map((t) => [0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3))); }));
 const MAPS = {}, M = 72;
 function outlineMap(name) {
   if (MAPS[name]) return MAPS[name];
