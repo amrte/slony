@@ -2,6 +2,7 @@
 // P is the finished elephant (value, tint, box, feet, head), at(x, y, z) tells where on which limb a point lies.
 import { noise, rough, cells, near, hash } from './relief.js';
 import { ALL } from './extras.js';
+import { coral, tree, lace, lamp, ferro } from './grown.js';
 
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ramp = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, L = Object.fromEntries(ALL.map((n, i) => [n, i]));
 const lin = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -15,6 +16,11 @@ export const CRAFTS = {
   wicker: { name: 'Wickerwork', slide: ['Fine rods', 'Thick rods'], tell: 'Willow goes in front of one stake and behind the next, row by row, like in a real basket.' },
   gold: { name: 'Mended with gold', slide: ['A few pieces', 'Many pieces'], looks: ['Celadon', 'Milk', 'Night', 'Cobalt'], again: 'Drop it again', tell: 'Kintsugi: in Japan a broken bowl is mended with gold lacquer, and the scar is the best part of it.' },
   enamel: { name: 'Enamel and gold wire', slide: ['Small flowers', 'Large flowers'], looks: ['Turquoise', 'Midnight', 'Garnet', 'Ivory'], tell: 'Cloisonné: gold wires stand on edge, and coloured glass is melted in between.' },
+  lace: { name: 'Lace of stone', slide: ['Fine lace', 'Large openings'], looks: ['Honey', 'Jade', 'Marble with inlay', 'Rose'], tell: 'Stone carvers in Agra cut such elephants from a single piece, and then the calf inside, through the holes.' },
+  lamp: { name: 'Stained glass lamp', slide: ['Small pieces', 'Large pieces'], looks: ['Garden', 'Sunset', 'Meadow', 'Wisteria'], tell: 'Pieces of glass, soldered together, with a light in the belly.' },
+  tree: { name: 'Grown as a tree', slide: ['Thin branches', 'Strong branches'], looks: ['Spring', 'Blossom', 'Autumn', 'Winter'], again: 'Plant another', tell: 'Four roots grow until they have filled the whole elephant. Every branch looks for free space, like in a real crown.' },
+  coral: { name: 'Coral', slide: ['Fine lines', 'Wide lines'], looks: ['Reef', 'Bleached', 'Violet', 'Ink'], again: 'Grow again', tell: 'Nobody drew these lines. Two substances spread at different speeds, and the pattern appears by itself, as Alan Turing found.' },
+  ferro: { name: 'Magnetic liquid', slide: ['Fine spikes', 'Large spikes'], again: 'Shake it', tell: 'Oil with iron dust in it. Two magnets, in the chest and in the forehead, pull it into spikes.' },
   bismuth: { name: 'Bismuth crystal', slide: ['Fine crystals', 'Big crystals'], again: 'Grow another', tell: 'This metal grows faster at the edges than in the middle, so every face becomes a staircase. A thin skin of oxide makes the colours.' },
 };
 
@@ -169,10 +175,10 @@ const GLASS = [
 /** A petal: pointed at the top, round below. Distance in the units of the tile. */
 const petal = (x, y, a, long, wide, cx = 0, cy = 0) => { const c = Math.cos(a), s = Math.sin(a), X = Math.abs((x - cx) * c + (y - cy) * s), Y = ((y - cy) * c - (x - cx) * s) / long; if (Y < 0) return Math.hypot(X, Y * long); const w = wide * Math.sin(Math.PI * clamp(Y) ** 0.8) ** 0.75 * (1 - 0.35 * Y); return Y > 1 ? Math.hypot(X, (Y - 1) * long) : (X - w) * 0.85; };
 const LOTUS = [[0, 0.33, 0.105, 0], [0.62, 0.33, 0.1, 1], [-0.62, 0.33, 0.1, 1], [1.22, 0.33, 0.1, 2], [-1.22, 0.33, 0.1, 2], [2.0, 0.25, 0.085, 3], [-2.0, 0.25, 0.085, 3], [Math.PI, 0.2, 0.08, 1]];
-function enamel(P, at, { size = 0.5, seed = 0 }) {
-  const G = GLASS[seed % GLASS.length], out = { wire: 9, c: G.ground, k: 1, shade: 0 };
+function flowers(G) {
+  const out = { wire: 9, c: G.ground, k: 1, shade: 0 };
   /** One flower with its tendrils in a tile from -½ to ½. s = how large the tile is. */
-  const tile = (x, y, s, id) => {
+  return (x, y, s, id) => {
     let wire = 9, c = null, shade = 0; const flip = id & 1 ? -1 : 1, set = (d, colour, sh) => { if (c === null || d > -9) { if (c === null) wire = Math.min(wire, Math.abs(d)); if (d < 0 && c === null) (c = colour), (shade = sh); } };
     const r = Math.hypot(x, y + 0.02), pod = r - 0.068; set(pod, G.petals[2], 0.4); if (pod < 0 && c) { const g = Math.hypot(x, y + 0.02) - 0.03; wire = Math.min(wire, Math.abs(g)); if (g < 0) (c = G.leaf), (shade = 0.2); }
     for (const [a, l, w, k] of LOTUS) { const d = petal(x, y, a, l * 1.08, w, 0, -0.02); set(d, G.petals[(k + (id >> 1)) % 4], clamp(r / 0.36)); }
@@ -184,6 +190,9 @@ function enamel(P, at, { size = 0.5, seed = 0 }) {
     }
     out.wire = wire * s; out.c = c ?? G.ground; out.shade = shade; out.own = c !== null; return out;
   };
+}
+function enamel(P, at, { size = 0.5, seed = 0 }) {
+  const G = GLASS[seed % GLASS.length], out = { wire: 9, c: G.ground, k: 1, shade: 0 }, one = flowers(G), tile = (...a) => Object.assign(out, one(...a));
   const scales = (u, v, s) => { let row = Math.floor(v * 2), best = null; for (let j = row + 1; j >= row - 1; j--) { const X = u - Math.round(u - (j & 1) * 0.5) - (j & 1) * 0.5, Y = v - j / 2, R = Math.hypot(X, Y); if (R < 0.56) { best = [R, j]; } } const [R, j] = best ?? [0.5, 0], e = Math.min(Math.abs(R - 0.55), Math.abs(R - 0.26)); out.wire = e * s; out.c = R < 0.26 ? [G.petals[1], G.petals[0], G.leaf][((j % 3) + 3) % 3] : [G.ground, G.band][((j % 2) + 2) % 2]; out.shade = R; out.own = R < 0.26; return out; };
   const pattern = (q) => {
     const l = q.limb;
@@ -261,7 +270,8 @@ function bismuth(P, at, { size = 0.5, seed = 1 }) {
   };
 }
 
-const MAKERS = { knit, wicker, gold: kintsugi, enamel, bismuth };
+const SOFT = { ground: lin('#eeeae2'), petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'].map(lin), leaf: lin('#3f7a4a') };
+const MAKERS = { knit, wicker, gold: kintsugi, enamel, bismuth, coral, tree, lace: (P, at, idea) => lace(P, at, idea, flowers(SOFT)), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
 /** `draft`: too coarse for stitches, so only the body in its colours. */
 export function craft(P, at, idea, draft) {
   const m = (MAKERS[idea.craft] ?? knit)(P, at, idea), pad = m.pad + 0.02;

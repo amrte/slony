@@ -668,12 +668,13 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
   if (shade) out.shade = gloom(out, value);
   if (partly(doc) && source && doc.idea.kind !== 'missing') { const ask = finder(source); for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part; }
   if (doc.natural !== false && made.tint) { const { position: p, normal: n } = out; out.tint = new Float32Array((p.length / 3) * 4); const w = 0.4 * c, fine = doc.idea.kind === 'craft', plated = laid; for (let i = 0; i < p.length / 3; i++) {
-    const x = p[3 * i], y = p[3 * i + 1], z = p[3 * i + 2], u = [n[3 * i], n[3 * i + 1], n[3 * i + 2]]; let c = fine && plated && y < 0.066 && made.value(x, y, z) > 0.012 ? [0.055, 0.036, 0.024, 1.3] : made.tint(x, y, z, u);
+    const x = p[3 * i], y = p[3 * i + 1], z = p[3 * i + 2], u = [n[3 * i], n[3 * i + 1], n[3 * i + 2]]; let c = fine && plated && y < 0.066 && made.value(x, y, z) > 0.012 ? [0.055, 0.036, 0.024, 1.5] : made.tint(x, y, z, u);
     if (c && fine) { // thin lines: a colour is what the small patch around this point looks like
       const a = Math.abs(u[1]) < 0.8 ? [u[2], 0, -u[0]] : [0, -u[2], u[1]], l = Math.hypot(...a) || 1, s = a.map((v) => (v / l) * w), t = [u[1] * s[2] - u[2] * s[1], u[2] * s[0] - u[0] * s[2], u[0] * s[1] - u[1] * s[0]], sum = c.slice();
       for (const [e, f] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const q = made.tint(x + e * s[0] + f * t[0], y + e * s[1] + f * t[1], z + e * s[2] + f * t[2], u); for (let k = 0; k < 4; k++) sum[k] += q[k]; }
       c = sum.map((v) => v / 5);
     }
+    if (c && fine && c[3] > 1.6) { (out.glow ??= new Float32Array(p.length / 3))[i] = Math.max(0, c[3] - 2) || (c[3] - 1.6) * 0.5; c = [c[0], c[1], c[2], 1.5]; }
     if (c) { out.tint.set(c, 4 * i); if (doc.idea.kind === 'eaten') out.part[i] = 200; } else out.tint[4 * i + 3] = -1; } }
   return out;
 }
