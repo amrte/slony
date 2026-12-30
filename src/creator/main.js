@@ -330,7 +330,7 @@ $('calm').addEventListener('click', () => commit(edit((d) => { d.odd = odd(); d.
 let theatre = false, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** A crossing can get a job, too: then the idea keeps in mind what it was. */
 const of = (d) => (d.idea?.kind === 'cross' ? structuredClone(d.idea) : d.idea?.of ?? null);
-const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); };
+const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); const steps = spinning && doc.idea?.kind === 'move' && doc.idea.way === 'beest' ? Math.round(doc.idea.rows ?? 4) : 0; if (steps !== (view.walking ?? 0)) view.walk(steps > 0, steps); };
 let kindList = true; // the list of all kinds, or the one that was chosen
 for (const [id, k] of Object.entries(IDEAS)) {
   const input = el('input', { type: 'radio', name: 'idea', value: id }), pick = () => { theatre = false; kindList = id === 'one'; };
@@ -347,10 +347,10 @@ const portrait = (d, canvas) => { sitting = sitting.then(async () => { if (!canv
 const kin = marriages({ el, $, read, portrait });
 const IDEA_TOOLS = ideaTools({
   parts: () => choose('body'), kin, el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
-  bloom: () => {
+  bloom: (what = 'Let it bloom', file = 'elephant-bloom') => {
     const i = el('input', { type: 'checkbox', checked: spinning }), b = el('button', { type: 'button', textContent: 'Save a film' }); i.addEventListener('change', () => { spinning = i.checked; play(); });
-    b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'Filming'; spinning = i.checked = true; play(); const f = await view.film(6).catch(() => null); b.disabled = false; b.textContent = f ? 'Save a film' : 'This browser cannot film'; if (f) { const a = el('a', { href: URL.createObjectURL(f.blob), download: `elephant-bloom.${f.ending}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } });
-    return [el('label', { className: 'tick' }, i, 'Let it bloom'), b];
+    b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'Filming'; spinning = i.checked = true; play(); const f = await view.film(6).catch(() => null); b.disabled = false; b.textContent = f ? 'Save a film' : 'This browser cannot film'; if (f) { const a = el('a', { href: URL.createObjectURL(f.blob), download: `${file}.${f.ending}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } });
+    return [el('label', { className: 'tick' }, i, what), b];
   },
   theatre: () => { const i = el('input', { type: 'checkbox', checked: theatre }); i.addEventListener('change', () => { theatre = i.checked; play(); if (stats) view.from(theatre ? [0.95, 0.42, 1.15] : [0.44, 0.27, 1], stats); }); return el('label', { className: 'tick' }, i, 'Shadows on two walls'); },
 });

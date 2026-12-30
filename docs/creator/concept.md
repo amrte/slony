@@ -8,6 +8,8 @@ A page next to the gallery where you build your own elephant and print it.
 
 **Bloom** (`works.js`): elephants at the golden angle, each one step further in its walk than the one before. Turned by 137.5° twelve times a second it comes alive on screen; it can be saved as a film.
 
+**Walking machine** (`beest.js`): an elephant of tubes on the legs of Theo Jansen, with the real eleven bars per leg. The same list of tubes gives the solid for printing and the moving picture on screen.
+
 **Paper models** (`paper.js`, under Print): any elephant becomes a mesh of 70 to 420 faces, is cut open into pieces that lie flat without overlaps (the best of 60 tries), gets numbered glue tabs and folds, its own skin as a print, and is packed onto A4 as a PDF. Everything stays inside the area that US Letter has, too.
 twisting and melting, the three sliders, "Surprise me" with relatives, shapes to add, cut, overlap, repeat and draw, undo, keeping, print check, 3MF and STL.
 **Not yet:** chunks from gallery elephants, brushes, saved styles, own figures.

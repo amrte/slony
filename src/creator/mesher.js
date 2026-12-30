@@ -13,6 +13,7 @@ import { TWINS, redistance } from './volume.js';
 import { child, fromGallery, skinOf, stood } from './family.js';
 import { job, move, stack, RANKS, bloom } from './works.js';
 import { stride } from './moments.js';
+import { beest } from './beest.js';
 import { look } from './volume.js';
 import { finderOf } from './limbs.js';
 import { unfold, pack as pages, print } from './paper.js';
@@ -618,6 +619,7 @@ async function whole(doc, cell, base) {
   });
 }
 async function working(doc, cell, tall, base) {
+  if (doc.idea.kind === 'move' && doc.idea.way === 'beest') return beest(doc.idea);
   if (doc.idea.kind === 'craft') {
     // The limbs are those of the lifelike elephant in the same pose, or those of the other animal.
     const of = doc.idea.of ?? null, P = await whole({ ...doc, style: 'natural', natural: true, look: { ...doc.look, detail: 0 } }, cell, base), bones = await kept(JSON.stringify(['limbs', { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), () => planned({ ...doc, style: 'natural', base: false, stuff: null, idea: of }));
