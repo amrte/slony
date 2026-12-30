@@ -3,6 +3,7 @@
 import { noise, rough, cells, near, hash } from './relief.js';
 import { ALL } from './extras.js';
 import { anatomy } from './anatomy.js';
+import { radiolarian, beads, quilled } from './pieces.js';
 import { coral, tree, lace, lamp, ferro } from './grown.js';
 
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ramp = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, L = Object.fromEntries(ALL.map((n, i) => [n, i]));
@@ -22,6 +23,9 @@ export const CRAFTS = {
   tree: { name: 'Grown as a tree', slide: ['Thin branches', 'Strong branches'], looks: ['Spring', 'Blossom', 'Autumn', 'Winter'], again: 'Plant another', tell: 'Four roots grow until they have filled the whole elephant. Every branch looks for free space, like in a real crown.' },
   coral: { name: 'Coral', slide: ['Fine lines', 'Wide lines'], looks: ['Reef', 'Bleached', 'Violet', 'Ink'], again: 'Grow again', tell: 'Nobody drew these lines. Two substances spread at different speeds, and the pattern appears by itself, as Alan Turing found.' },
   ferro: { name: 'Magnetic liquid', slide: ['Fine spikes', 'Large spikes'], again: 'Shake it', tell: 'Oil with iron dust in it. Two magnets, in the chest and in the forehead, pull it into spikes.' },
+  beads: { name: 'Beadwork', slide: ['Fine beads', 'Large beads'], looks: ['Sun', 'Night', 'Jungle', 'Sweets'], tell: 'Glass beads, pressed into wax one by one. The Wixárika of Mexico make such animals, with a sun on each flank.' },
+  quilled: { name: 'Paper coils', slide: ['Small coils', 'Large coils'], looks: ['Bright', 'Lilac', 'Garden', 'Black and white'], again: 'Roll them again', tell: 'Quilling: strips of paper are rolled up, pinched into shape and glued on, standing on their edges.' },
+  radiolarian: { name: 'Glass from the deep sea', slide: ['Fine lattice', 'Wide lattice'], looks: ['Opal', 'Amber', 'Glowing', 'Sea green'], again: 'Grow again', tell: 'Radiolarians are tiny sea creatures with a skeleton of glass, one lattice inside the other. Ernst Haeckel drew thousands of them.' },
   anatomy: { name: 'Anatomical model', slide: ['A window', 'No skin'], tell: 'On one side the skin is off, and the ear with it. The large muscles lie where an elephant has them, from the trapezius to the bundles of the trunk. It is a sculpture, not a textbook.' },
   bismuth: { name: 'Bismuth crystal', slide: ['Fine crystals', 'Big crystals'], again: 'Grow another', tell: 'This metal grows faster at the edges than in the middle, so every face becomes a staircase. A thin skin of oxide makes the colours.' },
 };
@@ -273,7 +277,7 @@ function bismuth(P, at, { size = 0.5, seed = 1 }) {
 }
 
 const SOFT = { ground: lin('#eeeae2'), petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'].map(lin), leaf: lin('#3f7a4a') };
-const MAKERS = { knit, wicker, gold: kintsugi, enamel, bismuth, coral, tree, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(SOFT)), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
+const MAKERS = { knit, wicker, gold: kintsugi, enamel, bismuth, coral, tree, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(SOFT)), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
 /** `draft`: too coarse for stitches, so only the body in its colours. */
 export function craft(P, at, idea, draft) {
   const m = (MAKERS[idea.craft] ?? knit)(P, at, idea), pad = m.pad + 0.02;
