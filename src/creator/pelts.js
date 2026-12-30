@@ -116,6 +116,10 @@ Object.assign(PELTS, {
   plaster: { h: (S, T, R, x, y, z) => 0.0015 * noise(x * 24, y * 24, z * 24), c: (S, T, R, x, y, z) => dim(M.pl, 0.96 + 0.1 * rough(x * 7, y * 7, z * 7), 0.03) },
   hull: { h: (S, T, R) => plates(S, T, R)[0], c: (S, T, R, x, y, z) => { const p = plates(S, T, R); return dim(M.st, p[0] < -0.001 ? 0.45 : 0.86 + 0.16 * p[1], 0.8); } },
 });
+function boiler(S, T, R) {
+  const v = S / 0.24, t = v - Math.floor(v), band = t < 0.17, edge = Math.min(Math.abs(t - 0.17), t) * 0.24, n = Math.max(8, Math.round((TAU * R) / 0.055)), u = T * n, a = ((u - Math.round(u)) * TAU * R) / n, b = (t - 0.085) * 0.24, r = Math.hypot(a, b);
+  return [band ? 0.006 + (r < 0.012 ? 0.007 * Math.sqrt(1 - (r / 0.012) ** 2) : 0) : edge < 0.006 ? -0.004 : 0, band];
+}
 function plates(S, T, R) { const v = S / 0.16, row = Math.floor(v), u = T * 10 + (row & 1) * 0.5, col = Math.floor(u), e = Math.min(Math.min(v - row, row + 1 - v) * 0.16, (Math.min(u - col, col + 1 - u) * TAU * R) / 10), t = ((v * 6) % 1 + 1) % 1, r = Math.abs(e - 0.018) < 0.007 && Math.abs(t - 0.5) < 0.22; return [e < 0.0055 ? -0.006 : r ? 0.0055 : 0, hash(row, col)]; }
 const N = H({ rose1: '#8f0d22', rose2: '#d31f37', sun1: '#ffc526', sun2: '#c9700e', iron: '#5b4a3e', red: '#a3241c', green: '#1f5a3c', gold: '#e2b13c', night: '#191d25', amber: '#f0a32a' });
 Object.assign(PELTS, {
@@ -125,7 +129,8 @@ Object.assign(PELTS, {
   sunskin: { h: (S, T, R, x, y, z) => 0.004 * noise(x * 30, y * 30, z * 30), c: (S, T, R, x, y, z) => { cells(x * 19, y * 19, z * 19); return dim(mix(N.sun1, N.sun2, 0.75 * ramp(0.34, 0.12, near()[0]) + 0.25 * noise(x * 5, y * 5, z * 5)), 1); } },
   penguinhead: { h: (S, T, R, x, y, z) => 0.0022 * noise(x * 40, y * 26, z * 40), c: (S, T, R, x, y, z) => { const patch = ramp(0.14, 0.05, Math.hypot(x + 0.02, (y - 1.3) * 0.8) - 0.02 + 0.02 * noise(x * 9, y * 9, z * 9)); return dim(mix(N.night, N.amber, patch), 1 + 0.12 * noise(x * 40, y * 20, z * 40)); } },
   ironskin: { h: (S, T, R) => plates(S, T, R)[0], c: (S, T, R, x, y, z) => dim(N.iron, plates(S, T, R)[0] < -0.001 ? 0.5 : 0.95 + 0.2 * noise(x * 7, y * 7, z * 7), 0.55) },
-  locoskin: { h: (S, T, R) => plates(S, T, R)[0], c: (S, T, R, x, y, z) => { const p = plates(S, T, R)[0]; return dim(p > 0.001 ? N.gold : N.green, p < -0.001 ? 0.5 : 1, 0.45); } },
+  // Boiler plate: broad green sheets between brass bands, a row of rivets on each band
+  locoskin: { h: (S, T, R) => boiler(S, T, R)[0], c: (S, T, R, x, y, z) => { const [h, band] = boiler(S, T, R); return dim(band ? N.gold : N.green, (h < -0.001 ? 0.55 : 1) * (0.96 + 0.08 * noise(x * 6, y * 6, z * 6)), band ? 0.85 : 0.4); } },
   lacquerskin: { h: (S, T, R, x, y, z) => 0.0015 * noise(x * 20, y * 20, z * 20), c: (S, T, R, x, y, z) => { const v = Math.abs((((S * 6) % 1) + 1) % 1 - 0.5); return dim(mix(N.red, N.gold, ramp(0.44, 0.47, v) * 0.9), 1, 0.25); } },
 });
 /** The plates of a tortoise: rings of growth around a centre, a deep line between them. */

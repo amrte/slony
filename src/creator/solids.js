@@ -47,6 +47,10 @@ export const LEAVES = {
   fan: [[0, 0.06], [0.3, 0.22], [0.62, 0.42], [0.86, 0.5], [1, 0.42], [0.95, 0.2], [0.98, 0], [0.95, -0.2], [1, -0.42], [0.86, -0.5], [0.62, -0.42], [0.3, -0.22], [0, -0.06]],
   wing: [[0, 0.16], [0.18, 0.3], [0.4, 0.33], [0.66, 0.27], [0.88, 0.13], [1, -0.05], [0.86, -0.14], [0.72, -0.24], [0.56, -0.34], [0.38, -0.42], [0.2, -0.42], [0.06, -0.32], [0, -0.14]],
 };
+LEAVES.earRound = Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * 6.283185 + 3.1416, w = 0.012 * Math.cos(a * 5); return [0.47 + (0.5 + w) * Math.cos(a), 0.02 + (0.52 + w) * Math.sin(a)]; });
+LEAVES.earLeaf = [[0, 0.16], [0.16, 0.27], [0.38, 0.32], [0.62, 0.27], [0.84, 0.15], [1.08, -0.04], [0.86, -0.16], [0.64, -0.26], [0.4, -0.31], [0.18, -0.26], [0, -0.14]];
+LEAVES.earButterfly = [[0, 0.16], [0.12, 0.42], [0.36, 0.68], [0.66, 0.74], [0.88, 0.58], [0.9, 0.34], [0.72, 0.1], [0.58, 0.0], [0.68, -0.14], [0.76, -0.36], [0.66, -0.6], [0.42, -0.7], [0.18, -0.54], [0.04, -0.24]];
+LEAVES.earBat = [[0, 0.12], [0.06, 0.4], [0.2, 0.72], [0.4, 0.98], [0.52, 0.8], [0.6, 0.52], [0.66, 0.3], [0.62, 0.08], [0.5, -0.14], [0.32, -0.3], [0.14, -0.32], [0, -0.18]];
 LEAVES.forewing = [[0, 0.1], [0.2, 0.17], [0.5, 0.23], [0.8, 0.22], [0.95, 0.13], [1.0, 0.0], [0.94, -0.12], [0.86, -0.22], [0.78, -0.36], [0.66, -0.49], [0.46, -0.54], [0.26, -0.46], [0.1, -0.26], [0, -0.1]];
 LEAVES.hindwing = Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * 6.283185 + 3.1416, k = Math.cos(a), r = 0.5 * (1 + 0.035 * Math.cos(a * 11) * Math.max(0, k + 0.5)); return [0.5 + r * k, r * 0.96 * Math.sin(a) * (0.72 + 0.28 * Math.min(1, (0.5 + 0.5 * k) * 1.6))]; });
 LEAVES.beewing = [[0, 0.04], [0.16, 0.1], [0.42, 0.19], [0.7, 0.21], [0.9, 0.14], [1, 0.0], [0.93, -0.14], [0.76, -0.24], [0.54, -0.28], [0.32, -0.21], [0.14, -0.1], [0, -0.04]];
@@ -153,7 +157,7 @@ export const soft = (a, b, k) => { if (k <= 0) return a < b ? a : b; const h = k
 export function toAll(list, q) { let d = 1e9; for (const p of list) d = soft(d, distance(p, q[0], q[1], q[2]), p.k); return d; }
 export function nearestPart(list, q) { let best = 1e9, part = 0; for (const p of list) { const d = distance(p, q[0], q[1], q[2]); if (d < best) (best = d), (part = p.part); } return part; }
 /** How far a solid can reach from its centre. */
-export const size = (p) => (p.t === CAP ? 0 : p.t === TWIN ? p.a * (p.map ?? TWINS.get(p.twin))?.reach : p.t === SHEET ? p.a * 1.35 : p.t === LOFT ? p.reach : p.t === TOR ? p.a + p.b : p.t === SPRING ? Math.hypot(p.a * 1.3, p.b) : p.t === FLAT ? Math.hypot(p.a * 1.3, p.b * 1.3, p.round ? p.a * 1.3 : p.d) : Math.hypot(p.a, p.b, p.d ?? p.a));
+export const size = (p) => (p.t === CAP ? 0 : p.t === TWIN ? p.a * (p.map ?? TWINS.get(p.twin))?.reach : p.t === SHEET ? p.a * Math.max(1.35, 0.25 + 1.12 * (p.wide ?? 1)) : p.t === LOFT ? p.reach : p.t === TOR ? p.a + p.b : p.t === SPRING ? Math.hypot(p.a * 1.3, p.b) : p.t === FLAT ? Math.hypot(p.a * 1.3, p.b * 1.3, p.round ? p.a * 1.3 : p.d) : Math.hypot(p.a, p.b, p.d ?? p.a));
 
 /** The same solid with all numbers laid out alike, which the browser reads several times faster. */
 export function pack(p) {

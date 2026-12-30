@@ -79,7 +79,7 @@ function treat(post, d, x, y, z) {
     case 'peel': { const shell = Math.max(d, -(d + 0.075)); if (shell > 0.05) return shell; place(post.frame, x, y, z); const t = S / w + T, c = Math.abs(t - Math.floor(t) - 0.5) * w - w * 0.32; return both(shell, c * 0.8, 0.015); }
     case 'cells': { if (d > 0.06 || d < -0.16) return Math.max(d, -(d + 0.1)); scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5; return both(Math.max(d, -(d + 0.1)), e - w * 0.125 - Math.max(0, 0.1 - y), 0.022); }
     case 'shatter': { if (d > 0.13 || d < -0.2) return d; scatter(x / w, y / w, z / w); const e = (near2 - near1) * w * 0.5, t = d + (((cellId >>> 5) & 255) / 255 - 0.62) * Math.min(0.075, w * 0.3); return both(t, Math.min(0.015 - e, d + 0.15), 0.012); }
-    case 'relief': { if (d > 0.05 || d < -0.06) return d; place(post.frame, x, y, z); return d - height(post.kind, S, T, fatness(post), x, y, z) * (post.gain ?? 1); }
+    case 'relief': { if (d > 0.05 || d < -0.06) return d; const q = post.back ? post.back(x, y, z) : null; post.whole ? place(post.frame, ...q) : place(post.frame, x, y, z); return d - (q ? height(post.kind, S, T, fatness(post), q[0], q[1], q[2]) : height(post.kind, S, T, fatness(post), x, y, z)) * (post.gain ?? 1); }
     case 'skin': {
       if (d > 0.05 || d < -0.07) return d;
       // Rings on the trunk, fine creases everywhere else
@@ -420,30 +420,43 @@ function inspect({ position, index, pieces }, field, mm) {
 }
 
 /** Real materials for the screen: every corner takes the colour of the solid it belongs to. */
-function tints({ position }, job) {
+function tints({ position, normal, index }, job) {
   const n = position.length / 3, out = new Float32Array(n * 4), { warp } = job, list = [];
   for (const g of job.groups) { const cuts = g.after.length ? g.after.map(pack) : null; for (const p of g.before) list.push({ q: pack(p), tone: p.tone, post: p.tone ? undefined : g.post, sharp: p.sharp, cuts }); const body = g.after.length ? g.before.map(pack) : null; for (const p of g.after) list.push({ q: pack(p), tone: p.tone, post: p.tone ? undefined : g.post, sharp: Boolean(p.tone), body }); }
   for (const p of job.after) list.push({ q: pack(p), tone: p.tone, sharp: p.soft ? false : true });
   // Only the solids near a corner are compared, box by box.
   const boxes = new Map(), size = 0.12;
-  for (let i = 0; i < n; i++) {
-    const X = position[3 * i], y = position[3 * i + 1], Z = position[3 * i + 2], [x, , z] = warp ? warp.from([X, y, Z]) : [X, y, Z];
+  const at = (X, y, Z) => {
+    const [x, , z] = warp ? warp.from([X, y, Z]) : [X, y, Z];
     const a = Math.floor(x / size), b = Math.floor(y / size), c = Math.floor(z / size), key = a + 512 + 1024 * (b + 512 + 1024 * (c + 512));
     let near = boxes.get(key);
     if (!near) { const m = [a, b, c].map((v) => (v + 0.5) * size); near = list.map((o) => ({ o, d: Math.abs(o.q.op ? far(o.q, ...m) : far(o.q, ...m)) })).filter((o) => o.d < 0.19 || o.o.post).map((o) => o.o); boxes.set(key, near); }
     let best = 9, own = null, next = 9, other = null;
-    const what = (o) => o?.post?.kind ?? o?.tone ?? 'stone', paint = (o) => { if (!o?.post?.frame) return colour(what(o), y, 0, 0.1, x, y, z); place(o.post.frame, x, y, z); return colour(what(o), S, T, fatness(o.post), x, y, z); };
+    const what = (o) => o?.post?.kind ?? o?.tone ?? 'stone', paint = (o) => { if (!o?.post?.frame) return colour(what(o), y, 0, 0.1, x, y, z); const q = o.post.back ? o.post.back(x, y, z) : [x, y, z]; o.post.whole ? place(o.post.frame, ...q) : place(o.post.frame, x, y, z); return colour(what(o), S, T, fatness(o.post), ...q); };
     for (const o of near) {
       const d = o.q.op ? (Math.abs(far(o.q, x, y, z)) < 0.0045 + 0.4 * o.q.k && (!o.body || o.body.some((q) => far(q, x, y, z) < 0.006)) ? 0 : 9) : o.post ? Math.abs(far(o.q, x, y, z)) * 0.55 : Math.abs(far(o.q, x, y, z));
       if (d < best && o.cuts && o.cuts.some((q) => far(q, x, y, z) < -0.015)) continue; // that piece is cut away here
       if (d < best) { if (what(o) !== what(own)) (next = best), (other = own); best = d; own = o; } else if (d < next && what(o) !== what(own)) (next = d), (other = o);
     }
     // Living skins run into each other where two kinds meet.
-    if (job.blend && other && next - best < job.blend && !own.sharp && !other.sharp) { const a = paint(own), b = paint(other), t = 0.5 * (1 - (next - best) / job.blend); out.set([0, 1, 2, 3].map((c) => a[c] + (b[c] - a[c]) * t * t * (3 - 2 * t) * 1.0), 4 * i); continue; }
-    const kind = what(own);
-    if (own?.post?.frame) { place(own.post.frame, x, y, z); out.set(colour(kind, S, T, fatness(own.post), x, y, z), 4 * i); } else out.set(colour(kind, y, 0, 0.1, x, y, z), 4 * i);
+    if (job.blend && other && next - best < job.blend && !own.sharp && !other.sharp) { const a = paint(own), b = paint(other), t = 0.5 * (1 - (next - best) / job.blend); return [0, 1, 2, 3].map((c) => a[c] + (b[c] - a[c]) * t * t * (3 - 2 * t) * 1.0); }
+    return own?.post?.frame ? paint(own) : colour(what(own), y, 0, 0.1, x, y, z);
+  };
+  for (let i = 0; i < n; i++) out.set(at(position[3 * i], position[3 * i + 1], position[3 * i + 2]), 4 * i);
+  // Where two colours meet, a corner takes the average of its surroundings: that turns little stairs into a clean line.
+  if (!index || !normal) return out;
+  const edge = new Uint8Array(n), first = [0, 1, 2].map((a) => position[3 * index[0] + a] - position[3 * index[1] + a]), step = Math.max(0.004, Math.hypot(...first));
+  for (let t = 0; t < index.length; t += 3) { const [a, b, c] = [index[t], index[t + 1], index[t + 2]]; for (const [u, v] of [[a, b], [b, c], [c, a]]) if (Math.abs(out[4 * u] - out[4 * v]) + Math.abs(out[4 * u + 1] - out[4 * v + 1]) + Math.abs(out[4 * u + 2] - out[4 * v + 2]) > 0.07 || (out[4 * u + 3] >= 2) !== (out[4 * v + 3] >= 2)) edge[u] = edge[v] = 1; }
+  const soft4 = out.slice(), r = Math.min(step, 0.02) * 0.62;
+  for (let i = 0; i < n; i++) {
+    if (!edge[i]) continue;
+    const q = 3 * i, a = normal[q], b = normal[q + 1], c = normal[q + 2], s = Math.abs(b) < 0.9 ? Math.hypot(a, c) || 1 : Math.hypot(b, c) || 1, u = Math.abs(b) < 0.9 ? [c / s, 0, -a / s] : [0, c / s, -b / s], v = [b * u[2] - c * u[1], c * u[0] - a * u[2], a * u[1] - b * u[0]], sum = [2 * out[4 * i], 2 * out[4 * i + 1], 2 * out[4 * i + 2], 2 * out[4 * i + 3]];
+    if (out[4 * i + 3] >= 2) continue; // lights stay lights
+    let w = 2;
+    for (let k = 0; k < 6; k++) { const g = (k / 6) * TAU, x = Math.cos(g) * r, y = Math.sin(g) * r, m = at(position[q] + u[0] * x + v[0] * y, position[q + 1] + u[1] * x + v[1] * y, position[q + 2] + u[2] * x + v[2] * y); if (m[3] >= 2) continue; for (let j = 0; j < 4; j++) sum[j] += m[j]; w++; }
+    for (let j = 0; j < 4; j++) soft4[4 * i + j] = sum[j] / w;
   }
-  return out;
+  return soft4;
 }
 
 /** How much light reaches each corner: darker between the legs and where parts meet. */

@@ -1,11 +1,14 @@
 // Gathers everything a document asks for into one list of solids for the mesher.
-import { add, sub, unit, curve, random, bend, derive, only, PARTS } from './skeleton.js';
-import { place, placeFrame, put } from './posing.js';
+import { add, sub, unit, len, clamp, curve, random, bend, derive, factors, only, PARTS } from './skeleton.js';
+import { place, placeFrame, put, turned, flipped, bodyTurn, headTurn } from './posing.js';
+import { reshaper, wishes } from './reshape.js';
+import { fresh } from './fresh.js';
 import { extras, ALL } from './extras.js';
 import { frames } from './moments.js';
 import { CROSS } from './crossings.js';
+import { spreadWing, monarchWing } from './birds.js';
 import { coated } from './nature.js';
-import { POSES, strike, bendTrunk } from './poses.js';
+import { POSES, strike } from './poses.js';
 import { STYLES, P, clay, bones, ell, box, cap, axes, upright } from './styles.js';
 import { ELL, BOX, CYL, TOR, CONE, FLAT, SPRING, BOWL, PYR, GEM, CAP, toAll, size, pack, far } from './solids.js';
 
@@ -76,22 +79,44 @@ function drips(s, amount, seed) {
 
 export const warpOf = (s) => bend(s.odd, s.core.c[1] + s.core.h + 0.25);
 
-/** The elephant of a crossing: its head and trunk keep their pose, the rest is the other animal's. */
-function crossed(doc) {
-  const d = structuredClone(doc), p = d.pose, was = POSES[p.id] ?? {}, r = Math.PI / 180;
+/** The elephant of a crossing. Its head keeps pose and settings; how it holds a trunk is taken over from the pose. */
+function crossed(doc, kin) {
+  const d = structuredClone(doc), p = d.pose, own = doc.pose, was = POSES[p.id] ?? {}, r = Math.PI / 180, plain = fresh().pose, f = factors({ ...doc.look, likeness: 1 });
+  // The pose as it was before anybody turned a slider; mirrored, if that comes closer
+  const ref = [false, true].map((flip) => strike({ ...structuredClone(doc) }, p.id ?? 'standing', flip).pose).sort((a, b) => apart(a, own) - apart(b, own))[0];
   strike(d, 'standing');
-  Object.assign(p.body, { arch: 0, curl: 0 });
-  Object.assign(p.head, { nod: (was.look ?? 0) * r, turn: Math.max(-55, Math.min(55, was.turn ?? 0)) * r, tilt: (was.tilt ?? 0) * r });
-  const kin = CROSS[doc.idea.animal] ?? CROSS.lion;
-  d.look = { ...d.look, likeness: 1, exaggerate: 0, chance: 0 };
-  if (kin.head) { Object.assign(p.body, { l: 0.5, h: 0.4, w: 0.35, y: 1 }); Object.assign(p.head, { x: kin.head[0] - 0.5, y: kin.head[1] - 1, s: kin.head[2] }); }
+  d.look = { ...d.look, likeness: 1 };
+  Object.assign(p.body, { arch: 0, curl: 0, belly: 0, chest: 0 });
+  if (kin.head) { Object.assign(p.body, { l: 0.5 / f.bodyL, h: 0.4 / f.bodyH, w: 0.35 / f.bodyW, y: 1 / f.high }); Object.assign(p.head, { x: kin.head[0] - 0.5, y: kin.head[1] - 1, s: kin.head[2] * (own.head.s / plain.head.s) }); }
   kin.pose?.(p);
-  if (was.trunk) bendTrunk(p, was.trunk);
-  if (was.ears) p.ears.spread = was.ears[0];
-  if (kin.head) p.ears.s *= kin.ears ?? 0.8;
+  const look = { nod: (was.look ?? 0) * r, turn: clamp(ref.head.turn ?? 0, -0.96, 0.96), tilt: ref.head.tilt ?? 0 };
+  Object.assign(p.head, look);
+  // The trunk keeps its shape in space, whatever body it was drawn on, and then follows the head.
+  const from = own.trunk.p[0], line = own.trunk.p.map((q) => turned(bodyTurn(ref), turned(headTurn(ref), sub(q, from)))), H = flipped(headTurn(p)), B = flipped(bodyTurn(p));
+  p.trunk = { ...own.trunk, p: line.map((q) => add(p.trunk.p[0], turned(H, turned(B, q)))) };
+  p.head.nod += clamp((own.head.nod ?? 0) - (ref.head.nod ?? 0), -1.4, 1.4); p.head.turn = clamp(p.head.turn + (own.head.turn ?? 0) - (ref.head.turn ?? 0), -1.5, 1.5); p.head.tilt += (own.head.tilt ?? 0) - (ref.head.tilt ?? 0);
+  p.ears = { ...own.ears, s: own.ears.s * (kin.head ? kin.ears ?? 0.8 : 1) }; p.tusks = own.tusks;
   return d;
 }
-
+const apart = (a, b) => a.trunk.p.reduce((s, q, i) => s + len(sub(q, b.trunk.p[i] ?? q)), 0) + Math.abs((a.head.turn ?? 0) - (b.head.turn ?? 0)) + Math.abs((a.head.tilt ?? 0) - (b.head.tilt ?? 0));
+const TONE = { wings: { bird: 'swanwing', bat: 'manedark', butterfly: 'flampink', bee: 'beewing' }, hat: { party: 'flowerpink', top: 'ink', crown: 'gold', fez: 'comb', bow: 'comb', horn: 'spinetip', horns: 'hoof', antlers: 'spinedark' }, held: { ball: 'comb', flower: 'flowerpink', star: 'gold', heart: 'comb', balloon: 'comb', umbrella: 'roofblue', branch: 'oakleaf' }, back: { hump: null, humps: null, plates: 'hoof', spikes: 'spinetip', shell: 'scuterim', saddle: 'oakwood', tower: 'oakwood' }, hair: 'manedark', feet: { toes: 'nail', claws: 'hoof', boots: 'comb', wheels: 'locored' }, eyes: { big: 'cream', sleepy: 'lid', glasses: 'ink' }, mouth: { tongue: 'comb', open: 'flesh' }, tail: { heart: 'comb', star: 'gold', ball: 'manedark', tuft: 'manedark', fish: 'peaturq' } };
+/** The animal in the size and shape that the settings ask for, and a skeleton for its extra parts. */
+function animal(kin, doc, d) {
+  const make = (s, e) => coated(kin.build(s, doc.idea.d ?? 0.5, e), kin.coat, doc.idea.head), first = derive(d);
+  if (!kin.head) return { s: first, built: make(first, d), dress: first };
+  const w = wishes(doc), one = make(first, d), solids = [...one.groups.flatMap((g) => [...g.before, ...g.after]), ...one.late].filter((p) => p.set), R = reshaper(solids, first.head.c, w, { limbs: kin.limbs !== false, tailAt: kin.tailAt ?? null }), F = R.frame();
+  let s = first, built = one;
+  if (!w.none) {
+    // The head is built anew where the neck now ends; the body follows the rule.
+    const e = structuredClone(d); e.pose.head.x += R.head[0] - first.head.c[0]; e.pose.head.y += R.head[1] - first.head.c[1];
+    s = derive(e);
+    // The pattern of the head goes on where that of the neck ends.
+    const a = first.head.c, b = s.head.c, k = (first.heads[0]?.s ?? 1) / (s.heads[0]?.s ?? 1), home = (x, y, z) => [a[0] + (x - b[0]) * k, a[1] + (y - b[1]) * k, a[2] + (z - b[2]) * k];
+    const two = make(s, e), still = (g) => g.before[0]?.set;
+    built = { ...two, groups: [...one.groups.filter(still).map((g) => ({ ...g, before: g.before.map(R.solid), after: g.after.map(R.solid), post: g.post && { ...g.post, back: R.back, whole: true } })), ...two.groups.filter((g) => !still(g)).map((g) => ({ ...g, post: g.post && { ...g.post, back: home } }))], late: [...one.late.filter((p) => p.set).map(R.solid), ...two.late.filter((p) => !p.set)] };
+  }
+  return { s, built, dress: { ...s, core: F.core, body: F.core, legs: F.legs, tail: F.tail } };
+}
 /** Several moments of one elephant in a single solid, like a photo with a long exposure. */
 function moments(doc, help) {
   const all = frames(doc), k = all.length, main = plan({ ...all[k - 1].doc, idea: null }, { ...help, bones: false, links: null }), groups = [], after = [];
@@ -112,16 +137,33 @@ function moments(doc, help) {
   return { ...main, groups, after, parts, lo, hi };
 }
 
+/** Extra parts of a crossing: real colours, grown wings, and those of the body stay with the body. */
+const HEADY = [P.head, P.trunk, P.ears, P.tusks, ...['eyes', 'mouth', 'hair', 'hat', 'held'].map((n) => ALL.indexOf(n))], WINGS = ALL.indexOf('wings');
+function dressed({ big, small }, doc, s) {
+  const { wings, held } = { ...doc.more }, grown = ['bird', 'butterfly'].includes(wings?.kind); let stalk = 0;
+  const one = (p) => { const n = ALL[p.part], t = TONE[n], flower = n === 'held' && held?.kind === 'flower' ? ['stemgreen', 'sungold'][stalk++] : null, tone = flower ?? (typeof t === 'string' ? t : t?.[n === 'tail' ? doc.pose.tail.end : doc.more?.[n]?.kind]); return { ...p, ...(tone ? { tone, sharp: true } : p.tone ? {} : { tone: 'skinlike' }), ...(HEADY.includes(p.part) ? {} : { set: true }) }; };
+  const keep = (l) => l.filter((p) => !grown || p.part !== WINGS).map(one), fine = keep(small), out = { big: keep(big), small: fine, groups: [] }; // the stalk of a flower comes first
+  if (grown) {
+    const { c, l, h, w } = s.core, k = wings.s * 0.85, a = wings.up * 1.35, back = -0.05 - 0.75 * wings.back;
+    for (const e of [1, -1]) {
+      const root = [c[0] + l * 0.22, c[1] + h * 0.62, w * 0.62 * e];
+      if (wings.kind === 'butterfly') out.groups.push(...monarchWing(e, root, k * 1.15));
+      else { const go = (q, m, u, v) => [q[0] + back * m * k, q[1] + Math.sin(a + u) * m * k, q[2] + Math.cos(a + u) * m * k * e + v * e], elbow = go(root, 0.52, 0.12, 0.02), tip = go(elbow, 0.5, -0.2, 0); out.small.push(...spreadWing(e, root, elbow, tip, k, ['swanwing', 'swanwing', 'white', 'swanwing']).map((p) => ({ ...p, set: true }))); }
+    }
+  }
+  return out;
+}
 export function plan(doc, help = {}) {
   if (doc.idea?.kind === 'moments') return moments(doc, help);
   const cross = doc.idea?.kind === 'cross' ? CROSS[doc.idea.animal] ?? CROSS.lion : null;
-  if (cross) doc = { ...crossed(doc), mix: {} };
-  const s = derive(doc), style = STYLES[doc.style] ?? STYLES.clay, d = doc.look.detail ?? 0.5, warp = warpOf(s);
+  let kin = null;
+  if (cross) { const d = { ...crossed(doc, cross), mix: {} }; kin = animal(cross, doc, d); doc = d; }
+  const s = kin?.s ?? derive(doc), style = STYLES[doc.style] ?? STYLES.clay, d = doc.look.detail ?? 0.5, warp = warpOf(s);
   const mix = Object.entries(doc.mix ?? {}).filter(([part, id]) => PARTS.includes(part) && STYLES[id] && id !== doc.style && id !== 'facet');
   const groups = [], rest = PARTS.filter((n) => !mix.some(([part]) => part === n));
   const mark = (built, parts) => built.whole ? built.prims.map((q) => (q.part === undefined ? { ...q, part: undefined } : q)) : built.prims;
   const include = (id, parts, detail) => {
-    const built = cross ? coated(cross.build(s, doc.idea.d ?? 0.5, doc), cross.coat, doc.idea.head) : STYLES[id].build(parts.length === PARTS.length ? s : only(s, parts), detail, doc);
+    const built = kin ? kin.built : STYLES[id].build(parts.length === PARTS.length ? s : only(s, parts), detail, doc);
     // A solid block needs its own way of drawing when it is only one part among others.
     if (built.groups) {
       // Styles that treat every limb by itself. Rods that hold them together go to all of them.
@@ -141,7 +183,8 @@ export function plan(doc, help = {}) {
     if (part === 'body') groups[0].before.push(...s.legs.map((g) => cap(g.a, s.core.c, g.r * 0.5, 0.1, P.body)), ...s.heads.map((h) => cap(s.core.c, h.c, 0.12, 0.12, P.body)));
   }
   // Extra parts: large ones take on the pattern of the style, small ones stay solid.
-  const { big, small } = extras(s, doc), fine = ['lattice', 'cells', 'shatter', 'terrace', 'blocks'].includes(groups[0].post?.type) || main.whole || !groups[0].post;
+  const { big, small, groups: more = [] } = kin ? dressed(extras(kin.dress, doc), doc, kin.dress) : extras(s, doc), fine = ['lattice', 'cells', 'shatter', 'terrace', 'blocks'].includes(groups[0].post?.type) || main.whole || !groups[0].post;
+  groups.push(...more);
   const late = [...(main.late ?? [])];
   if (main.groups || !fine) late.push(...big, ...small);
   else { groups[0].before.push(...big.filter((q) => !q.op)); late.push(...big.filter((q) => q.op), ...small); }
