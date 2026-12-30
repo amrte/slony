@@ -216,7 +216,7 @@ const extra = (part, label, ...dials) => {
 };
 const PANELS = {
   trunk: () => [
-    choice('Curve', { '': 'As it is', down: 'Down', up: 'Up', forward: 'Forward', curled: 'Curled', back: 'Over the back', high: 'High up', ground: 'On the ground', mouth: 'To the mouth', sniff: 'Sniffing', swan: 'Like a swan', swing: 'Swinging', wave: 'Waving', rest: 'At rest' }, '', (d, v) => CURVES[v] && bendTrunk(d.pose, v)),
+    choice('Curve', { '': 'As it is', down: 'Down', up: 'Up', forward: 'Forward', curled: 'Curled', back: 'Over the back', high: 'High up', ground: 'On the ground', mouth: 'To the mouth', sniff: 'Sniffing', reach: 'Reaching out', swan: 'Like a swan', swing: 'Swinging', wave: 'Waving', rest: 'At rest' }, '', (d, v) => CURVES[v] && bendTrunk(d.pose, v)),
     slider('Length', reachOf(doc.pose.trunk.p), 0.5, 4, (d, v) => { const p = d.pose.trunk.p, k = v / reachOf(p); d.pose.trunk.p = p.map((q) => add(p[0], sub(q, p[0]), k)); }),
     slider('Thickness', doc.pose.trunk.r[2], 0.05, 0.36, (d, v) => { const k = v / d.pose.trunk.r[2]; d.pose.trunk.r = d.pose.trunk.r.map((r) => r * k); }),
     slider('Root', doc.pose.trunk.r[0] / doc.pose.trunk.r[2], 0.6, 2.4, (d, v) => { const r = d.pose.trunk.r; r[0] = r[2] * v; r[1] = r[2] * (1 + (v - 1) * 0.5); }, ['Slim', 'Broad']),

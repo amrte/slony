@@ -67,6 +67,8 @@ export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const ramp = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
 export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+/** Steps must fit the body: a short one, or one on very long legs, would step on its own feet. For a foot on the floor, and for one in the air; who sits holds up its hands as always. */
+export const strideOf = ({ l, y }, rest = false) => [Math.min(1, l / 0.78), rest ? 1 : Math.min(1, l / 0.78 / Math.max(0.6, y))];
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const len = (a) => Math.hypot(a[0], a[1], a[2]);
 export const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };

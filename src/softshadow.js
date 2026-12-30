@@ -49,7 +49,12 @@ export function installSoftShadows() {
       vec3 dx = dFdx( at ), dy = dFdy( at );
       if ( at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0 || at.z < 0.0 ) return 1.0;
       float det = dx.x * dy.y - dx.y * dy.x;
+      // A closed body is only shaded by faces that look away from the sun, so it needs no slope. Asked for every small facet, it would show all of them.
+      #ifdef CLOSED_BODY
+      vec2 slope = vec2( 0.0 );
+      #else
       vec2 slope = abs( det ) < 1e-16 ? vec2( 0.0 ) : clamp( vec2( dy.y * dx.z - dx.y * dy.z, dx.x * dy.z - dy.x * dx.z ) / det, -40.0, 40.0 );
+      #endif
       at.z += shadowBias;
       float scale = mod( shadowRadius, 10.0 );
       float phi = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) + floor( shadowRadius / 10.0 ) * 0.61803399 );

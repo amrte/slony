@@ -107,11 +107,11 @@ function knit(P, at, { size = 0.5, seed = 0, inks, set = {} }) {
       const seam = q.seam, part = q.limb.part, S = q.S, long = q.limb.long ?? 0.6, deep = yarn(ply(q, d), q);
       // The pattern lies like a sweater around the chest and at the ends of legs and trunk; stripes on the ears
       let c = 0; const row = last.row - 400, rows = NORDIC.length, col = last.col;
-      if (part === L.body) { const a = Math.round((long * 0.66) / h); if (row >= a - rows && row < a) c = NORDIC[row - a + rows][col % 12]; else if ((row + 300) % 7 === 0 && col % 6 === 3) c = 1; }
+      if (part === L.body) { const a = Math.round((long * 0.66) / h); if (row >= a - rows && row < a) c = NORDIC[row - a + rows][col % 12]; else if (long > 0.8 && seam > 0.05 && (row + 300) % 7 === 0 && col % 6 === 3) c = 1; } // single stitches only where there is room around them
       else if (part === L.legs) { const g = Math.floor(S / h); c = g < 3 ? 1 : g < 5 ? 2 : g < 6 ? 0 : g < 7 ? 1 : 0; }
       else if (part === L.trunk) { const g = Math.floor((long - S) / h); c = g < 4 ? 1 : g < 6 ? 2 : g < 8 ? 1 : (row + 300) % 9 === 0 ? 3 : 0; }
       else if (part === L.tail) c = (row + 300) % 4 < 2 ? 1 : 0;
-      else if (part === L.ears) c = Math.hypot((last.col - 399.5) * w, (last.row - 399.5) * h) > 0.35 * q.limb.a / 0.8 ? 2 : 0;
+      else if (part === L.ears) c = seam > w * 0.9 ? 2 : 0; // the last row before the head is still of the wool of the head
       const yarn3 = wool[c], twist = 0.5 + 0.5 * Math.sin(last.along * TAU * 3.2 + (d / r) * 2.2), fuzz = noise(x * 60, y * 60, z * 60);
       return dim(motif === 'plain' ? wool[part === L.ears || c === 1 && part === L.legs ? 1 : 0] : motif === 'stripes' ? wool[Math.floor((row + 400) / 3) % 4] : yarn3, (deep > r * 0.3 ? 0.3 : 0.5 + 0.5 * ramp(-0.35, 0.95, last.z)) * (0.86 + 0.2 * twist + 0.12 * fuzz) * (0.62 + 0.38 * ramp(0, 0.03, seam)), 0);
     },
