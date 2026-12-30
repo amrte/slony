@@ -10,6 +10,7 @@ export const SHOWS = {
   bloom: { name: 'Bloom', doc: { style: 'natural', idea: { kind: 'stack', form: 'bloom', n: 6 } }, pose: 'standing' },
   anatomy: { name: 'Anatomy', doc: craft('anatomy'), pose: 'standing' },
   mushroom: { name: 'Mushroom lamp', doc: craft('lamp', 0, 'agaric'), pose: 'standing' },
+  hokusai: { name: 'The great wave', doc: craft('hokusai'), pose: 'standing' },
   vincent: { name: 'Starry night', doc: craft('vincent'), pose: 'trumpeting' },
   castle: { name: 'Wicker castle', doc: craft('wicker', 0, 'castle'), pose: 'standing' },
   zebra: { name: 'Zebra', doc: { idea: cross('zebra') }, pose: 'trumpeting' },
