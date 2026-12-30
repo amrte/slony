@@ -9,6 +9,7 @@ import { furry, FURS } from './fur.js';
 import { starlamp } from './starlamp.js';
 import { puppet } from './puppet.js';
 import { fourier } from './fourier.js';
+import { formula } from './formula.js';
 import { minimal, prisms, chladni, filled } from './geometry.js';
 import { vincent, gustav, piet, hokusai } from './painters.js';
 import { radiolarian, beads, quilled } from './pieces.js';
@@ -22,6 +23,7 @@ const seg = (px, py, pz, ax, ay, az, bx, by, bz) => { const ex = bx - ax, ey = b
 const around = (R, w, by = 2) => { const n = (TAU * R) / w, k = Math.round(Math.log(Math.max(n, 6) / 6) / Math.log(1.32)); return Math.max(by, by * Math.round((6 * 1.32 ** k) / by)); };
 
 export const CRAFTS = {
+  formula: { group: 'geometry', name: 'Your own formula', slide: ['Fine', 'Broad'], looks: ['Ivory and petrol', 'Yellow and berry', 'Paper and ink', 'Walnut'], tell: 'Type any formula: the elephant follows it. x runs from the tail to the trunk, y from the feet to the head, z from side to side.' },
   fourier: { group: 'geometry', name: 'Turning circles', slide: ['Thin layers', 'Thick layers'], looks: ['Walnut and maple', 'Sunrise', 'Sea', 'Graphite'], tell: '“With four parameters I can fit an elephant, and with five I can make him wiggle his trunk,” said John von Neumann. Every layer is one line drawn by turning circles: two circles outside, all of them in the middle.' },
   minimal: { group: 'geometry', name: 'Endless surface', slide: ['Small cells', 'Large cells'], looks: ['Cream and petrol', 'White and red', 'Yellow and violet', 'Black and gold'], tell: 'One equation of sines and cosines fills the elephant. The surface divides the space into two mazes that never meet: one for each colour. Inside, the waves carry each other; under the belly and the trunk a printer may need supports.' },
   prisms: { group: 'geometry', name: 'Twisted prisms', slide: ['Shallow', 'Deep'], looks: ['Red and ivory', 'Lagoon', 'Brass', 'Steel'], tell: 'Trunk, legs and body become polygons that turn as they go, like the columns of a cathedral.' },
@@ -300,7 +302,7 @@ function bismuth(P, at, { size = 0.5, seed = 1, set = {} }) {
 }
 
 export const SOFT = { ground: lin('#eeeae2'), petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'].map(lin), leaf: lin('#3f7a4a') };
-const MAKERS = { fourier, minimal, prisms, chladni, filled, fur: furry, starlamp, puppet, knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
+const MAKERS = { formula, fourier, minimal, prisms, chladni, filled, fur: furry, starlamp, puppet, knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
 /** `draft`: too coarse for stitches, so only the body in its colours. */
 export function craft(P, at, idea, draft) {
   const dressed = (m) => { const pad = m.pad + 0.02; return { lo: m.box && !draft ? m.box.lo : [P.lo[0] - pad, 0, P.lo[2] - pad], hi: m.box && !draft ? m.box.hi : P.hi.map((v) => v + pad), wheels: m.wheels, lamp: m.lamp, bodies: draft ? null : m.bodies, puppet: m.puppet, again: m.again && ((ids) => dressed(m.again(ids))), loose: draft || !m.bodies ? undefined : m.bodies.length, value: draft ? (x, y, z) => Math.max(P.value(x, y, z) - m.pad * 0.3, -y) : (x, y, z) => Math.max(m.value(x, y, z), -y), tint: m.tint }; };

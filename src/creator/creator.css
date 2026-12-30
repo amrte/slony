@@ -193,3 +193,18 @@ details[open] > summary::after { transform: rotate(225deg) translate(-3px, -3px)
 
 /* Settings that only show in the dark room */
 body:not(.darkroom) .indark { display: none; }
+
+/* A formula of one's own */
+.formula { display: grid; gap: 10px; }
+.formula > label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; font-size: 17px; }
+.formula input { min-width: 0; width: 100%; padding: 11px 12px; border: 2px solid #ffffff30; border-radius: 10px; background: #0d0c0a; color: inherit; font: inherit; }
+.formula input:focus-visible { border-color: #ffd34d; outline: none; }
+.formula input[aria-invalid='true'] { border-color: #ff8f6b; }
+.formula .graph { width: 100%; aspect-ratio: 288 / 132; border-radius: 10px; display: block; }
+.formulaSay:empty { display: none; }
+.formulaSay.wrong { color: #ffb39a; }
+.formula .keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.formula .keys button { padding: 9px 0; min-width: 0; font-size: 15px; }
+.formula .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.formula .chips button { padding: 8px 12px; font-size: 14px; width: auto; }
+.formula .chips [aria-pressed='true'] { background: #f5f1e8; color: #16140f; }
