@@ -10,7 +10,7 @@ import { nameOf, sibling } from './marriage.js';
 import { JOBS, MOVES, STACKS } from './works.js';
 import { CRAFTS } from './crafts.js';
 import { formulaBox } from './formulabox.js';
-import { DIALS, settings, colourOf, nameOf as nameOf2 } from './dials.js';
+import { moves, DIALS, settings, colourOf, nameOf as nameOf2 } from './dials.js';
 
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
@@ -49,7 +49,7 @@ function inked(text) {
 }
 
 /** The controls of each idea. `ui` holds the helpers of the page. */
-export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, draw, theatre, bloom, night, move, reel, kin, parts }) => {
+export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, draw, theatre, bloom, night, move, reel, flow, kin, parts }) => {
   const tune = (label, key, min, max, ends, whole) => slider(label, doc().idea[key], min, max, (d, v) => { d.idea[key] = whole ? Math.round(v) : v; }, ends);
   const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
   const note = (textContent) => el('p', { className: 'tip', textContent });
@@ -108,7 +108,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
     craft: () => {
       const { idea } = doc(), { craft, seed = 0 } = idea, c = CRAFTS[craft], n = c.looks?.length ?? 1;
       return [
-        folder(c.name, `craft-${craft}`, pictures(c.group ? 'Made from' : 'How it is made', 'craft', { '': names(Object.fromEntries(Object.entries(CRAFTS).filter(([, o]) => o.group === c.group))) }, craft, (d, v) => { unfolded = false; d.idea.craft = v; d.idea.seed = 0; })), note(c.tell), ...(craft === 'formula' ? [writing()] : []), ...(craft === 'starlamp' ? night() : []), ...(craft === 'puppet' ? move() : []), ...(craft === 'fourier' ? reel() : []),
+        folder(c.name, `craft-${craft}`, pictures(c.group ? 'Made from' : 'How it is made', 'craft', { '': names(Object.fromEntries(Object.entries(CRAFTS).filter(([, o]) => o.group === c.group))) }, craft, (d, v) => { unfolded = false; d.idea.craft = v; d.idea.seed = 0; })), note(c.tell), ...(craft === 'formula' ? [writing(), ...(moves(idea) ? flow() : [])] : []), ...(craft === 'starlamp' ? night() : []), ...(craft === 'puppet' ? move() : []), ...(craft === 'fourier' ? reel() : []),
         ...(!idea.of || idea.of.kind === 'cross' ? [choice('Body', { '': 'Elephant', ...Object.fromEntries(Object.entries(CROSS).sort((a, b) => (b[0] === 'cat') - (a[0] === 'cat') || a[1].name.localeCompare(b[1].name)).map(([id, k]) => [id, k.name])) }, idea.of?.animal ?? '', (d, v) => { if (v) d.idea.of = { kind: 'cross', animal: v, d: 0.5 }; else delete d.idea.of; })] : []),
         ...(c.looks ? [choice(craft === 'cat' ? 'Cat' : 'Set of colours', Object.fromEntries(c.looks.map((t, i) => [i, t])), String(seed % n), (d, v) => { d.idea.seed = (d.idea.seed ?? 0) - (seed % n) + +v; if (d.idea.inks) delete d.idea.inks[craft]; if (craft === 'cat' && d.idea.set) delete d.idea.set.cat; })] : []),
         ...own(slider('Size', idea.size, 0, 1, (d, v) => { d.idea.size = v; }, c.slide)),

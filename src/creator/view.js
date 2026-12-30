@@ -221,7 +221,7 @@ export class View {
   }
 
   show(mesh, doc) {
-    cancelAnimationFrame(this.jig); this.still = null; this.puppet = mesh.puppet ?? null; this.wheels = mesh.wheels ?? this.wheels ?? null;
+    this.flow(null); cancelAnimationFrame(this.jig); this.still = null; this.puppet = mesh.puppet ?? null; this.wheels = mesh.wheels ?? this.wheels ?? null;
     this.lamp = mesh.lamp ?? null;
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
@@ -337,6 +337,11 @@ export class View {
     this.draw();
   }
   /** Turns by the golden angle, twelve times a second: every elephant steps into the place of the next one. */
+  /** Plays an elephant that was worked out for several moments, round and round. null: back to standing still. */
+  flow(meshes) {
+    clearInterval(this.pulse); this.pulse = 0; if (this.moments) for (const g of this.moments) if (g !== this.mesh.geometry) g.dispose(); this.moments = null; this.flowing = Boolean(meshes); if (!meshes) return;
+    this.moments = meshes.map((m) => geometry(m)); this.mesh.geometry.dispose(); this.mesh.material = dressed(this, meshes[0], this.material); let i = 0; const next = () => { if (document.hidden) return; this.mesh.geometry = this.moments[i++ % this.moments.length]; this.draw(); }; next(); this.pulse = setInterval(next, 1000 / 10);
+  }
   bloom(on) {
     clearInterval(this.beat); this.beat = 0; this.blooming = on;
     if (on) { const step = Math.PI * (3 - Math.sqrt(5)); this.beat = setInterval(() => { if (!document.hidden) (this.mesh.rotation.y = (this.mesh.rotation.y + step) % (Math.PI * 2)), this.draw(); }, 1000 / 12); }

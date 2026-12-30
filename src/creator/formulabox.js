@@ -2,7 +2,7 @@
 import { read, level, EXAMPLES, START } from './formula.js';
 import { settings, colourOf } from './dials.js';
 
-const KEYS = [['x', 'x'], ['y', 'y'], ['z', 'z'], ['²', '²'], ['^', '^'], ['( )', '(|)'], ['sin', 'sin(|)'], ['cos', 'cos(|)'], ['√', 'sqrt(|)'], ['| |', 'abs(|)'], ['π', 'π'], ['eˣ', 'e^(|)']];
+const KEYS = [['x', 'x'], ['y', 'y'], ['z', 'z'], ['t', 't'], ['²', '²'], ['^', '^'], ['( )', '(|)'], ['sin', 'sin(|)'], ['cos', 'cos(|)'], ['√', 'sqrt(|)'], ['| |', 'abs(|)'], ['π', 'π'], ['eˣ', 'e^(|)']];
 const some = (list) => list[Math.floor(Math.random() * list.length)], whole = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 /** A formula that nobody has thought of. */
 export function guess(way) {
@@ -22,8 +22,8 @@ export function formulaBox({ el, doc, change }) {
   const css = (c) => `rgb(${c.map((v) => Math.round(255 * Math.min(1, Math.max(0, v)) ** (1 / 2.2))).join()})`, short = (v) => (Math.abs(v) >= 1000 || (v && Math.abs(v) < 0.01) ? v.toExponential(0) : String(+v.toFixed(Math.abs(v) < 10 ? 1 : 0)));
   const draw = () => {
     const s = now(), p = read(field.value), flat = s.way === 'layers' || s.way === 'lathe', W = 288, H = 132, R = Math.min(2, devicePixelRatio || 1), c = graph.getContext('2d'); graph.width = W * R; graph.height = H * R; c.setTransform(R, 0, 0, R, 0, 0); c.fillStyle = '#0d0c0a'; c.fillRect(0, 0, W, H);
-    field.setAttribute('aria-invalid', String(Boolean(p.error))); say.textContent = p.error ?? (flat && ['y', 'z'].some((k) => p.uses.has(k)) ? 'Here only x counts, y and z are 0. For all of them choose “Hills and valleys” or “Everything that solves”.' : !p.uses.size ? 'There is no x in it, so nothing changes along the way.' : ''); say.classList.toggle('wrong', Boolean(p.error)); if (p.error) return;
-    const a = (s.shift - 1) * s.zoom, b = (s.shift + 1) * s.zoom, V = level(p, s.zoom, s.shift, flat), ink = (key) => { const v = colourOf(doc().idea, key); return v; }; if (V.empty) say.textContent = 'In this part of the graph the formula has no value. Move the graph or show more of it.';
+    field.setAttribute('aria-invalid', String(Boolean(p.error))); say.textContent = p.error ?? (flat && ['y', 'z', 'r'].some((k) => p.uses.has(k)) ? 'Here only x counts, y and z are 0. For all of them choose “Hills and valleys” or “Everything that solves”.' : ![...p.uses].some((k) => k !== 't') ? 'There is no x in it, so nothing changes along the way.' : ''); say.classList.toggle('wrong', Boolean(p.error)); if (p.error) return;
+    const a = (s.shift - 1) * s.zoom, b = (s.shift + 1) * s.zoom, V = level(p.at ? p.at(s.t ?? 0) : p, s.zoom, s.shift, flat, s.t ?? 0), ink = (key) => { const v = colourOf(doc().idea, key); return v; }; if (V.empty) say.textContent = 'In this part of the graph the formula has no value. Move the graph or show more of it.';
     if (flat) {
       const gap = (V.high - V.low) * 0.12, X = (x) => ((x - a) / (b - a)) * W, Y = (y) => H - 8 - ((y - V.low + gap) / (V.high - V.low + 2 * gap)) * (H - 16); c.strokeStyle = '#ffffff2e'; c.lineWidth = 1; c.beginPath(); if (a < 0 && b > 0) c.moveTo(X(0), 0), c.lineTo(X(0), H); if (Y(0) > 0 && Y(0) < H) c.moveTo(0, Y(0)), c.lineTo(W, Y(0)); c.stroke();
       c.strokeStyle = '#ffd34d'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.beginPath(); let last = null; for (let i = 0; i <= W * 2; i++) { const x = a + ((b - a) * i) / (W * 2), y = p.f(x), ok = Number.isFinite(y), py = ok ? Math.max(-40, Math.min(H + 40, Y(y))) : 0; if (!ok) { last = null; continue; } if (last === null || Math.abs(py - last) > H * 0.55) c.moveTo(i / 2, py); else c.lineTo(i / 2, py); last = py; } c.stroke();

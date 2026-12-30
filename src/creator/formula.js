@@ -7,14 +7,14 @@ const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)
 // ---- Reading ----
 const ONE = { sin: Math.sin, cos: Math.cos, tan: Math.tan, cot: (v) => 1 / Math.tan(v), sec: (v) => 1 / Math.cos(v), csc: (v) => 1 / Math.sin(v), asin: Math.asin, acos: Math.acos, atan: Math.atan, arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan, sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh, exp: Math.exp, ln: Math.log, log: Math.log10, lg: Math.log10, sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs, sign: Math.sign, sgn: Math.sign, floor: Math.floor, ceil: Math.ceil, round: Math.round, frac: (v) => v - Math.floor(v), saw: (v) => 2 * (v / TAU - Math.floor(v / TAU + 0.5)), tri: (v) => (2 / Math.PI) * Math.asin(Math.sin(v)), sq: (v) => Math.sign(Math.sin(v)) };
 const MORE = { min: Math.min, max: Math.max, mod: (a, b) => a - b * Math.floor(a / b), pow: Math.pow, atan2: Math.atan2 };
-const FIXED = { pi: Math.PI, 'π': Math.PI, tau: TAU, e: Math.E, phi: (1 + Math.sqrt(5)) / 2 }, OPEN = ['x', 'y', 'z', 'r'], NAMES = [...Object.keys(ONE), ...Object.keys(MORE), ...Object.keys(FIXED), ...OPEN].sort((a, b) => b.length - a.length);
+const FIXED = { pi: Math.PI, 'π': Math.PI, tau: TAU, e: Math.E, phi: (1 + Math.sqrt(5)) / 2 }, OPEN = ['x', 'y', 'z', 'r', 't'], NAMES = [...Object.keys(ONE), ...Object.keys(MORE), ...Object.keys(FIXED), ...OPEN].sort((a, b) => b.length - a.length);
 const SMALL = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9 };
 
 function words(text) {
   const out = []; let i = 0; while (i < text.length) {
     const c = text[i]; if (/\s/.test(c)) { i++; continue; }
     const num = /^(\d+(\.\d*)?|\.\d+)(e[+-]?\d+(?![a-z(]))?/.exec(text.slice(i)); if (num) { out.push({ n: +num[0], at: i }); i += num[0].length; continue; }
-    if (/[a-zπ]/.test(c)) { const w = NAMES.find((n) => text.startsWith(n, i)); if (!w) { const bad = /^[a-z]+/.exec(text.slice(i))[0]; throw new Error(`I do not know “${bad}”. Use x, y, z, numbers, and functions like sin, cos, sqrt, abs or exp.`); } out.push({ w, at: i }); i += w.length; continue; }
+    if (/[a-zπ]/.test(c)) { const w = NAMES.find((n) => text.startsWith(n, i)); if (!w) { const bad = /^[a-z]+/.exec(text.slice(i))[0]; throw new Error(`I do not know “${bad}”. Use x, y, z, t for time, numbers, and functions like sin, cos, sqrt, abs or exp.`); } out.push({ w, at: i }); i += w.length; continue; }
     if ('+-*/^(),|'.includes(c)) { out.push({ s: c, at: i }); i++; continue; }
     throw new Error(`I cannot read the sign “${c}”.`);
   } return out;
@@ -38,32 +38,33 @@ export function parse(input) {
     // sin^2(x) is the square of sin(x); "sin x" works without brackets
     let up = null; if (is('^')) { i++; up = see()?.s === '-' ? (i++, ((p) => (v) => -p(v))(atom())) : atom(); } const inner = is('(') || is('|') ? atom() : (() => { if (!starts()) throw new Error(`What should ${t.w} be taken of? For example ${t.w}(x).`); let a = power(); while (starts() && !(see().w in ONE) && !(see().w in MORE)) { const p = a, q = power(); a = (v) => p(v) * q(v); } return a; })(), g = ONE[t.w]; return up ? (v) => lift(g(inner(v)), up(v)) : (v) => g(inner(v));
   };
-  const all = sum(); if (i < list.length) throw is(')') ? new Error('There is one closing bracket too many.') : wrong(); const v = [0, 0, 0, 0];
-  return { text, uses, f: (x, y = 0, z = 0) => { v[0] = x; v[1] = y; v[2] = z; v[3] = Math.sqrt(x * x + y * y + z * z); return all(v); } };
+  const all = sum(); if (i < list.length) throw is(')') ? new Error('There is one closing bracket too many.') : wrong(); const v = [0, 0, 0, 0, 0];
+  return { text, uses, /** Sets the time, which goes round from 0 to 2π. */ at(t) { v[4] = t; return this; }, f: (x, y = 0, z = 0) => { v[0] = x; v[1] = y; v[2] = z; v[3] = Math.sqrt(x * x + y * y + z * z); return all(v); } };
 }
 export const read = (text) => { try { return { ...parse(text), error: null }; } catch (e) { return { error: e.message }; } };
 
 // ---- Ways in which a formula can shape an elephant, with examples to begin with ----
 export const WAYS = { layers: 'It is cut into layers along the graph', lathe: 'Trunk, legs and body swell and shrink with it', relief: 'Hills and valleys on its sides', space: 'Everything that solves f = 0' };
 export const EXAMPLES = {
-  layers: [['Wave', 'sin(x)', 8], ['Square wave', 'sin(x) + sin(3x)/3 + sin(5x)/5', 7], ['Roof', '|x|', 3], ['Parabola', 'x²', 2.5], ['Bell', 'e^(-x²)', 3], ['Echo', 'sin(x)/x', 18], ['Tangent', 'tan(x)', 6], ['Stairs', 'floor(x)', 5], ['Growing wave', 'x sin(x)', 14]],
-  lathe: [['Beads', 'cos(x)', 14], ['Bubbles', '|sin(x)|', 9], ['Fir tree', 'saw(x)', 13], ['Two waves', 'sin(x) + sin(1.6x)', 16], ['Heartbeat', 'sin(x)^9 - sin(x+0.7)^9/2', 9]],
-  relief: [['Rings', 'sin(x²+y²)', 4.4], ['Egg box', 'sin(x) cos(y)', 9], ['Crossing waves', 'sin(xy)', 4.6], ['Pinwheel', 'sin(6 atan2(y,x) + 3 sqrt(x²+y²))', 5], ['Checks', 'sq(x) sq(y)', 9]],
-  space: [['Gyroid', 'sin(x)cos(y) + sin(y)cos(z) + sin(z)cos(x)', 21], ['Cubes', 'cos(x) + cos(y) + cos(z)', 19], ['Shells', 'sin(r)', 22], ['Pillars', 'sin(x) sin(z) + sin(y)/3', 20], ['Waves', 'sin(x) + sin(y+z)', 20]],
+  layers: [['Wave', 'sin(x)', 8], ['Square wave', 'sin(x) + sin(3x)/3 + sin(5x)/5', 7], ['Roof', '|x|', 3], ['Parabola', 'x²', 2.5], ['Bell', 'e^(-x²)', 3], ['Echo', 'sin(x)/x', 18], ['Tangent', 'tan(x)', 6], ['Stairs', 'floor(x)', 5], ['Growing wave', 'x sin(x)', 14], ['Travelling wave', 'sin(x - t)', 8], ['Swinging string', 'sin(x) cos(t)', 8]],
+  lathe: [['Beads', 'cos(x)', 14], ['Bubbles', '|sin(x)|', 9], ['Fir tree', 'saw(x)', 13], ['Two waves', 'sin(x) + sin(1.6x)', 16], ['Heartbeat', 'sin(x)^9 - sin(x+0.7)^9/2', 9], ['Swallowing', 'e^(3 cos(x - t))', 6], ['Breathing', 'cos(x) sin(t)', 14]],
+  relief: [['Rings', 'sin(x²+y²)', 4.4], ['Egg box', 'sin(x) cos(y)', 9], ['Crossing waves', 'sin(xy)', 4.6], ['Pinwheel', 'sin(6 atan2(y,x) + 3 sqrt(x²+y²))', 5], ['Checks', 'sq(x) sq(y)', 9], ['Drop in the water', 'sin(3 sqrt(x²+y²) - t)', 5], ['Turning pinwheel', 'sin(5 atan2(y,x) + 2 sqrt(x²+y²) - t)', 5]],
+  space: [['Gyroid', 'sin(x)cos(y) + sin(y)cos(z) + sin(z)cos(x)', 21], ['Cubes', 'cos(x) + cos(y) + cos(z)', 19], ['Shells', 'sin(r)', 22], ['Pillars', 'sin(x) sin(z) + sin(y)/3', 20], ['Waves', 'sin(x) + sin(y+z)', 20], ['Drifting gyroid', 'sin(x-t)cos(y) + sin(y)cos(z) + sin(z)cos(x-t)', 21], ['Growing shells', 'sin(r - t)', 22]],
 };
 export const INKS = [{ one: '#f2e3c6', two: '#1d6a72', line: '#e2572b' }, { one: '#ffd45c', two: '#c2255c', line: '#fff8e7' }, { one: '#e6ebef', two: '#34507a', line: '#f0a202' }, { one: '#d9b48a', two: '#5a3420', line: '#f5e9d6' }].map((o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, lin(v)])));
 export const START = { text: 'sin(x)', way: 'layers', zoom: 8 };
 
 /** The formula with its values brought to the space from -1 to 1. Rare extremes, as next to a pole, are cut off. */
-export function level(p, zoom, shift, flat) {
-  const all = []; for (let i = 0; i < 1400; i++) { const x = ((i + 0.5) / 700 - 1 + shift) * zoom, y = flat ? 0 : (((i * 0.6180339) % 1) * 2 - 1) * zoom * 0.7, z = flat ? 0 : (((i * 0.7548776) % 1) * 2 - 1) * zoom * 0.35, v = p.f(x, y, z); if (Number.isFinite(v)) all.push(v); }
-  if (!all.length) return { low: -1, high: 1, empty: true, n: () => 0 }; all.sort((a, b) => a - b); const cut = Math.floor(all.length * 0.03); let low = all[cut], high = all[all.length - 1 - cut]; const full = all.at(-1) - all[0]; if (full < 4 * (high - low)) (low = all[0]), (high = all.at(-1)); if (high - low < 1e-9) (low -= 1), (high += 1); const mid = (low + high) / 2, half = (high - low) / 2;
+export function level(p, zoom, shift, flat, now = 0) {
+  // A formula with time in it is measured over its whole round, so that nothing jumps while it moves
+  const all = [], moves = p.uses.has('t'); for (let i = 0; i < 1400; i++) { if (moves) p.at(((i * 0.5698403) % 1) * TAU); const x = ((i + 0.5) / 700 - 1 + shift) * zoom, y = flat ? 0 : (((i * 0.6180339) % 1) * 2 - 1) * zoom * 0.7, z = flat ? 0 : (((i * 0.7548776) % 1) * 2 - 1) * zoom * 0.35, v = p.f(x, y, z); if (Number.isFinite(v)) all.push(v); }
+  if (moves) p.at(now); if (!all.length) return { low: -1, high: 1, empty: true, n: () => 0 }; all.sort((a, b) => a - b); const cut = Math.floor(all.length * 0.03); let low = all[cut], high = all[all.length - 1 - cut]; const full = all.at(-1) - all[0]; if (full < 4 * (high - low)) (low = all[0]), (high = all.at(-1)); if (high - low < 1e-9) (low -= 1), (high += 1); const mid = (low + high) / 2, half = (high - low) / 2;
   return { low, high, n: (x, y = 0, z = 0) => { const v = p.f(x, y, z); return Number.isFinite(v) ? clamp((v - mid) / half, -1, 1) : 0; } };
 }
 
 export function formula(P, at, { size = 0.5, seed = 0, inks, set = {} }) {
-  const C = tinted(INKS[seed % 4], inks), got = read(set.text ?? START.text), p = got.error ? parse(START.text) : got, way = set.way ?? START.way, zoom = set.zoom ?? START.zoom, shift = set.shift ?? 0, much = set.much ?? 0.5, round = way === 'layers' || way === 'lathe';
-  const long = (P.hi[0] - P.lo[0]) / 2, mx = (P.hi[0] + P.lo[0]) / 2, my = P.hi[1] / 2, k = zoom / long, { n } = level(p, zoom, shift, round), EYE = [0.012, 0.012, 0.015, 1.5], IVORY = [0.86, 0.8, 0.66, 1.4], e = 0.012;
+  const C = tinted(INKS[seed % 4], inks), got = read(set.text ?? START.text), p = (got.error ? parse(START.text) : got).at(set.t ?? 0), way = set.way ?? START.way, zoom = set.zoom ?? START.zoom, shift = set.shift ?? 0, much = set.much ?? 0.5, round = way === 'layers' || way === 'lathe';
+  const long = (P.hi[0] - P.lo[0]) / 2, mx = (P.hi[0] + P.lo[0]) / 2, my = P.hi[1] / 2, k = zoom / long, { n } = level(p, zoom, shift, round, set.t ?? 0), EYE = [0.012, 0.012, 0.015, 1.5], IVORY = [0.86, 0.8, 0.66, 1.4], e = 0.012;
   const eyes = (x, y, z) => P.eyes.reduce((s, o) => Math.min(s, Math.hypot(x - o.c[0], y - o.c[1], z - o.c[2]) - o.r), 9);
   // Folds of an ear can stand out so far that they look like the body: they still belong to the ear
   const isEar = (l) => Boolean(l.sheet), ears = (q, x, y, z) => q.limb.sheet || (q.other?.sheet && at.between(x, y, z, isEar, 0.34) > 0);
