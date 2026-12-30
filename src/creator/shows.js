@@ -28,5 +28,6 @@ export const SHOWS = {
   snowwhale: { name: 'Sea frill whale', doc: craft('line', 3, 'whale'), pose: 'standing' },
   coral: { name: 'Coral', doc: craft('coral'), pose: 'trumpeting' },
   snail: { name: 'Paper snail', doc: craft('quilled', 1, 'snail'), pose: 'standing' },
+  stars: { name: 'Starry sky lamp', doc: craft('starlamp', 0), pose: 'trumpeting' },
   sitting: { name: 'Berry wool', doc: craft('knit', 3), pose: 'sitting' },
 };

@@ -6,6 +6,7 @@ import { tinted } from './tint.js';
 import { anatomy } from './anatomy.js';
 import { oneLine, frost } from './threads.js';
 import { furry, FURS } from './fur.js';
+import { starlamp } from './starlamp.js';
 import { vincent, gustav, piet, hokusai } from './painters.js';
 import { radiolarian, beads, quilled } from './pieces.js';
 import { coral, tree, lace, lamp, ferro } from './grown.js';
@@ -24,6 +25,7 @@ export const CRAFTS = {
   gold: { name: 'Mended with gold', slide: ['A few pieces', 'Many pieces'], looks: ['Celadon', 'Milk', 'Night', 'Cobalt'], again: 'Drop it again', tell: 'Kintsugi: in Japan a broken bowl is mended with gold lacquer, and the scar is the best part of it.' },
   enamel: { name: 'Enamel and gold wire', slide: ['Small flowers', 'Large flowers'], looks: ['Turquoise', 'Midnight', 'Garnet', 'Ivory'], tell: 'Cloisonné: gold wires stand on edge, and coloured glass is melted in between.' },
   lace: { name: 'Lace of stone', slide: ['Fine lace', 'Large openings'], looks: ['Honey', 'Jade', 'Marble with inlay', 'Rose'], tell: 'Stone carvers in Agra cut such elephants from a single piece, and then the calf inside, through the holes.' },
+  starlamp: { name: 'Starry sky lamp', slide: ['Small stars', 'Large stars'], looks: ['Midnight', 'Ivory', 'Black', 'Plum'], tell: 'Put one bare, tiny LED into the belly in a dark room. The smaller the light, the sharper the stars; a frosted bulb only gives a soft glow. Every hole lies exactly on the line from the light to a real star, so the constellations of your place and hour appear on walls and ceiling.' },
   lamp: { name: 'Stained glass lamp', slide: ['Small pieces', 'Large pieces'], looks: ['Garden', 'Sunset', 'Meadow', 'Wisteria'], tell: 'Pieces of glass, soldered together, with a light in the belly.' },
   tree: { name: 'Grown as a tree', slide: ['Thin branches', 'Strong branches'], looks: ['Spring', 'Blossom', 'Autumn', 'Winter'], again: 'Plant another', tell: 'Four roots grow until they have filled the whole elephant. Every branch looks for free space, like in a real crown.' },
   coral: { name: 'Coral', slide: ['Fine lines', 'Wide lines'], looks: ['Reef', 'Bleached', 'Violet', 'Ink'], again: 'Grow again', tell: 'Nobody drew these lines. Two substances spread at different speeds, and the pattern appears by itself, as Alan Turing found.' },
@@ -289,9 +291,9 @@ function bismuth(P, at, { size = 0.5, seed = 1, set = {} }) {
 }
 
 export const SOFT = { ground: lin('#eeeae2'), petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'].map(lin), leaf: lin('#3f7a4a') };
-const MAKERS = { fur: furry, knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
+const MAKERS = { fur: furry, starlamp, knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
 /** `draft`: too coarse for stitches, so only the body in its colours. */
 export function craft(P, at, idea, draft) {
-  const m = (MAKERS[idea.craft] ?? knit)(P, at, { ...idea, set: idea.set?.[idea.craft], inks: idea.inks?.[idea.craft] }), pad = m.pad + 0.02;
-  return { lo: [P.lo[0] - pad, 0, P.lo[2] - pad], hi: P.hi.map((v) => v + pad), value: draft ? (x, y, z) => Math.max(P.value(x, y, z) - m.pad * 0.3, -y) : (x, y, z) => Math.max(m.value(x, y, z), -y), tint: m.tint };
+  const m = (MAKERS[idea.craft] ?? knit)(P, at, { ...idea, draft, set: idea.set?.[idea.craft], inks: idea.inks?.[idea.craft] }), pad = m.pad + 0.02;
+  return { lo: [P.lo[0] - pad, 0, P.lo[2] - pad], hi: P.hi.map((v) => v + pad), lamp: m.lamp, value: draft ? (x, y, z) => Math.max(P.value(x, y, z) - m.pad * 0.3, -y) : (x, y, z) => Math.max(m.value(x, y, z), -y), tint: m.tint };
 }

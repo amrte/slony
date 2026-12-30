@@ -1,5 +1,6 @@
 // The table with the elephant on it: light, camera, handles and pictures.
 import { machine, tones } from './beest.js';
+import { starlight } from './starlamp.js';
 import { drawn } from './solids.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -186,7 +187,7 @@ export class View {
     this.camera.aspect = w / h;
     const m = this.margins ?? { left: 0, right: 0, bottom: 0 };
     // Keep the elephant in the free space between the panels.
-    this.camera.fov = 27 * Math.max(1, Math.min(1.7, 1.25 / ((w * (1 - m.left - m.right)) / (h * (1 - m.bottom)))));
+    this.camera.fov = (this.wideOn || 27) * Math.max(1, Math.min(1.7, 1.25 / ((w * (1 - m.left - m.right)) / (h * (1 - m.bottom)))));
     this.camera.setViewOffset(w, h, ((m.right - m.left) * w) / 2, (m.bottom * h) / 2, w, h);
     this.camera.updateProjectionMatrix();
     this.draw();
@@ -220,6 +221,7 @@ export class View {
   }
 
   show(mesh, doc) {
+    this.lamp = mesh.lamp ?? null;
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
     this.mesh.material = dressed(this, mesh, this.material);
@@ -329,6 +331,25 @@ export class View {
     else this.mesh.rotation.y = 0;
     this.draw();
   }
+  /** A dark room around the lamp: every ray through every hole is followed to the wall or the ceiling. */
+  sky(on, lamp, { names = true } = {}) {
+    if (this.room) (this.scene.remove(this.room), this.room.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }), (this.room = null));
+    const lights = []; this.scene.traverse((o) => { if (o.isLight) lights.push(o); }); for (const l of lights) { l.userData.full ??= l.intensity; l.intensity = l.userData.full * (on ? 0.14 : 1); } this.scene.environmentIntensity = on ? 0.12 : 0.8; this.ground.visible = !on; this.skyOn = on ? lamp : null; const wide = on ? 62 : 0; if (this.wideOn !== wide) { this.wideOn = wide; this.resize(); }
+    if (!on) return this.draw();
+    const S = 7.5, T = 7.2, g = (this.room = new THREE.Group()), box = new THREE.BoxGeometry(2 * S, T, 2 * S).translate(0, T / 2, 0), shade = new Float32Array(box.attributes.position.count * 3); for (let i = 0; i < shade.length; i += 3) { const y = box.attributes.position.getY(i / 3) / T, n = box.attributes.normal.getY(i / 3), k = n ? 0.9 : 1.15 - 0.4 * y; shade.set([0.012 * k, 0.015 * k, 0.032 * k], i); } box.setAttribute('color', new THREE.BufferAttribute(shade, 3)); g.add(new THREE.Mesh(box, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false })));
+    const from = new THREE.Vector3(...lamp.from), hit = (d) => { const c = [d[0] > 0 ? (S - from.x) / d[0] : (-S - from.x) / d[0], d[1] > 0 ? (T - from.y) / d[1] : -from.y / d[1], d[2] > 0 ? (S - from.z) / d[2] : (-S - from.z) / d[2]].map((v) => (Number.isFinite(v) ? v : 1e9)), t = Math.min(...c), a = c.indexOf(t), n = [0, 0, 0]; n[a] = -Math.sign(d[a]); return { p: new THREE.Vector3(from.x + d[0] * t, from.y + d[1] * t, from.z + d[2] * t).addScaledVector(new THREE.Vector3(...n), 0.012), n: new THREE.Vector3(...n), t }; };
+    const soft = document.createElement('canvas'); soft.width = soft.height = 64; { const x = soft.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(0.35, '#bbb'); q.addColorStop(1, '#000'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); } const haze = new THREE.CanvasTexture(soft), glow = (alpha, map = null) => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: alpha, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), light = new THREE.Color(...lamp.light);
+    // A light of some width blurs every edge.
+    // Every star twice: its bright spot, and the soft edge that a lamp of some width makes
+    const n = lamp.stars.length, disc = new THREE.CircleGeometry(1, 24), core = new THREE.InstancedMesh(disc, glow(1), n), halo = new THREE.InstancedMesh(disc, glow(1, haze), n), c = new THREE.Color(); lamp.stars.forEach(([x, y, z, k, mag, bv, first], i) => { const h = hit([x, y, z]), r = k * h.t, b2 = (lamp.bulb / first) * h.t, sharp = Math.max(0.006, r - b2), full = Math.min(1, r / b2) ** 2; Q.setFromUnitVectors(Z, h.n); core.setMatrixAt(i, M.compose(h.p, Q, V.set(sharp, sharp, sharp))); halo.setMatrixAt(i, M.compose(h.p, Q, V.set(r + b2, r + b2, r + b2))); const b = Math.min(1, 0.5 + 0.16 * (4.6 - mag)); c.setRGB(...starlight(bv)).multiply(light.clone().lerp(new THREE.Color(1, 1, 1), 0.72)).multiplyScalar(b); halo.setColorAt(i, c.multiplyScalar(0.12 + 0.88 * full)); core.setColorAt(i, r > b2 ? c.multiplyScalar(0.75) : c.setScalar(0)); }); g.add(core, halo);
+    // The lines are slits, so the width of the light blurs them just like the stars, and the gaps between them close
+    const bits = []; for (const [a, b, first] of lamp.lines) { const u = hit(a), v = hit(b); if (!u.n.equals(v.n)) continue; const f = Math.min(1, lamp.bulb / first / 0.02), long = 1 + 0.68 * f; bits.push([u.p, v.p, u.n, ((lamp.thin + lamp.bulb) / first) * u.t, Math.min(1, lamp.thin / lamp.bulb) / long, long]); }
+    const bar = document.createElement('canvas'); bar.width = 64; bar.height = 1; { const x = bar.getContext('2d'), q = x.createLinearGradient(0, 0, 64, 0); q.addColorStop(0, '#000'); q.addColorStop(0.32, '#aaa'); q.addColorStop(0.5, '#fff'); q.addColorStop(0.68, '#aaa'); q.addColorStop(1, '#000'); x.fillStyle = q; x.fillRect(0, 0, 64, 1); }
+    const line = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), glow(0.75, new THREE.CanvasTexture(bar)), bits.length), warm = light.clone().lerp(new THREE.Color(1, 1, 1), 0.4), along = new THREE.Vector3(), across = new THREE.Vector3(); bits.forEach(([a, b, n, half, full, long], i) => { along.copy(b).sub(a); const l = along.length() || 1e-4; along.divideScalar(l); across.crossVectors(along, n).normalize(); Q.setFromRotationMatrix(M.makeBasis(across, along, n)); line.setMatrixAt(i, M.compose(a.clone().add(b).multiplyScalar(0.5), Q, V.set(2 * half, l * long, 1))); line.setColorAt(i, c.copy(warm).multiplyScalar(full)); }); g.add(line);
+    if (names) for (const o of lamp.names) { const h = hit(o.d), k = document.createElement('canvas'), x = k.getContext('2d'); k.width = 512; k.height = 72; x.font = '500 38px "Rubik Variable", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#9fb4e6'; x.fillText(o.name, 256, 38); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(k), transparent: true, opacity: 0.75, fog: false, depthWrite: false, depthTest: false })); s.position.copy(h.p).addScaledVector(h.n, 0.05); s.scale.set(2.2, 0.31, 1); g.add(s); }
+    // Light also falls out below, between the legs
+    const spill = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), glow(0.5, haze)); spill.material.color.copy(light); spill.scale.setScalar(1.5); spill.position.set(from.x, 0.006, from.z); g.add(spill); this.scene.add(g); this.draw();
+  }
   /** The walking machine at work: its tubes are moved one by one, by the same rules that built the solid. */
   walk(on, idea = {}) {
     const rows = Math.round(idea.rows ?? 4), set = idea.set?.beest ?? {}, colours = tones(idea.inks?.beest), pace = 1800 / (0.35 + 1.3 * (set.speed ?? 0.5)) ** 1.4;
@@ -347,6 +368,8 @@ export class View {
     const done = new Promise((f) => (r.onstop = f)); r.start(); await new Promise((f) => setTimeout(f, seconds * 1000)); r.stop(); await done;
     return { blob: new Blob(bits, { type }), ending: type.startsWith('video/mp4') ? 'mp4' : 'webm' };
   }
+  /** Stands in the room beside the lamp and looks up. */
+  under() { this.camera.position.set(4.6, 1.5, 5.4); this.orbit.target.set(-0.6, 2.5, -0.6); this.orbit.update(); this.draw(); }
   /** Looks from one direction, straight or from the corner. */
   from(way, stats) { this.fit(this.playing && way[0] && way[2] > 0.5 ? this.walls : stats, way); }
 }
