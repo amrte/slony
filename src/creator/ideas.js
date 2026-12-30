@@ -67,7 +67,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
   const own = (...between) => {
     const { idea } = doc(), name = nameOf2(idea), D = DIALS[name], now = settings(idea), at = (d, key) => ((d.idea[key] ??= {})[name] ??= {}), changed = Object.keys(idea.inks?.[name] ?? {}).length + Object.keys(idea.set?.[name] ?? {}).length;
     return [...(D.colours ? [inks(Object.entries(D.colours).map(([key, text]) => [text, colourOf(idea, key), (d, v) => { at(d, 'inks')[key] = v; }]))] : []), ...between,
-      ...Object.entries(D.picks ?? {}).map(([key, [text, words]]) => choice(text, words, now[key], (d, v) => { at(d, 'set')[key] = v; })),
+      ...Object.entries(D.picks ?? {}).filter(([, v]) => !v[3] || v[3](idea, now)).map(([key, [text, words]]) => choice(text, words, now[key], (d, v) => { at(d, 'set')[key] = v; })),
       ...Object.entries(D.dials ?? {}).filter(([, v]) => !v[6] || v[6](idea, now)).map(([key, [text, low, high, , ends, whole]]) => { const s = slider(text, now[key], low, high, (d, v) => { at(d, 'set')[key] = whole ? Math.round(v) : v; }, ends); if (key === 'bulb') s.classList.add('indark'); return s; }),
       ...(changed ? [button('Back to how it was', () => change((d) => { if (d.idea.inks) delete d.idea.inks[name]; if (d.idea.set) delete d.idea.set[name]; }))] : [])];
   };
