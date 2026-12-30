@@ -13,6 +13,9 @@ import { TWINS, redistance } from './volume.js';
 import { child, fromGallery, skinOf, stood } from './family.js';
 import { job, move, stack, RANKS } from './works.js';
 import { look } from './volume.js';
+import { finderOf } from './limbs.js';
+import { craft } from './crafts.js';
+import { plan as planned } from './plan.js';
 import { fresh } from './fresh.js';
 import { strike } from './poses.js';
 import { FIGURES, silhouette, cushion, twoFaced } from './faces.js';
@@ -590,7 +593,7 @@ async function parent(p, cell, base) {
     return { map, tint: skinOf(at, col), lo, hi };
   }).then((v) => stood(v, p.turn ?? 0));
 }
-const WORKS = ['job', 'move', 'stack'];
+const WORKS = ['job', 'move', 'stack', 'craft'];
 /** A finished elephant with everything one needs to know to build on: skin, colours, feet, trunk, belly. */
 async function whole(doc, cell, base) {
   const d = { ...doc, base: false, idea: doc.idea?.of ?? null, ...(doc.style === 'blocks' && !doc.idea?.of ? { style: 'clay' } : {}) };
@@ -608,10 +611,18 @@ async function whole(doc, cell, base) {
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) on[i + nx * j] = value(lo[0] + (i + 0.5) * step, 0.035, lo[2] + (j + 0.5) * step) < 0 ? 1 : 0;
     for (let o = 0; o < on.length; o++) if (on[o] === 1) { const todo = [o]; on[o] = 2; let a = 0, b = 0, k = 0; while (todo.length) { const q = todo.pop(), i = q % nx, j = (q - i) / nx; a += i; b += j; k++; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const I = i + u, J = j + v, t = I + nx * J; if (I >= 0 && J >= 0 && I < nx && J < nz && on[t] === 1) (on[t] = 2), todo.push(t); } } feet.push([lo[0] + (a / k + 0.5) * step, 0.03, lo[2] + (b / k + 0.5) * step, k]); }
     feet.sort((a, b) => b[3] - a[3]);
-    return { value, tint: skinOf(dots, col), lo, hi, mid: [(lo[0] + hi[0]) / 2, 0, (lo[2] + hi[2]) / 2], core: s.core, at, back, head: at(s.head.c, 1), trunk: { p: s.trunk.p.map((q) => at(q, 2)) }, feet: feet.slice(0, 4).map((f) => f.slice(0, 3)) };
+    const grad = (x, y, z, e = 0.02) => [value(x + e, y, z) - value(x - e, y, z), value(x, y + e, z) - value(x, y - e, z), value(x, y, z + e) - value(x, y, z - e)];
+    return { value, grad, tint: skinOf(dots, col), lo, hi, mid: [(lo[0] + hi[0]) / 2, 0, (lo[2] + hi[2]) / 2], core: s.core, at, back, head: at(s.head.c, 1), trunk: { p: s.trunk.p.map((q) => at(q, 2)) }, feet: feet.slice(0, 4).map((f) => f.slice(0, 3)) };
   });
 }
 async function working(doc, cell, tall, base) {
+  if (doc.idea.kind === 'craft') {
+    // The limbs are those of the lifelike elephant in the same pose, or those of the other animal.
+    const of = doc.idea.of ?? null, P = await whole({ ...doc, style: 'natural', natural: true, look: { ...doc.look, detail: 0 } }, cell, base), bones = await kept(JSON.stringify(['limbs', { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), () => planned({ ...doc, style: 'natural', base: false, stuff: null, idea: of }));
+    const where = finderOf(bones), eyes = where.eyes.slice(0, 12).map((e) => { let c = e.c; for (let i = 0; i < 6; i++) { const n = P.grad(...c, 0.03), l = Math.hypot(...n) || 1, d = P.value(...c); c = c.map((v, k) => v - (n[k] / l) * d); } const n = P.grad(...c, 0.03), l = Math.hypot(...n) || 1, u = n.map((v) => v / l); return { c: c.map((v, k) => v + u[k] * 0.012), n: u, r: Math.min(0.045, Math.max(0.026, e.r * 0.95)) }; });
+    const bead = (x, y, z) => { let m = 9; for (const e of eyes) m = Math.min(m, Math.hypot(x - e.c[0], y - e.c[1], z - e.c[2]) - e.r * 0.85); return m; };
+    return craft({ ...P, eyes, bead, sheets: where.list.filter((l) => l.sheet) }, where, doc.idea, cell > 0.026);
+  }
   const { idea } = doc, wide = idea.way === 'marbles' ? structuredClone(doc) : doc, as = (id, d = doc) => strike(structuredClone(d), id), P = await whole((wide !== doc && (wide.pose.trunk.r = wide.pose.trunk.r.map((v) => Math.max(v, 0.15))), wide), cell, base), up = P.trunk.p.at(-1)[1] > P.trunk.p[0][1] + 0.15;
   if (idea.kind === 'job') {
     if (idea.job === 'chess') { const set = []; for (const [, pose] of RANKS) set.push(await whole(as(pose), Math.max(cell, 0.026), base)); return job(P, idea, 0, set); }
@@ -629,7 +640,7 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
   const c = Math.max(cell, doc.idea.kind === 'move' ? 0.0072 : 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
   let value = made.value, field = shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), closedIn = doc.idea.kind === 'eaten' && doc.idea.belly === 'glass', mesh = tidy(wrap(field), 0.0008, closedIn);
   if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
-  let seen = inspect(mesh, field, mm);
+  let seen = inspect(mesh, field, mm), laid = false;
   // Things that move or belong together in loose pieces must stay loose.
   const settle = () => { if (made.loose || made.free) (seen.stats.parts = seen.stats.pieces), (seen.stats.loose = made.loose ?? 1), (seen.stats.pieces = 1), (seen.stats.margin = Math.max(0.05, seen.stats.margin)); if (made.ball) seen.stats.ball = made.ball; };
   settle();
@@ -642,8 +653,9 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
     }
   };
   join();
-  if (seen.stats.margin < 0.015 && doc.base !== false && ['eaten', 'sung', 'child', 'job', 'move', 'stack'].includes(doc.idea.kind)) {
+  if (seen.stats.margin < 0.015 && doc.base !== false && ['eaten', 'sung', 'child', 'job', 'move', 'stack', 'craft'].includes(doc.idea.kind)) {
     // A low plate under the feet and under the middle of its weight
+    laid = true;
     const { com } = seen.stats, p = mesh.position; let [x0, x1, z] = [com[0] - 0.3, com[0] + 0.3, Math.abs(com[2]) + 0.26];
     for (let i = 0; i < p.length; i += 3) if (p[i + 1] < 0.03) (x0 = Math.min(x0, p[i] - 0.04)), (x1 = Math.max(x1, p[i] + 0.04)), (z = Math.max(z, Math.abs(p[i + 2]) + 0.04));
     const before = value, mid = (x0 + x1) / 2, wide = (x1 - x0) / 2;
@@ -655,7 +667,14 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
   if (keep) out.field = field;
   if (shade) out.shade = gloom(out, value);
   if (partly(doc) && source && doc.idea.kind !== 'missing') { const ask = finder(source); for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part; }
-  if (doc.natural !== false && made.tint) { const { position: p, normal: n } = out; out.tint = new Float32Array((p.length / 3) * 4); for (let i = 0; i < p.length / 3; i++) { const c = made.tint(p[3 * i], p[3 * i + 1], p[3 * i + 2], [n[3 * i], n[3 * i + 1], n[3 * i + 2]]); if (c) { out.tint.set(c, 4 * i); if (doc.idea.kind === 'eaten') out.part[i] = 200; } else out.tint[4 * i + 3] = -1; } }
+  if (doc.natural !== false && made.tint) { const { position: p, normal: n } = out; out.tint = new Float32Array((p.length / 3) * 4); const w = 0.4 * c, fine = doc.idea.kind === 'craft', plated = laid; for (let i = 0; i < p.length / 3; i++) {
+    const x = p[3 * i], y = p[3 * i + 1], z = p[3 * i + 2], u = [n[3 * i], n[3 * i + 1], n[3 * i + 2]]; let c = fine && plated && y < 0.066 && made.value(x, y, z) > 0.012 ? [0.055, 0.036, 0.024, 1.3] : made.tint(x, y, z, u);
+    if (c && fine) { // thin lines: a colour is what the small patch around this point looks like
+      const a = Math.abs(u[1]) < 0.8 ? [u[2], 0, -u[0]] : [0, -u[2], u[1]], l = Math.hypot(...a) || 1, s = a.map((v) => (v / l) * w), t = [u[1] * s[2] - u[2] * s[1], u[2] * s[0] - u[0] * s[2], u[0] * s[1] - u[1] * s[0]], sum = c.slice();
+      for (const [e, f] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const q = made.tint(x + e * s[0] + f * t[0], y + e * s[1] + f * t[1], z + e * s[2] + f * t[2], u); for (let k = 0; k < 4; k++) sum[k] += q[k]; }
+      c = sum.map((v) => v / 5);
+    }
+    if (c) { out.tint.set(c, 4 * i); if (doc.idea.kind === 'eaten') out.part[i] = 200; } else out.tint[4 * i + 3] = -1; } }
   return out;
 }
 
