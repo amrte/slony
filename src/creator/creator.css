@@ -232,3 +232,6 @@ body:not(.darkroom) .indark { display: none; }
 #made .under { display: grid; grid-template-columns: 1fr 1fr 1fr; }
 #made .under button { padding: 8px 4px; min-width: 0; font-size: 14px; }
 @media (max-width: 760px) { #guest { bottom: 8px; padding: 9px 12px; font-size: 14px; } #guest button { padding: 6px 12px; } }
+.maker #moods { grid-template-columns: 1fr 1fr; }
+.maker #lampDials { padding: 0; }
+.maker #lampInks > [hidden] { display: none; }

@@ -49,6 +49,8 @@ export const SHOWS = {
   card: { name: 'Pop-up card', doc: craft('popup', 0), pose: 'standing' },
   papercut: { name: 'Cut from one sheet', doc: { idea: { kind: 'craft', craft: 'popup', size: 0.5, seed: 2, set: { popup: { build: 'sheet' } } } }, pose: 'standing' },
   slotted: { name: 'Slotted card', doc: { idea: { kind: 'craft', craft: 'popup', size: 0.4, seed: 0, set: { popup: { build: 'slots' } } } }, pose: 'walking' },
+  dusk: { name: 'Before the evening sun', doc: { style: 'natural', idea: null, light: { mood: 'evening' }, paper: '#c27c3a' }, pose: 'walking', against: true },
+  moonwalk: { name: 'Under the moon', doc: { style: 'natural', idea: null, light: { mood: 'moon', high: 10, dark: 0.2 }, paper: '#1f4e6e' }, pose: 'trumpeting', against: true },
   menger: { name: 'Menger’s elephant', doc: craft('fractal', 1), pose: 'standing' },
   starcut: { name: 'Stars in a cube', doc: { idea: { kind: 'craft', craft: 'fractal', size: 0.7, seed: 0, set: { fractal: { form: 'stars' } } } }, pose: 'trumpeting' },
   pyramids: { name: 'Pyramids in pyramids', doc: { idea: { kind: 'craft', craft: 'fractal', size: 0.5, seed: 2, set: { fractal: { form: 'pyramids' } } } }, pose: 'walking' },

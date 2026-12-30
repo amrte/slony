@@ -836,7 +836,7 @@ function inked(out, dress, d, c) {
   }
 }
 /** The finished elephant, in its material. */
-export async function build(doc, options = {}) { const out = await solid(doc, options); return options.keep ? out : made(out, doc, options.cell ?? 0.03); }
+export async function build(doc, options = {}) { doc = { ...doc, light: undefined }; const out = await solid(doc, options); return options.keep ? out : made(out, doc, options.cell ?? 0.03); }
 async function solid(doc, options = {}, help = {}) {
   const { cell = 0.03, mm = 0, shade = true } = options, parts = (options.parts ?? true) || partly(doc);
   if (doc.idea?.kind === 'faces') return faces(doc, options);
@@ -898,6 +898,7 @@ function onFace(p, a, b, c) {
 }
 /** The elephant in few flat faces, for folding from paper: a mesh to look at, and the pattern itself. */
 export async function folded(doc, { count = 180, mm = 200, base, plain = false }) {
+  doc = { ...doc, light: undefined };
   const m = await build({ ...doc, base: false, both: false }, { cell: 0.02, parts: false, shade: false, keep: true, base });
   // Everything grows a little: ears and tails must be wide enough to be folded.
   // Wire and splinters need more of it, until they run together.

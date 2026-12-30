@@ -24,6 +24,7 @@ import { marriages, wed, ofDoc, ofGallery, SLUGS, thanks } from './marriage.js';
 import { CROSS } from './crossings.js';
 import { wardrobe, surpriseOutfit } from './wardrobe.js';
 import { PLACES, isDressed, tidyWear } from './wear.js';
+import { MOODS, lightOf, tidyLight } from './light.js';
 
 const $ = (id) => document.getElementById(id);
 const all = (q, root = document) => [...root.querySelectorAll(q)];
@@ -42,6 +43,7 @@ let guest = isShared(location.hash) ? await fromHash(location.hash).then(valid).
 let doc = guest ?? mine ?? another();
 const past = guest && mine ? [JSON.stringify(mine)] : [], future = [];
 let settled = JSON.stringify(doc); // the last state that undo knows
+let backlit = false; // the next new elephant is shown before the sun
 let part = null, chosen = -1, tab = 'pose', stats = null;
 
 function valid(d) {
@@ -49,6 +51,7 @@ function valid(d) {
     if (d?.v !== 1 || !STYLES[d.style]) return null;
     const out = { ...fresh(), ...d, look: { ...fresh().look, ...d.look }, pose: { ...fresh().pose, ...d.pose }, more: Object.fromEntries(Object.entries(more()).map(([k, v]) => [k, { ...v, ...d.more?.[k] }])), odd: { ...odd(), ...d.odd }, mix: { ...d.mix } };
     out.wear = tidyWear(d.wear); if (!out.wear) delete out.wear;
+    out.light = tidyLight(d.light); if (!out.light) delete out.light;
     plan(out); // throws when something essential is missing
     return out;
   } catch {
@@ -86,6 +89,8 @@ function travel(from, to) {
   chosen = Math.min(chosen, doc.shapes.length - 1);
   refresh();
 }
+/** New elephants stand in the light that is on. */
+const sameLight = () => (doc.light ? { light: structuredClone(doc.light) } : {});
 const undo = () => travel(past, future), redo = () => travel(future, past);
 const edit = (f) => { const next = structuredClone(doc); f(next); return next; };
 
@@ -161,7 +166,7 @@ const work = {
     view.show(mesh, doc);
     wear.check(isDressed(doc) ? mesh.part : null);
     play();
-    if (this.fit) (this.fit = false), view.fit(stats);
+    if (this.fit) (this.fit = false), backlit ? view.against(stats) : view.fit(stats), (backlit = false);
     report();
     quick2();
     this.closeUp(v, mesh.ms);
@@ -577,6 +582,16 @@ function swatches(box, list, key) {
 }
 swatches($('colours'), CLAYS, 'colour');
 swatches($('papers'), PAPERS, 'paper');
+// The light: a mood, and every part of it by hand. Nothing here needs the elephant to be built again.
+const relit = (f) => { doc = edit((d) => { f((d.light ??= {})); d.light = tidyLight(d.light); if (!d.light) delete d.light; }); view.paint(doc); tone(); };
+for (const [id, m] of Object.entries(MOODS)) { const i = el('input', { type: 'radio', name: 'mood', value: id }); i.addEventListener('change', () => { const was = lightOf(doc).sky; doc = edit((d) => { d.light = tidyLight({ mood: id }); if (!d.light) delete d.light; }); view.paint(doc); commit(); if (Boolean(was) !== Boolean(m.sky) && stats) view.fit(stats); }); $('moods').append(el('label', {}, i, el('span', { textContent: m.name }))); }
+const LAMP = [['turn', 'Where it comes from', -180, 180, ['Behind, by the tail', 'Behind, by the head']], ['high', 'How high it stands', 3, 85, ['On the horizon', 'Overhead']], ['soft', 'Edges of the shadow', 0, 1, ['Sharp', 'Soft']], ['dark', 'Depth of the shadow', 0, 1, ['Bright', 'Dark']], ['strong', 'Strength', 0, 1, ['Weak', 'Strong']]].map(([key, label, a, b, ends]) => { const i = el('input', { type: 'range', min: a, max: b, step: (b - a) / 200 }); i.dataset.lamp = key; i.addEventListener('input', () => relit((l) => { l[key] = +i.value; })); i.addEventListener('change', () => commit()); $('lampDials').append(el('label', { className: 'slide' }, el('span', { textContent: label }), i, el('small', {}, el('i', { textContent: ends[0] }), el('i', { textContent: ends[1] })))); return [key, i]; });
+const LAMPS = [['sun', 'Light'], ['sky', 'Sky']].map(([key, name]) => { const i = el('input', { type: 'color' }); i.dataset.lamp = key; i.addEventListener('input', () => relit((l) => { l[key] = i.value; })); i.addEventListener('change', () => commit()); const box = el('label', {}, i, el('span', { textContent: name })); $('lampInks').append(box); return [key, i, box]; });
+$('against').addEventListener('click', () => stats && view.against(stats));
+$('ownLight').addEventListener('click', () => { doc = edit((d) => { d.light = tidyLight({ mood: lightOf(d).mood }); if (!d.light) delete d.light; }); commit(); });
+function refreshLight() { const L = lightOf(doc); for (const r of all('[name=mood]')) r.checked = r.value === L.mood; for (const [key, i] of LAMP) if (document.activeElement !== i || !i.matches(':active')) i.value = L[key]; for (const [key, i, box] of LAMPS) (box.hidden = !L[key]), L[key] && (i.value = L[key]); $('ownLight').hidden = !doc.light || Object.keys(doc.light).every((k) => k === 'mood'); $('papers').querySelector('legend').textContent = L.sky ? 'Ground' : 'Background'; }
+/** The page around the picture takes the colour of the sky. */
+function tone() { const L = lightOf(doc), p = view.sun.tone(L, doc.paper), dark = [1, 3, 5].reduce((n, i, k) => n + [0.2126, 0.7152, 0.0722][k] * (parseInt(p.slice(i, i + 2), 16) / 255) ** 2.2, 0) <= 0.3; document.documentElement.style.setProperty('--paper', p); document.documentElement.style.setProperty('--ink', dark ? '#ffffff' : '#17130f'); }
 for (const r of all('[name=finish]')) r.addEventListener('change', () => { doc = edit((d) => { d.finish = r.value; }); view.paint(doc); commit(); strip(); });
 
 $('exaggerate').addEventListener('input', () => change(edit((d) => { d.look.exaggerate = +$('exaggerate').value; })));
@@ -692,7 +707,7 @@ async function surprise(relatives = null) {
     canvas.style.background = d.paper;
     const use = el('button', { type: 'button', className: 'pick' }, canvas);
     use.setAttribute('aria-label', `Use this one: ${STYLES[d.style].name}`);
-    use.addEventListener('click', () => { chosen = -1; $('dice').close(); commit({ ...structuredClone(d), both: true }, true); });
+    use.addEventListener('click', () => { chosen = -1; $('dice').close(); commit({ ...structuredClone(d), both: true, ...sameLight() }, true); });
     const kin = el('button', { type: 'button', textContent: 'Similar' });
     kin.addEventListener('click', () => surprise(d));
     return { d, canvas, li: el('li', { className: 'idea' }, use, kin) };
@@ -710,7 +725,7 @@ $('oddness').addEventListener('change', () => surprise(last));
 $('surprise').addEventListener('click', () => surprise());
 for (const [id, show] of Object.entries(SHOWS)) {
   const b = el('button', { type: 'button', title: show.name }, el('img', { src: `${import.meta.env.BASE_URL}kinds/show-${id}.webp`, alt: '', loading: 'lazy', width: 200, height: 175 }), el('span', { textContent: show.name }));
-  b.dataset.show = id; b.addEventListener('click', () => { chosen = -1; part = null; theatre = false; kindList = false; $('why').hidden = true; commit(strike({ ...fresh(), paper: doc.paper, ...structuredClone(show.doc) }, show.pose), true); });
+  b.dataset.show = id; b.addEventListener('click', () => { chosen = -1; part = null; theatre = false; kindList = false; $('why').hidden = true; backlit = Boolean(show.against); commit(strike({ ...fresh(), paper: doc.paper, ...sameLight(), ...structuredClone(show.doc) }, show.pose), true); });
   $('shows').append(b);
 }
 $('again').addEventListener('click', () => surprise(last));
@@ -799,7 +814,7 @@ function apparition() {
 async function dream() {
   const run = (dreaming = { doc: null }), lanes = [new Lane(), new Lane()], LONG = 9000, options = { cell: 0.044, parts: false };
   $('dream').hidden = false; $('dreamSay').textContent = 'Falling asleep'; document.body.classList.add('dreaming'); $('catch').disabled = true; $('wake').focus();
-  const at = (a, b, t) => ({ ...fresh(), paper: hexes(a.paper, b.paper, t), idea: { kind: 'child', a, b, t, recipe: 'even', seed: 1 } });
+  const at = (a, b, t) => ({ ...fresh(), ...sameLight(), paper: hexes(a.paper, b.paper, t), idea: { kind: 'child', a, b, t, recipe: 'even', seed: 1 } });
   let a = { ...ofDoc(doc), paper: doc.paper }, b = apparition(), ahead = lanes[0].ask(at(a, b, 0), options).catch(() => null);
   for (let i = 0; dreaming === run; i++) {
     const c = apparition(), lane = lanes[i % 2];
@@ -835,7 +850,7 @@ addEventListener('keydown', (e) => { if (!dreaming || ['Tab', 'Shift', 'Control'
 // From a word or a voice
 
 let whyFor = null;
-const born = ({ doc: d, why }) => { chosen = -1; part = null; theatre = false; $('why').textContent = why; whyFor = JSON.stringify(d.pose); $('why').hidden = false; commit(valid(d) ?? d, true); };
+const born = ({ doc: d, why }) => { chosen = -1; part = null; theatre = false; $('why').textContent = why; whyFor = JSON.stringify(d.pose); $('why').hidden = false; commit({ ...(valid(d) ?? d), ...sameLight() }, true); };
 $('say').addEventListener('submit', (e) => { e.preventDefault(); if ($('word').value.trim()) { born(fromWords($('word').value)); $('word').blur(); } });
 voices(born);
 
@@ -1008,6 +1023,8 @@ view.orbit.addEventListener('change', () => { if (!$('quick').hidden) quick2(); 
 // Everything on the page that shows the document
 
 let drawn = '';
+/** What the shape and its colours depend on: light and background can change without building it again. */
+const shapeOf = () => JSON.stringify({ ...doc, light: 0, paper: 0, name: 0 });
 function refresh() {
   $('undo').disabled = !past.length;
   $('redo').disabled = !future.length;
@@ -1030,9 +1047,7 @@ function refresh() {
   for (const b of all('#poses button')) b.setAttribute('aria-checked', b.dataset.pose === (doc.pose.id ?? 'standing'));
   $('title').value = doc.name;
   for (const [key, value] of [['colour', doc.colour], ['paper', doc.paper], ['finish', doc.finish]]) for (const r of all(`[name=${key}]`)) r.checked = r.value === value;
-  const p = doc.paper, dark = [1, 3, 5].reduce((n, i, k) => n + [0.2126, 0.7152, 0.0722][k] * (parseInt(p.slice(i, i + 2), 16) / 255) ** 2.2, 0) <= 0.3;
-  document.documentElement.style.setProperty('--paper', p);
-  document.documentElement.style.setProperty('--ink', dark ? '#ffffff' : '#17130f');
+  refreshLight();
   document.title = `${doc.name || 'Make an elephant'} | Slony`;
   for (const f of [...counters, ...benders]) f();
   if (whyFor && whyFor !== JSON.stringify(doc.pose)) { whyFor = null; $('why').hidden = true; }
@@ -1043,8 +1058,8 @@ function refresh() {
   refreshShapes();
   knobs();
   report();
-  view.paint(doc);
-  if (drawn !== settled) { drawn = settled; work.touch(); }
+  view.paint(doc); tone();
+  const shape = shapeOf(); if (drawn !== shape) { drawn = shape; work.touch(); }
 }
 
 const wide = matchMedia('(min-width: 900px)');
@@ -1060,6 +1075,7 @@ Object.defineProperties(window.maker, { doc: { get: () => doc, set: (d) => commi
 window.maker.greet = (t) => ({ text: t, ...inked(t, 52) });
 window.maker.word = (t) => fromWords(t).doc;
 window.maker.voice = (id) => fromVoice(sample(id)).doc;
+window.maker.ask = (d, options) => quick.ask(d, options);
 window.maker.pose = (d, id, flip) => strike({ ...fresh(), ...d }, id, flip);
 window.maker.snap = async (d, from, size = 512, cell = 0.018, close = null) => { const c = el('canvas', { width: size, height: size }); portraits.renderer.setSize(size, size, false); portraits.take(await quick.ask({ ...fresh(), ...d }, { cell, parts: false }), { ...fresh(), ...d }, c, from, close); return c.toDataURL('image/jpeg', 0.92); };
 open(read('slony-seen', false) ? 'magic' : 'start');
