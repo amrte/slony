@@ -517,6 +517,29 @@ function shaped(value, lo, hi, cell) {
   for (let k = 0, q = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++, q++) { const v = value(lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell); grid[q] = Math.abs(v) < 1e-5 ? 1e-5 : v; }
   return { grid, n, lo, cell };
 }
+/** Which parts run into each other, or lie against each other with less air than asked for? The outer one of each pair. */
+function clashes(bodies, lo, hi, c, gap) {
+  const n = lo.map((v, a) => Math.ceil((hi[a] - Math.max(a === 1 ? 0.004 : -9, v)) / c) + 1), y0 = Math.max(0.004, lo[1]), own = new Int16Array(n[0] * n[1] * n[2]).fill(-1), hit = new Map(), note = (a, b) => hit.set(Math.max(a, b), (hit.get(Math.max(a, b)) ?? 0) + 1), by = new Map(bodies.map((b) => [b.id, b]));
+  for (let k = 0, q = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++, q++) {
+    const x = lo[0] + i * c, y = y0 + j * c, z = lo[2] + k * c; for (const b of bodies) if (b.value(x, y, z) < -0.003) { if (own[q] < 0) own[q] = b.id; else { note(own[q], b.id); break; } }
+    if (own[q] < 0) continue;
+    // One part follows another: how much air is between them?
+    for (const [d, s] of [[i, 1], [j, n[0]], [k, n[0] * n[1]]]) { if (!d) continue; const o = own[q - s]; if (o < 0 || o === own[q]) continue; const e = [s === 1 ? c : 0, s === n[0] ? c : 0, s > n[0] ? c : 0], A = by.get(own[q]), B = by.get(o); let air = 0; for (let t = 1; t < 16; t++) { const p = [x - (e[0] * t) / 16, y - (e[1] * t) / 16, z - (e[2] * t) / 16]; if (A.value(...p) >= 0 && B.value(...p) >= 0) air++; } if ((air * c) / 16 < gap * 0.45) note(own[q], o); }
+  }
+  return [...hit].filter(([, v]) => v > 0).map(([k]) => k);
+}
+/** Parts that must stay apart, each measured on its own, so that even a hair of air between them is exact. */
+function several(bodies, lo, hi, c) {
+  lo = [lo[0], Math.max(lo[1], -1.5 * c), lo[2]]; const n = lo.map((v, a) => Math.ceil((hi[a] - v) / c) + 1), step = 4, reach = 0.06, at = (a, i) => lo[a] + i * c;
+  // Where is each part? A coarse look first
+  const seen = bodies.map((b) => ({ b, lo: [1e9, 1e9, 1e9], hi: [-1, -1, -1] })); for (let k = 0; k < n[2]; k += step) for (let j = 0; j < n[1]; j += step) for (let i = 0; i < n[0]; i += step) for (const o of seen) if (o.b.value(at(0, i), Math.max(0.002, at(1, j)), at(2, k)) < 0.035) [i, j, k].forEach((v, a) => { o.lo[a] = Math.min(o.lo[a], v); o.hi[a] = Math.max(o.hi[a], v); });
+  const own = seen.filter((o) => o.hi[0] >= 0); for (const o of own) { o.lo = o.lo.map((v) => Math.max(0, v - step - 1)); o.hi = o.hi.map((v, a) => Math.min(n[a] - 1, v + step + 1)); o.n = o.lo.map((v, a) => o.hi[a] - v + 1); o.grid = new Float32Array(o.n[0] * o.n[1] * o.n[2]).fill(reach); }
+  // Then one walk through the room for all of them together
+  const grid = new Float32Array(n[0] * n[1] * n[2]); for (let k = 0, q = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) { const row = own.filter((o) => j >= o.lo[1] && j <= o.hi[1] && k >= o.lo[2] && k <= o.hi[2]); for (let i = 0; i < n[0]; i++, q++) { let least = reach; const y = at(1, j); for (const o of row) { if (i < o.lo[0] || i > o.hi[0]) continue; let v = Math.max(o.b.value(at(0, i), y, at(2, k)), -y); if (Math.abs(v) < 1e-5) v = 1e-5; o.grid[i - o.lo[0] + o.n[0] * (j - o.lo[1] + o.n[1] * (k - o.lo[2]))] = v; if (v < least) least = v; } grid[q] = least; } }
+  const pos = [], nor = [], idx = [], ranges = []; let pieces = 0;
+  for (const o of own) { const m = tidy(wrap({ grid: o.grid, n: o.n, lo: o.lo.map((v, a) => at(a, v)), cell: c }), 0.5), base = pos.length / 3; ranges.push([o.b.id, base, m.position.length / 3]); for (const v of m.position) pos.push(v); for (const v of m.normal ?? []) nor.push(v); for (const i of m.index) idx.push(i + base); pieces += m.pieces; }
+  return { field: { grid, n, lo, cell: c }, mesh: { position: new Float32Array(pos), ...(nor.length === pos.length ? { normal: new Float32Array(nor) } : {}), index: new Uint32Array(idx), pieces, ranges } };
+}
 /** Shade for solids that are only known as values on a grid. */
 function gloom({ position, normal }, value) {
   const n = position.length / 3, out = new Float32Array(n);
@@ -647,7 +670,10 @@ async function family(doc, cell, base) { return child(await parent(doc.idea.a, c
 /** From a function of space to a finished, checked elephant. */
 function finished(doc, made, { cell, mm, shade, keep, source }) {
   const c = Math.max(cell, doc.idea.kind === 'move' ? 0.0072 : doc.idea.craft === 'fur' ? 0.0128 : 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
-  let value = made.value, field = shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), closedIn = doc.idea.kind === 'eaten' && doc.idea.belly === 'glass', mesh = tidy(wrap(field), 0.0008, closedIn);
+  // A joint that would be stuck is worse than none: leave it out
+  if (made.bodies && made.again) for (let i = 0; i < 9; i++) { const stuck = clashes(made.bodies, made.lo, made.hi, 0.021, made.puppet[0]?.gap ?? 0.006); if (!stuck.length) break; made = made.again([Math.max(...stuck)]); }
+  const loose = made.bodies && several(made.bodies, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c);
+  let value = made.value, field = loose ? loose.field : shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), closedIn = doc.idea.kind === 'eaten' && doc.idea.belly === 'glass', mesh = loose ? loose.mesh : tidy(wrap(field), 0.0008, closedIn);
   if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
   let seen = inspect(mesh, field, mm), laid = false;
   // Things that move or belong together in loose pieces must stay loose.
@@ -674,6 +700,7 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
   }
   const out = { position: mesh.position, index: mesh.index, normal: mesh.normal, flat: false, ...seen, part: new Float32Array(mesh.position.length / 3) };
   if (keep) out.field = field;
+  if (made.bodies) { out.puppet = { joints: made.puppet, ranges: mesh.ranges }; if (keep === 'test') out.solids = made.bodies; out.stats.joints = made.puppet.length; }
   if (made.lamp) (out.lamp = made.lamp), (out.stats.open = (100 * made.lamp.open) / (made.lamp.tall || 100));
   if (shade) out.shade = gloom(out, value);
   if (partly(doc) && (source || made.bones) && doc.idea.kind !== 'missing') { const ask = finder(source ?? made.bones); for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part; }

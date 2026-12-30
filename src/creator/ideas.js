@@ -45,7 +45,7 @@ function inked(text) {
 }
 
 /** The controls of each idea. `ui` holds the helpers of the page. */
-export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, draw, theatre, bloom, night, kin, parts }) => {
+export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, draw, theatre, bloom, night, move, kin, parts }) => {
   const tune = (label, key, min, max, ends, whole) => slider(label, doc().idea[key], min, max, (d, v) => { d.idea[key] = whole ? Math.round(v) : v; }, ends);
   const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
   const note = (textContent) => el('p', { className: 'tip', textContent });
@@ -102,7 +102,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
     craft: () => {
       const { idea } = doc(), { craft, seed = 0 } = idea, c = CRAFTS[craft], n = c.looks?.length ?? 1;
       return [
-        folder(c.name, `craft-${craft}`, pictures('How it is made', 'craft', { '': names(CRAFTS) }, craft, (d, v) => { unfolded = false; d.idea.craft = v; d.idea.seed = 0; })), note(c.tell), ...(craft === 'starlamp' ? night() : []),
+        folder(c.name, `craft-${craft}`, pictures('How it is made', 'craft', { '': names(CRAFTS) }, craft, (d, v) => { unfolded = false; d.idea.craft = v; d.idea.seed = 0; })), note(c.tell), ...(craft === 'starlamp' ? night() : []), ...(craft === 'puppet' ? move() : []),
         ...(c.looks ? [choice('Set of colours', Object.fromEntries(c.looks.map((t, i) => [i, t])), String(seed % n), (d, v) => { d.idea.seed = (d.idea.seed ?? 0) - (seed % n) + +v; if (d.idea.inks) delete d.idea.inks[craft]; })] : []),
         ...own(slider('Size', idea.size, 0, 1, (d, v) => { d.idea.size = v; }, c.slide)),
         ...(c.again ? [button(c.again, () => change((d) => { d.idea.seed = (d.idea.seed ?? 0) + n; }))] : []),

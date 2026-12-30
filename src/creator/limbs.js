@@ -43,8 +43,10 @@ export function finderOf(job) {
   const ratio = (l, x, y, z, out) => {
     if (l.sheet) { const d = Math.abs(far(l.sheet, x, y, z)); if (out) { const q = [x - l.c[0], y - l.c[1], z - l.c[2]], u = dot(q, l.R.slice(0, 3)), v = dot(q, l.R.slice(3, 6)); out.S = Math.hypot(u, v); out.T = Math.atan2(v, u) / TAU; out.U = u; out.V = v; out.R = 0.3; } return d / 0.036; }
     if (l.tusk) { const { c, e, a } = l.tusk, d = sub(e, c), w = [x - c[0], y - c[1], z - c[2]], t = Math.min(1, Math.max(0, dot(w, d) / (dot(d, d) || 1e-9))), k = Math.hypot(w[0] - d[0] * t, w[1] - d[1] * t, w[2] - d[2] * t); if (out) (out.S = t), (out.T = 0), (out.R = a); return (k / (a + 0.012)) * 0.8; }
-    let best = 1e9, k = 0, t = 0, raw = 0; const N = l.nodes;
-    for (let i = 0; i < N.length - 1; i++) { const a = N[i], b = N[i + 1], ex = b[0] - a[0], ey = b[1] - a[1], ez = b[2] - a[2], wx = x - a[0], wy = y - a[1], wz = z - a[2], q = (wx * ex + wy * ey + wz * ez) / (ex * ex + ey * ey + ez * ez || 1e-9), h = q < 0 ? 0 : q > 1 ? 1 : q, dx = wx - ex * h, dy = wy - ey * h, dz = wz - ez * h, d = dx * dx + dy * dy + dz * dz; if (d < best) (best = d), (k = i), (t = h), (raw = (i === 0 && q < 0) || (i === N.length - 2 && q > 1) ? q : h); }
+    // This runs millions of times, so the pieces of the limb lie ready as plain numbers
+    const N = l.nodes, D = (l.bits ??= Float64Array.from(N.slice(0, -1).flatMap((a, i) => { const e = sub(N[i + 1], a); return [...a, ...e, dot(e, e) || 1e-9]; }))), last = D.length - 7; let best = 1e9, k = 0, t = 0, raw = 0;
+    for (let i = 0; i <= last; i += 7) { const ex = D[i + 3], ey = D[i + 4], ez = D[i + 5], wx = x - D[i], wy = y - D[i + 1], wz = z - D[i + 2], q = (wx * ex + wy * ey + wz * ez) / D[i + 6], h = q < 0 ? 0 : q > 1 ? 1 : q, dx = wx - ex * h, dy = wy - ey * h, dz = wz - ez * h, d = dx * dx + dy * dy + dz * dz; if (d < best) (best = d), (k = i), (t = h), (raw = (i === 0 && q < 0) || (i === last && q > 1) ? q : h); }
+    k /= 7;
     const r = l.rad[k] + (l.rad[k + 1] - l.rad[k]) * t;
     if (out) {
       const g = unit(sub(N[k + 1], N[k])), step = l.run[k + 1] - l.run[k], o = add(N[k], sub(N[k + 1], N[k]), t), w = [x - o[0], y - o[1], z - o[2]]; let u = l.ups[k].map((v, i) => v + (l.ups[k + 1][i] - v) * t); u = unit(add(u, g, -dot(u, g))); const s = cross(g, u);
@@ -53,14 +55,20 @@ export function finderOf(job) {
     return Math.sqrt(best) / Math.max(0.02, r);
   };
   const eyes = [...job.groups.flatMap((g) => [...g.before, ...g.after]), ...job.after].filter((p) => p.t === ELL && !p.op && typeof p.tone === 'string' && p.tone.startsWith('eye')).map((p) => ({ c: warp ? warp.to(p.c) : p.c, r: p.a }));
-  return Object.assign((X, y, Z) => {
+  const close = (X, y, Z) => {
     const [x, , z] = warp ? warp.from([X, y, Z]) : [X, y, Z], c = [Math.floor(x / size), Math.floor(y / size), Math.floor(z / size)], key = c[0] + 512 + 1024 * (c[1] + 512 + 1024 * (c[2] + 512));
     let near = boxes.get(key);
     if (!near) { const m = c.map((v) => (v + 0.5) * size), d = list.map((l) => ratio(l, ...m, null)); near = list.map((l, i) => [l, d[i]]).filter(([l, v]) => v < (l.sheet ? 6 : l.tusk ? 6 : 1.7 + 0.14 / Math.max(0.05, Math.min(...(l.rad ?? [1]))))).map(([l]) => l); if (!near.length) near = [list[d.indexOf(Math.min(...d))]]; boxes.set(key, near); }
+    return [x, z, near];
+  };
+  /** How far a point is on the side of one group of limbs (above 0) or of all the others (below 0). */
+  const between = (X, y, Z, mine, thin = 0.72) => { const [x, z, near] = close(X, y, Z); let a = 1e9, b = 1e9, ga = 3, gb = 3; for (const l of near) { const v = ratio(l, x, y, z, null) * (l.sheet ? thin : 1), g = l.sheet ? 20 : l.tusk ? 0.8 / (l.tusk.a + 0.012) : 1 / Math.max(0.05, l.rad[l.rad.length >> 1]); if (mine(l)) { if (v < a) (a = v), (ga = g); } else if (v < b) (b = v), (gb = g); } return a > 1e8 ? -9 : b > 1e8 ? 9 : (b - a) / (ga + gb); };
+  return Object.assign((X, y, Z) => {
+    const [x, z, near] = close(X, y, Z);
     let best = 1e9, next = 1e9, own = null, other = null;
     for (const l of near) { const v = ratio(l, x, y, z, null) * (l.sheet ? 0.72 : 1); if (v < best) (next = best), (other = own), (best = v), (own = l); else if (v < next) (next = v), (other = l); }
     ratio(own, x, y, z, hit);
     hit.limb = own; hit.other = other; hit.seam = other ? (next - best) * Math.min(hit.R || 0.1, 0.35) : 9;
     return hit;
-  }, { list, eyes });
+  }, { list, eyes, between });
 }

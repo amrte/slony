@@ -345,10 +345,10 @@ $('calm').addEventListener('click', () => commit(edit((d) => { d.odd = odd(); d.
 
 // Ideas
 
-let dark = false, labels = true, theatre = false, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let moving = true, dark = false, labels = true, theatre = false, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** A crossing can get a job, too: then the idea keeps in mind what it was. */
 const of = (d) => (d.idea?.kind === 'cross' ? structuredClone(d.idea) : d.idea?.of ?? null);
-const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); const go = spinning && doc.idea?.kind === 'move' && doc.idea.way === 'beest', steps = go ? JSON.stringify([Math.round(doc.idea.rows ?? 4), doc.idea.set?.beest ?? {}, doc.idea.inks?.beest]) : ''; if (steps !== (view.walking ?? '')) view.walk(go, doc.idea ?? {}); const night = dark && doc.idea?.craft === 'starlamp' && view.lamp; if (night ? view.skyOn !== view.lamp : view.skyOn) view.sky(Boolean(night), view.lamp, { names: labels }); };
+const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); const go = spinning && doc.idea?.kind === 'move' && doc.idea.way === 'beest', steps = go ? JSON.stringify([Math.round(doc.idea.rows ?? 4), doc.idea.set?.beest ?? {}, doc.idea.inks?.beest]) : ''; if (steps !== (view.walking ?? '')) view.walk(go, doc.idea ?? {}); const jig = moving && doc.idea?.craft === 'puppet' && view.puppet; if (Boolean(jig) !== Boolean(view.still)) view.dance(Boolean(jig)); const night = dark && doc.idea?.craft === 'starlamp' && view.lamp; if (night ? view.skyOn !== view.lamp : view.skyOn) view.sky(Boolean(night), view.lamp, { names: labels }); };
 let kindList = true; // the list of all kinds, or the one that was chosen
 for (const [id, k] of Object.entries(IDEAS)) {
   const input = el('input', { type: 'radio', name: 'idea', value: id }), pick = () => { theatre = false; kindList = id === 'one'; };
@@ -370,6 +370,7 @@ const IDEA_TOOLS = ideaTools({
     b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'Filming'; spinning = i.checked = true; play(); const f = await view.film(6).catch(() => null); b.disabled = false; b.textContent = f ? 'Save a film' : 'This browser cannot film'; if (f) { const a = el('a', { href: URL.createObjectURL(f.blob), download: `${file}.${f.ending}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } });
     return [el('label', { className: 'tick' }, i, what), b];
   },
+  move: () => { const i = el('input', { type: 'checkbox', checked: moving }); i.addEventListener('change', () => { moving = i.checked; play(); }); return [el('label', { className: 'tick' }, i, 'Show how it moves')]; },
   night: () => {
     const i = el('input', { type: 'checkbox', checked: dark }), n = el('input', { type: 'checkbox', checked: labels }); i.addEventListener('change', () => { dark = i.checked; document.body.classList.toggle('darkroom', dark); play(); if (dark && stats) view.under(); else if (stats) view.fit(stats); }); n.addEventListener('change', () => { labels = n.checked; if (view.skyOn) view.sky(true, view.lamp, { names: labels }); });
     return [el('label', { className: 'tick' }, i, 'Show it in a dark room'), el('label', { className: 'tick indark' }, n, 'With names of the constellations')];
@@ -585,6 +586,7 @@ function report() {
     [stats.pieces === 1, stats.loose > 1 ? `${stats.loose} parts that belong together` : 'One solid piece', `${stats.pieces} loose pieces. Move them until they touch.`],
     [!(stats.thin > 0.012), 'Thick enough everywhere', 'The orange places are thinner than 1.1 mm. Print it larger or make them thicker.'],
   ];
+  if (stats.joints !== undefined) list.push([stats.joints > 0, `${stats.joints} moving ${stats.joints === 1 ? 'joint' : 'joints'}`, 'No joint fits at this size: the limbs are too thin. Print it larger.']);
   if (stats.open) list.push([stats.open > 7, `Opening for the light: ${Math.round((stats.open * mm) / 100)} mm`, 'There is hardly room for a light between the legs. Choose a wider stance or print it larger.']);
   if (stats.ball) list.push([true, `Balls up to ${Math.floor((stats.ball * mm) / 100)} mm run through it`, '']);
   $('checks').replaceChildren(...list.map(([ok, yes, no]) => el('li', { className: ok ? 'good' : 'bad', textContent: ok ? yes : no })));
