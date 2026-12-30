@@ -597,5 +597,172 @@
   "facts": {
    "mat": "Wood"
   }
+ },
+ {
+  "id": "mammoth-of-arques",
+  "name": "Mammoth of Arques",
+  "origin": "Arques, France. Ice Age",
+  "story": "Found in 1908. Most of its bones have since been replaced with wooden copies or strengthened with plaster, so it is partly a museum piece of its own. In the print, loose bones are tied together with small bars.",
+  "paper": "#1f4e6e",
+  "yaw": -0.6,
+  "author": "Maison de l'Archéologie du Pas-de-Calais",
+  "uid": "3c3eea38fb694cabaf44b65f38ccfaac",
+  "licence": "by",
+  "facts": {
+   "place": "Arques, France",
+   "date": "Ice Age",
+   "mat": "Bone",
+   "kind": "Real animals"
+  }
+ },
+ {
+  "id": "brown-mammoth-skeleton",
+  "name": "Brown mammoth skeleton",
+  "origin": "Ice Age. Bone",
+  "story": "A mounted skeleton with long tusks. The scanner did not say where it stands. In the print, loose bones are tied together with small bars.",
+  "paper": "#8db4bd",
+  "yaw": 0.8,
+  "author": "Bernardo.Delgado",
+  "uid": "f257c99765e242038583aa6b34e01635",
+  "licence": "by",
+  "facts": {
+   "date": "Ice Age",
+   "mat": "Bone",
+   "kind": "Real animals"
+  }
+ },
+ {
+  "id": "asian-elephant-skeleton",
+  "name": "Skeleton of an Asian elephant",
+  "origin": "Manchester Museum, England",
+  "story": "The scan consisted of two million loose points, made from 207 photos. The surface was built here from those points, and the steel rods of its stand were taken away.",
+  "paper": "#7a2422",
+  "yaw": -0.5,
+  "author": "PeterFalkingham",
+  "uid": "bc90273ba04e4f04adcb3c46e70ad19c",
+  "licence": "by",
+  "facts": {
+   "place": "Manchester, England",
+   "mat": "Bone",
+   "kind": "Real animals"
+  }
+ },
+ {
+  "id": "dima-the-frozen-mammoth",
+  "name": "Dima, the frozen mammoth calf",
+  "origin": "Siberia, Ice Age. Mummy",
+  "story": "A mammoth calf that stayed frozen in the ground of north-east Siberia, skin and trunk included. It lies on its side, as it was scanned.",
+  "paper": "#c27c3a",
+  "yaw": 0,
+  "pitch": 0.95,
+  "author": "seirogan",
+  "uid": "02bd26e1454448e7b58964bc2d702418",
+  "licence": "by",
+  "facts": {
+   "place": "Siberia, Russia",
+   "date": "Ice Age",
+   "kind": "Real animals"
+  }
+ },
+ {
+  "id": "mammoth-skull-san-diego",
+  "name": "Mammoth skull",
+  "origin": "San Diego Natural History Museum, USA",
+  "story": "The high crown of the head and the long tusks show at once that it is a mammoth. The plate is ours.",
+  "paper": "#124a4b",
+  "yaw": 2.6,
+  "author": "TheDarkSunProject",
+  "uid": "a8fcc4dbeaee4ec5b3e367cbe30bc1a8",
+  "licence": "by",
+  "facts": {
+   "place": "San Diego, USA",
+   "date": "Ice Age",
+   "mat": "Bone",
+   "kind": "Real animals"
+  }
+ },
+ {
+  "id": "mastodon-skull",
+  "name": "Mastodon skull",
+  "origin": "Wisconsin, USA. Ice Age",
+  "story": "Mastodons looked like mammoths but had a flatter head and knobbly teeth for chewing twigs. This one comes from Neath Farm in Dane County. The plate is ours.",
+  "paper": "#d6a32b",
+  "yaw": 0.6,
+  "author": "ETSU_LAMPeC",
+  "uid": "c476c33fc6654cfaaf218c999cda5976",
+  "licence": "by",
+  "facts": {
+   "place": "Wisconsin, USA",
+   "date": "Ice Age",
+   "mat": "Bone",
+   "kind": "Real animals"
+  }
+ },
+ {
+  "id": "three-elephant-skulls",
+  "name": "Three elephant skulls",
+  "origin": "Grant Museum of Zoology, London",
+  "story": "From large to small: an African forest elephant, a young Asian elephant and a young African elephant.",
+  "paper": "#4b2847",
+  "yaw": -0.4,
+  "author": "artfletch",
+  "uid": "1dbd5a7b5a8743548311d1bb6076a351",
+  "licence": "by",
+  "facts": {
+   "place": "London, England",
+   "mat": "Bone",
+   "kind": "Real animals"
+  }
+ },
+ {
+  "id": "wall-of-elephant-skulls",
+  "name": "Wall of elephant skulls",
+  "origin": "Gallery of Comparative Anatomy, Paris",
+  "story": "Seven skulls on dark wood in a stone frame. The scan shows only the front; the flat back was added here.",
+  "paper": "#27463f",
+  "yaw": 0.45,
+  "author": "Emm",
+  "uid": "a0893043b5e344d5be655c5aa5d0b7d8",
+  "licence": "by",
+  "facts": {
+   "place": "Paris, France",
+   "mat": "Bone",
+   "kind": "Real animals"
+  }
+ },
+ {
+  "id": "laid-out-mammoth",
+  "name": "Mammoth laid out on a table",
+  "origin": "Ice Age. Bone",
+  "story": "What was found of one mammoth: skull, tusks, jaw, shoulder blade, leg bones and teeth. The sign says: do not touch. The board below was made thicker for printing.",
+  "paper": "#2d5f91",
+  "yaw": 1.2,
+  "pitch": 0.5,
+  "author": "AVZ",
+  "uid": "9b6f5707af30408884b7d762fc9d20d0",
+  "licence": "by",
+  "facts": {
+   "date": "Ice Age",
+   "mat": "Bone",
+   "kind": "Real animals"
+  }
+ },
+ {
+  "id": "waco-mammoth",
+  "name": "Mammoth in the ground",
+  "origin": "Waco, Texas, USA. Ice Age",
+  "story": "A male mammoth, still lying as it was dug out, at the Waco Mammoth National Monument. You can see the curved tusk, the backbone and the leg bones.",
+  "paper": "#124a4b",
+  "yaw": 0.25,
+  "pitch": 0.85,
+  "author": "SiteScape",
+  "uid": "957ccb53e3a6499b989498848aaca2b5",
+  "licence": "by",
+  "facts": {
+   "place": "Waco, Texas, USA",
+   "date": "Ice Age",
+   "mat": "Bone",
+   "kind": "Real animals"
+  }
  }
 ]

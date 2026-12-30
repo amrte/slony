@@ -127,6 +127,7 @@ async function open(item) {
   $('height').max = Math.max(250, item.info.minHeight);
   // Start at 10 cm, or lower if the elephant would then be too long for a home printer.
   const longest = Math.max(...item.info.size);
+  $('height').min = Math.min(30, Math.max(5, Math.floor(60 / longest / 5) * 5)); // flat pieces are far wider than high
   $('height').value = Math.max(Math.min(100, Math.floor(200 / longest / 5) * 5), item.info.minHeight);
   measure();
   check.change(item);

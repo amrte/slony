@@ -207,7 +207,10 @@ export class Stage {
     this.clear();
     floorAo.flipY = false;
     this.floor.floorAo.value = floorAo;
-    this.floor.floorSize.value = item.info.floorSize;
+    // Models are one unit high. Flat ones, such as a mammoth in the ground, would be too wide for the stage.
+    this.shrink = Math.min(1, 2.3 / Math.max(item.info.size[0], item.info.size[1]));
+    this.turntable.scale.setScalar(this.shrink);
+    this.floor.floorSize.value = item.info.floorSize * this.shrink;
     const maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy();
     gltf.scene.traverse((o) => {
       if (!o.isMesh) return;
@@ -404,7 +407,7 @@ export class Stage {
 
   /** Height the camera looks at: when zoomed in, the head rather than the belly. */
   aimAt(zoom) {
-    return THREE.MathUtils.lerp(0.5, 0.58, THREE.MathUtils.clamp(zoom - 1, 0, 1));
+    return THREE.MathUtils.lerp(0.5, 0.58, THREE.MathUtils.clamp(zoom - 1, 0, 1)) * (this.shrink ?? 1);
   }
 
   /** Lowest angle: the camera stops just above the floor and looks up from there. */

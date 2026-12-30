@@ -154,7 +154,39 @@ def drop_crumbs(parts):
     return [p for p in parts if len(p.faces)]
 
 
-def solidify(verts, faces, cut, alpha, base, thicken):
+def join_bones(solid, thick=0.006, least=2e-5):
+    """Skeletons are many separate bones. Each one is tied to its nearest neighbour with a short bar,
+    until everything is one piece. Crumbs smaller than `least` are left out."""
+    import manifold3d as mf
+    from scipy.spatial import cKDTree
+
+    bones = [b for b in solid.decompose() if b.volume() > least]
+    clouds = []
+    for b in bones:
+        m = b.to_mesh()
+        clouds.append(trimesh.Trimesh(m.vert_properties[:, :3], m.tri_verts, process=False).sample(max(400, int(60000 * b.surface_area() / solid.surface_area()))))
+    group, bars = list(range(len(bones))), []
+    pairs = []
+    trees = [cKDTree(c) for c in clouds]
+    for i in range(len(bones)):
+        for j in range(i + 1, len(bones)):
+            d, k = trees[i].query(clouds[j])
+            n = int(d.argmin())
+            pairs.append((float(d[n]), i, j, clouds[i][k[n]], clouds[j][n]))
+    for d, i, j, a, b in sorted(pairs, key=lambda x: x[0]):
+        if group[i] == group[j]:
+            continue
+        old = group[j]
+        group = [group[i] if g == old else g for g in group]
+        way = (b - a) / max(d, 1e-9)
+        a, b = a - way * 1.6 * thick, b + way * 1.6 * thick
+        bar = trimesh.creation.cylinder(radius=thick, segment=[a, b], sections=20)
+        bars.append((d, mf.Manifold(mf.Mesh(bar.vertices.astype(np.float32), bar.faces.astype(np.uint32)))))
+    print(f"joined {len(bones)} bones, longest gap {max([d for d, _ in bars], default=0):.3f}")
+    return mf.Manifold.batch_boolean([*bones, *[b for _, b in bars]], mf.OpType.Add)
+
+
+def solidify(verts, faces, cut, alpha, base, thicken, join=False):
     """Watertight, flat-bottomed solid. Works on open and self-crossing scans."""
     import manifold3d as mf
     import pymeshlab
@@ -181,6 +213,8 @@ def solidify(verts, faces, cut, alpha, base, thicken):
         solid = mf.Manifold(mf.Mesh(body.vertices.astype(np.float32), body.faces.astype(np.uint32)))
     if solid.is_empty():
         raise SystemExit("could not make a solid")
+    if join:
+        solid = join_bones(solid)
     # Slice the feet flat so the print holds on to the bed.
     solid = solid.trim_by_plane((0, 1, 0), cut)
     parts = solid.decompose()
@@ -248,6 +282,7 @@ def main():
     ap.add_argument("--alpha", type=float, default=0.35, help="print detail in %% of size; smaller is finer")
     ap.add_argument("--base", type=float, default=0, help="add a printed plinth of this height (share of height)")
     ap.add_argument("--stand", type=float, default=0, help="put it on a dark plate of this height, for fragments that never stood by themselves")
+    ap.add_argument("--join", action="store_true", help="tie loose bones together with short bars in the print")
     ap.add_argument("--thicken", type=float, default=0, help="grow the print by this share of the height, for thin ears")
     ap.add_argument("--print-faces", type=int, default=400000)
     args = ap.parse_args()
@@ -328,7 +363,17 @@ def main():
         (512, 512), Image.BICUBIC
     ).save(out / "floor.png")
 
-    solid = solidify(whole.vertices, whole.faces, args.cut, args.alpha, args.base, args.thicken)
+    solid = solidify(whole.vertices, whole.faces, args.cut, args.alpha, args.base, args.thicken, args.join)
+    # Nothing of the scan may be missing in the print
+    from scipy.spatial import cKDTree
+
+    import igl
+
+    seen = trimesh.sample.sample_surface(whole, 40000, seed=0)[0]
+    seen = seen[seen[:, 1] > args.cut]
+    gone = cKDTree(trimesh.sample.sample_surface(solid, 400000, seed=0)[0]).query(seen)[0] > 0.02
+    gone[gone] = igl.fast_winding_number(np.asarray(solid.vertices, np.float64), np.asarray(solid.faces, np.int64), seen[gone]) < 0.5
+    print(f"missing in the print: {100 * gone.mean():.1f} %")
     if len(solid.faces) > args.print_faces:
         import pymeshlab
 

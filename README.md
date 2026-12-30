@@ -62,6 +62,7 @@ pipeline/setup.sh
 If a hidden side looks wrong, repeat step 1 with `--seed 2`. If you already have a 3D scan (GLB, OBJ or PLY),
 start at step 3. `publish.py --help` lists options for straightening it and removing a scanned table.
 `pipeline/patch.py` shows how much surface a scan is missing and closes it in the colours around the gap.
+For skeletons add `--join`: loose bones are tied together with short bars. `pipeline/paint.py` colours a surface built from a scan that has points only.
 
 ## What is exact and what is guessed
 
