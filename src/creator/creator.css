@@ -130,7 +130,7 @@ details[open] > summary::after { transform: rotate(225deg) translate(-3px, -3px)
 #checks li::before { font-weight: 700; }
 #checks .good::before { content: '\2713'; color: #7fd694; }
 #checks .bad::before { content: '!'; color: #ffc93c; }
-.keep { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 0 -18px; padding: 12px 18px 14px; background: var(--panel); border-top: 1px solid #ffffff30; }
+.keep { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto auto; gap: 6px; margin: 0 -18px; padding: 12px 18px 14px; background: var(--panel); border-top: 1px solid #ffffff30; }
 .keep input { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: #ffffff1c; color: inherit; font: inherit; }
 .keep input::placeholder { color: #ffffffb8; }
 #detail span { font-weight: 600; }
@@ -208,3 +208,19 @@ body:not(.darkroom) .indark { display: none; }
 .formula .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .formula .chips button { padding: 8px 12px; font-size: 14px; width: auto; }
 .formula .chips [aria-pressed='true'] { background: #f5f1e8; color: #16140f; }
+
+/* Sharing */
+#share { width: min(420px, calc(100vw - 32px)); }
+#share[open] { display: grid; gap: 14px; }
+#shareFace { width: 200px; height: 200px; margin: 0 auto; border-radius: 14px; }
+#shareLink { width: 100%; min-width: 0; padding: 12px; border: 2px solid #ffffff30; border-radius: 10px; background: #0d0c0a; color: inherit; font: inherit; font-size: 14px; text-overflow: ellipsis; }
+#guest { position: absolute; z-index: 4; bottom: 26px; left: calc(50% + var(--shift, 0px)); transform: translateX(-50%); width: min(460px, 100% - 32px); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 14px 18px; border-radius: 12px; background: var(--panel); color: var(--panel-ink); text-align: center; line-height: 1.4; }
+#guest:not([hidden]) ~ #hint { visibility: hidden; }
+#guest[hidden] { display: none; }
+#guest p { flex: 1 1 100%; margin: 0; }
+#guest button { padding: 8px 14px; }
+.keep button { padding-left: 11px; padding-right: 11px; }
+#share .row:has(#shareSend[hidden]) { grid-template-columns: 1fr; }
+#made .under { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+#made .under button { padding: 8px 4px; min-width: 0; font-size: 14px; }
+@media (max-width: 760px) { #guest { bottom: 8px; padding: 9px 12px; font-size: 14px; } #guest button { padding: 6px 12px; } }
