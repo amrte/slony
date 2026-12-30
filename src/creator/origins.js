@@ -39,7 +39,7 @@ export function fromWords(text) {
   const p = d.pose;
   p.body.belly = known.belly ?? tone * 1.1; p.ears.s *= known.ears ?? 1 + 0.5 * R() * (tone > 0 ? 1 : -0.4); p.head.s *= known.head ?? 1; if (known.legs) p.body.y *= known.legs; if (known.tusks) p.tusks.tip = p.tusks.tip.map((v, i) => [0.22, -0.2, 0.15][i] + (v - [0.22, -0.2, 0.15][i]) * known.tusks);
   p.trunk.p = p.trunk.p.map((q, i) => (i ? q.map((v, a) => p.trunk.p[0][a] + (v - p.trunk.p[0][a]) * Math.min(1.7, 0.75 + letters.length * 0.05)) : q));
-  const papers = ['#1f4e6e', '#b8462c', '#d6a32b', '#124a4b', '#d9939a', '#4b2847', '#8db4bd', '#7a2422', '#c27c3a', '#27463f', '#cfc3ae'], clays = ['#efe6d8', '#d9c6a5', '#b9764a', '#c8372d', '#e0457b', '#d2a24a', '#5b8f7a', '#2f5d8a', '#8a8f94'];
+  const papers = ['#c3dae4', '#d5dee3', '#f0c9b0', '#bcd8c4', '#e6cfdc', '#c3dae4', '#bcd8c4', '#d5dee3', '#1f4e6e', '#b8462c', '#d6a32b', '#124a4b', '#d9939a', '#4b2847', '#8db4bd', '#7a2422', '#c27c3a', '#27463f', '#cfc3ae'], clays = ['#efe6d8', '#d9c6a5', '#b9764a', '#c8372d', '#e0457b', '#d2a24a', '#5b8f7a', '#2f5d8a', '#8a8f94'];
   d.paper = pick(papers); d.colour = pick(clays); d.name = text.trim().slice(0, 60); d.word = d.name;
   said.push(found.length ? found.map((f) => f.say).join('; ') : tone > 0.12 ? 'a round word, so a round elephant' : tone < -0.12 ? 'a sharp word, so a pointed elephant' : 'neither round nor sharp');
   if (letters.length > 9) said.push('a long word, so a long trunk');
@@ -83,7 +83,7 @@ export function sample(id) { const { make, long } = SOUNDS[id], rate = 16000, r 
 
 /** The elephant that belongs to a voice. */
 export function fromVoice(v, from) {
-  const d = { ...fresh(), paper: from?.paper ?? '#1f4e6e' }, high = Math.max(0, Math.min(1, Math.log2(v.pitch / 90) / 3.2)), long = Math.min(1, v.long / 5);
+  const d = { ...fresh(), paper: from?.paper ?? '#c3dae4' }, high = Math.max(0, Math.min(1, Math.log2(v.pitch / 90) / 3.2)), long = Math.min(1, v.long / 5);
   strike(d, v.rising > 0 ? 'trumpeting' : v.rising < 0 ? 'grazing' : v.loud > 0.4 ? 'charging' : v.bursts > 3 ? 'marching' : 'proud');
   d.look.detail = 0;
   const p = d.pose;

@@ -1,8 +1,17 @@
 :root {
   --paper: #7d2a26;
   --ink: #fff;
-  --panel: #17130f;
-  --panel-ink: #f6f1ea;
+  --panel: #ffffff;
+  --panel-ink: #1b2733;
+  --soft: #edf1f4; /* buttons and fields */
+  --soft-more: #dde4ea; /* under the pointer */
+  --line: #d5dde4;
+  --mute: #566472;
+  --pick: #24587f; /* chosen, and the main button */
+  --pick-more: #1a4566;
+  --pick-ink: #ffffff;
+  --star: #c98000;
+  --lift: 0 1px 2px #1b273314, 0 8px 28px #1b27331f;
 }
 * {
   box-sizing: border-box;
@@ -27,6 +36,11 @@ a {
 :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
+}
+#tools :focus-visible,
+#compare :focus-visible,
+dialog :focus-visible {
+  outline-color: var(--pick);
 }
 .hidden {
   position: absolute;
@@ -83,7 +97,7 @@ header {
   pointer-events: auto;
 }
 #make:hover {
-  background: #3a332b;
+  background: var(--soft-more);
 }
 #about {
   padding: 20px;
@@ -142,15 +156,15 @@ fieldset span {
   place-items: center;
   min-height: 44px;
   border-radius: 8px;
-  background: #ffffff1c;
+  background: var(--soft);
 }
 fieldset input:checked + span {
-  background: var(--panel-ink);
-  color: var(--panel);
+  background: var(--pick);
+  color: var(--pick-ink);
   font-weight: 600;
 }
 fieldset input:focus-visible + span {
-  outline: 3px solid var(--panel-ink);
+  outline: 3px solid var(--pick);
   outline-offset: 3px;
 }
 .slide {
@@ -166,14 +180,17 @@ input[type='range'] {
   width: 100%;
   height: 32px;
   margin: 0;
-  accent-color: var(--panel-ink);
+  accent-color: var(--pick);
   cursor: pointer;
 }
 #moods {
   grid-template-columns: repeat(4, 1fr);
 }
+#moods {
+  gap: 3px;
+}
 #moods span {
-  font-size: 14px;
+  font-size: 13px;
 }
 #lamp summary {
   min-height: 32px;
@@ -230,21 +247,21 @@ button {
   padding: 0 16px;
   border: 0;
   border-radius: 8px;
-  background: #ffffff1c;
+  background: var(--soft);
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 button:hover {
-  background: #ffffff33;
+  background: var(--soft-more);
 }
 button.main {
-  background: var(--panel-ink);
-  color: var(--panel);
+  background: var(--pick);
+  color: var(--pick-ink);
   font-weight: 600;
 }
 button.main:hover {
-  background: #fff;
+  background: var(--pick-more);
 }
 button:disabled {
   opacity: 0.5;
@@ -254,7 +271,7 @@ button:disabled {
   display: grid;
   gap: 10px;
   padding-top: 18px;
-  border-top: 1px solid #ffffff30;
+  border-top: 1px solid var(--line);
 }
 h2 {
   font-size: 20px;
@@ -283,8 +300,8 @@ h2 {
   min-height: 92px;
   padding: 8px;
   border-radius: 10px;
-  background: var(--panel-ink);
-  color: var(--panel);
+  background: var(--pick);
+  color: var(--pick-ink);
   font-weight: 600;
   line-height: 1.25;
 }
@@ -309,7 +326,7 @@ h2 {
   color: var(--panel-ink);
 }
 #hall::backdrop {
-  background: #000a;
+  background: #1b273366;
 }
 .top {
   position: sticky;
@@ -331,12 +348,12 @@ h2 {
   padding: 0 14px;
   border: 0;
   border-radius: 8px;
-  background: #ffffff1c;
+  background: var(--soft);
   color: inherit;
   font: inherit;
 }
 #find::placeholder {
-  color: #ffffffb8;
+  color: var(--mute);
 }
 #sieve {
   display: flex;
@@ -351,9 +368,9 @@ h2 {
   padding: 0 10px;
   border: 0;
   border-radius: 8px;
-  background: #ffffff1c;
+  background: var(--soft);
   color: inherit;
-  color-scheme: dark;
+  color-scheme: light;
   font: inherit;
   text-overflow: ellipsis;
   cursor: pointer;
@@ -362,11 +379,11 @@ h2 {
   flex-basis: 232px;
 }
 #sieve select:hover {
-  background: #ffffff33;
+  background: var(--soft-more);
 }
 #sieve select.on {
-  background: var(--panel-ink);
-  color: var(--panel);
+  background: var(--pick);
+  color: var(--pick-ink);
   color-scheme: light;
   font-weight: 600;
 }
@@ -393,7 +410,7 @@ h2 {
   font-weight: 500;
 }
 .note i {
-  color: #ffc93c;
+  color: var(--star);
   font-style: normal;
   letter-spacing: 1px;
 }
@@ -404,7 +421,7 @@ h2 {
   gap: 10px;
   margin-top: 28px;
   padding-top: 18px;
-  border-top: 1px solid #ffffff30;
+  border-top: 1px solid var(--line);
 }
 #move p {
   flex: 1 1 320px;
@@ -434,7 +451,7 @@ h2 {
 }
 #mine label > span {
   background: none;
-  color: #ffc93c;
+  color: var(--star);
   font-size: 28px;
   line-height: 1;
   transition: transform 0.12s;
@@ -442,10 +459,10 @@ h2 {
 /* The stars after the chosen one stay dim; before any choice all of them do. */
 #mine .stars:not(:has(:checked)) label span,
 #mine .stars label:has(:checked) ~ label span {
-  color: #ffffff4d;
+  color: #bcc7d0;
 }
 #mine .stars input:checked + span {
-  color: #ffc93c;
+  color: var(--star);
 }
 #mine .stars label:hover span {
   transform: scale(1.15);
@@ -468,7 +485,7 @@ h2 {
   width: 18px;
   height: 18px;
   opacity: 1;
-  accent-color: var(--panel-ink);
+  accent-color: var(--pick);
 }
 @media (prefers-reduced-motion: reduce) {
   #mine .stars span {
@@ -517,8 +534,14 @@ h2 {
   height: 100%;
   object-fit: cover;
 }
+#tools,
+#source,
+#make,
+#compare {
+  box-shadow: var(--lift);
+}
 #shelf a[aria-current] {
-  outline: 3px solid var(--panel-ink);
+  outline: 3px solid var(--pick);
   outline-offset: 2px;
 }
 
@@ -586,7 +609,7 @@ h2 {
   height: 100%;
   object-fit: contain;
   border-radius: 10px;
-  background: #ffffff12;
+  background: var(--soft);
 }
 #thumbs {
   flex: none;
@@ -611,7 +634,7 @@ h2 {
   border: 3px solid transparent;
 }
 #thumbs button[aria-pressed='true'] {
-  border-color: var(--panel-ink);
+  border-color: var(--pick);
 }
 #thumbs img {
   display: block;
@@ -634,13 +657,13 @@ h2 {
   padding: 10px 12px;
   border: 0;
   border-radius: 8px;
-  background: #ffffff1c;
+  background: var(--soft);
   color: inherit;
   font: inherit;
   resize: vertical;
 }
 #comment::placeholder {
-  color: #ffffffb8;
+  color: var(--mute);
 }
 .row {
   display: flex;
@@ -676,7 +699,7 @@ h2 {
 .owner [data-verdict='fix']::after {
   content: '!';
   background: #ffc93c;
-  color: #17130f;
+  color: #1b2733;
 }
 
 @media (max-width: 899px) {
@@ -786,10 +809,10 @@ h2 {
     background: none;
   }
 }
-@media (min-width: 900px) and (max-height: 760px) {
+@media (min-width: 900px) and (max-height: 880px) {
   #tools {
-    gap: 12px;
-    padding: 16px;
+    gap: 11px;
+    padding: 14px 18px;
   }
 }
 
