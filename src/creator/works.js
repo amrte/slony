@@ -25,7 +25,7 @@ const topAt = (P, x, z, from = P.hi[1] + 0.05) => { for (let y = from; y > 0; y 
 const box = (P, more = 0.06) => ({ lo: [P.lo[0] - more, 0, P.lo[2] - more], hi: P.hi.map((v) => v + more) });
 
 export const JOBS = { teapot: { name: 'Teapot' }, pot: { name: 'Flowerpot' }, pens: { name: 'Pencil holder' }, bank: { name: 'Money box' }, whistle: { name: 'Whistle' }, chess: { name: 'Chess set' } };
-export const MOVES = { links: { name: 'Trunk with real links' }, wheels: { name: 'On turning wheels' }, rocker: { name: 'Rocking elephant' }, marbles: { name: 'Marble run' } };
+export const MOVES = { links: { name: 'Trunk with real links' }, wheels: { name: 'On turning wheels' }, rocker: { name: 'Rocking elephant' }, marbles: { name: 'Marble run' }, beest: { name: 'Walking machine' } };
 export const STACKS = { tower: { name: 'Tower' }, pyramid: { name: 'Pyramid' }, parade: { name: 'Parade' }, world: { name: 'The world on a tortoise' }, bloom: { name: 'Bloom' } };
 
 /** What is hollow: the inside of the body, a wall's thickness below the skin. */
