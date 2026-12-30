@@ -7,6 +7,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { STUFF } from './stuff.js';
+import { ALL } from './extras.js';
+import { Light, lightOf } from './light.js';
 
 export const FINISH = { matt: { roughness: 0.82, metalness: 0, clearcoat: 0 }, glaze: { roughness: 0.35, metalness: 0, clearcoat: 0.6 }, metal: { roughness: 0.32, metalness: 1, clearcoat: 0 } };
 
@@ -43,18 +45,6 @@ export function geometry(mesh) {
   return g;
 }
 
-function light(scene, size) {
-  const d = new THREE.DirectionalLight(0xfff3e2, 2.3);
-  d.position.set(3.2, 6, 4.2);
-  d.castShadow = true;
-  d.shadow.mapSize.set(size, size);
-  d.shadow.radius = 6;
-  d.shadow.bias = -0.0008;
-  d.shadow.normalBias = 0.06;
-  Object.assign(d.shadow.camera, { left: -3.2, right: 3.2, top: 3.6, bottom: -2.4, near: 1, far: 16 });
-  scene.add(d);
-  return d;
-}
 function floor(scene) {
   const f = new THREE.Mesh(new THREE.CircleGeometry(40, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: 1 }));
   f.receiveShadow = true;
@@ -65,21 +55,20 @@ function floor(scene) {
 }
 /** Living skin gets creases finer than the model itself. */
 function alive(view, doc) { const on = doc.natural !== false && (doc.style === 'natural' || doc.idea?.kind === 'cross'); view.uniforms.living.value = on ? 1 : 0; view.micro.set(...(on ? [62, 62, 62, 0.16] : [0, 0, 0, 0])); }
-function paint(scene, ground, material, doc, flat) {
-  ground.material.color.set(doc.paper);
-  scene.background.set(doc.paper);
+function paint(scene, material, doc, flat) {
   scene.fog.color.set(doc.paper);
   material.color.set(doc.colour);
   Object.assign(material, FINISH[doc.finish] ?? FINISH.matt);
   if (material.flatShading !== flat) (material.flatShading = flat), (material.needsUpdate = true);
 }
 
+const EARS = ALL.indexOf('ears');
 /** Adds the highlight, the thin places and the soft shade between parts to the standard surface. */
 const shader = (uniforms, micro = [0, 0, 0, 0], own = 0) => (s) => {
   Object.assign(s.uniforms, uniforms, { micro: { value: Array.isArray(micro) ? new THREE.Vector4(...micro) : micro }, own: { value: own } });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float thin; attribute float shade; attribute vec4 tint; attribute float glow; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; flat varying float vPart; varying float vThin; varying float vShade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vThin = thin; vShade = shade; vTint = tint; vGlow = glow; vAt = position; vFace = normal;');
   s.fragmentShader = s.fragmentShader
-    .replace('#include <common>', '#include <common>\nuniform float hot; uniform float showThin; flat varying float vPart; varying float vThin; varying float vShade; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; uniform vec4 micro; uniform float own; uniform float living;\nfloat h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\nfloat grain(vec3 p) { if (living < 0.5) return n3(p); if (vTint.w < 0.008) { vec3 q = p / 62.0; return n3(vec3((q.x + q.y * 0.45) * 38.0, (q.y - q.x * 0.35) * 60.0, q.z * 190.0) + p * vec3(1.6, 0.3, 0.6)); } float a = abs(n3(p) - 0.5) * 2.4, b = abs(n3(p * 1.7 + 9.0) - 0.5) * 2.8; return min(1.0, min(a, b) * 1.6); }')
+    .replace('#include <common>', '#include <common>\nuniform float hot; uniform float showThin; flat varying float vPart; varying float vThin; varying float vShade; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; uniform vec4 micro; uniform float own; uniform float living; uniform float through;\nfloat h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\nfloat grain(vec3 p) { if (living < 0.5) return n3(p); if (vTint.w < 0.008) { vec3 q = p / 62.0; return n3(vec3((q.x + q.y * 0.45) * 38.0, (q.y - q.x * 0.35) * 60.0, q.z * 190.0) + p * vec3(1.6, 0.3, 0.6)); } float a = abs(n3(p) - 0.5) * 2.4, b = abs(n3(p * 1.7 + 9.0) - 0.5) * 2.8; return min(1.0, min(a, b) * 1.6); }')
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if (micro.w > 0.0 && (living < 0.5 || (vTint.w > -0.5 && vTint.w < 0.06))) { vec3 p = vAt * micro.xyz; float a = grain(p); vec3 g = vec3(grain(p + vec3(0.6, 0, 0)), grain(p + vec3(0, 0.6, 0)), grain(p + vec3(0, 0, 0.6))) - a; g -= vFace * dot(g, vFace); float near = clamp(1.6 - fwidth(p.x + p.y + p.z) * 0.55, 0.0, 1.0); normal = normalize(normal - mat3(viewMatrix) * g * micro.w * 2.2 * near); }`)
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vTint.rgb * vGlow * 2.6;')
@@ -90,6 +79,11 @@ const shader = (uniforms, micro = [0, 0, 0, 0], own = 0) => (s) => {
       float lum = dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1));
       diffuseColor.rgb = mix(diffuseColor.rgb, lum > 0.45 ? diffuseColor.rgb * 0.72 : diffuseColor.rgb + 0.16, step(abs(vPart - hot), 0.5));
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.32, 0.02), showThin * smoothstep(0.3, 0.9, vThin));`)
+    // A low sun shines through thin skin: the far side of an ear glows
+    .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
+      #if NUM_DIR_LIGHTS > 0
+      if (living > 0.5 && abs(vPart - EARS) < 0.5) { float far = smoothstep(0.08, 0.5, -dot(normalize(mat3(viewMatrix) * vFace), directLight.direction)) * through; reflectedLight.directDiffuse += directLight.color * far * (0.35 + 0.65 * vShade) * diffuseColor.rgb * vec3(0.62, 0.17, 0.08); }
+      #endif`.replace('EARS', EARS.toFixed(1)))
     .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vShade; reflectedLight.indirectSpecular *= mix(vShade, 1.0, 0.25); reflectedLight.directDiffuse *= mix(1.0, vShade, 0.35);');
 };
 
@@ -122,13 +116,11 @@ export class View {
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true }));
     r.setPixelRatio(Math.min(devicePixelRatio, 2));
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFShadowMap;
     r.toneMapping = THREE.NeutralToneMapping;
     this.scene = new THREE.Scene();
-    this.scene.environmentIntensity = 0.8;
-    light(this.scene, 2048);
     this.ground = floor(this.scene);
-    this.uniforms = { hot: { value: -1 }, showThin: { value: 0 }, living: { value: 0 } };
+    this.sun = new Light(r, this.scene, this.ground);
+    this.uniforms = { hot: { value: -1 }, showThin: { value: 0 }, living: { value: 0 }, through: this.sun.through };
     this.micro = new THREE.Vector4();
     this.material = new THREE.MeshPhysicalMaterial({ side: THREE.FrontSide });
     this.material.onBeforeCompile = shader(this.uniforms, this.micro);
@@ -166,7 +158,7 @@ export class View {
 
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
     this.resize();
-    const loop = () => { requestAnimationFrame(loop); this.orbit.update(); if (this.dirty) (this.dirty = false), this.render(); };
+    const loop = () => { requestAnimationFrame(loop); this.above(); this.orbit.update(); if (this.dirty) (this.dirty = false), this.render(); };
     loop();
   }
 
@@ -175,9 +167,9 @@ export class View {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     this.hdr = hdr;
     const p = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = p.fromEquirectangular(hdr).texture;
+    this.sun.studio = p.fromEquirectangular(hdr).texture;
     p.dispose();
-    this.draw();
+    this.relight();
   }
 
   resize() {
@@ -193,7 +185,7 @@ export class View {
     this.draw();
   }
   /** Turns a new elephant to its good side and steps back until all of it is in the free space. */
-  fit({ lo, hi }, dir = [0.44, 0.27, 1]) {
+  fit({ lo, hi }, dir = this.sun.now?.sky ? [0.44, 0.1, 1] : [0.44, 0.27, 1]) {
     const c = new THREE.Vector3(...lo).add(new THREE.Vector3(...hi)).multiplyScalar(0.5), way = new THREE.Vector3(...dir).normalize(), q = new THREE.Vector3();
     const m = this.margins ?? { left: 0, right: 0, bottom: 0 }, wide = 1 - m.left - m.right, high = 1 - m.bottom;
     let far = 6;
@@ -227,9 +219,12 @@ export class View {
     this.mesh.geometry = geometry(mesh);
     this.mesh.material = dressed(this, mesh, this.material);
     this.flat = mesh.flat;
+    this.sun.around3(this.mesh.geometry, mesh.card || mesh.wheels || mesh.puppet ? 1.4 : 1.12);
     this.paint(doc);
   }
-  paint(doc) { alive(this, doc); paint(this.scene, this.ground, this.material, doc, Boolean(this.flat)); this.draw(); }
+  paint(doc) { this.of = doc; alive(this, doc); paint(this.scene, this.material, doc, Boolean(this.flat)); this.relight(); }
+  /** Two walls and the dark room bring their own light. */
+  relight() { if (!this.of) return; this.sun.set(lightOf(this.playing || this.skyOn ? null : this.of), this.of.paper, this.skyOn ? 0.14 : 1); this.draw(); }
   highlight(part) { if (this.uniforms.hot.value !== part) (this.uniforms.hot.value = part), this.draw(); }
   showThin(on) { this.uniforms.showThin.value = on ? 1 : 0; this.draw(); }
 
@@ -325,7 +320,7 @@ export class View {
       return { g, wall, dark, back, left, a, b };
     })();
     const { g, wall, dark, back, left, a, b } = this.stage;
-    g.visible = this.playing = on;
+    g.visible = this.playing = on; this.relight();
     if (on) {
       a.geometry = b.geometry = this.mesh.geometry;
       this.mesh.geometry.computeBoundingBox();
@@ -351,7 +346,7 @@ export class View {
   /** A dark room around the lamp: every ray through every hole is followed to the wall or the ceiling. */
   sky(on, lamp, { names = true } = {}) {
     if (this.room) (this.scene.remove(this.room), this.room.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }), (this.room = null));
-    const lights = []; this.scene.traverse((o) => { if (o.isLight) lights.push(o); }); for (const l of lights) { l.userData.full ??= l.intensity; l.intensity = l.userData.full * (on ? 0.14 : 1); } this.scene.environmentIntensity = on ? 0.12 : 0.8; this.ground.visible = !on; this.skyOn = on ? lamp : null; const wide = on ? 62 : 0; if (this.wideOn !== wide) { this.wideOn = wide; this.resize(); }
+    this.ground.visible = !on; this.skyOn = on ? lamp : null; this.relight(); const wide = on ? 62 : 0; if (this.wideOn !== wide) { this.wideOn = wide; this.resize(); }
     if (!on) return this.draw();
     const S = 7.5, T = 7.2, g = (this.room = new THREE.Group()), box = new THREE.BoxGeometry(2 * S, T, 2 * S).translate(0, T / 2, 0), shade = new Float32Array(box.attributes.position.count * 3); for (let i = 0; i < shade.length; i += 3) { const y = box.attributes.position.getY(i / 3) / T, n = box.attributes.normal.getY(i / 3), k = n ? 0.9 : 1.15 - 0.4 * y; shade.set([0.012 * k, 0.015 * k, 0.032 * k], i); } box.setAttribute('color', new THREE.BufferAttribute(shade, 3)); g.add(new THREE.Mesh(box, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false })));
     const from = new THREE.Vector3(...lamp.from), hit = (d) => { const c = [d[0] > 0 ? (S - from.x) / d[0] : (-S - from.x) / d[0], d[1] > 0 ? (T - from.y) / d[1] : -from.y / d[1], d[2] > 0 ? (S - from.z) / d[2] : (-S - from.z) / d[2]].map((v) => (Number.isFinite(v) ? v : 1e9)), t = Math.min(...c), a = c.indexOf(t), n = [0, 0, 0]; n[a] = -Math.sign(d[a]); return { p: new THREE.Vector3(from.x + d[0] * t, from.y + d[1] * t, from.z + d[2] * t).addScaledVector(new THREE.Vector3(...n), 0.012), n: new THREE.Vector3(...n), t }; };
@@ -425,6 +420,13 @@ export class View {
   }
   /** Stands in the room beside the lamp and looks up. */
   under() { this.camera.position.set(4.6, 1.5, 5.4); this.orbit.target.set(-0.6, 2.5, -0.6); this.orbit.update(); this.draw(); }
+  /** One may look up at the elephant, but the eye never goes under the floor. */
+  above() { const { target: t } = this.orbit, far = this.camera.position.distanceTo(t); this.orbit.maxPolarAngle = Math.PI / 2 + Math.asin(Math.max(-0.99, Math.min(0.99, (t.y - 0.16) / far))); }
+  /** From the other side, low above the ground: the elephant stands before the sun. */
+  against(stats) {
+    const w = this.sun.uniforms.sunWay.value, a = Math.atan2(w.x, w.z) + Math.PI + 0.16, eye = this.sun.now.high < 15 ? 0.5 : 0.2, mid = (stats.lo[1] + stats.hi[1]) / 2; let up = 0;
+    for (let i = 0; i < 4; i++) { this.orbit.maxPolarAngle = 2.2; this.fit(stats, [Math.sin(a), up, Math.cos(a)]); up = Math.min(0.1, (eye - mid) / this.camera.position.distanceTo(this.orbit.target)); } this.above();
+  }
   /** Looks from one direction, straight or from the corner. */
   from(way, stats) { this.fit(this.playing && way[0] && way[2] > 0.5 ? this.walls : stats, way); }
 }
@@ -434,14 +436,12 @@ export class Portraits {
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }));
     r.setSize(size, size, false);
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFShadowMap;
     r.toneMapping = THREE.NeutralToneMapping;
     this.scene = new THREE.Scene();
-    this.scene.environmentIntensity = 0.8;
-    light(this.scene, 1024);
     this.ground = floor(this.scene);
+    this.sun = new Light(r, this.scene, this.ground, 1024);
     this.material = new THREE.MeshPhysicalMaterial();
-    this.uniforms = { hot: { value: -1 }, showThin: { value: 0 }, living: { value: 0 } };
+    this.uniforms = { hot: { value: -1 }, showThin: { value: 0 }, living: { value: 0 }, through: this.sun.through };
     this.micro = new THREE.Vector4();
     this.material.onBeforeCompile = shader(this.uniforms, this.micro);
     this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
@@ -449,12 +449,12 @@ export class Portraits {
     this.scene.add(this.mesh);
     this.camera = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
   }
-  lightFrom(hdr) { const p = new THREE.PMREMGenerator(this.renderer); this.scene.environment = p.fromEquirectangular(hdr).texture; p.dispose(); }
+  lightFrom(hdr) { const p = new THREE.PMREMGenerator(this.renderer); this.sun.studio = p.fromEquirectangular(hdr).texture; p.dispose(); }
   take(mesh, doc, canvas, from = [0.52, 0.3, 1], close = null) {
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
     this.mesh.material = dressed(this, mesh, this.material);
-    alive(this, doc); paint(this.scene, this.ground, this.material, doc, Boolean(mesh.flat));
+    this.sun.around3(this.mesh.geometry); this.sun.set(lightOf(doc), doc.paper); alive(this, doc); paint(this.scene, this.material, doc, Boolean(mesh.flat));
     const box = new THREE.Box3().setFromBufferAttribute(this.mesh.geometry.attributes.position), c = box.getCenter(new THREE.Vector3());
     const way = new THREE.Vector3(...from).normalize(), corner = new THREE.Vector3();
     let far = box.getSize(corner).length() * 2.4;
