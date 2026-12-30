@@ -8,7 +8,7 @@ A page next to the gallery where you build your own elephant and print it.
 
 **Geometry and waves** (`geometry.js`, `fourier.js`): six surfaces of sines and cosines that never end (gyroid, Schwarz P, diamond and others) as two mazes in two colours; limbs that are turning polygons, stars and fluted columns; the figures of Chladni, where two waves on the skin cancel out; polyhedra that fill space without gaps; and the elephant of von Neumann. For that one the outline is taken apart into turning circles (a Fourier series). Every layer uses more of them than the one outside it. It works with any pose and crossing, and with the ten numbers that Mayer, Khairy and Howard published in 2010. On screen the circles draw it.
 
-**To begin with** (`shows.js`): 34 finished elephants on the Start page, one tap each.
+**To begin with** (`shows.js`): 35 finished elephants on the Start page, one tap each.
 
 **Body shapes** (`builds.js`, under Parts): nine shapes in pictures, a button that mixes new ones, and two sliders, Cartoon and Melt it together. A control is only shown where it changes something.
 
