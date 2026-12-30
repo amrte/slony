@@ -3528,6 +3528,7 @@
   "url": "https://www.metmuseum.org/art/collection/search/38985",
   "note": "Displayed behind glass; busy background",
   "slug": "ganesha-seated-on-two-lions",
+  "skip": "two attempts gave a thin, patchy shell; the only photo is taken through glass",
   "seed": 2,
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/1980_529_1.jpg"
@@ -3737,6 +3738,8 @@
   "url": "https://www.metmuseum.org/art/collection/search/38159",
   "note": "Arms are broken off",
   "slug": "standing-ganesha-3",
+  "lean": 1,
+  "stand": 0.05,
   "photos": [
    "https://images.metmuseum.org/CRDImages/as/original/DT7384.jpg"
   ],
