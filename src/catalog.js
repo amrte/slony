@@ -13,9 +13,9 @@ const CC = {
 };
 
 /** Someone else's scan, straightened and repaired for printing here. */
-const scan = (author, uid, licence = 'by') => ({
+const scan = (author, uid, licence = 'by', digital = false) => ({
   author,
-  text: `3D scan by ${author}, straightened and repaired for printing.`,
+  text: digital ? `Digital sculpture by ${author}, prepared for printing here.` : `3D scan by ${author}, straightened and repaired for printing.`,
   source: 'Original on Sketchfab',
   url: `https://sketchfab.com/3d-models/${uid}`,
   licence: CC[licence][0],
@@ -201,6 +201,6 @@ const fromMuseums = museum.map((m, i) => {
 });
 
 /** Scans that people have put on Sketchfab under a free licence. */
-const fromScanners = scans.map((s) => ({ ...s, record: s.facts, credit: scan(s.author, s.uid, s.licence) }));
+const fromScanners = scans.map((s) => ({ ...s, record: s.facts, credit: scan(s.author, s.uid, s.licence, s.digital) }));
 
 export const elephants = [...list, ...fromMuseums, ...fromScanners].filter((e) => models[e.id]).map((e) => ({ ...e, info: models[e.id], facts: factsOf(e, e.record) }));

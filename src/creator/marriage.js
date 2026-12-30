@@ -19,7 +19,7 @@ export const sibling = (idea) => ({ ...idea, recipe: any(Object.keys(RECIPES)), 
 /** Everybody whose scan went into it, however far back. */
 export function thanks(doc, list = new Set()) {
   const { idea } = doc ?? {};
-  if (idea?.kind === 'child') for (const p of [idea.a, idea.b]) { if (p?.gallery) { const [name, , author, licence] = GALLERY[p.gallery] ?? []; if (author) list.add(`${name}, 3D scan by ${author} (${licence})`); } else if (p?.doc) thanks(p.doc, list); }
+  if (idea?.kind === 'child') for (const p of [idea.a, idea.b]) { if (p?.gallery) { const [name, , author, licence] = GALLERY[p.gallery] ?? []; if (author) list.add(`${name}, scan or sculpture by ${author} (${licence})`); } else if (p?.doc) thanks(p.doc, list); }
   return list;
 }
 

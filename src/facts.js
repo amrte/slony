@@ -19,8 +19,8 @@ const BY_HAND = {
 const COUNTRIES = [
   ['Asia', { 'Myanmar': /myanmar|burma/, 'Thailand': /thailand/, 'Cambodia': /cambodia|khmer/, 'Vietnam': /vietnam/, 'Laos': /laos/, 'Indonesia': /indonesia|bali\b|\bjava\b/, 'China': /china/, 'Japan': /japan/, 'Pakistan': /pakistan|gandhara/, 'Nepal': /nepal/, 'Tibet': /tibet/, 'India': /india\b|bengal|deccan|orissa/, 'Sri Lanka': /sri lanka|ceylon/, 'Iran': /iran/ }],
   ['Africa', { 'Egypt': /egypt/, 'South Africa': /south africa/, 'Ghana': /ghana/, 'Cameroon': /cameroon/, 'Nigeria': /nigeria/, 'Congo': /[ck]ongo/, 'Tanzania': /tanzania|zanzibar/, 'Africa, country not known': /africa/ }],
-  ['Europe', { 'England': /england/, 'Germany': /germany/, 'Netherlands': /netherlands/, 'Estonia': /estonia/, 'Russia': /russia|petersburg/, 'Italy': /italy/ }],
-  ['America', { 'United States': /united states|usa/ }],
+  ['Europe', { 'England': /england/, 'Germany': /germany/, 'Netherlands': /netherlands/, 'Estonia': /estonia/, 'Russia': /russia|petersburg/, 'Italy': /italy/, 'France': /france|paris/ }],
+  ['America', { 'United States': /united states|usa/, 'Canada': /canada/ }],
 ];
 const MATERIALS = {
   Ceramic: /ceramic|\bclay|terracotta|stoneware|earthenware|porcelain|pottery|qingbai|stonepaste/,
@@ -28,6 +28,7 @@ const MATERIALS = {
   Stone: /\bstone\b|sandstone|soapstone|jade|nephrite|marble|opal|schist|agate|kosmochlor/,
   'Ivory and bone': /ivory|bone/,
   Wood: /wood/,
+  'Paper and fabric': /\bpaper\b|fabric/,
 };
 const KINDS = [
   ['Ganesha', /ganesha/],
@@ -36,7 +37,7 @@ const KINDS = [
   ['Netsuke', /netsuke/],
   ['Beads', /\bbead\b/],
   ['Toys', /\btoy|wheels|pull-along|dolls' house|pulling a cart/],
-  ['Vessels and burners', /\bjar\b|\bpot\b|teapot|ewer|vessel|\blamp\b|burner|candlestick|\bcup\b|\bbox\b|container|bowl|vase|joss|warmer|stool|clock/],
+  ['Vessels and burners', /\bjar\b|\bpot\b|teapot|ewer|vessel|\blamp\b|burner|candlestick|candle holder|\bcup\b|\bbox\b|container|bowl|vase|joss|warmer|stool|clock/],
   ['With riders', /rider|riding|riders|seated on an elephant|two figures|two boys|\bboy\b|demons|shiva|\bgod\b|mount of indra|clowns/],
 ];
 
@@ -92,6 +93,6 @@ export function factsOf(e, record = {}) {
     material: materialOf(f.mat),
     ...countryOf(f.place),
     kind: f.kind ?? KINDS.find(([, p]) => p.test(e.name.toLowerCase()))?.[0] ?? 'Figures',
-    source: e.credit.text.includes('made by AI') ? 'Made from photos' : '3D scans',
+    source: e.digital ? 'Digital sculptures' : e.credit.text.includes('made by AI') ? 'Made from photos' : '3D scans',
   };
 }

@@ -67,6 +67,7 @@ For skeletons add `--join`: loose bones are tied together with short bars. `pipe
 ## What is exact and what is guessed
 
 - Entries credited to a **3D scan** are measured from the real object.
+- Entries credited as a **digital sculpture** were modelled on a computer by the artist named there.
 - Entries **made from photographs** use [TripoSG](https://github.com/VAST-AI-Research/TripoSG), an open AI model.
   Sides that no photo shows are guesses, and proportions are close but not exact.
 

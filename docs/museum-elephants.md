@@ -2,7 +2,7 @@
 
 162 objects from 33 museums, all with photos or scans that may be reused. Each photo was looked at one by one.
 
-**Finished on 30 December 2026.** 143 of these are in the gallery, together with true scans and other elephants 220 in all (55 of them scans from Sketchfab, listed in `src/scans.json`). Five were left out:
+**Finished on 30 December 2026.** 143 of these are in the gallery, together with true scans and other elephants 257 in all (92 of them scans and digital sculptures from Sketchfab, listed in `src/scans.json`). Five were left out:
 
 | Elephant | Why |
 | --- | --- |

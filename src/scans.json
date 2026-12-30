@@ -764,5 +764,514 @@
    "mat": "Bone",
    "kind": "Real animals"
   }
+ },
+ {
+  "id": "elephant-in-the-waves",
+  "name": "Elephant in the waves",
+  "origin": "Digital sculpture, made for 3D printing",
+  "story": "A small elephant splashes through the waves and blows a curl of water into the air. In the print the water is tied to its trunk with a small bar.",
+  "paper": "#1f4e6e",
+  "yaw": 0.45,
+  "material": {
+   "roughness": 0.5,
+   "color": "#cbc6bc"
+  },
+  "digital": true,
+  "author": "bymarlee.jpg",
+  "uid": "fcd97f73fc744285bb8d64f657bf94c6",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "circus-elephant",
+  "name": "Circus elephant",
+  "origin": "Digital sculpture, made for 3D printing",
+  "story": "It balances on a ball, on a drum, in a pointed hat. The sculptor was inspired by the figures of Nelco Neco.",
+  "paper": "#124a4b",
+  "yaw": 0.7,
+  "material": {
+   "roughness": 0.35
+  },
+  "digital": true,
+  "author": "Maria Beatriz",
+  "uid": "eca2fd131418416e9c9b4645548ece7c",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "elephant-hugging-a-cat",
+  "name": "Elephant hugging a cat",
+  "origin": "Digital sculpture",
+  "story": "The author calls it “elephant chat”, and chat is French for cat. Every fold of the skin is modelled. The file has no colours, so it is shown in white porcelain.",
+  "paper": "#7a2422",
+  "yaw": 0.35,
+  "material": {
+   "roughness": 0.35,
+   "color": "#c2c5cb"
+  },
+  "digital": true,
+  "author": "doyz",
+  "uid": "433269bf7861475dad7636fa1b201b7b",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "e-for-elephant",
+  "name": "E for elephant",
+  "origin": "Digital sculpture, 2016",
+  "story": "A trunk rolled up into the letter E, from a series with one letter for every day. The plate is ours.",
+  "paper": "#c27c3a",
+  "yaw": 0.3,
+  "digital": true,
+  "author": "iequezada",
+  "uid": "dbdfbcf38f1f448c934dbe72510a3a2f",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "elephant-head-for-the-wall",
+  "name": "Elephant head for the wall",
+  "origin": "Digital sculpture",
+  "story": "Indian patterns on the forehead and ears folded like fans. The back is flat. The plate is ours.",
+  "paper": "#124a4b",
+  "yaw": 0.4,
+  "material": {
+   "metalness": 1,
+   "roughness": 0.32
+  },
+  "digital": true,
+  "author": "Nancy/Lanzi Luo",
+  "uid": "068c6438fed946f78863b045888dbeee",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "mammoth-on-the-ice",
+  "name": "Mammoth on the ice",
+  "origin": "Digital sculpture, 2020",
+  "story": "A long-haired mammoth on an ice floe, with a spear in its back. Made for a challenge with one sculpture a day.",
+  "paper": "#4b2847",
+  "yaw": 0.6,
+  "digital": true,
+  "author": "Nicholas DaRocha",
+  "uid": "76068d4d2cdc46c8a55ceb4b71719f1d",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "pottery-mammoth",
+  "name": "Pottery mammoth",
+  "origin": "Digital sculpture, 2022",
+  "story": "A mammoth that looks as if it were glued together from blue broken pots.",
+  "paper": "#cfc3ae",
+  "yaw": 0.7,
+  "digital": true,
+  "author": "godofpixels",
+  "uid": "e414e4609d0c48e790dab59b8917c0bb",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "elephant-with-three-trunks",
+  "name": "Elephant with three trunks",
+  "origin": "Digital sculpture",
+  "story": "Three trunks and a whole row of tusks. The file has no colours, so it follows the pink of the author’s picture.",
+  "paper": "#27463f",
+  "yaw": 0.35,
+  "digital": true,
+  "author": "Mask",
+  "uid": "52283e15a59447a29419ea21a8795c0d",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "elephant-on-a-lifebuoy",
+  "name": "Elephant on a lifebuoy",
+  "origin": "Digital sculpture, 2020",
+  "story": "“Elephant went for swim”, writes its author.",
+  "paper": "#2d5f91",
+  "yaw": 0.4,
+  "digital": true,
+  "author": "ErickJohnP",
+  "uid": "5feb04e6adac4ab7967c5097fe522f2a",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "lucy-the-elephant",
+  "name": "Lucy the Elephant",
+  "origin": "Digital model of a building, USA",
+  "story": "The real Lucy stands in Margate City, New Jersey: a building in the shape of an elephant from the early 1880s. You climb up inside and look out from her back.",
+  "paper": "#8db4bd",
+  "yaw": 0.7,
+  "digital": true,
+  "author": "bakercell",
+  "uid": "05de9890bb234a6cbe04b19ad0cf643b",
+  "licence": "by",
+  "facts": {
+   "place": "Margate City, USA",
+   "date": "1880s"
+  }
+ },
+ {
+  "id": "knitted-elephant",
+  "name": "Knitted elephant",
+  "origin": "Digital sculpture",
+  "story": "Loop after loop, as if somebody had knitted it from thick wool.",
+  "paper": "#b8462c",
+  "yaw": 0.6,
+  "digital": true,
+  "author": "Andymaffo",
+  "uid": "68e8c9e6a22b463ba26846fa5184eb58",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "smooth-elephant",
+  "name": "Smooth elephant",
+  "origin": "Digital sculpture, 2017",
+  "story": "Round as a pebble, its trunk curled against its cheek.",
+  "paper": "#1f4e6e",
+  "yaw": -0.7,
+  "digital": true,
+  "author": "UJJWAL CHAUHAN",
+  "uid": "49f62f0f8d6149a49369b2e40c9cbf07",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "long-nosed-elephant",
+  "name": "Long-nosed elephant",
+  "origin": "Digital sculpture, 2018",
+  "story": "A cartoon elephant. Its author wrote: “thought up by me”.",
+  "paper": "#c27c3a",
+  "yaw": -0.6,
+  "digital": true,
+  "author": "Ozor",
+  "uid": "a640a1099c604a928f39d44523cbd19d",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "pull-along-elephant",
+  "name": "Pull-along elephant",
+  "origin": "Digital sculpture, 2022",
+  "story": "A toy on wheels, with a smaller elephant inside the big one.",
+  "paper": "#8db4bd",
+  "yaw": 0.4,
+  "digital": true,
+  "author": "marzipanne",
+  "uid": "d445d4067c664386b414a05cc118cbc1",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "asian-elephant-sculpture",
+  "name": "Asian elephant",
+  "origin": "Digital sculpture, 2021",
+  "story": "Made as daily practice, with small tusks and spread ears.",
+  "paper": "#d6a32b",
+  "yaw": 0.6,
+  "digital": true,
+  "author": "dartuchiwa",
+  "uid": "03fc72349f38421eae0c55a92560e95b",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "elephant-with-a-carved-throne",
+  "name": "Elephant with a carved throne",
+  "origin": "Carved wood, 25 cm tall",
+  "story": "A small temple on its back with somebody sitting in it, and another animal at its feet, all carved in wood.",
+  "paper": "#27463f",
+  "yaw": 1.15,
+  "author": "Photogrammetry Guy",
+  "uid": "cd62c0f606fc450eb588c9a0e9374b75",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "elephant-on-a-pedestal",
+  "name": "Elephant on a pedestal",
+  "origin": "Glazed figure",
+  "story": "It carries a square seat and stands on its own richly decorated pedestal.",
+  "paper": "#cfc3ae",
+  "yaw": 2.54,
+  "author": "Francesco Coldesina",
+  "uid": "defb18c272584f8ba6ed12f131cb0bb6",
+  "licence": "by",
+  "facts": {
+   "mat": "Ceramic"
+  }
+ },
+ {
+  "id": "elephant-carrying-a-calf",
+  "name": "Elephant carrying a calf",
+  "origin": "Dark figure",
+  "story": "The calf sits high on its mother’s back, and both raise their trunks.",
+  "paper": "#d6a32b",
+  "yaw": 2.3,
+  "author": "GoMeasure3D",
+  "uid": "79520dd3ff5948b193e2fc8a94df3f1d",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "three-playing-elephants",
+  "name": "Three playing elephants",
+  "origin": "Small figure",
+  "story": "Three elephants crowd together on a rock, trunks up.",
+  "paper": "#c27c3a",
+  "yaw": 0.7,
+  "author": "romullus",
+  "uid": "2fda33a373d34940a45dbb637ed23d5b",
+  "licence": "by-sa",
+  "facts": {}
+ },
+ {
+  "id": "elephant-bell",
+  "name": "Elephant bell",
+  "origin": "Handbell",
+  "story": "The handle is an elephant standing on its hind legs.",
+  "paper": "#4b2847",
+  "yaw": 0.5,
+  "author": "Museum_Thievery",
+  "uid": "402d354ae2ad4db5ac2434c3f3ca624a",
+  "licence": "by",
+  "facts": {
+   "mat": "Metal"
+  }
+ },
+ {
+  "id": "large-candle-holder",
+  "name": "Large animal candle holder",
+  "origin": "Carved wood",
+  "story": "Two animals, perhaps goats, stand on the back of an elephant. The candle goes on top.",
+  "paper": "#1f4e6e",
+  "yaw": -0.3,
+  "author": "Terrie Simmons-Ehrhardt",
+  "uid": "9b8760eca612455e83fa26d43fba7234",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "small-candle-holder",
+  "name": "Small animal candle holder",
+  "origin": "Carved wood",
+  "story": "One animal, perhaps a goat, on the back of an elephant. You can still see the drops of wax.",
+  "paper": "#7a2422",
+  "yaw": 0.5,
+  "author": "Terrie Simmons-Ehrhardt",
+  "uid": "e939bff54d514e08991e14b5f7d92d14",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "elephant-with-a-red-blanket",
+  "name": "Elephant with a red blanket",
+  "origin": "Painted figure",
+  "story": "Gold flowers cover the red blanket and the red cap.",
+  "paper": "#8db4bd",
+  "yaw": 0.5,
+  "author": "Brad Short",
+  "uid": "8c4627ab8ad44ded93695bb96fce6dd8",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "elephant-with-a-leaf-blanket",
+  "name": "Elephant with a leaf blanket",
+  "origin": "Decorative figure",
+  "story": "Large leaves in relief cover its blanket and its forehead.",
+  "paper": "#b8462c",
+  "yaw": 0.6,
+  "author": "Jaumepicazo",
+  "uid": "8c8a9d0153d145b2aa64bf185c3f9d20",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "golden-elephant",
+  "name": "Golden elephant with raised trunk",
+  "origin": "Decorative figure",
+  "story": "Its trunk makes a ring over its head. One tusk is broken off.",
+  "paper": "#1f4e6e",
+  "yaw": 0.5,
+  "author": "assetdoubleclt",
+  "uid": "a8a31fa1a11743d7b254662c3eae3d41",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "elephant-on-a-rock",
+  "name": "Elephant on a rock",
+  "origin": "Decorative figure",
+  "story": "It trumpets from a rock, in a blanket with rosettes and small tiles.",
+  "paper": "#124a4b",
+  "yaw": 0.5,
+  "author": "kelsmarr",
+  "uid": "e884e8c24f434180ba5b026623f2a8e7",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "zoo-elephant-of-granby",
+  "name": "Zoo elephant of Granby",
+  "origin": "Granby, Quebec, Canada",
+  "story": "A statue in the zoo of Granby, made from 48 photos.",
+  "paper": "#c27c3a",
+  "yaw": 0.6,
+  "author": "Johndoh",
+  "uid": "8cfa44e7875d4f20a06ab98b5f34b69c",
+  "licence": "by",
+  "facts": {
+   "place": "Granby, Canada"
+  }
+ },
+ {
+  "id": "dark-elephant-stool",
+  "name": "Dark elephant stool",
+  "origin": "Glazed figure",
+  "story": "A seat on its back and fine light-coloured lines all over its blanket.",
+  "paper": "#d9939a",
+  "yaw": 0.6,
+  "author": "248m",
+  "uid": "307d88c88512417c8c973f0529f93bbe",
+  "licence": "by",
+  "facts": {
+   "mat": "Ceramic"
+  }
+ },
+ {
+  "id": "wooden-elephant-with-knotted-trunk",
+  "name": "Wooden elephant with a knotted trunk",
+  "origin": "Carved wood",
+  "story": "It stands upright with its trunk looped round over its head.",
+  "paper": "#8db4bd",
+  "yaw": 0.4,
+  "author": "Yogi_the_bear",
+  "uid": "dd8127162b77479392750b6aae62e16b",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "temple-elephant-of-wat-chang-lom",
+  "name": "Temple elephant of Wat Chang Lom",
+  "origin": "Digital model of a temple figure, Thailand",
+  "story": "Rows of elephants stand round the tower of this old temple. The model shows the front half of one, as if it stepped out of the wall.",
+  "paper": "#b8462c",
+  "yaw": 3.7,
+  "digital": true,
+  "author": "PunyisaP",
+  "uid": "267c18e54ca248098422de08347ca49e",
+  "licence": "by",
+  "facts": {
+   "mat": "Stone",
+   "place": "Thailand"
+  }
+ },
+ {
+  "id": "museum-elephant-with-saddle",
+  "name": "Elephant with a saddle",
+  "origin": "University of New Hampshire Museum of Art, USA",
+  "story": "The museum knows neither who made it, nor when, nor what it was used for.",
+  "paper": "#d6a32b",
+  "yaw": 0.6,
+  "author": "Collaboration, Arts, & Technology LAB | CatLAB",
+  "uid": "837729c1b4d54186b9bc6322bb91e6e1",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "elephant-with-a-carved-blanket",
+  "name": "Elephant with a carved blanket",
+  "origin": "Carved wood",
+  "story": "A small figure. The blanket and the legs are covered with cut patterns.",
+  "paper": "#2d5f91",
+  "yaw": 0.6,
+  "author": "f1n4lly",
+  "uid": "8e6a1ec6c70f49c1b7c3aaa7901e19f3",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "crackled-ceramic-elephant",
+  "name": "Crackled elephant",
+  "origin": "South Africa. Ceramic",
+  "story": "Bought in a market in Cape Town. Fine cracks run through its glaze.",
+  "paper": "#4b2847",
+  "yaw": -0.6,
+  "author": "GeorgePrew",
+  "uid": "0fc75e68f73447d0906f0a8f581e1c7c",
+  "licence": "by",
+  "facts": {
+   "mat": "Ceramic",
+   "place": "South Africa"
+  }
+ },
+ {
+  "id": "elephant-with-rough-skin",
+  "name": "Elephant with rough skin",
+  "origin": "Decorative figure",
+  "story": "It raises its trunk and spreads its ears. The skin is one net of folds.",
+  "paper": "#27463f",
+  "yaw": 3.9,
+  "author": "gabbiereyes99",
+  "uid": "24208e6a58f14bb7a890489c8484051c",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "folded-dollar-bill",
+  "name": "Folded dollar bill",
+  "origin": "Paper folding",
+  "story": "An elephant folded from one dollar. Its author admits that it looks a little like a rhinoceros.",
+  "paper": "#7a2422",
+  "yaw": 0.5,
+  "author": "James",
+  "uid": "b497684568844c208a6f6b827b9eaa52",
+  "licence": "by",
+  "facts": {
+   "mat": "Paper"
+  }
+ },
+ {
+  "id": "fabric-elephant",
+  "name": "Fabric elephant",
+  "origin": "Thailand. Fabric",
+  "story": "A soft toy sewn from red and white cloth with gold flowers.",
+  "paper": "#124a4b",
+  "yaw": 4.1,
+  "author": "dawgt",
+  "uid": "5072de467d74471fbbc7d945514c5d27",
+  "licence": "by",
+  "facts": {
+   "mat": "Fabric",
+   "place": "Thailand"
+  }
+ },
+ {
+  "id": "walking-wooden-elephant",
+  "name": "Walking wooden elephant",
+  "origin": "Carved wood",
+  "story": "It walks with its trunk curled in. The scan had no colour on its back, so that part is painted here like the wood around it.",
+  "paper": "#8db4bd",
+  "yaw": 0.6,
+  "author": "Christopher Miller",
+  "uid": "9d031c6926724f6caa67a9862a6ffbea",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
  }
 ]

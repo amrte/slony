@@ -95,7 +95,7 @@ export class Browse {
       },
       { id: 'material', label: 'Material', any: 'Any material', ...by('material') },
       { id: 'kind', label: 'Kind', any: 'Any kind', ...by('kind') },
-      { id: 'source', label: 'Made from', any: 'Photo or scan', ...by('source') },
+      { id: 'source', label: 'Made from', any: 'Photo, scan or digital', ...by('source') },
       {
         id: 'mine', label: 'My list', any: 'My list: all',
         options: () => [...Object.entries(LISTS), ['none', 'Not on my list']],
