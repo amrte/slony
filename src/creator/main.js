@@ -14,7 +14,7 @@ import { handles, nearest, drag } from './edit.js';
 import { fresh, another, nine, PAPERS, CLAYS } from './surprise.js';
 import { POSES, CURVES, strike, bendTrunk, vary, mirror } from './poses.js';
 import { View, Portraits } from './view.js';
-import { IDEAS, ideaTools } from './ideas.js';
+import { IDEAS, ideaTools, kindOf } from './ideas.js';
 import { STUFF, KINDS_OF, nature } from './stuff.js';
 import { fromWords, fromVoice, sample } from './origins.js';
 import { voices } from './voice.js';
@@ -345,15 +345,15 @@ $('calm').addEventListener('click', () => commit(edit((d) => { d.odd = odd(); d.
 
 // Ideas
 
-let moving = true, dark = false, labels = true, theatre = false, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reeling = true, moving = true, dark = false, labels = true, theatre = false, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** A crossing can get a job, too: then the idea keeps in mind what it was. */
 const of = (d) => (d.idea?.kind === 'cross' ? structuredClone(d.idea) : d.idea?.of ?? null);
-const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); const go = spinning && doc.idea?.kind === 'move' && doc.idea.way === 'beest', steps = go ? JSON.stringify([Math.round(doc.idea.rows ?? 4), doc.idea.set?.beest ?? {}, doc.idea.inks?.beest]) : ''; if (steps !== (view.walking ?? '')) view.walk(go, doc.idea ?? {}); const jig = moving && doc.idea?.craft === 'puppet' && view.puppet; if (Boolean(jig) !== Boolean(view.still)) view.dance(Boolean(jig)); const night = dark && doc.idea?.craft === 'starlamp' && view.lamp; if (night ? view.skyOn !== view.lamp : view.skyOn) view.sky(Boolean(night), view.lamp, { names: labels }); };
+const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); const go = spinning && doc.idea?.kind === 'move' && doc.idea.way === 'beest', steps = go ? JSON.stringify([Math.round(doc.idea.rows ?? 4), doc.idea.set?.beest ?? {}, doc.idea.inks?.beest]) : ''; if (steps !== (view.walking ?? '')) view.walk(go, doc.idea ?? {}); const cogs = reeling && doc.idea?.craft === 'fourier' && doc.idea.kind === 'craft' && view.wheels; if (cogs ? view.cogOf !== view.wheels : view.cogs) view.wheel(Boolean(cogs), view.wheels); const jig = moving && doc.idea?.craft === 'puppet' && view.puppet; if (Boolean(jig) !== Boolean(view.still)) view.dance(Boolean(jig)); const night = dark && doc.idea?.craft === 'starlamp' && view.lamp; if (night ? view.skyOn !== view.lamp : view.skyOn) view.sky(Boolean(night), view.lamp, { names: labels }); };
 let kindList = true; // the list of all kinds, or the one that was chosen
 for (const [id, k] of Object.entries(IDEAS)) {
   const input = el('input', { type: 'radio', name: 'idea', value: id }), pick = () => { theatre = false; kindList = id === 'one'; };
-  input.addEventListener('change', () => { pick(); commit(edit((d) => { d.idea = id === 'one' ? null : id === 'child' ? wed(d) : { kind: id, ...structuredClone(k.start), ...(k.keeps && of(d) ? { of: of(d) } : {}) }; if (id !== 'one') steady(d); }), true); });
-  input.addEventListener('click', () => { if (id !== 'one' && doc.idea?.kind === id) { pick(); refreshIdeas(); } }); // the same kind again: back to its settings
+  input.addEventListener('change', () => { pick(); commit(edit((d) => { d.idea = id === 'one' ? null : id === 'child' ? wed(d) : { kind: k.as ?? id, ...structuredClone(k.start), ...(k.keeps && of(d) ? { of: of(d) } : {}) }; if (id !== 'one') steady(d); }), true); });
+  input.addEventListener('click', () => { if (id !== 'one' && kindOf(doc.idea) === id) { pick(); refreshIdeas(); } }); // the same kind again: back to its settings
   const label = el('label', {}, input, el('span', {}, el('img', { src: `${import.meta.env.BASE_URL}kinds/kind-${id}.webp`, alt: '', loading: 'lazy', width: 200, height: 175 }), el('b', { textContent: k.name })));
   if (k.hidden) label.dataset.only = id; // only there while the elephant is one
   $('ideaKind').append(label);
@@ -370,6 +370,7 @@ const IDEA_TOOLS = ideaTools({
     b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'Filming'; spinning = i.checked = true; play(); const f = await view.film(6).catch(() => null); b.disabled = false; b.textContent = f ? 'Save a film' : 'This browser cannot film'; if (f) { const a = el('a', { href: URL.createObjectURL(f.blob), download: `${file}.${f.ending}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } });
     return [el('label', { className: 'tick' }, i, what), b];
   },
+  reel: () => { const i = el('input', { type: 'checkbox', checked: reeling }); i.addEventListener('change', () => { reeling = i.checked; play(); }); return [el('label', { className: 'tick' }, i, 'Show how the circles draw it')]; },
   move: () => { const i = el('input', { type: 'checkbox', checked: moving }); i.addEventListener('change', () => { moving = i.checked; play(); }); return [el('label', { className: 'tick' }, i, 'Show how it moves')]; },
   night: () => {
     const i = el('input', { type: 'checkbox', checked: dark }), n = el('input', { type: 'checkbox', checked: labels }); i.addEventListener('change', () => { dark = i.checked; document.body.classList.toggle('darkroom', dark); play(); if (dark && stats) view.under(); else if (stats) view.fit(stats); }); n.addEventListener('change', () => { labels = n.checked; if (view.skyOn) view.sky(true, view.lamp, { names: labels }); });
@@ -378,7 +379,7 @@ const IDEA_TOOLS = ideaTools({
   theatre: () => { const i = el('input', { type: 'checkbox', checked: theatre }); i.addEventListener('change', () => { theatre = i.checked; play(); if (stats) view.from(theatre ? [0.95, 0.42, 1.15] : [0.44, 0.27, 1], stats); }); return el('label', { className: 'tick' }, i, 'Shadows on two walls'); },
 });
 function refreshIdeas() {
-  const kind = doc.idea?.kind ?? 'one', list = kindList || kind === 'one';
+  const kind = kindOf(doc.idea) ?? 'one', list = kindList || kind === 'one';
   for (const r of all('[name=idea]')) r.checked = r.value === kind;
   for (const l of all('#ideaKind [data-only]')) l.hidden = l.dataset.only !== kind;
   $('kindAll').hidden = !list; $('kindOne').hidden = list;
