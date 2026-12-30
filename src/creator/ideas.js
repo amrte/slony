@@ -8,10 +8,12 @@ import { HEADS } from './nature.js';
 import { RECIPES } from './family.js';
 import { nameOf, sibling } from './marriage.js';
 import { JOBS, MOVES, STACKS } from './works.js';
+import { CRAFTS } from './crafts.js';
 
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
   cross: { name: 'An impossible crossing', tip: 'The head is always an elephant’s. Its pose decides where it looks and what the trunk does.', start: { animal: 'lion', d: 0.7 } },
+  craft: { name: 'Unusual crafts', tip: 'Knitted, woven, mended with gold, grown from crystal. Pose and parts work as before.', start: { craft: 'knit', size: 0.5, seed: 0 }, keeps: true },
   child: { name: 'A child of two', tip: 'Marry two elephants: yours, or any of the gallery. Their child can be married again.', start: {} },
   job: { name: 'An elephant with a job', tip: 'Real, hollow, usable things. Made for the size you choose under Print.', start: { job: 'teapot', lid: 'beside' }, keeps: true },
   move: { name: 'It really moves', tip: 'Printed in one go, already put together. The gaps are part of the model.', start: { way: 'links', n: 0.5 }, keeps: true },
@@ -84,6 +86,10 @@ export const ideaTools = ({ el, choice, slider, tick, change, doc, view, draw, t
     job: () => {
       const { job } = doc().idea, tell = { teapot: 'The trunk pours. Ordinary printing plastic is not safe for food or hot tea, so keep it for show.', pot: 'Three holes in the belly let the water out.', pens: 'Five holes for pencils up to 8 mm.', bank: 'Coins up to 26 mm go in at the back. The plug for the belly is printed beside it.', whistle: 'Blow in at the tail. Drawn like a recorder, but nobody has printed and blown it yet. Print it 100 mm high or more.', chess: 'King, queen, bishop, knight, rook and pawn. For a whole set print the pawn sixteen times, bishop, knight and rook four times each, king and queen twice.' };
       return [pictures('Its job', 'job', { '': names(JOBS) }, job, (d, v) => { d.idea.job = v; }), ...(job === 'teapot' ? [choice('The lid', { beside: 'Beside it, for printing', on: 'On the pot, to look at' }, doc().idea.lid ?? 'beside', (d, v) => { d.idea.lid = v; })] : []), note(tell[job])];
+    },
+    craft: () => {
+      const { craft, seed } = doc().idea, c = CRAFTS[craft];
+      return [pictures('How it is made', 'craft', { '': names(CRAFTS) }, craft, (d, v) => { d.idea.craft = v; d.idea.seed = 0; }), slider('Size', doc().idea.size, 0, 1, (d, v) => { d.idea.size = v; }, c.slide), ...(c.looks ? [choice('Colours', Object.fromEntries(c.looks.map((n, i) => [i, n])), String(seed % c.looks.length), (d, v) => { d.idea.seed = (d.idea.seed ?? 0) - (seed % c.looks.length) + +v; })] : []), ...(c.again ? [button(c.again, () => change((d) => { d.idea.seed = (d.idea.seed ?? 0) + (c.looks?.length ?? 1); }))] : []), note(c.tell)];
     },
     move: () => {
       const { way } = doc().idea, tell = { links: 'Ball joints inside the trunk. Lay it on its side to print, and make it 120 mm or more.', wheels: 'The axles turn inside the feet. Print it 100 mm or more, and turn the wheels gently loose.', rocker: 'Touch it and it rocks.', marbles: 'In at the trunk, down the spiral in the belly, out at the back. The report under Print says how large the ball may be.' };

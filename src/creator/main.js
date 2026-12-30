@@ -877,13 +877,13 @@ function refresh() {
   $('redo').disabled = !future.length;
   for (const id of ['likeness', 'exaggerate', 'chance']) $(id).value = doc.look[id];
   for (const t of tiles) t.b.setAttribute('aria-checked', t.id === doc.style);
-  $('styleBox').hidden = ['cross', 'child'].includes(doc.idea?.kind) || Boolean(doc.idea?.of); // there the style changes nothing
+  $('styleBox').hidden = ['cross', 'child', 'craft'].includes(doc.idea?.kind) || Boolean(doc.idea?.of); // there the style changes nothing
   for (const b of all('#stuff button')) b.setAttribute('aria-checked', b.dataset.stuff === (doc.stuff?.all ?? ''));
   const { detail } = STYLES[doc.style];
   $('detail').hidden = !detail;
   if (detail) { $('detail').querySelector('span').textContent = STYLES[doc.style].name; const [a, b] = all('#detail i'); a.textContent = detail[0]; b.textContent = detail[1]; $('detailRange').value = doc.look.detail; }
   $('both').checked = doc.both !== false;
-  $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung', 'cross', 'child', 'job', 'move', 'stack'].includes(doc.idea.kind) : STYLES[doc.style].natural);
+  $('naturalRow').hidden = !(doc.idea ? ['missing', 'aged', 'eaten', 'sung', 'cross', 'child', 'job', 'move', 'stack', 'craft'].includes(doc.idea.kind) : STYLES[doc.style].natural);
   $('natural').checked = doc.natural !== false;
   for (const b of all('#poses button')) b.setAttribute('aria-checked', b.dataset.pose === (doc.pose.id ?? 'standing'));
   $('title').value = doc.name;
