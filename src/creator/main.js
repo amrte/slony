@@ -39,6 +39,8 @@ view.lightFrom(`${import.meta.env.BASE_URL}light/studio.hdr`).then(() => portrai
 // The document and its history
 
 const mine = valid(read('slony-draft', null)); // what was on the table here before
+if (mine?.paper === '#1f4e6e' && !read('slony-light-look', false)) mine.paper = fresh().paper; // the usual backdrop used to be dark
+write('slony-light-look', true);
 let guest = isShared(location.hash) ? await fromHash(location.hash).then(valid).catch(() => null) : undefined; // an elephant that came with the link
 let doc = guest ?? mine ?? another();
 const past = guest && mine ? [JSON.stringify(mine)] : [], future = [];
@@ -787,7 +789,7 @@ function gallery() {
     const send = el('button', { type: 'button', textContent: 'Share' }); send.addEventListener('click', () => { const d = valid(m.doc); if (d) share({ ...d, name: m.name }, m.picture); });
     return el('li', {}, use, el('strong', { textContent: m.name }), el('div', { className: 'under' }, send, out, drop));
   }));
-  $('mineNote').textContent = list.length ? 'Kept in this browser only. Save the ones you love to a file as well.' : 'Nothing here yet. Press Keep under the panel on the right to store an elephant here.';
+  $('mineNote').textContent = list.length ? 'Kept in this browser only. Save the ones you love to a file as well.' : 'Nothing here yet. Press Keep to store an elephant here.';
 }
 $('mineOpen').addEventListener('click', () => { gallery(); $('kept').showModal(); });
 $('mineShut').addEventListener('click', () => $('kept').close());
@@ -1075,6 +1077,7 @@ Object.defineProperties(window.maker, { doc: { get: () => doc, set: (d) => commi
 window.maker.greet = (t) => ({ text: t, ...inked(t, 52) });
 window.maker.word = (t) => fromWords(t).doc;
 window.maker.voice = (id) => fromVoice(sample(id)).doc;
+window.maker.portraits = portraits;
 window.maker.ask = (d, options) => quick.ask(d, options);
 window.maker.pose = (d, id, flip) => strike({ ...fresh(), ...d }, id, flip);
 window.maker.snap = async (d, from, size = 512, cell = 0.018, close = null) => { const c = el('canvas', { width: size, height: size }); portraits.renderer.setSize(size, size, false); portraits.take(await quick.ask({ ...fresh(), ...d }, { cell, parts: false }), { ...fresh(), ...d }, c, from, close); return c.toDataURL('image/jpeg', 0.92); };

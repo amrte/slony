@@ -8,7 +8,9 @@ import { STYLES, EARS } from './styles.js';
 import { KINDS, more } from './extras.js';
 import { STUFF } from './stuff.js';
 
-export const PAPERS = ['#1f4e6e', '#b8462c', '#d6a32b', '#124a4b', '#d9939a', '#4b2847', '#8db4bd', '#7a2422', '#c27c3a', '#27463f', '#cfc3ae', '#2d5f91'];
+/** Light backdrops first, then the strong ones. */
+export const LIGHT = ['#c3dae4', '#d5dee3', '#e9dcc3', '#f0c9b0', '#bcd8c4', '#e6cfdc'];
+export const PAPERS = [...LIGHT, '#1f4e6e', '#b8462c', '#d6a32b', '#124a4b', '#d9939a', '#4b2847', '#8db4bd', '#7a2422', '#c27c3a', '#27463f', '#cfc3ae', '#2d5f91'];
 export const CLAYS = ['#efe6d8', '#d9c6a5', '#b9764a', '#6f4a2f', '#c8372d', '#e0457b', '#d2a24a', '#5b8f7a', '#2f5d8a', '#8a8f94', '#4a4744', '#17130f'];
 const LUCKY = { clay: ['matt', 'glaze'], facet: ['matt'], deco: ['metal', 'matt'], stone: ['matt'], blocks: ['matt', 'glaze'], balloon: ['glaze'], bubbles: ['matt', 'glaze'], wire: ['metal'], slices: ['matt'], lattice: ['matt'], melted: ['metal', 'glaze'], line: ['metal', 'matt'], peel: ['matt', 'glaze'], cells: ['matt'], shatter: ['metal', 'matt'], terrace: ['matt'], spikes: ['matt', 'metal'], crystal: ['glaze'], pebbles: ['matt', 'glaze'], discs: ['metal', 'matt'], bones: ['matt'], roots: ['matt', 'metal'], temple: ['matt'], machine: ['metal'] };
 const IDS = Object.keys(STYLES);
@@ -25,7 +27,7 @@ export const another = (not) => strike(fresh(), pick(FIRST.filter((id) => id !==
 
 
 function colours(doc) {
-  doc.paper = pick(PAPERS);
+  doc.paper = pick(R() < 0.75 ? LIGHT : PAPERS);
   const far = CLAYS.filter((c) => Math.abs(bright(c) - bright(doc.paper)) > 45);
   doc.colour = pick(far.length ? far : CLAYS);
   doc.finish = pick(LUCKY[doc.style] ?? ['matt']);
