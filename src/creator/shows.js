@@ -1,6 +1,10 @@
 // Finished elephants to begin with: one tap, and then change whatever you like.
 const cross = (animal, d = 0.5) => ({ kind: 'cross', animal, d }), craft = (name, seed = 0, of = null, size = 0.5) => ({ idea: { kind: 'craft', craft: name, seed, size, ...(of ? { of: cross(of) } : {}) } });
 export const SHOWS = {
+  parade: { name: 'Festival elephant', doc: { style: 'natural', wear: { head: { kind: 'crown' }, body: { kind: 'blanket' }, ears: { kind: 'jhumka' }, legs: { kind: 'bells' }, tusks: { kind: 'caps' }, trunk: { kind: 'rings' }, neck: { kind: 'garland' } } }, pose: 'standing' },
+  winter: { name: 'Winter walk', doc: { style: 'natural', wear: { head: { kind: 'beanie' }, body: { kind: 'sweater', colours: ['#2f7f86', '#fff1d8', '#e0592a'] }, neck: { kind: 'scarf', colours: ['#e0592a', '#fff1d8', '#e0592a'] }, feet: { kind: 'snow' } } }, pose: 'walking' },
+  buccaneer: { name: 'Pirate octopus', doc: { style: 'natural', idea: { kind: 'cross', animal: 'octopus', d: 0.5 }, wear: { head: { kind: 'pirate' }, glasses: { kind: 'patch' }, ears: { kind: 'hoops' } } }, pose: 'standing' },
+  sneakers: { name: 'Dungarees and sneakers', doc: { style: 'clay', wear: { head: { kind: 'cap' }, body: { kind: 'overalls' }, feet: { kind: 'sneakers' }, glasses: { kind: 'nerd' } } }, pose: 'standing' },
   beads: { name: 'Beaded', doc: craft('beads'), pose: 'standing' },
   panda: { name: 'Panda', doc: craft('fur', 5), pose: 'sitting' },
   highland: { name: 'Highland elephant', doc: craft('fur', 1), pose: 'standing' },

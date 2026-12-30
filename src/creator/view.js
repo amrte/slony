@@ -249,6 +249,12 @@ export class View {
     this.draw();
   }
 
+  /** Which part of the finished surface is under the mouse, clothes included. */
+  partAt(e) {
+    const own = this.mesh?.geometry.attributes.part; if (!own) return -1; const b = this.canvas.getBoundingClientRect(), c = new THREE.Raycaster(); c.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1), this.camera);
+    const hit = c.intersectObject(this.mesh, false)[0]; return hit ? own.getX(hit.face.a) : -1;
+  }
+
   /** Mouse place to a ray from the eye. */
   ray(e) {
     const b = this.canvas.getBoundingClientRect();

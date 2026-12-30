@@ -15,7 +15,8 @@ import { job, move, stack, RANKS, bloom } from './works.js';
 import { stride } from './moments.js';
 import { beest } from './beest.js';
 import { look } from './volume.js';
-import { finderOf } from './limbs.js';
+import { finderOf, figure } from './limbs.js';
+import { tailor, outfit, isDressed, room, PLACES } from './wear.js';
 import { unfold, pack as pages, print } from './paper.js';
 import { craft } from './crafts.js';
 import { plan as planned } from './plan.js';
@@ -647,12 +648,12 @@ async function working(doc, cell, tall, base) {
   if (doc.idea.kind === 'move' && doc.idea.way === 'beest') return beest(doc.idea);
   if (doc.idea.kind === 'craft') {
     // The limbs are those of the lifelike elephant in the same pose, or those of the other animal.
-    const of = doc.idea.of ?? null, P = await whole({ ...doc, style: 'natural', natural: true, look: { ...doc.look, detail: 0 } }, cell, base), bones = await kept(JSON.stringify(['limbs', { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), () => planned({ ...doc, style: 'natural', base: false, stuff: null, idea: of }));
+    const of = doc.idea.of ?? null, P = await whole({ ...doc, wear: null, style: 'natural', natural: true, look: { ...doc.look, detail: 0 } }, cell, base), bones = await kept(JSON.stringify(['limbs', { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), () => planned({ ...doc, style: 'natural', base: false, stuff: null, idea: of }));
     const where = finderOf(bones), eyes = where.eyes.slice(0, 12).map((e) => { let c = e.c; for (let i = 0; i < 6; i++) { const n = P.grad(...c, 0.03), l = Math.hypot(...n) || 1, d = P.value(...c); c = c.map((v, k) => v - (n[k] / l) * d); } const n = P.grad(...c, 0.03), l = Math.hypot(...n) || 1, u = n.map((v) => v / l); return { c: c.map((v, k) => v + u[k] * 0.012), n: u, r: Math.min(0.045, Math.max(0.026, e.r * 0.95)) }; });
     const bead = (x, y, z) => { let m = 9; for (const e of eyes) m = Math.min(m, Math.hypot(x - e.c[0], y - e.c[1], z - e.c[2]) - e.r * 0.85); return m; };
     // For the anatomical model: the same elephant once more, with ears so small that they do not hide the shoulder
     const bare = doc.idea.craft === 'anatomy' ? { ...(await whole({ ...doc, style: 'natural', natural: true, look: { ...doc.look, detail: 0 }, pose: { ...doc.pose, ears: { ...doc.pose.ears, s: 0.25 } } }, cell, base)), heads: bones.skeleton.heads } : null;
-    return Object.assign(craft({ ...P, bare, eyes, bead, sheets: where.list.filter((l) => l.sheet) }, where, { ...doc.idea, draft: cell > 0.026, mm: tall, memo: (k, f) => grown(JSON.stringify([k, { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), f) }, cell > 0.026), { bones });
+    return Object.assign(craft({ ...P, bare, eyes, bead, sheets: where.list.filter((l) => l.sheet) }, where, { ...doc.idea, draft: cell > 0.026, mm: tall, memo: (k, f) => grown(JSON.stringify([k, { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), f) }, cell > 0.026), { bones, skin: P.value, where });
   }
   const { idea } = doc, wide = idea.way === 'marbles' ? structuredClone(doc) : doc, as = (id, d = doc) => strike(structuredClone(d), id), P = await whole((wide !== doc && (wide.pose.trunk.r = wide.pose.trunk.r.map((v) => Math.max(v, 0.15))), wide), cell, base), up = P.trunk.p.at(-1)[1] > P.trunk.p[0][1] + 0.15;
   if (idea.kind === 'job') {
@@ -672,6 +673,8 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
   const c = Math.max(cell, doc.idea.kind === 'move' ? 0.0072 : doc.idea.craft === 'fur' ? 0.0128 : 0.0095) * Math.max(1, (made.hi[0] - made.lo[0]) / 4.2);
   // A joint that would be stuck is worse than none: leave it out
   if (made.bodies && made.again) for (let i = 0; i < 9; i++) { const stuck = clashes(made.bodies, made.lo, made.hi, 0.021, made.puppet[0]?.gap ?? 0.006); if (!stuck.length) break; made = made.again([Math.max(...stuck)]); }
+  // Clothes over a craft: they span its gaps and follow whatever stands out
+  let dress = null, near = null; if (dressed(doc) && made.skin && !made.bodies) { const plain = made.value, under = made.skin; near = (x, y, z) => Math.min(under(x, y, z), plain(x, y, z)); dress = attire(doc, near, made.where, made.bones.skeleton); if (dress) { const bare = made.value, space = room(doc, made.bones.skeleton); made = { ...made, lo: made.lo.map((v, i) => (i === 1 ? v : Math.min(v - 0.1, ...space.map(([q, r]) => q[i] - r)))), hi: made.hi.map((v, i) => Math.max(v + 0.1, ...space.map(([q, r]) => q[i] + r))), value: (x, y, z) => { const v = bare(x, y, z), at = Math.min(v, made.skin(x, y, z)); return at > dress.pad ? v : Math.max(Math.min(v, dress.over(x, y, z, at)), -y); } }; } }
   const loose = made.bodies && several(made.bodies, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c);
   let value = made.value, field = loose ? loose.field : shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), closedIn = doc.idea.kind === 'eaten' && doc.idea.belly === 'glass', mesh = loose ? loose.mesh : tidy(wrap(field), 0.0008, closedIn);
   if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
@@ -714,6 +717,7 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
     }
     if (c && fine && c[3] > 1.6) { (out.glow ??= new Float32Array(p.length / 3))[i] = Math.max(0, c[3] - 2) || (c[3] - 1.6) * 0.5; c = [c[0], c[1], c[2], 1.5]; }
     if (c) { out.tint.set(c, 4 * i); if (doc.idea.kind === 'eaten') out.part[i] = 200; } else out.tint[4 * i + 3] = -1; } }
+  if (dress) inked(out, dress, near, c);
   return out;
 }
 
@@ -770,7 +774,7 @@ function made(out, doc, cell) {
   const { all = null, parts = {} } = doc.stuff ?? {}, ids = [null, ...new Set([all, ...Object.values(parts)].filter(Boolean))];
   if ((ids.length < 2 && !out.tint) || !out.position?.length) return out;
   const { position: P, normal: N, index: I, part, flat } = out, n = P.length / 3, of = new Uint8Array(n), rules = ids.map((id) => id && rule(id, doc.colour, doc.stuff.tune?.[id])), byPart = ALL.map((name) => ids.indexOf(parts[name] || all));
-  for (let i = 0; i < n; i++) of[i] = part && part[i] < byPart.length ? byPart[part[i]] : part?.[i] === 200 ? 0 : Math.max(0, ids.indexOf(all));
+  for (let i = 0; i < n; i++) of[i] = part && part[i] < byPart.length ? byPart[part[i]] : part?.[i] >= 200 ? 0 : Math.max(0, ids.indexOf(all));
   // Where two materials meet, and on the floor, the skin stays where it was.
   const calm = new Float32Array(n).fill(1);
   if (ids.length > 2 || !all) for (let round = 0; round < 2; round++) { const was = calm.slice(); for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]], edge = of[a] !== of[b] || of[b] !== of[c], low = round ? Math.min(was[a], was[b], was[c]) + 0.5 : edge ? 0 : 1; for (const v of [a, b, c]) calm[v] = Math.min(calm[v], low); } }
@@ -809,6 +813,25 @@ function made(out, doc, cell) {
 }
 
 /** The main entry. `cell` is the fineness; `mm` asks for the print check at that height. */
+/** The clothes of an elephant: how thick they lie at a place, and their colour there. */
+/** Low poly and blocks would turn clothes into splinters and cubes. */
+const dressed = (doc) => isDressed(doc) && !(['facet', 'blocks'].includes(doc.style) && doc.idea?.kind !== 'craft' && doc.idea?.kind !== 'cross');
+function attire(doc, d, where, s) {
+  const W = tailor(d, where, s), list = outfit(W, doc); if (!list.length) return null; const pad = Math.max(...list.map((g) => g.near)), names = Object.keys(PLACES);
+  return { pad, names, over: (x, y, z, at) => { let v = 9; for (const g of list) if (at < g.near) v = Math.min(v, g.f(x, y, z, at)); return v; },
+    /** Which piece lies outermost here, if any does. */
+    ink: (x, y, z, at, near) => { let v = near, own = null; for (const g of list) if (at < g.near) { const e = g.f(x, y, z, at); if (e < v) (v = e), (own = g); } return own ? { tint: own.paint(x, y, z, at), part: 220 + names.indexOf(own.place) } : null; } };
+}
+/** Colours the corners that are cloth. Fine patterns are looked at in five places, so that their lines stay clean. */
+function inked(out, dress, d, c) {
+  const { position: p, normal: n } = out, N = p.length / 3; out.tint ??= new Float32Array(4 * N).fill(-1); out.part ??= new Float32Array(N); const w = 0.36 * c;
+  for (let i = 0; i < N; i++) {
+    const x = p[3 * i], y = p[3 * i + 1], z = p[3 * i + 2], at = d(x, y, z); if (at > dress.pad) continue; const own = dress.ink(x, y, z, at, Math.min(0.5 * c, Math.max(0.0022, Math.abs(at) * 0.9))); if (!own) continue;
+    const u = [n[3 * i], n[3 * i + 1], n[3 * i + 2]], a = Math.abs(u[1]) < 0.8 ? [u[2], 0, -u[0]] : [0, -u[2], u[1]], l = Math.hypot(...a) || 1, s = a.map((v) => (v / l) * w), t = [u[1] * s[2] - u[2] * s[1], u[2] * s[0] - u[0] * s[2], u[0] * s[1] - u[1] * s[0]], sum = [...own.tint]; let k = 1;
+    for (const [e, f] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const q = [x + e * s[0] + f * t[0], y + e * s[1] + f * t[1], z + e * s[2] + f * t[2]], b = dress.ink(...q, d(...q), c); if (b && b.part === own.part) { for (let j = 0; j < 4; j++) sum[j] += b.tint[j]; k++; } }
+    out.tint.set(sum.map((v) => v / k), 4 * i); out.part[i] = own.part;
+  }
+}
 /** The finished elephant, in its material. */
 export async function build(doc, options = {}) { const out = await solid(doc, options); return options.keep ? out : made(out, doc, options.cell ?? 0.03); }
 async function solid(doc, options = {}, help = {}) {
@@ -817,13 +840,20 @@ async function solid(doc, options = {}, help = {}) {
   if (['missing', 'aged', 'eaten', 'sung', 'child', ...WORKS].includes(doc.idea?.kind)) return remade(doc, options);
   if (doc.style === 'herd' || Object.values(doc.mix ?? {}).includes('herd')) for (const p of LITTLE) await little(p);
   const job = plan(doc, help);
-  let mesh, field;
+  let mesh, field, worn = null;
   if (job.voxel) mesh = tidy(cubes(job, job.voxel), 0.05);
   else {
     // An elephant that bending has blown up is measured with a coarser step, as it is shown smaller.
     const c = (job.facets ? Math.max(cell, 0.028) : cell) * Math.max(1, job.hi[1] / 2.5, (job.hi[0] - job.lo[0]) / 5);
     const lo = [job.lo[0] - c * 2.5, -c * 1.5, job.lo[2] - c * 2.5], hi = [job.hi[0] + c * 3, job.hi[1] + c * 3, job.hi[2] + c * 3];
+    if (dressed(doc)) for (const a of [0, 1, 2]) (hi[a] += 0.12), a !== 1 && (lo[a] -= 0.12);
+    if (dressed(doc)) for (const [q, r] of room(doc, job.skeleton)) for (const a of [0, 1, 2]) (hi[a] = Math.max(hi[a], q[a] + r)), a !== 1 && (lo[a] = Math.min(lo[a], q[a] - r));
     field = sample(job, c, lo, hi);
+    if (dressed(doc)) {
+      // Cloth is laid over the elephant just as it was measured, so nothing of its skin is lost
+      const map = redistance(field), d = (x, y, z) => look(map, x, y, z), s = job.skeleton, bones = job.natural || doc.style === 'natural' || doc.idea ? job : { ...figure(s), warp: job.warp };
+      const dress = attire(doc, d, finderOf(bones), s); if (dress) { const { grid, n } = field; for (let k = 0, q = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++, q++) { const at = map.grid?.[q] ?? d(field.lo[0] + i * c, field.lo[1] + j * c, field.lo[2] + k * c); if (at > dress.pad) continue; const x = field.lo[0] + i * c, y = field.lo[1] + j * c, z = field.lo[2] + k * c, v = Math.max(dress.over(x, y, z, at), -y); if (v < grid[q]) grid[q] = Math.abs(v) < 1e-5 ? 1e-5 : v; } worn = { dress, d, c }; }
+    }
     mesh = tidy(wrap(field), help.bones ? 0.03 : 0.004);
     if (job.facets) mesh = await facets(mesh, job.facets, (m) => inspect(m).stats.margin > 0.015);
   }
@@ -845,12 +875,14 @@ async function solid(doc, options = {}, help = {}) {
   if (out.stats.margin < 0.015 && !help.com && (doc.base === true || (doc.base === 'auto' && !job.plate))) return solid(doc, options, { ...help, com: out.stats.com });
   if (shade && !flat) out.shade = corners(out, job);
   if (job.natural) out.tint = tints(out, job);
+  const clothe = () => worn && inked(out, worn.dress, worn.d, worn.c);
   if (parts) {
     const ask = finder(job);
     // Which part of the elephant each corner belongs to, so that the page knows what you point at.
     out.part = new Float32Array(mesh.position.length / 3);
     for (let i = 0; i < out.part.length; i++) out.part[i] = ask([mesh.position[3 * i], mesh.position[3 * i + 1], mesh.position[3 * i + 2]]).part;
   }
+  clothe();
   return out;
 }
 

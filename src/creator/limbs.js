@@ -3,6 +3,8 @@
 import { sub, add, unit, cross, len } from './skeleton.js';
 import { LOFT, CAP, ELL, SHEET, CYL, CONE, pack, far } from './solids.js';
 import { ALL } from './extras.js';
+import { loft, sheet, tube } from './nature.js';
+import { place } from './posing.js';
 
 const P = Object.fromEntries(ALL.map((n, i) => [n, i])), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], TAU = Math.PI * 2;
 
@@ -71,4 +73,15 @@ export function finderOf(job) {
     hit.limb = own; hit.other = other; hit.seam = other ? (next - best) * Math.min(hit.R || 0.1, 0.35) : 9;
     return hit;
   }, { list, eyes, between });
+}
+
+/** Measurements of an elephant in a style without limbs of its own (balloons, crystals, slices): the skeleton as simple solids. */
+export function figure(s) {
+  const { c, l, h, w } = s.core, before = (list) => ({ before: place(list, s), after: [] }), b = Array.from({ length: 13 }, (_, i) => { const u = -0.98 + (1.96 * i) / 12, k = Math.sqrt(1 - u * u); return [c[0] + u * l, c[1], c[2], h * k, h * k, w * k]; }), groups = [before([loft(b.reverse(), P.body)])];
+  for (const n of s.heads) { groups.push(before([{ t: ELL, c: n.c, R: [...n.fwd, 0, 1, 0, ...cross(n.fwd, [0, 1, 0])], a: 0.38 * n.s, b: 0.36 * n.s, d: 0.35 * n.s, k: 0, part: P.head, op: 0 }]));
+    for (const t of n.trunks) groups.push(before([loft(t.p.map((q, i) => [...q, t.r[i], t.r[i], t.r[i]]), P.trunk, 0, 24)]));
+    for (const e of n.ears) groups.push(before([{ ...sheet('earAfrican', add(add(e.base, e.dir, -0.05 * e.s), e.up, -0.07 * e.s), e.dir, e.up, 0.82 * e.s, P.ears), R: [...e.dir, ...e.up, ...e.n] }]));
+    for (const t of n.tusks) groups.push(before(tube(t.p, [t.r, t.r * 0.8, t.r * 0.45].slice(0, t.p.length), 8, P.tusks))); }
+  for (const g of s.legs) groups.push(before([loft([[g.a[0], g.a[1] + 0.12, g.a[2]], [g.a[0], g.a[1] * 0.6, g.a[2]], [g.a[0], g.a[1] * 0.3, g.a[2]], [g.a[0], 0.02, g.a[2]]].map((q) => [...q, g.r * 1.05, g.r * 1.05, g.r * 1.05]), P.legs, 0, 16)]));
+  if (s.tail) groups.push(before(tube(s.tail.p, s.tail.r, 10, P.tail))); return { groups, after: [] };
 }

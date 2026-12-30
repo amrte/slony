@@ -21,6 +21,8 @@ import { fromWords, fromVoice, sample } from './origins.js';
 import { voices } from './voice.js';
 import { marriages, wed, ofDoc, ofGallery, SLUGS, thanks } from './marriage.js';
 import { CROSS } from './crossings.js';
+import { wardrobe, surpriseOutfit } from './wardrobe.js';
+import { PLACES, isDressed, tidyWear } from './wear.js';
 
 const $ = (id) => document.getElementById(id);
 const all = (q, root = document) => [...root.querySelectorAll(q)];
@@ -45,6 +47,7 @@ function valid(d) {
   try {
     if (d?.v !== 1 || !STYLES[d.style]) return null;
     const out = { ...fresh(), ...d, look: { ...fresh().look, ...d.look }, pose: { ...fresh().pose, ...d.pose }, more: Object.fromEntries(Object.entries(more()).map(([k, v]) => [k, { ...v, ...d.more?.[k] }])), odd: { ...odd(), ...d.odd }, mix: { ...d.mix } };
+    out.wear = tidyWear(d.wear); if (!out.wear) delete out.wear;
     plan(out); // throws when something essential is missing
     return out;
   } catch {
@@ -155,6 +158,7 @@ const work = {
     say();
     stats = mesh.stats;
     view.show(mesh, doc);
+    wear.check(isDressed(doc) ? mesh.part : null);
     play();
     if (this.fit) (this.fit = false), view.fit(stats);
     report();
@@ -427,6 +431,7 @@ function toolsOf(p) {
 }
 /** Which kinds of elephant can take another body shape, and which can melt. Only what does something is shown. */
 const shapes = (d) => !(d.idea?.kind === 'move' && d.idea.way === 'beest'), melts = (d) => shapes(d) && d.idea?.kind !== 'cross' && !d.idea?.of;
+const wear = wardrobe({ el, doc: () => doc, commit, edit, slider, choice, inks, base: import.meta.env.BASE_URL, root: $('wear') });
 function refreshPart() {
   $('whole').hidden = Boolean(part) || !shapes(doc);
   for (const r of all('[name=part]')) r.checked = r.value === part;
@@ -659,6 +664,8 @@ async function surprise(relatives = null) {
   $('diceTitle').textContent = relatives ? 'Nine relatives' : 'Nine new elephants';
   if (!$('dice').open) $('dice').showModal();
   const list = nine(relatives ?? doc, { keep, odds: +$('oddness').value, relatives: Boolean(relatives), before: [doc, ...read('slony-made', []).map((m) => m.doc)].slice(0, 40) });
+  // Some of them got dressed up
+  for (const d of list) { if (relatives ? relatives.wear : Math.random() < 0.3 && !['blocks', 'facet'].includes(d.style) && (!d.idea || ['craft', 'cross'].includes(d.idea.kind)) && d.idea?.craft !== 'puppet') d.wear = relatives ? structuredClone(relatives.wear) : surpriseOutfit(); else delete d.wear; if (d.wear && (d.wear.head || d.wear.horns)) d.more.hat.kind = 'none'; }
   const cards = list.map((d) => {
     const canvas = el('canvas', { width: 400, height: 400 });
     canvas.style.background = d.paper;
@@ -672,7 +679,7 @@ async function surprise(relatives = null) {
   $('nine').replaceChildren(...cards.map((c) => c.li));
   last = relatives;
   for (const c of cards) {
-    const mesh = await quick.ask(c.d, { cell: 0.038, parts: false });
+    const mesh = await quick.ask(c.d, { cell: c.d.wear ? 0.028 : 0.038, parts: false });
     if (run !== drawRun) return;
     if (mesh.stats) portraits.take(mesh, c.d, c.canvas);
   }
@@ -841,7 +848,7 @@ function touch(e) {
   return null;
 }
 let shownKnobs = [];
-const shaping = () => tab !== 'build' && tab !== 'print';
+const shaping = () => tab !== 'build' && tab !== 'print' && tab !== 'wear';
 function knobs() {
   quick2();
   const bend = part === 'trunk' && crossing()?.head;
@@ -861,11 +868,15 @@ function knobAt(e) {
 }
 let held = null;
 const canvas = $('view');
+// A click on something it wears opens the wardrobe there.
+let press = null;
+canvas.addEventListener('pointerdown', (e) => { press = !e.button && e.isPrimary && tab !== 'build' && (tab === 'wear' || isDressed(doc)) ? [e.clientX, e.clientY] : null; }, true);
+canvas.addEventListener('pointerup', (e) => { if (!press || Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5) return; press = null; const hit = view.partAt(e), p = Object.keys(PLACES)[hit - 220] ?? (tab === 'wear' ? { eyes: 'glasses', mouth: 'neck', hair: 'head', hat: 'head', back: 'body', wings: 'body' }[ALL[hit]] ?? (PLACES[ALL[hit]] ? ALL[hit] : null) : null); if (p && (tab === 'wear' || doc.wear?.[p])) { part = null; if (tab !== 'wear') open('wear'); wear.show(p); } });
 canvas.addEventListener('pointerdown', (e) => {
   if (e.button || !e.isPrimary || (tab === 'build' && view.gizmo.axis)) return;
   if (tab === 'build') {
     const hit = touch(e);
-    if (hit?.part >= 100) pickShape(hit.part - 100);
+    if (hit?.part >= 100 && hit.part < 220) pickShape(hit.part - 100);
     return;
   }
   const onTrunk = part === 'trunk' && crossing()?.head ? knobAt(e) : null;
@@ -1005,6 +1016,8 @@ function refresh() {
   for (const f of [...counters, ...benders]) f();
   if (whyFor && whyFor !== JSON.stringify(doc.pose)) { whyFor = null; $('why').hidden = true; }
   refreshPart();
+  wear.refresh();
+  $('more').querySelector('[value=hat]').parentElement.hidden = doc.more.hat.kind === 'none' && part !== 'hat'; // hats are in the wardrobe now
   refreshIdeas();
   refreshShapes();
   knobs();
