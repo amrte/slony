@@ -30,6 +30,22 @@
     "floorSize": 1.3628,
     "made": 1798523912
   },
+  "baby-elephant-teapot": {
+    "viewTriangles": 324166,
+    "printTriangles": 98288,
+    "watertight": true,
+    "gridStep": 0.000015385648210828478,
+    "size": [
+      0.8992,
+      0.994,
+      1.0001
+    ],
+    "volume": 0.26321,
+    "area": 2.7926,
+    "minHeight": 30,
+    "floorSize": 1.3248,
+    "made": 1798646103
+  },
   "black-clay-elephant": {
     "viewTriangles": 249996,
     "printTriangles": 88926,
@@ -61,6 +77,22 @@
     "minHeight": 45,
     "floorSize": 1.4367,
     "made": 1798552387
+  },
+  "black-elephant-with-white-tusks": {
+    "viewTriangles": 144592,
+    "printTriangles": 118916,
+    "watertight": true,
+    "gridStep": 0.000021456436010507435,
+    "size": [
+      0.5702,
+      1.3947,
+      1.0001
+    ],
+    "volume": 0.22657,
+    "area": 3.1743,
+    "minHeight": 30,
+    "floorSize": 2.014,
+    "made": 1798646233
   },
   "black-iron-elephant-bank": {
     "viewTriangles": 249992,
@@ -158,6 +190,22 @@
     "floorSize": 2.2486,
     "made": 1798645235
   },
+  "bronze-coloured-elephant": {
+    "viewTriangles": 77927,
+    "printTriangles": 141624,
+    "watertight": true,
+    "gridStep": 0.000019397381635812613,
+    "size": [
+      0.5817,
+      1.2608,
+      1.0001
+    ],
+    "volume": 0.21362,
+    "area": 3.0134,
+    "minHeight": 45,
+    "floorSize": 1.6812,
+    "made": 1798646163
+  },
   "bull-and-elephant-in-combat": {
     "viewTriangles": 250000,
     "printTriangles": 85078,
@@ -235,6 +283,22 @@
     "minHeight": 70,
     "floorSize": 0.7986,
     "made": 1798571118
+  },
+  "coco-the-elephant": {
+    "viewTriangles": 373647,
+    "printTriangles": 131088,
+    "watertight": true,
+    "gridStep": 0.00001538560394009647,
+    "size": [
+      0.7881,
+      0.9348,
+      1.0001
+    ],
+    "volume": 0.35415,
+    "area": 3.12,
+    "minHeight": 35,
+    "floorSize": 1.2462,
+    "made": 1798645984
   },
   "cream-toy-elephant-with-a-red-blanket": {
     "viewTriangles": 249996,
@@ -314,6 +378,22 @@
     "minHeight": 45,
     "floorSize": 1.8376,
     "made": 1798551687
+  },
+  "decorated-indian-elephant": {
+    "viewTriangles": 199994,
+    "printTriangles": 145096,
+    "watertight": true,
+    "gridStep": 0.000021387846653278058,
+    "size": [
+      1.3902,
+      1.1851,
+      1.0001
+    ],
+    "volume": 0.4081,
+    "area": 4.4786,
+    "minHeight": 40,
+    "floorSize": 1.8538,
+    "made": 1798646274
   },
   "delft-style-elephant-bank": {
     "viewTriangles": 249992,
@@ -1543,6 +1623,38 @@
     "floorSize": 1.5531,
     "made": 1798560695
   },
+  "green-elephant": {
+    "viewTriangles": 45388,
+    "printTriangles": 76898,
+    "watertight": true,
+    "gridStep": 0.000021644642760489102,
+    "size": [
+      1.1688,
+      1.4069,
+      1
+    ],
+    "volume": 0.19075,
+    "area": 2.8033,
+    "minHeight": 50,
+    "floorSize": 1.8811,
+    "made": 1798646449
+  },
+  "grey-elephant-with-blanket": {
+    "viewTriangles": 12876,
+    "printTriangles": 85476,
+    "watertight": true,
+    "gridStep": 0.00002612279928647555,
+    "size": [
+      0.7556,
+      1.698,
+      1.0001
+    ],
+    "volume": 0.4389,
+    "area": 4.5275,
+    "minHeight": 50,
+    "floorSize": 2.2643,
+    "made": 1798646193
+  },
   "grey-walking-elephant-on-a-stand": {
     "viewTriangles": 250000,
     "printTriangles": 70128,
@@ -1590,6 +1702,22 @@
     "minHeight": 45,
     "floorSize": 2.1017,
     "made": 1798645445
+  },
+  "holey-heffalump": {
+    "viewTriangles": 152324,
+    "printTriangles": 116916,
+    "watertight": true,
+    "gridStep": 0.000015385843910581362,
+    "size": [
+      0.8863,
+      0.8413,
+      1.0001
+    ],
+    "volume": 0.19708,
+    "area": 2.4114,
+    "minHeight": 35,
+    "floorSize": 1.1815,
+    "made": 1798646419
   },
   "howdah-elephant": {
     "viewTriangles": 30838,
@@ -1829,6 +1957,22 @@
     "floorSize": 4.2248,
     "made": 1798535406
   },
+  "lucky-elephant-with-spiral": {
+    "viewTriangles": 100234,
+    "printTriangles": 207868,
+    "watertight": true,
+    "gridStep": 0.00002020249183361347,
+    "size": [
+      1.3132,
+      0.7674,
+      1
+    ],
+    "volume": 0.19275,
+    "area": 2.6688,
+    "minHeight": 50,
+    "floorSize": 1.7514,
+    "made": 1798646200
+  },
   "lying-elephant-incense-burner": {
     "viewTriangles": 249992,
     "printTriangles": 113428,
@@ -1845,6 +1989,22 @@
     "floorSize": 1.994,
     "made": 1798553956
   },
+  "lyuba-the-baby-mammoth": {
+    "viewTriangles": 300009,
+    "printTriangles": 87664,
+    "watertight": true,
+    "gridStep": 0.000019811187704768738,
+    "size": [
+      1.2877,
+      0.4432,
+      1
+    ],
+    "volume": 0.13003,
+    "area": 3.3322,
+    "minHeight": 50,
+    "floorSize": 1.717,
+    "made": 1798646536
+  },
   "mahout-and-elephant-vessel": {
     "viewTriangles": 249992,
     "printTriangles": 95514,
@@ -1860,6 +2020,22 @@
     "minHeight": 40,
     "floorSize": 1.1412,
     "made": 1798554437
+  },
+  "mammoth-charm": {
+    "viewTriangles": 178512,
+    "printTriangles": 109488,
+    "watertight": true,
+    "gridStep": 0.000020018799488361067,
+    "size": [
+      1.3012,
+      0.6372,
+      1.0001
+    ],
+    "volume": 0.27013,
+    "area": 2.9496,
+    "minHeight": 30,
+    "floorSize": 1.7349,
+    "made": 1798646458
   },
   "mechanical-elephant-pulling-a-cart": {
     "viewTriangles": 249956,
@@ -2146,6 +2322,38 @@
     "floorSize": 1.0029,
     "made": 1798537567
   },
+  "red-sitting-elephant": {
+    "viewTriangles": 86316,
+    "printTriangles": 94234,
+    "watertight": true,
+    "gridStep": 0.00001538575425824652,
+    "size": [
+      0.7581,
+      0.8511,
+      1.0001
+    ],
+    "volume": 0.19684,
+    "area": 2.4301,
+    "minHeight": 30,
+    "floorSize": 1.1346,
+    "made": 1798646408
+  },
+  "ribbed-elephant": {
+    "viewTriangles": 221700,
+    "printTriangles": 110150,
+    "watertight": true,
+    "gridStep": 0.000021115702849168043,
+    "size": [
+      1.3725,
+      1.3446,
+      1.0001
+    ],
+    "volume": 0.36985,
+    "area": 4.0943,
+    "minHeight": 60,
+    "floorSize": 1.8304,
+    "made": 1798646332
+  },
   "roman-relief-with-an-elephant": {
     "viewTriangles": 250000,
     "printTriangles": 64818,
@@ -2383,6 +2591,22 @@
     "minHeight": 50,
     "floorSize": 1.1618,
     "made": 1798592081
+  },
+  "silver-elephant-on-a-stand": {
+    "viewTriangles": 105386,
+    "printTriangles": 90902,
+    "watertight": true,
+    "gridStep": 0.000015385704801099985,
+    "size": [
+      0.4005,
+      0.8461,
+      1.0001
+    ],
+    "volume": 0.06478,
+    "area": 1.4234,
+    "minHeight": 70,
+    "floorSize": 1.1281,
+    "made": 1798646368
   },
   "sitting-elephant": {
     "viewTriangles": 291384,
@@ -2875,5 +3099,21 @@
     "area": 2.8311,
     "minHeight": 70,
     "floorSize": 1.9916
+  },
+  "zanzibar-elephant": {
+    "viewTriangles": 399927,
+    "printTriangles": 139018,
+    "watertight": true,
+    "gridStep": 0.00002245769133934608,
+    "size": [
+      1.4597,
+      0.9913,
+      1.0001
+    ],
+    "volume": 0.45314,
+    "area": 3.9682,
+    "minHeight": 10,
+    "floorSize": 1.9466,
+    "made": 1798647013
   }
 }

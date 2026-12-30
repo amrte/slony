@@ -162,6 +162,10 @@ def solidify(verts, faces, cut, alpha, base, thicken):
     ms.meshing_remove_duplicate_vertices()
     try:
         ms.meshing_repair_non_manifold_edges()
+        # A scan full of tiny cracks would take hours here; the filled solid closes those just as well.
+        cracks = ms.get_topological_measures()["boundary_edges"]
+        if cracks > 0.02 * len(faces):
+            raise pymeshlab.PyMeshLabException(f"{cracks} open edges")
         ms.meshing_close_holes(maxholesize=4000 if len(faces) < 200000 else 600, selfintersection=False)
     except pymeshlab.PyMeshLabException as err:
         print("hole closing skipped:", err)
