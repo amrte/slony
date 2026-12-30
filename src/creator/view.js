@@ -286,6 +286,11 @@ export class View {
     this.draw();
   }
 
+  face(c) {
+    // What is on the screen now, as a square around the elephant
+    const { gizmo, knobs, ghost } = this, helper = gizmo.getHelper(), was = [helper.visible, ghost.visible, knobs.visible]; helper.visible = ghost.visible = knobs.visible = false; this.renderer.render(this.scene, this.camera); [helper.visible, ghost.visible, knobs.visible] = was;
+    const { width: W, height: H } = this.canvas, m = this.margins ?? { left: 0, right: 0, bottom: 0 }, w = W * (1 - m.left - m.right), h = H * (1 - m.bottom), a = Math.min(w, h); c.getContext('2d').drawImage(this.canvas, W * m.left + (w - a) / 2, (h - a) / 2, a, a, 0, 0, c.width, c.height); this.draw();
+  }
   picture(width = 2400) {
     const { gizmo, knobs, ghost } = this, helper = gizmo.getHelper(), was = [helper.visible, ghost.visible, this.uniforms.hot.value, this.uniforms.showThin.value];
     helper.visible = ghost.visible = knobs.visible = false;

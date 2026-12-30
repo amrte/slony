@@ -15,6 +15,7 @@ import { fresh, another, nine, PAPERS, CLAYS } from './surprise.js';
 import { POSES, CURVES, strike, bendTrunk, vary, mirror } from './poses.js';
 import { View, Portraits } from './view.js';
 import { IDEAS, ideaTools, kindOf } from './ideas.js';
+import { toHash, fromHash, isShared } from './share.js';
 import { STUFF, KINDS_OF, nature } from './stuff.js';
 import { fromWords, fromVoice, sample } from './origins.js';
 import { voices } from './voice.js';
@@ -33,8 +34,10 @@ view.lightFrom(`${import.meta.env.BASE_URL}light/studio.hdr`).then(() => portrai
 
 // The document and its history
 
-let doc = valid(read('slony-draft', null)) ?? another();
-const past = [], future = [];
+const mine = valid(read('slony-draft', null)); // what was on the table here before
+let guest = isShared(location.hash) ? await fromHash(location.hash).then(valid).catch(() => null) : undefined; // an elephant that came with the link
+let doc = guest ?? mine ?? another();
+const past = guest && mine ? [JSON.stringify(mine)] : [], future = [];
 let settled = JSON.stringify(doc); // the last state that undo knows
 let part = null, chosen = -1, tab = 'pose', stats = null;
 
@@ -65,6 +68,7 @@ function commit(next = doc, fit = false) {
     future.length = 0;
     settled = now;
     if (past.length > 1) setTimeout(() => helped?.());
+    if (isShared(location.hash)) history.replaceState(null, '', location.pathname + location.search); // from now on it is another elephant
     write('slony-draft', doc);
   }
   refresh();
@@ -697,6 +701,30 @@ $('keep').addEventListener('click', async () => {
   say(write('slony-made', list) ? 'Kept in My elephants' : 'This browser has no room left. Save it to a file in My elephants.');
   setTimeout(say, 3000);
 });
+// Sharing: the link is the elephant
+async function share(d, picture = null) {
+  const small = $('shareFace'), link = `${location.origin}${location.pathname}${await toHash(d)}`; $('shareLink').value = link; $('shareName').textContent = d.name ? `Share “${d.name}”` : 'Share this elephant'; $('shareCopy').textContent = 'Copy link'; $('shareSend').hidden = !navigator.share;
+  $('shareNote').textContent = link.length > 6000 ? `This elephant carries a lot with it, so its link has ${link.length} letters. Some messengers cut that off. If it does not arrive, send the file from My elephants instead.` : 'The whole elephant is in the link: nothing is uploaded. Whoever opens it gets a copy to play with, yours stays as it is.';
+  if (picture) { const i = new Image(); i.onload = () => small.getContext('2d').drawImage(i, 0, 0, small.width, small.height); i.src = picture; } else view.face(small);
+  if (!$('share').open) $('share').showModal(); $('shareLink').scrollLeft = 0;
+}
+$('shareOpen').addEventListener('click', () => share({ ...doc, name: $('title').value.trim() || doc.name }));
+$('shareShut').addEventListener('click', () => $('share').close());
+$('shareLink').addEventListener('focus', () => $('shareLink').select());
+$('shareCopy').addEventListener('click', async () => {
+  let ok = true; try { await navigator.clipboard.writeText($('shareLink').value); } catch { $('shareLink').select(); ok = document.execCommand('copy'); }
+  $('shareCopy').textContent = ok ? 'Copied' : 'Press Ctrl and C'; setTimeout(() => { $('shareCopy').textContent = 'Copy link'; }, 2500);
+});
+$('shareSend').addEventListener('click', () => navigator.share({ title: 'An elephant for you', url: $('shareLink').value }).catch(() => {}));
+/** Tells who came to visit, or that the link did not arrive whole. */
+function greet(d) {
+  $('guestSay').textContent = d ? `${d.name ? `“${d.name}”` : 'This elephant'} was shared with you. Change it as you like: the original stays as it is.` : 'This link is damaged, a part of it is missing. Ask for it again, or make an elephant of your own.';
+  $('guestKeep').hidden = !d; $('guest').hidden = false;
+}
+$('guestShut').addEventListener('click', () => { $('guest').hidden = true; });
+$('guestKeep').addEventListener('click', () => { $('guest').hidden = true; $('keep').click(); });
+if (guest !== undefined) greet(guest);
+addEventListener('hashchange', async () => { if (!isShared(location.hash)) return; const d = await fromHash(location.hash).then(valid).catch(() => null); if (d) { const { href } = location; chosen = -1; commit(d, true); history.replaceState(null, '', href); } greet(d); });
 function gallery() {
   const list = read('slony-made', []);
   $('made').replaceChildren(...list.map((m) => {
@@ -713,7 +741,8 @@ function gallery() {
       drop.textContent = 'Really?';
       setTimeout(() => { delete drop.dataset.sure; drop.textContent = 'Delete'; }, 3000);
     });
-    return el('li', {}, use, el('strong', { textContent: m.name }), el('div', { className: 'under' }, out, drop));
+    const send = el('button', { type: 'button', textContent: 'Share' }); send.addEventListener('click', () => { const d = valid(m.doc); if (d) share({ ...d, name: m.name }, m.picture); });
+    return el('li', {}, use, el('strong', { textContent: m.name }), el('div', { className: 'under' }, send, out, drop));
   }));
   $('mineNote').textContent = list.length ? 'Kept in this browser only. Save the ones you love to a file as well.' : 'Nothing here yet. Press Keep under the panel on the right to store an elephant here.';
 }

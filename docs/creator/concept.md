@@ -12,6 +12,8 @@ A page next to the gallery where you build your own elephant and print it.
 
 **Posture** (`poses.js`, `posing.js`, `skeleton.js`): when the head turns, the neck swings along and carries it to the side, so that the ears stay clear of the shoulders. A trunk hangs in front of the face and turns with it. `aside()` leads the trunk between the tusks and lets it turn away only below them, in every pose, for every trunk curve and when it is pulled by hand. `freeEars()` in `plan.js` measures where shoulder and legs are in this posture and lets every ear stand off just far enough, with its lower end a little outwards.
 
+**Sharing** (`share.js`): a link holds the whole elephant after its #, packed, about 400 letters. Only what differs from the first elephant is written down; that first elephant is frozen in the file and must never change. Links can come from anybody, so size, depth, numbers and names are checked before anything is built. Whoever opens one gets a copy, and their own draft stays one Undo away.
+
 **To begin with** (`shows.js`): 38 finished elephants on the Start page, one tap each.
 
 **Body shapes** (`builds.js`, under Parts): nine shapes in pictures, a button that mixes new ones, and two sliders, Cartoon and Melt it together. A control is only shown where it changes something.

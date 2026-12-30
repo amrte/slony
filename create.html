@@ -4,7 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Make an elephant | Slony</title>
-    <meta name="description" content="Shape your own elephant from digital clay, in 27 styles and 67 materials, and download it for 3D printing." />
+    <meta name="description" content="Shape your own elephant from digital clay, in 27 styles and 89 materials, and download it for 3D printing." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="An elephant, made with Slony" />
+    <meta property="og:description" content="Open it, turn it round, and make your own version of it." />
+    <meta property="og:image" content="https://amrte.github.io/slony/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/creator/creator.css" />
@@ -16,6 +21,7 @@
         <p id="how" class="hidden">Drag a part of the elephant to change it. Drag beside it to turn it. Every change can also be made with the sliders.</p>
         <p id="status" role="status"></p>
         <p id="finer" aria-hidden="true" hidden>Adding details</p>
+        <div id="guest" hidden><p id="guestSay" role="status"></p><button id="guestKeep" type="button">Keep it</button><button id="guestShut" type="button">Close</button></div>
         <p id="hint" hidden><b>Choose a part</b> on the elephant to change it. <b>Pull</b> it to bend it. Pull beside it to turn around.</p>
         <span id="tag" aria-hidden="true" hidden></span>
         <div id="quick" role="group" aria-label="The chosen part" hidden><button id="less" type="button" aria-label="Smaller">−</button><strong id="quickName"></strong><button id="greater" type="button" aria-label="Larger">+</button><button id="quickShut" type="button" aria-label="Done with this part">×</button></div>
@@ -159,8 +165,9 @@
         </div>
 
         <div class="keep">
-          <input id="title" type="text" maxlength="60" placeholder="Name your elephant" aria-label="Name of your elephant" />
+          <input id="title" type="text" maxlength="60" placeholder="Its name" aria-label="Name of your elephant" />
           <button id="keep" type="button">Keep</button>
+          <button id="shareOpen" type="button">Share</button>
         </div>
       </aside>
     </main>
@@ -214,6 +221,13 @@
 
     <div id="dream" hidden><p id="dreamSay" role="status">Falling asleep</p><button id="catch" type="button" class="main">Catch this one</button><button id="wake" type="button">Wake up</button></div>
 
+    <dialog id="share" aria-labelledby="shareName">
+      <div class="top"><h2 id="shareName">Share this elephant</h2><button id="shareShut" type="button">Close</button></div>
+      <canvas id="shareFace" width="360" height="360" aria-hidden="true"></canvas>
+      <input id="shareLink" type="text" readonly aria-label="Link to this elephant" />
+      <div class="row even"><button id="shareCopy" type="button" class="main">Copy link</button><button id="shareSend" type="button">Send</button></div>
+      <p id="shareNote" class="tip"></p>
+    </dialog>
     <dialog id="kept" aria-labelledby="mineTitle">
       <div class="top"><h2 id="mineTitle">My elephants</h2><button id="load" type="button">Open a file</button><button id="mineShut" type="button">Close</button></div>
       <p id="mineNote">Kept in this browser only. Save the ones you love to a file as well.</p>
