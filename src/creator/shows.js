@@ -30,7 +30,7 @@ export const SHOWS = {
   snail: { name: 'Paper snail', doc: craft('quilled', 1, 'snail'), pose: 'standing' },
   weave: { name: 'Woven from waves', doc: craft('minimal', 0), pose: 'standing' },
   circles: { name: 'Ten numbers, one elephant', doc: { idea: { kind: 'craft', craft: 'fourier', size: 0.5, seed: 1, set: { fourier: { figure: 'neumann' } } } }, pose: 'standing' },
-  giraffe: { name: 'Layered giraffe', doc: craft('fourier', 0, 'giraffe'), pose: 'standing' },
+  layers: { name: 'Layered giraffe', doc: craft('fourier', 0, 'giraffe'), pose: 'standing' },
   soundlion: { name: 'Lion of sound', doc: { idea: { kind: 'craft', craft: 'chladni', size: 0.5, seed: 1, of: { kind: 'cross', animal: 'lion', d: 0.5 }, set: { chladni: { first: 4, second: 7 } } } }, pose: 'standing' },
   honey: { name: 'Solids without gaps', doc: { idea: { kind: 'craft', craft: 'filled', size: 0.5, seed: 1, set: { filled: { cell: 'octa' } } } }, pose: 'standing' },
   puppet: { name: 'Harlequin that moves', doc: craft('puppet', 2), pose: 'standing' },
