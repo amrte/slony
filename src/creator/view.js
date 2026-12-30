@@ -221,6 +221,7 @@ export class View {
   }
 
   show(mesh, doc) {
+    cancelAnimationFrame(this.jig); this.still = null; this.puppet = mesh.puppet ?? null;
     this.lamp = mesh.lamp ?? null;
     this.mesh.geometry.dispose();
     this.mesh.geometry = geometry(mesh);
@@ -349,6 +350,24 @@ export class View {
     if (names) for (const o of lamp.names) { const h = hit(o.d), k = document.createElement('canvas'), x = k.getContext('2d'); k.width = 512; k.height = 72; x.font = '500 38px "Rubik Variable", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#9fb4e6'; x.fillText(o.name, 256, 38); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(k), transparent: true, opacity: 0.75, fog: false, depthWrite: false, depthTest: false })); s.position.copy(h.p).addScaledVector(h.n, 0.05); s.scale.set(2.2, 0.31, 1); g.add(s); }
     // Light also falls out below, between the legs
     const spill = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), glow(0.5, haze)); spill.material.color.copy(light); spill.scale.setScalar(1.5); spill.position.set(from.x, 0.006, from.z); g.add(spill); this.scene.add(g); this.draw();
+  }
+  /** The jointed puppet moves: every part turns about its own joint, never further than the socket lets it. */
+  dance(on) {
+    cancelAnimationFrame(this.jig); const old = this.still; this.still = null; if (old && old.mesh === this.mesh) { old.pos.array.set(old.p); old.nor.array.set(old.n); old.pos.needsUpdate = old.nor.needsUpdate = true; } if (!on || !this.puppet?.ranges) return this.draw();
+    const { joints, ranges } = this.puppet, g = this.mesh.geometry, pos = g.attributes.position, nor = g.attributes.normal; if (ranges.reduce((a, r) => a + r[2], 0) !== pos.count) return;
+    const p = pos.array.slice(), n = nor.array.slice(), mesh = this.mesh, M = new Map([[0, new THREE.Matrix4()]]), Q = new THREE.Quaternion(), ax = new THREE.Vector3(), T = new THREE.Matrix4(), side = new THREE.Vector3(0, 0, 1), tall = new THREE.Vector3(0, 1, 0), began = performance.now(); this.still = { mesh, pos, nor, p, n };
+    const order = new Map(); { const seen = {}; for (const j of joints) order.set(j.id, (seen[j.kind] = (seen[j.kind] ?? -1) + 1)); }
+    this.stride2 = (t) => {
+      for (const j of joints) {
+        const k = order.get(j.id), top = (j.deg * Math.PI) / 180, full = 0.95 * Math.min(1, 0.02 + t * 0.7); let a, b;
+        if (j.kind === 'trunk') (a = Math.sin(t * 2.1 - k * 0.55) * 0.85), (b = Math.cos(t * 1.27 - k * 0.4) * 0.5); else if (j.kind === 'neck') (a = Math.sin(t * 1.4) * 0.6), (b = Math.sin(t * 0.83 + 1) * 0.75); else (a = Math.sin(t * 2.6 + (k % 2 ^ (k >> 1) % 2 ? Math.PI : 0)) * (j.kind === 'knee' ? 0.6 : 0.9)), (b = 0);
+        const l = Math.hypot(a, b) || 1e-6; ax.copy(side).multiplyScalar(a / l).addScaledVector(j.kind === 'trunk' && Math.abs(j.a[1]) > 0.7 ? new THREE.Vector3(1, 0, 0) : tall, b / l); Q.setFromAxisAngle(ax, Math.min(1, l) * top * full);
+        const m = M.get(j.id) ?? new THREE.Matrix4(); m.copy(M.get(j.from)).multiply(T.makeTranslation(...j.c)).multiply(new THREE.Matrix4().makeRotationFromQuaternion(Q)).multiply(T.makeTranslation(-j.c[0], -j.c[1], -j.c[2])); M.set(j.id, m);
+      }
+      for (const [id, from, count] of ranges) { const e = M.get(id).elements, P = pos.array, N = nor.array; for (let i = 3 * from; i < 3 * (from + count); i += 3) { const x = p[i], y = p[i + 1], z = p[i + 2], u = n[i], v = n[i + 1], w = n[i + 2]; P[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; P[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; P[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; N[i] = e[0] * u + e[4] * v + e[8] * w; N[i + 1] = e[1] * u + e[5] * v + e[9] * w; N[i + 2] = e[2] * u + e[6] * v + e[10] * w; } }
+      pos.needsUpdate = nor.needsUpdate = true; this.draw();
+    };
+    const loop = () => { if (this.still?.mesh !== mesh || this.mesh !== mesh) return; this.stride2((performance.now() - began) / 1000); this.jig = requestAnimationFrame(loop); }; loop();
   }
   /** The walking machine at work: its tubes are moved one by one, by the same rules that built the solid. */
   walk(on, idea = {}) {
