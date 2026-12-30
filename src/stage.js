@@ -133,7 +133,7 @@ export class Stage {
     this.ground = new THREE.Mesh(new THREE.CircleGeometry(40, 64).rotateX(-Math.PI / 2), shaded(new THREE.MeshStandardMaterial({ roughness: 1 }), this.floor));
     this.ground.receiveShadow = true;
     this.scene.add(this.ground);
-    this.sun = new Light(renderer, this.scene, this.ground, touch ? 1536 : 2048, { grain: 0, near: 0.75, blaze: 2.2 });
+    this.sun = new Light(renderer, this.scene, this.ground, touch ? 1536 : 2048, { grain: 0, near: 0.75, blaze: 2.2, skin: 0.003 });
 
     this.view = { yaw: 0.55, pitch: 0.16, zoom: 1 };
     this.goal = { ...this.view };

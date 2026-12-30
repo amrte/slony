@@ -67,7 +67,7 @@ const EARS = ALL.indexOf('ears');
 const shader = (uniforms, micro = [0, 0, 0, 0], own = 0) => (s) => {
   Object.assign(s.uniforms, uniforms, { micro: { value: Array.isArray(micro) ? new THREE.Vector4(...micro) : micro }, own: { value: own } });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float thin; attribute float shade; attribute vec4 tint; attribute float glow; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; flat varying float vPart; varying float vThin; varying float vShade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vThin = thin; vShade = shade; vTint = tint; vGlow = glow; vAt = position; vFace = normal;');
-  s.fragmentShader = s.fragmentShader
+  s.fragmentShader = `#define CLOSED_BODY\n${s.fragmentShader}`
     .replace('#include <common>', '#include <common>\nuniform float hot; uniform float showThin; flat varying float vPart; varying float vThin; varying float vShade; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; uniform vec4 micro; uniform float own; uniform float living; uniform float through;\nfloat h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }\nfloat grain(vec3 p) { if (living < 0.5) return n3(p); if (vTint.w < 0.008) { vec3 q = p / 62.0; return n3(vec3((q.x + q.y * 0.45) * 38.0, (q.y - q.x * 0.35) * 60.0, q.z * 190.0) + p * vec3(1.6, 0.3, 0.6)); } float a = abs(n3(p) - 0.5) * 2.4, b = abs(n3(p * 1.7 + 9.0) - 0.5) * 2.8; return min(1.0, min(a, b) * 1.6); }')
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if (micro.w > 0.0 && (living < 0.5 || (vTint.w > -0.5 && vTint.w < 0.06))) { vec3 p = vAt * micro.xyz; float a = grain(p); vec3 g = vec3(grain(p + vec3(0.6, 0, 0)), grain(p + vec3(0, 0.6, 0)), grain(p + vec3(0, 0, 0.6))) - a; g -= vFace * dot(g, vFace); float near = clamp(1.6 - fwidth(p.x + p.y + p.z) * 0.55, 0.0, 1.0); normal = normalize(normal - mat3(viewMatrix) * g * micro.w * 2.2 * near); }`)
@@ -124,7 +124,8 @@ export class View {
     this.micro = new THREE.Vector4();
     this.material = new THREE.MeshPhysicalMaterial({ side: THREE.FrontSide });
     this.material.onBeforeCompile = shader(this.uniforms, this.micro);
-    this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), this.material);
+    // Even the empty first shape says that it has normals: three.js remembers for good what the first drawing looked like
+    this.mesh = new THREE.Mesh(geometry({ position: new Float32Array(9), normal: new Float32Array(9), index: new Uint32Array(3) }), this.material);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
     this.scene.add(this.mesh);

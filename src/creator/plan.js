@@ -236,6 +236,14 @@ function laid(doc, help = {}) {
   if (help.bones) after.push(...bones(s, 0.05).map((q) => ({ ...q, join: true }))); // rods that join loose pieces
   for (const q of help.links ?? []) after.push({ ...cap(q.c, q.e, q.r, q.r, P.body, 0.02), u: true });
 
+  // A foot ends in a flat sole, also where no floor presses against it. It is cut on the straight leg and follows every bend.
+  if (s.posed && !kin && rest.includes('legs')) for (const g of s.legs) {
+    const h = g.r * 0.62, sole = { ...box([g.b[0] + 0.03 * g.r, -h - 0.004, g.b[2]], [g.r * 1.3, h, g.r * 1.3], 0.02, P.legs, 0.03), op: 1 }, near = (q) => Math.hypot(q[0] - g.b[0], q[2] - g.b[2]);
+    // Where every leg is made by itself, only that leg is cut
+    const own = groups.filter((q) => q.before.length && q.before.every((p) => p.part === P.legs)).sort((a, b) => near(a.before[0].c) - near(b.before[0].c))[0];
+    (own && near(own.before[0].c) < g.r * 0.5 ? own : groups[0]).after.push(sole);
+  }
+
   // From the straight elephant to its pose
   for (const g of groups) {
     const part = g.before[0]?.part;
