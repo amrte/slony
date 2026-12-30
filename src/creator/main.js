@@ -213,6 +213,7 @@ const PANELS = {
     dial('Height', 'ears', 'tall', 0.4, 2.2, 1, ['Low', 'Tall']),
     dial('Width', 'ears', 'wide', 0.4, 2.2, 1, ['Narrow', 'Wide']),
     slider('Open', doc.pose.ears.spread, 0.15, 1.9, (d, v) => { d.pose.ears.spread = v; }, ['Folded back', 'Wide open']),
+    dial('One further open', 'ears', 'apart', -0.8, 0.8, 0, ['Left ear', 'Right ear']),
     dial('Droop', 'ears', 'droop', -1.3, 1.3, 0, ['Perked up', 'Hanging']),
     slider('Place', doc.pose.ears.lift, -0.4, 0.5, (d, v) => { d.pose.ears.lift = v; }, ['Low', 'High']),
   ],

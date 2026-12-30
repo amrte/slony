@@ -81,7 +81,7 @@ export function drag(start, handle, target) {
   if (handle.part === 'ears') {
     const e = s.head.ears[handle.id], v = sub(target, e.base), z = handle.id ? -1 : 1;
     p.ears.s = clamp(len([v[0], 0, v[2]]) / 0.6 / Math.max(0.1, f.ears * s.head.s), 0.25, 3);
-    p.ears.spread = clamp(Math.atan2(v[2] * z, -v[0]) / f.spread, 0.15, 1.9);
+    p.ears.spread = clamp((Math.atan2(v[2] * z, -v[0]) - z * (p.ears.apart ?? 0)) / f.spread, 0.15, 1.9);
     p.ears.lift = clamp(start.pose.ears.lift + (d[1] / s.head.s) * 0.7, -0.4, 0.5);
   }
   if (handle.part === 'tusks') {
