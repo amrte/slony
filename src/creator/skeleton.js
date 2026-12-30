@@ -108,6 +108,8 @@ export function factors({ likeness: l, exaggerate: e, chance: c, seed }) {
 
 const spin = (p, c, a) => { const x = p[0] - c[0], z = p[2] - c[2], k = Math.cos(a), s = Math.sin(a); return [c[0] + x * k - z * s, p[1], c[2] + x * s + z * k]; };
 
+/** At least as far open as the shoulder asks for; the slider still counts everywhere. */
+const apart = (want, least) => { const k = 0.4, d = want - least; return least + (d > k ? d : d < -4 * k ? 0.01 : k * Math.log(1 + Math.exp(d / k)) * (d > 0 ? 1 - (d / k) * (1 - 1 / Math.log(1 + Math.E)) : 1)); };
 /** A trunk never goes through a tusk: it hangs between them and turns aside only below. The tusks give way a little. */
 function aside(line, r, tusks, size) {
   const free = tusks.map((t) => { const [p, w] = curve(t.p, 12, [t.r, t.r * 0.8, t.r * 0.45].slice(0, t.p.length)); return { t, p, w }; }), air = 0.022 * size, N = 40, last = line.length - 1; let P = line.map((q) => [...q]); const long = P.slice(1).map((q, i) => len(sub(q, P[i])));
@@ -151,9 +153,10 @@ export function derive(doc) {
 
   const spread = clamp(p.ears.spread * f.spread, 0.15, 1.9), ears = [], tusks = [], eyes = [];
   for (let i = 0; i < o.ears; i++) for (const z of [1, -1]) {
-    const w = clamp(spread + z * (p.ears.apart ?? 0) + i * 0.34 * (i % 2 ? 1 : -1), 0.1, 2.3), size = p.ears.s * f.ears * s * (1 + 0.16 * i);
+    const want = clamp(spread + z * (p.ears.apart ?? 0) + i * 0.34 * (i % 2 ? 1 : -1), 0.1, 2.3), clear = p.ears.free?.[2 * i + (z < 0 ? 1 : 0)], w = clear ? apart(want, clear[0]) : want, tilt = clear?.[1] ?? 0, size = p.ears.s * f.ears * s * (1 + 0.16 * i);
     const dir = [-Math.cos(w), 0, Math.sin(w) * z], base = add(centre, onFace([-0.08 - 0.13 * i, 0.05 + p.ears.lift + 0.05 * i, 0.24 * z]), s);
-    ears.push({ base, dir, up: [0, 1, 0], n: [Math.sin(w), 0, Math.cos(w) * z], s: size, shape: p.ears.shape, fat: p.ears.fat, c: add(base, dir, 0.27 * size) });
+    const flat = [Math.sin(w), 0, Math.cos(w) * z], ct = Math.cos(tilt), st = Math.sin(tilt); // its lower end can stand out from the shoulder
+    ears.push({ base, dir, want, z, up: [-flat[0] * st, ct, -flat[2] * st], n: [flat[0] * ct, st, flat[2] * ct], s: size, shape: p.ears.shape, fat: p.ears.fat, c: add(base, dir, 0.27 * size) });
   }
   if (p.tusks.on && f.tusks > 0.05) for (let i = 0; i < o.tusks; i++) for (const z of [1, -1]) {
     const from = [0.22 - 0.05 * i, -0.2 + 0.06 * i, 0.15 + 0.045 * i], a = add(centre, onFace([from[0], from[1], from[2] * z]), s), k = s * f.tusks * (1 + 0.5 * e) * (1 - 0.1 * i);

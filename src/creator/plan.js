@@ -1,6 +1,6 @@
 // Gathers everything a document asks for into one list of solids for the mesher.
 import { add, sub, unit, len, clamp, curve, random, bend, derive, factors, only, PARTS } from './skeleton.js';
-import { place, placeFrame, put, turned, flipped, bodyTurn, headTurn } from './posing.js';
+import { place, placeFrame, put, turned, flipped, bodyTurn, headTurn, earForm } from './posing.js';
 import { reshaper, wishes } from './reshape.js';
 import { fresh } from './fresh.js';
 import { extras, ALL } from './extras.js';
@@ -10,7 +10,7 @@ import { spreadWing, monarchWing } from './birds.js';
 import { coated } from './nature.js';
 import { POSES, strike } from './poses.js';
 import { STYLES, P, clay, bones, ell, box, cap, axes, upright } from './styles.js';
-import { ELL, BOX, CYL, TOR, CONE, FLAT, SPRING, BOWL, PYR, GEM, CAP, toAll, size, pack, far } from './solids.js';
+import { LEAVES, smooth, ELL, BOX, CYL, TOR, CONE, FLAT, SPRING, BOWL, PYR, GEM, CAP, toAll, size, pack, far } from './solids.js';
 
 export const SHAPES = { ball: 'Ball', box: 'Box', tube: 'Tube', cone: 'Cone', ring: 'Ring', pyramid: 'Pyramid', bowl: 'Bowl', gem: 'Crystal', star: 'Star', heart: 'Heart', moon: 'Moon', gear: 'Gear', spring: 'Spring', drawn: 'Drawn' };
 export const FLATS = ['star', 'heart', 'moon', 'gear', 'drawn'];
@@ -160,7 +160,31 @@ function dressed({ big, small }, doc, s) {
   }
   return out;
 }
+/** Ears hang beside the shoulder and the leg, never in them. Looks how far each ear has to stand off in this posture. */
+export function freeEars(job, doc) {
+  const s = job.skeleton, set = doc.pose.ears, heads = s?.allHeads ?? s?.heads ?? []; if (!heads[0]?.ears.length || (set.s ?? 1) < 0.2) return null;
+  const flesh = [...job.groups.flatMap((g) => g.before), ...job.after].filter((p) => !p.op && (p.part === P.body || p.part === P.legs || p.part === P.feet) && p.t !== FLAT && size(p) > 0.05).map((p) => ({ p: pack(p), c: p.t === CAP ? [0, 1, 2].map((i) => (p.c[i] + p.e[i]) / 2) : p.c, r: size(p) + (p.t === CAP ? len(sub(p.c, p.e)) / 2 + Math.max(p.a, p.b) : 0) })); if (!flesh.length) return null;
+  const name = { asian: 'earAsian', round: 'earRound', leaf: 'earLeaf', butterfly: 'earButterfly', bat: 'earBat' }[set.shape] ?? 'earAfrican', edge = smooth(LEAVES[name]), spots = [...edge.filter((_, i) => i % 3 === 0), ...edge.filter((_, i) => i % 6 === 0).map(([u, v]) => [0.12 + u * 0.68, v * 0.66])].filter(([u, v]) => Math.hypot(u, v) > 0.36), big = name === 'earAsian' ? 0.7 : 0.82, form = s.form.ears, odd = form.droop || (form.tall ?? 1) !== 1 || (form.wide ?? 1) !== 1;
+  const out = [], head = heads[0], need = 0.052;
+  for (const e of head.ears) {
+    const ear = (w, t) => { const flat = [Math.sin(w), 0, Math.cos(w) * e.z], c = Math.cos(t), i = Math.sin(t); return { ...e, dir: [-Math.cos(w), 0, Math.sin(w) * e.z], up: [-flat[0] * i, c, -flat[2] * i], n: [flat[0] * c, i, flat[2] * c] }; };
+    /** The least air between this ear and the flesh; it stops as soon as there is too little. */
+    const air = (w, t, stop) => { const k = ear(w, t), f = odd ? earForm(k, form) : null; let least = 9; for (const [u, v] of spots) { let q = add(add(add(k.base, k.dir, (u * big - 0.05) * k.s), k.up, (v * big - 0.07) * k.s), k.n, (0.1 * u * u - 0.2 * v * v) * big * k.s); if (f) q = f.to(q); q = head.joint.put(q); for (const { p, c, r } of flesh) { if (len(sub(q, c)) - r > least) continue; const d = far(p, ...q); if (d < least) least = d; } if (least < stop) return least; } return least; };
+    let best = null, most = [-9, e.want, 0]; for (const t of [0, 0.14, 0.28, 0.42]) for (let w = 0.3; w < 2.05; w += 0.08) { if (best && w + t * 0.9 >= best[2]) break; const a = air(w, t, need); if (a >= need) { best = [w, t, w + t * 0.9]; break; } if (a > most[0]) most = [a, w, t]; }
+    out.push(best ? [best[0], best[1]] : [most[1], most[2]]);
+  }
+  return out;
+}
+const known = new WeakMap();
+/** The elephant with its ears where they really are, for the handles on the page. */
+export function freed(doc) {
+  if (doc.pose.ears.free || (doc.odd?.ears ?? 1) < 1) return doc; if (!known.has(doc)) { const free = freeEars(laid(doc), doc); known.set(doc, free ? { ...doc, pose: { ...doc.pose, ears: { ...doc.pose.ears, free } } } : doc); } return known.get(doc);
+}
 export function plan(doc, help = {}) {
+  const job = laid(doc, help); if (doc.idea?.kind === 'moments' || doc.pose.ears.free) return job; const free = freeEars(job, doc);
+  return free ? laid({ ...doc, pose: { ...doc.pose, ears: { ...doc.pose.ears, free } } }, help) : job;
+}
+function laid(doc, help = {}) {
   if (doc.idea?.kind === 'moments') return moments(doc, help);
   const cross = doc.idea?.kind === 'cross' ? CROSS[doc.idea.animal] ?? CROSS.lion : null;
   let kin = null;

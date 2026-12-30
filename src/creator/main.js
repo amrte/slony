@@ -9,7 +9,7 @@ import { PARTS, odd, derive, add, sub, len } from './skeleton.js';
 import { put } from './posing.js';
 import { STYLES } from './styles.js';
 import { KINDS, ALL, EXTRAS, more } from './extras.js';
-import { SHAPES, FLATS, plan, finder, warpOf, trunkOf } from './plan.js';
+import { SHAPES, FLATS, plan, freed, finder, warpOf, trunkOf } from './plan.js';
 import { handles, nearest, drag } from './edit.js';
 import { fresh, another, nine, PAPERS, CLAYS } from './surprise.js';
 import { POSES, CURVES, strike, bendTrunk, vary, mirror } from './poses.js';
@@ -817,7 +817,7 @@ function knobs() {
   quick2();
   const bend = part === 'trunk' && crossing()?.head;
   if (!shaping() || !part || (doc.idea && !bend)) return view.setKnobs((shownKnobs = []));
-  const s = bend ? trunkOf(doc).s : derive(doc);
+  const s = bend ? trunkOf(doc).s : derive(part === 'ears' ? freed(doc) : doc);
   shownKnobs = handles(part, s);
   // Handles sit on the bent elephant; dragging works on the straight one.
   const warp = warpOf(s);
@@ -852,7 +852,7 @@ canvas.addEventListener('pointerdown', (e) => {
     const name = ALL[hit.part];
     if (!shaping()) return;
     if (name !== part) choose(name);
-    const s = derive(doc), warp = warpOf(s);
+    const s = derive(name === 'ears' ? freed(doc) : doc), warp = warpOf(s);
     h = nearest(name, s, warp ? warp.from(hit.q) : hit.q);
     if (h) h = { ...h, straight: h.p, p: warp ? warp.to(h.p) : h.p };
     at = hit.q;
