@@ -32,29 +32,42 @@ const SKY = /* glsl */ `
     s += skySun * skyKind.x * ( 0.34 * exp( ( c - 1.0 ) * 9.0 ) + 0.5 * exp( ( c - 1.0 ) * 90.0 ) );
     if ( fine > 0.5 && d.y > -0.004 ) {
       float a = acos( clamp( c, -1.0, 1.0 ) ); vec3 disc = max( mix( skySun, vec3( 1.0, 0.95, 0.82 ), 0.62 ), min( s * 1.25, vec3( 1.0 ) ) );
-      if ( skyKind.y > 0.0 ) { vec2 q = vec2( dot( d.xz, vec2( -sunWay.z, sunWay.x ) ), d.y - sunWay.y ) * 70.0; disc *= 1.0 - 0.2 * smoothstep( 0.1, 0.9, sin( q.x * 1.3 + 0.7 ) * sin( q.y * 1.6 + 1.2 ) + 0.45 * sin( q.x * 3.1 + q.y * 2.3 ) + 0.1 ); }
+      if ( skyKind.y > 0.6 ) { vec2 q = vec2( dot( d.xz, vec2( -sunWay.z, sunWay.x ) ), d.y - sunWay.y ) * 70.0; disc *= 1.0 - 0.2 * smoothstep( 0.1, 0.9, sin( q.x * 1.3 + 0.7 ) * sin( q.y * 1.6 + 1.2 ) + 0.45 * sin( q.x * 3.1 + q.y * 2.3 ) + 0.1 ); }
       s = mix( s, disc * BLAZE, smoothstep( skyKind.z + 0.004, skyKind.z - 0.003, a ) );
       if ( skyKind.y > 0.0 ) { vec3 q = d * 70.0, cell = floor( q ), f = fract( q ) - 0.5; float k = speck( cell ); vec3 j = vec3( speck( cell + 7.1 ), speck( cell + 3.7 ), speck( cell + 9.3 ) ) - 0.5; s += skyKind.y * step( 0.955, k ) * smoothstep( 0.11, 0.02, length( f - j * 0.6 ) ) * ( 0.35 + 0.65 * pow( fract( k * 991.0 ), 2.0 ) ) * smoothstep( 0.02, 0.22, d.y ) * vec3( 0.9, 0.95, 1.0 ); }
     }
     return s;
   }`;
 
+// Still water, for dreams: it mirrors what stands in it, small waves pass over it, and now and then a drop falls
+const WATER = /* glsl */ `
+  vec3 water( vec3 ground ) {
+    vec3 eye = vGround - cameraPosition; float far = length( eye ); vec2 q = vGround.xz, n = vec2( 0.0 );
+    for ( int i = 0; i < 4; i ++ ) { float a = float( i ) * 1.9 + 0.4, f = 3.1 + float( i ) * 2.7; vec2 d = vec2( cos( a ), sin( a ) ); n += d * cos( dot( q, d ) * f + clock * ( 0.55 + 0.21 * float( i ) ) + float( i ) ) * 0.25; }
+    n *= 0.35;
+    for ( int i = 0; i < 3; i ++ ) { vec2 v = q - drops[ i ].xy; float r = length( v ), age = clock - drops[ i ].z, w = r - age * 0.42; n += v / max( r, 0.05 ) * sin( w * 34.0 ) * exp( -w * w * 90.0 ) * exp( -age * 0.75 ) * 2.4; }
+    vec4 m = wetMatrix * vec4( vGround, 1.0 ); vec2 uv = m.xy / m.w + n * 0.011 / ( 0.4 + 0.12 * far );
+    float f = pow( 1.0 - clamp( -eye.y / far, 0.0, 1.0 ), 2.4 );
+    return mix( ground * ( 1.0 - 0.4 * wet ), texture2D( wetMap, clamp( uv, 0.002, 0.998 ) ).rgb, wet * mix( 0.52, 0.95, f ) );
+  }`;
+
 /** The lamp, the sky and the ground of one scene. */
 export class Light {
   constructor(renderer, scene, ground, size = 2048, { grain = 1, near = 1, blaze = 1, skin = 0.03 } = {}) {
-    installSoftShadows(); this.near = near; this.turn = 0; renderer.shadowMap.type = THREE.BasicShadowMap; Object.assign(this, { renderer, scene, ground });
+    installSoftShadows(); this.near = near; this.turn = 0; this.coarse = 1; renderer.shadowMap.type = THREE.BasicShadowMap; Object.assign(this, { renderer, scene, ground });
     const lamp = (this.lamp = new THREE.DirectionalLight(0xffffff, 1)); lamp.castShadow = true; lamp.shadow.mapSize.set(size, size); lamp.shadow.bias = -0.0002; lamp.shadow.normalBias = skin; /* the ground takes none of it, so that shadows begin right at the feet */ scene.add(lamp, lamp.target);
-    const u = (this.uniforms = { skyHigh: { value: new THREE.Color() }, skyLow: { value: new THREE.Color() }, skySun: { value: new THREE.Color() }, sunWay: { value: new THREE.Vector3(0, 1, 0) }, skyKind: { value: new THREE.Vector4() }, mist: { value: new THREE.Vector2(14, 40) } }); this.through = { value: 0.6 };
+    const u = (this.uniforms = { skyHigh: { value: new THREE.Color() }, skyLow: { value: new THREE.Color() }, skySun: { value: new THREE.Color() }, sunWay: { value: new THREE.Vector3(0, 1, 0) }, skyKind: { value: new THREE.Vector4() }, mist: { value: new THREE.Vector2(14, 40) }, wet: { value: 0 }, wetMap: { value: null }, wetMatrix: { value: new THREE.Matrix4() }, clock: { value: 0 }, drops: { value: [0, 1, 2].map(() => new THREE.Vector3(0, 0, -9)) } }); this.through = { value: 0.6 };
     const dome = (fine) => new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: fine, toneMapped: false, uniforms: u,
       vertexShader: 'varying vec3 way; void main() { way = position; vec4 p = projectionMatrix * mat4( mat3( modelViewMatrix ) ) * vec4( position, 1.0 ); gl_Position = p.xyww; }',
       fragmentShader: `varying vec3 way;${SKY.replace('BLAZE', blaze.toFixed(1))}\nvoid main() { gl_FragColor = vec4( skyAt( normalize( way ), ${fine ? '1.0' : '0.0'} ), 1.0 );\n#include <colorspace_fragment>\n${fine ? `gl_FragColor.rgb += ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) - 0.5 ) * ${(grain / 200).toFixed(5)};` : ''} }` }));
     this.dome = dome(true); this.dome.frustumCulled = false; this.dome.renderOrder = -5; this.dome.visible = false; scene.add(this.dome); this.around = new THREE.Scene(); const d = dome(false); d.frustumCulled = false; this.around.add(d); this.floorGlow = new THREE.Mesh(new THREE.CircleGeometry(30, 32).rotateX(-PI / 2).translate(0, -1.2, 0), new THREE.MeshBasicMaterial({ toneMapped: false })); this.around.add(this.floorGlow);
     // The ground goes over into the sky that stands behind it
-    ground.material.fog = false; const before = ground.material.onBeforeCompile; ground.material.onBeforeCompile = (s) => { before?.call(ground.material, s); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGround;').replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace('directionalLightShadows[ i ].shadowNormalBias', '0.0015')).replace('#include <project_vertex>', '#include <project_vertex>\nvGround = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vGround; uniform vec2 mist;${SKY.replace('BLAZE', '1.0')}`).replace('#include <fog_fragment>', '#include <fog_fragment>\n{ vec3 w = vGround - cameraPosition; float l = length( w ); w /= l; w.y = 0.0; gl_FragColor = mix( gl_FragColor, linearToOutputTexel( vec4( skyAt( normalize( w ), 0.0 ), 1.0 ) ), smoothstep( mist.x, mist.y, l ) ); }'); };
+    ground.material.fog = false; const before = ground.material.onBeforeCompile; ground.material.onBeforeCompile = (s) => { before?.call(ground.material, s); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGround;').replace('#include <shadowmap_vertex>', THREE.ShaderChunk.shadowmap_vertex.replace('directionalLightShadows[ i ].shadowNormalBias', '0.0015')).replace('#include <project_vertex>', '#include <project_vertex>\nvGround = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vGround; uniform vec2 mist; uniform float wet, clock; uniform sampler2D wetMap; uniform mat4 wetMatrix; uniform vec3 drops[ 3 ];${SKY.replace('BLAZE', '1.0')}
+${WATER}`).replace('#include <fog_fragment>', '#include <fog_fragment>\nif ( wet > 0.001 ) gl_FragColor.rgb = water( gl_FragColor.rgb );\n{ vec3 w = vGround - cameraPosition; float l = length( w ); w /= l; w.y = 0.0; gl_FragColor = mix( gl_FragColor, linearToOutputTexel( vec4( skyAt( normalize( w ), 0.0 ), 1.0 ) ), smoothstep( mist.x, mist.y, l ) ); }'); };
     this.box = { c: new THREE.Vector3(0.3, 1, 0), r: 2.2 }; this.studio = null; this.key = '';
   }
   /** The lamp shines on this shape only, so its shadow is as fine as it can be. */
-  around3(geometry, more = 1.12) { geometry.computeBoundingSphere(); const s = geometry.boundingSphere; if (s && s.radius > 0) { this.box.c.copy(s.center); this.box.r = s.radius * more; } if (this.now) this.aim(this.now); }
+  around3(geometry, more = 1.12, moved = null) { if (!geometry.boundingSphere) geometry.computeBoundingSphere(); const s = geometry.boundingSphere; if (s && s.radius > 0) { this.box.c.copy(s.center); if (moved) this.box.c.add(moved); this.box.r = s.radius * more; } if (this.now) this.aim(this.now); }
   aim(L) {
     const a = (L.turn * PI) / 180, h = (L.high * PI) / 180, way = this.uniforms.sunWay.value.set(sin(a) * cos(h), sin(h), cos(a) * cos(h)), { c, r } = this.box, { shadow } = this.lamp, cam = shadow.camera, range = 2 * r + 0.2;
     this.lamp.position.copy(c).addScaledVector(way, r + 0.1); this.lamp.target.position.copy(c); this.lamp.target.updateMatrixWorld(); Object.assign(cam, { left: -r, right: r, top: r, bottom: -r, near: 0, far: range }); cam.updateProjectionMatrix(); shadow.needsUpdate = true;
@@ -66,12 +79,12 @@ export class Light {
   set(L, paper, dim = 1) {
     this.now = L; const u = this.uniforms, day = !L.sky, { lamp, scene, ground } = this, sun = new THREE.Color(L.sun), floor = new THREE.Color(paper), push = 2 ** ((L.strong - 0.5) * 2.6), fill = 2 ** ((0.5 - L.dark) * 3.2);
     lamp.color.copy(sun); lamp.intensity = L.power * push * dim; this.aim(L); scene.environmentIntensity = dim < 1 ? 0.12 : L.fill * fill;
-    u.skyKind.value.set(day ? 0 : L.glow, L.stars ?? 0, L.mood === 'moon' ? 0.03 : 0.036, day ? 1 : 0); u.mist.value.set(...(L.mist ?? [14, 40]).map((v) => v * this.near)); this.through.value = L.through ?? 0.6;
-    if (day) u.skyLow.value.copy(floor), scene.background.copy(floor); else { u.skyHigh.value.set(L.sky); const low = new THREE.Color(L.low), was = new THREE.Color(MOODS[L.mood].sky), warm = new THREE.Color(MOODS[L.mood].sun); u.skyLow.value.setRGB(...['r', 'g', 'b'].map((k) => min(1, low[k] * (0.4 + 0.6 * (sun[k] + 0.04) / (warm[k] + 0.04)) * (0.65 + 0.35 * (u.skyHigh.value[k] + 0.05) / (was[k] + 0.05))))); u.skySun.value.copy(sun); }
+    u.skyKind.value.set(day ? 0 : L.glow, L.stars ?? 0, L.disc ?? (L.mood === 'moon' ? 0.03 : 0.036), day ? 1 : 0); u.mist.value.set(...(L.mist ?? [14, 40]).map((v) => v * this.near)); this.through.value = L.through ?? 0.6;
+    if (day) u.skyLow.value.copy(floor), scene.background.copy(floor); else { u.skyHigh.value.set(L.sky); const low = new THREE.Color(L.low), own = MOODS[L.mood] ?? L, was = new THREE.Color(own.sky), warm = new THREE.Color(own.sun); u.skyLow.value.setRGB(...['r', 'g', 'b'].map((k) => min(1, low[k] * (0.4 + 0.6 * (sun[k] + 0.04) / (warm[k] + 0.04)) * (0.65 + 0.35 * (u.skyHigh.value[k] + 0.05) / (was[k] + 0.05))))); u.skySun.value.copy(sun); }
     this.dome.visible = !day; ground.material.color.copy(floor); if (!day) ground.material.color.lerp(new THREE.Color(L.soil ?? L.low).lerp(sun, 0.3), L.earth);
     // What shiny things mirror: the studio by day, else the sky itself and the ground it lies on
     if (day) { scene.environment = this.studio; this.key = ''; return; }
-    const key = [L.mood, L.sun, L.sky, L.turn.toFixed(0), L.high.toFixed(0), paper].join(); if (key === this.key) { scene.environment = this.mirror.texture; return; } this.key = key;
+    const key = [L.mood, L.sun, L.sky, (L.turn / this.coarse).toFixed(0), (L.high / this.coarse).toFixed(0), L.mood === 'dream' ? (L.glow * 20).toFixed(0) : paper].join(); if (key === this.key) { scene.environment = this.mirror.texture; return; } this.key = key;
     this.floorGlow.material.color.copy(ground.material.color).multiply(new THREE.Color().copy(sun).multiplyScalar(L.power * sin((L.high * PI) / 180) * 0.32).add(new THREE.Color().copy(u.skyHigh.value).lerp(u.skyLow.value, 0.4).multiplyScalar(0.55)));
     this.maker ??= new THREE.PMREMGenerator(this.renderer); const old = this.mirror; this.mirror = this.maker.fromScene(this.around, 0.03, 0.05, 60); scene.environment = this.mirror.texture; old?.dispose();
   }

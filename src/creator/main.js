@@ -11,7 +11,7 @@ import { STYLES } from './styles.js';
 import { KINDS, ALL, EXTRAS, more } from './extras.js';
 import { SHAPES, FLATS, plan, freed, finder, warpOf, trunkOf } from './plan.js';
 import { handles, nearest, drag } from './edit.js';
-import { fresh, another, nine, PAPERS, CLAYS } from './surprise.js';
+import { fresh, another, nine, PAPERS, LIGHT, CLAYS } from './surprise.js';
 import { POSES, CURVES, strike, bendTrunk, vary, mirror } from './poses.js';
 import { View, Portraits } from './view.js';
 import { IDEAS, ideaTools, kindOf, inked } from './ideas.js';
@@ -20,11 +20,14 @@ import { cutout } from './cutout.js';
 import { STUFF, KINDS_OF, nature } from './stuff.js';
 import { fromWords, fromVoice, sample } from './origins.js';
 import { voices } from './voice.js';
-import { marriages, wed, ofDoc, ofGallery, SLUGS, thanks } from './marriage.js';
+import { marriages, wed, couple, ofDoc, ofGallery, SLUGS, thanks } from './marriage.js';
 import { CROSS } from './crossings.js';
 import { wardrobe, surpriseOutfit } from './wardrobe.js';
 import { PLACES, isDressed, tidyWear } from './wear.js';
 import { MOODS, lightOf, tidyLight } from './light.js';
+import { Dream } from './dream.js';
+import { imagine, title, THEMES } from './visions.js';
+import './air.js';
 
 const $ = (id) => document.getElementById(id);
 const all = (q, root = document) => [...root.querySelectorAll(q)];
@@ -391,7 +394,7 @@ $('kindBack').addEventListener('click', () => { kindList = true; refreshIdeas();
 /** Small pictures of parents, one after the other. */
 let sitting = Promise.resolve();
 const portrait = (d, canvas) => { sitting = sitting.then(async () => { if (!canvas.isConnected) await new Promise((f) => setTimeout(f, 60)); const mesh = await quick.ask({ ...d, base: false }, { cell: 0.05, parts: false }); if (mesh.stats) portraits.take(mesh, d, canvas); }).catch(() => {}); };
-const kin = marriages({ el, $, read, portrait });
+const kin = marriages({ el, $, read, portrait, here: () => doc });
 /** A tick that starts a movement, and a button that films it. */
 const IDEA_FILM = (what, file, is, set) => {
   const i = el('input', { type: 'checkbox', checked: is() }), b = el('button', { type: 'button', textContent: 'Save a film' }); i.addEventListener('change', () => { set(i.checked); play(); });
@@ -769,6 +772,18 @@ function greet(d) {
 $('guestShut').addEventListener('click', () => { $('guest').hidden = true; });
 $('guestKeep').addEventListener('click', () => { $('guest').hidden = true; $('keep').click(); });
 if (guest !== undefined) greet(guest);
+/** Breeding begins with a mother; then one chooses the father, and sees the child at once. */
+function breed(mother) {
+  const child = { ...fresh(), paper: doc.paper, ...sameLight(), idea: { ...wed(doc), a: mother } }; kindList = false; part = null; chosen = -1; $('why').hidden = true;
+  kin.ask('father', (father) => { child.idea = couple(mother, father); commit(child, true); open('magic'); });
+}
+$('breed').addEventListener('click', () => kin.ask('mother', (mother) => setTimeout(() => breed(mother))));
+// From the gallery: “Breed it with another”
+// As a start page for a screen on the wall: create.html#daydream
+const slumber = () => { if (location.hash !== '#daydream') return; const go = () => (work.shownMesh ? (dream(), screensaver(true)) : setTimeout(go, 200)); go(); };
+addEventListener('hashchange', slumber); setTimeout(slumber, 300);
+const wooed = () => { const slug = /^#breed=([\w-]{1,80})$/.exec(location.hash)?.[1]; if (!slug) return; history.replaceState(null, '', location.pathname + location.search); if (SLUGS.includes(slug)) breed(ofGallery(slug)); };
+addEventListener('hashchange', wooed); setTimeout(wooed, 400);
 addEventListener('hashchange', async () => { if (!isShared(location.hash)) return; const d = await fromHash(location.hash).then(valid).catch(() => null); if (d) { const { href } = location; chosen = -1; commit(d, true); history.replaceState(null, '', href); } greet(d); });
 function gallery() {
   const list = read('slony-made', []);
@@ -803,51 +818,65 @@ $('file').addEventListener('change', async () => {
   $('kept').close();
   commit(d, true);
 });
-// The dream machine: one elephant turns into the next, and never stops
+// The dream machine: one elephant turns into the next, and each of them stands still long enough to be looked at
 
-let dreaming = null;
-const hexes = (a, b, t) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')}`;
-function apparition() {
-  const x = Math.random(), some = nine(fresh(), { keep: {}, odds: 0.45, relatives: false, before: [] })[0], all = Object.keys(CROSS);
-  if (x < 0.42) return { ...ofDoc({ ...some, style: 'natural', idea: { kind: 'cross', animal: all[Math.floor(Math.random() * all.length)], d: 0.1 } }), paper: some.paper };
-  if (x < 0.62) return { ...ofGallery(SLUGS[Math.floor(Math.random() * SLUGS.length)]), paper: some.paper };
-  return { ...ofDoc({ ...some, ...(some.style === 'herd' ? { style: 'natural' } : {}), idea: null }), paper: some.paper };
+let dreaming = null, diary = [];
+const wishes = { theme: 'all', sound: false, ...read('slony-dream', {}) }, wish = (key, value) => { wishes[key] = value; write('slony-dream', wishes); };
+function dreamSays(state, now) {
+  const run = dreaming; if (state !== 'making' && state !== 'ready') document.body.classList.toggle('sharp', state === 'sharp'); if (state === 'sharp') $('dreamName').textContent = title(now.doc);
+  const making = run && !run.next && !run.changing; $('dreamSay').textContent = state === 'asleep' ? 'Falling asleep' : state === 'changing' ? 'Changing' : run?.stay ? 'Staying here' : making ? (run.hurry ? 'The next one is almost ready' : 'Dreaming up the next one') : 'The next one is ready';
 }
 async function dream() {
-  const run = (dreaming = { doc: null }), lanes = [new Lane(), new Lane()], LONG = 9000, options = { cell: 0.044, parts: false };
-  $('dream').hidden = false; $('dreamSay').textContent = 'Falling asleep'; document.body.classList.add('dreaming'); $('catch').disabled = true; $('wake').focus();
-  const at = (a, b, t) => ({ ...fresh(), ...sameLight(), paper: hexes(a.paper, b.paper, t), idea: { kind: 'child', a, b, t, recipe: 'even', seed: 1 } });
-  let a = { ...ofDoc(doc), paper: doc.paper }, b = apparition(), ahead = lanes[0].ask(at(a, b, 0), options).catch(() => null);
-  for (let i = 0; dreaming === run; i++) {
-    const c = apparition(), lane = lanes[i % 2];
-    const first = await ahead;
-    if (dreaming !== run) break;
-    ahead = lanes[(i + 1) % 2].ask(at(b, c, 0), options).catch(() => null);
-    if (!first) { a = b; b = c; continue; }
-    $('dreamSay').textContent = 'Dreaming'; $('catch').disabled = false;
-    for (const began = performance.now(); dreaming === run; ) {
-      const u = (performance.now() - began) / LONG;
-      if (u >= 1) break;
-      const d = at(a, b, +(u * u * (3 - 2 * u)).toFixed(3)), mesh = await lane.ask(d, options).catch(() => null);
-      if (dreaming !== run) break;
-      if (mesh?.stats) (run.doc = d), view.show(mesh, d);
-      await new Promise(requestAnimationFrame);
-    }
-    a = b; b = c;
-  }
-  for (const l of lanes) l.worker?.terminate();
+  if (dreaming || !shapeMesh()) return; if (isFolded()) folding(false); theatre = false; flow(); diary = []; clearTimeout(work.timer); slow.clear(); work.version++; $('finer').hidden = true;
+  const mine = () => read('slony-made', []).map((m) => valid(m.doc)).filter(Boolean), at = (a, b, t) => ({ ...fresh(), base: false, paper: b.paper, idea: { kind: 'child', a: ofDoc(a), b: ofDoc(b), t: +t.toFixed(4), recipe: 'even', seed: 1 } });
+  $('dream').hidden = false; document.body.classList.add('dreaming'); $('dreamName').textContent = ''; $('dreamTheme').value = wishes.theme; for (const b of ['dreamStay', 'dreamSound', 'dreamLike']) $(b).setAttribute('aria-pressed', 'false');
+  dreaming = new Dream({ view, lane: () => new Lane(), imagine: (theme, like, before) => imagine(theme, like, before, mine(), LIGHT), frame: at, title, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, say: (state, now) => (state === 'asleep' ? setTimeout(() => dreaming && dreamSays(state, now)) : dreamSays(state, now)), dreamt: (now, canvas) => { const c = el('canvas', { width: 320, height: 280 }), k = Math.min(canvas.width / 320, canvas.height / 280), w = 320 * k, h = 280 * k; c.getContext('2d').drawImage(canvas, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h, 0, 0, 320, 280); diary.push({ doc: now.doc, name: title(now.doc), picture: c }); if (diary.length > 60) diary.shift(); } }, { doc: structuredClone(doc), mesh: shapeMesh() }, { theme: wishes.theme });
+  if (wishes.sound) hear(true); awake(); $('wake').focus({ preventScroll: true });
 }
+/** The mesh on the table now, as fine as it is. */
+const shapeMesh = () => work.shownMesh;
+function hear(on) { const s = dreaming?.sound; if (!s) return; if (on && !s.c) { s.start(); s.chord(dreaming.now.hour.id); } else if (!on) s.stop(); $('dreamSound').setAttribute('aria-pressed', String(on)); }
+/** The bar goes away when nobody moves, and comes back at once. */
+let quiet;
+function awake() { document.body.classList.remove('drowsy'); clearTimeout(quiet); if (dreaming) quiet = setTimeout(() => { if (dreaming && !$('dream').matches(':hover') && !$('dream').contains(document.activeElement?.matches('select') ? document.activeElement : null)) document.body.classList.add('drowsy'); }, 4500); }
+for (const e of ['pointermove', 'pointerdown', 'keydown', 'focusin']) addEventListener(e, () => dreaming && awake(), true);
+/** Wakes up: with the elephant of this moment, or to the diary of all that were seen. */
 function wake(caught) {
-  const run = dreaming;
-  if (!run) return;
-  dreaming = null;
-  $('dream').hidden = true; document.body.classList.remove('dreaming');
-  if (caught && run.doc) { chosen = -1; part = null; theatre = false; open('magic'); commit({ ...run.doc, name: 'Caught in a dream' }, true); } else work.touch();
+  const run = dreaming; if (!run) return; dreaming = null; const d = run.caught; run.wake(); clearTimeout(quiet); $('dream').hidden = true; screensaver(false); document.body.classList.remove('dreaming', 'drowsy', 'sharp');
+  if (caught) take(d); else { work.touch(); if (diary.length) remember(); }
 }
-$('sleep').addEventListener('click', () => { if (!dreaming) dream(); });
+const take = (d) => { chosen = -1; part = null; theatre = false; const own = d.idea?.kind === 'child' ? 'magic' : tab; commit({ ...(valid(d) ?? d), name: d.name || '', ...sameLight() }, true); open(own); };
+function remember() {
+  $('diaryList').replaceChildren(...diary.map((v) => { const b = el('button', { type: 'button', className: 'pick' }, v.picture), li = el('li', { className: 'idea' }, b, el('strong', { textContent: v.name })); b.setAttribute('aria-label', `Open ${v.name}`); b.addEventListener('click', () => { $('diary').close(); take(structuredClone(v.doc)); }); return li; })); $('diary').showModal();
+}
+$('diaryShut').addEventListener('click', () => $('diary').close());
+$('dreamTheme').append(...Object.entries(THEMES).map(([k, t]) => new Option(t, k))); $('dreamTheme').addEventListener('change', () => { wish('theme', $('dreamTheme').value); const run = dreaming; if (!run) return; const none = wishes.theme === 'mine' && !read('slony-made', []).length; run.theme = wishes.theme; if (!run.changing) run.like = false, run.prepare(); $('dreamSay').textContent = none ? 'You have kept no elephants yet, so it is everything' : 'Dreaming up the next one'; });
+$('sleep').addEventListener('click', dream);
+$('dreamStay').addEventListener('click', () => { const run = dreaming; run.stay = !run.stay; $('dreamStay').setAttribute('aria-pressed', String(run.stay)); if (!run.stay && !run.changing) run.began = Math.max(run.began, run.clock - 9); dreamSays('ready', run.now); });
+const onward = () => { const run = dreaming; if (!run) return; run.stay = false; $('dreamStay').setAttribute('aria-pressed', 'false'); run.hurry = true; dreamSays('ready', run.now); };
+$('dreamNext').addEventListener('click', onward);
+$('dreamLike').addEventListener('click', () => { const run = dreaming; if (run.changing) return; run.like = true; run.prepare(); onward(); });
+$('dreamSound').addEventListener('click', () => { const on = !dreaming.sound.c; hear(on); wish('sound', on); });
+/** A screensaver: the whole screen, nothing on it but the dream, and the display stays awake. A click, a tap or Esc brings the bar back. */
+let lamp = null, leftAt = -1e9; // the same Esc must not also end the dream
+const onlyDream = () => document.body.classList.contains('screensaver');
+async function stayLit() { try { if (onlyDream() && !document.hidden && !lamp) { lamp = await navigator.wakeLock.request('screen'); lamp.addEventListener('release', () => { lamp = null; }); } } catch { /* not every browser can */ } }
+function screensaver(on) {
+  if (on === onlyDream()) return; document.body.classList.toggle('screensaver', on);
+  if (on) { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => {}); document.activeElement?.blur(); stayLit(); } else { leftAt = performance.now(); if (document.fullscreenElement) document.exitFullscreen(); lamp?.release(); awake(); }
+}
+$('dreamFull').addEventListener('click', () => screensaver(true));
+document.addEventListener('visibilitychange', stayLit);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) screensaver(false); });
+{ let from = null; addEventListener('pointerdown', (e) => { from = onlyDream() ? [e.clientX, e.clientY] : null; }, true); addEventListener('pointerup', (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 8) screensaver(false); from = null; }, true); }
 $('catch').addEventListener('click', () => wake(true));
 $('wake').addEventListener('click', () => wake(false));
-addEventListener('keydown', (e) => { if (!dreaming || ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || (['Enter', ' '].includes(e.key) && e.target.closest?.('#dream'))) return; e.preventDefault(); e.stopPropagation(); wake(e.key !== 'Escape'); }, true);
+addEventListener('keydown', (e) => { if (!dreaming || document.querySelector('dialog[open]')) return; const act = { Escape: () => (onlyDream() ? screensaver(false) : performance.now() - leftAt > 700 && wake(false)), ArrowRight: onward }[e.key]; if (act && !e.target.closest?.('select')) { e.preventDefault(); e.stopPropagation(); act(); } }, true);
+{ // Turning the head while asleep
+  const at = new Map(); let wide2 = 0; const v = $('view');
+  addEventListener('pointermove', (e) => { if (!dreaming) return; dreaming.pull = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2]; const q = at.get(e.pointerId); if (!q) return; const x = e.clientX - q[0], y = e.clientY - q[1]; at.set(e.pointerId, [e.clientX, e.clientY]); if (at.size === 1) dreaming.turn(x, y); else { const [a, b] = [...at.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (wide2) dreaming.closer(wide2 / d); wide2 = d; } });
+  v.addEventListener('pointerdown', (e) => { if (dreaming) at.set(e.pointerId, [e.clientX, e.clientY]), (wide2 = 0); }, true); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => at.delete(e.pointerId)); v.addEventListener('wheel', (e) => { if (dreaming) e.preventDefault(), dreaming.closer(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+}
 
 // From a word or a voice
 
@@ -1072,12 +1101,13 @@ function margins() {
   $('stage').style.setProperty('--shift', `${($('tools').offsetLeft + $('tools').offsetWidth) / 2}px`);
 }
 new ResizeObserver(margins).observe($('stage'));
-Object.defineProperties(window.maker, { doc: { get: () => doc, set: (d) => commit(d) }, stats: { get: () => stats }, work: { value: work } });
+Object.defineProperties(window.maker, { doc: { get: () => doc, set: (d) => commit(d) }, stats: { get: () => stats }, dreaming: { get: () => dreaming }, diary: { get: () => diary }, work: { value: work } });
 // A picture of any document from any side, for reviewing styles.
 window.maker.greet = (t) => ({ text: t, ...inked(t, 52) });
 window.maker.word = (t) => fromWords(t).doc;
 window.maker.voice = (id) => fromVoice(sample(id)).doc;
 window.maker.portraits = portraits;
+window.maker.turn = (slug) => ofGallery(slug).turn;
 window.maker.ask = (d, options) => quick.ask(d, options);
 window.maker.pose = (d, id, flip) => strike({ ...fresh(), ...d }, id, flip);
 window.maker.snap = async (d, from, size = 512, cell = 0.018, close = null) => { const c = el('canvas', { width: size, height: size }); portraits.renderer.setSize(size, size, false); portraits.take(await quick.ask({ ...fresh(), ...d }, { cell, parts: false }), { ...fresh(), ...d }, c, from, close); return c.toDataURL('image/jpeg', 0.92); };

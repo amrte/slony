@@ -3,6 +3,7 @@ import { elephants } from './catalog.js';
 import { Stage, LIGHTS } from './stage.js';
 import { lightOf, tidyLight } from './creator/light.js';
 import { read, write } from './store.js';
+import PARENTS from './creator/gallery.json';
 import { Check } from './check.js';
 import { Mine } from './mine.js';
 import { Browse, date } from './browse.js';
@@ -117,6 +118,9 @@ async function open(item) {
   document.title = `${item.name} | Slony`;
   $('name').textContent = item.name;
   $('origin').textContent = item.origin;
+  // In the workshop it can have children, with an elephant of your own or another one from here
+  $('breed').hidden = !Object.hasOwn(PARENTS, item.id);
+  $('breed').href = `create.html#breed=${item.id}`;
   $('story').textContent = item.story;
   const credit = $('credit');
   credit.replaceChildren(item.credit.text, ' ');

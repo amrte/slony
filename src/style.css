@@ -439,6 +439,20 @@ h2 {
 .two button {
   padding-inline: 6px;
 }
+.wide {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--soft);
+  text-decoration: none;
+}
+.wide:hover {
+  background: var(--soft-more);
+}
+.wide[hidden] {
+  display: none;
+}
 #mine .stars {
   grid-template-columns: 1fr repeat(5, 32px);
   align-items: center;

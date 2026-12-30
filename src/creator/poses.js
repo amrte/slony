@@ -57,14 +57,48 @@ const rad = Math.PI / 180;
 const long = (p) => p.slice(1).reduce((n, q, i) => n + len(sub(q, p[i])), 0);
 const DOWN = long(CURVES.down);
 
-/** Bends the trunk into one of the curves, seen from the room. Its length stays. */
+/** Bends the trunk into one of the curves (or into points of your own), seen from the room. Its length stays. */
 export function bendTrunk(p, name) {
-  const back = flipped(headTurn(p)), lift = flipped(bodyTurn(p)), from = p.trunk.p[0], c = CURVES[name], k = long(p.trunk.p) / long(c);
+  const back = flipped(headTurn(p)), lift = flipped(bodyTurn(p)), from = p.trunk.p[0], c = Array.isArray(name) ? name : CURVES[name], k = long(p.trunk.p) / long(c);
   // A trunk hangs in front of the face: when the head turns, a curve without a side of its own turns along
   const w = c.every((q) => !q[2]) ? (p.head.turn ?? 0) : 0, along = (q) => [q[0] * Math.cos(w), q[1], q[0] * Math.sin(w)];
   p.trunk.p = c.map((q) => add(from, turned(back, turned(lift, along(q))), k));
 }
 
+let air = null;
+/** air.js tells how much room a trunk has. It needs whole elephants, and those need the poses, so it registers here. */
+export const measureAir = (f) => { air = f; };
+const PLAIN = pose(), sum = (p) => p.trunk.p.flat().map((v) => v.toFixed(3)).join();
+const usual = (p) => ['l', 'h', 'w', 'y'].every((k) => Math.abs(p.body[k] - PLAIN.body[k]) < 0.02) && Math.abs(p.head.s - PLAIN.head.s) < 0.02 && Math.abs(long(p.trunk.p) - DOWN) < 0.05 && !p.body.belly && !p.body.chest;
+/** On another body the curve of a pose may end in the chest or in a tusk. Then it opens step by step, only as far as it must. */
+function free(d, name) {
+  const p = d.pose; bendTrunk(p, name);
+  if (air && !usual(p)) {
+    let best = [air(d), p.trunk.p];
+    search: for (const to of ['reach', 'forward', 'up']) for (const t of [0.15, 0.3, 0.45, 0.6, 0.8, 1]) { if (best[0] >= 0.015) break search; bendTrunk(p, CURVES[name].map((q, i) => q.map((v, a) => v + (CURVES[to][i][a] - v) * t))); const a = air(d); if (a > best[0]) best = [a, p.trunk.p]; }
+    p.trunk.p = best[1];
+  }
+}
+/** Where the feet of this pose go on this body. */
+function stance(p) {
+  const q = POSES[p.id] ?? POSES.standing, { rest, roll = 0, y } = { ...q, y: p.body.y }, step = strideOf(p.body, rest), side = roll ? () => 1 : (i) => (i % 2 ? -1 : 1), far = p.id === 'lying' ? Math.max(0, y - 1.2) : 0;
+  // Without a roll, sideways means outwards for both feet of a pair. Very long legs lie stretched out, or they would not fold beside each other.
+  return (q.feet ?? pose().legs.feet).map((f, i) => [f[0] * step[f.length > 2 ? 1 : 0] + far * (i < 2 ? 1.15 : -0.14), (f[1] + (i > 1 ? 0.33 * far : 0)) * side(i) || 0, ...f.slice(2)]);
+}
+const steps = (p) => p.legs.feet.flat().map((v) => v.toFixed(3)).join();
+/** The feet again for another body, if nobody moved them by hand; else their steps are only made to fit. */
+export function refoot(d, was, now) {
+  const p = d.pose, [, flip, , sum4] = p.trunk.auto ?? [];
+  if (sum4 !== undefined && sum4 === steps(p) + '' && p.id) { p.legs.feet = stance(p); if (flip) p.legs.feet = [1, 0, 3, 2].map((i) => [p.legs.feet[i][0], -p.legs.feet[i][1] || 0, ...p.legs.feet[i].slice(2)]); p.trunk.auto[3] = steps(p); return; }
+  p.legs.feet = p.legs.feet.map((f) => { const k = f.length > 2 ? 1 : 0; return [(f[0] * now[k]) / was[k], ...f.slice(1)]; });
+}
+/** Is the trunk still as the pose bent it, or did somebody bend it by hand? */
+export const untouched = (p) => p.trunk.auto?.[2] === sum(p);
+/** Bends it again for another body. */
+export function rebend(d) {
+  const p = d.pose, [name, flip] = p.trunk.auto; if (!CURVES[name]) return d;
+  if (flip) mirror(d); free(d, name); if (flip) mirror(d); p.trunk.auto = [name, flip, sum(p), p.trunk.auto[3]]; return d;
+}
 /** Gives a stored pose (d.pose) another posture and leaves the sizes alone. `flip` swaps left and right. */
 export function strike(d, id, flip = false) {
   const q = POSES[id] ?? POSES.standing, p = d.pose, plain = pose();
@@ -73,15 +107,14 @@ export function strike(d, id, flip = false) {
   Object.assign(p.body, { pitch: pitch * rad, roll: roll * rad, up, rest, arch, curl });
   Object.assign(p.head, { nod: (q.nod ?? (q.look ?? 0) - pitch) * rad + Math.atan(0.9 * arch), // a round back also lowers the head
     turn: turn * rad, tilt: tilt * rad });
-  const feet = q.feet ?? plain.legs.feet, side = roll ? (i) => 1 : (i) => (i % 2 ? -1 : 1);
-  // Without a roll, sideways means outwards for both feet of a pair.
-  const step = strideOf(p.body, rest); p.legs.feet = feet.map((f, i) => [f[0] * step[f.length > 2 ? 1 : 0], f[1] * side(i) || 0, ...f.slice(2)]);
+  p.legs.feet = stance(p);
   p.ears.spread = q.ears?.[0] ?? plain.ears.spread;
   p.ears.lift = q.ears?.[1] ?? 0;
   p.ears.apart = q.ears?.[2] ?? 0; // one ear further open than the other
   p.tail.tip = turned(flipped(bodyTurn(p)), q.tail ?? plain.tail.tip);
-  bendTrunk(p, q.trunk ?? 'down');
+  free(d, q.trunk ?? 'down');
   if (flip) mirror(d);
+  p.trunk.auto = [q.trunk ?? 'down', flip ? 1 : 0, sum(p), steps(p)];
   d.base = d.base === true ? true : 'auto';
   return d;
 }

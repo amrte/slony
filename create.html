@@ -55,7 +55,8 @@
           <button id="surprise" type="button" class="main">Surprise me</button>
           <form id="say"><input id="word" class="word" type="text" maxlength="60" placeholder="Type anything" aria-label="Type anything and get its elephant" autocomplete="off" enterkeyhint="go" /><button type="submit">Make it</button></form>
           <p id="why" class="tip" role="status" hidden></p>
-          <div class="row even"><button id="sing" type="button">Use my voice</button><button id="sleep" type="button">Dream machine</button></div>
+          <div class="row even"><button id="sleep" type="button">Dream machine</button><button id="breed" type="button">Breed two</button></div>
+          <button id="sing" type="button">Use my voice</button>
           <h3>Or begin with one of these</h3>
           <div id="shows" class="tiles many"></div>
         </div>
@@ -218,7 +219,7 @@
 
     <dialog id="parents" aria-labelledby="parentTitle">
       <div class="top"><h2 id="parentTitle">Choose the mother</h2><input id="parentFind" class="word" type="search" placeholder="Find by name" aria-label="Find by name" /><button id="parentShut" type="button">Close</button></div>
-      <h3 id="parentMineTitle">My elephants</h3>
+      <h3 id="parentMineTitle">Yours</h3>
       <ul id="parentMine" class="cards"></ul>
       <h3>From the gallery</h3>
       <ul id="parentAll" class="cards"></ul>
@@ -229,7 +230,25 @@
       <ul id="family"></ul>
     </dialog>
 
-    <div id="dream" hidden><p id="dreamSay" role="status">Falling asleep</p><button id="catch" type="button" class="main">Catch this one</button><button id="wake" type="button">Wake up</button></div>
+    <div id="dream" hidden>
+      <h2 id="dreamName" aria-live="polite"></h2>
+      <div id="dreamBar">
+        <p id="dreamSay" role="status">Falling asleep</p>
+        <button id="dreamStay" type="button" aria-pressed="false">Stay here</button>
+        <button id="dreamNext" type="button">Next</button>
+        <button id="dreamLike" type="button">More like this</button>
+        <label class="choice">Dream about<select id="dreamTheme" aria-label="Dream about"></select></label>
+        <button id="dreamSound" type="button" aria-pressed="false">Sound</button>
+        <button id="dreamFull" type="button">Screensaver</button>
+        <button id="catch" type="button" class="main">Catch this one</button>
+        <button id="wake" type="button">Wake up</button>
+      </div>
+    </div>
+    <dialog id="diary" aria-labelledby="diaryTitle">
+      <div class="top"><h2 id="diaryTitle">What you dreamt</h2><button id="diaryShut" type="button">Close</button></div>
+      <p class="tip">Choose one to work on it.</p>
+      <ul id="diaryList"></ul>
+    </dialog>
 
     <dialog id="share" aria-labelledby="shareName">
       <div class="top"><h2 id="shareName">Share this elephant</h2><button id="shareShut" type="button">Close</button></div>

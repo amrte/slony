@@ -17,7 +17,7 @@ export const IDEAS = {
   cross: { name: 'An impossible crossing', tip: 'The head is always an elephant’s. Its pose decides where it looks and what the trunk does.', start: { animal: 'lion', d: 0.7 } },
   craft: { name: 'Unusual crafts', tip: 'Knitted, woven, mended with gold, grown from crystal. Pose and parts work as before.', start: { craft: 'knit', size: 0.5, seed: 0 }, keeps: true },
   geometry: { name: 'Geometry and waves', tip: 'Elephants made of sines, circles and solids. Pose and parts work as before.', as: 'craft', start: { craft: 'minimal', size: 0.5, seed: 0 }, keeps: true },
-  child: { name: 'A child of two', tip: 'Marry two elephants: yours, or any of the gallery. Their child can be married again.', start: {} },
+  child: { name: 'Breed two elephants', tip: 'Choose two parents: yours, or any of the gallery. Their child can have children too.', start: {} },
   job: { name: 'An elephant with a job', tip: 'Real, hollow, usable things. Made for the size you choose under Print.', start: { job: 'teapot', lid: 'beside' }, keeps: true },
   move: { name: 'It really moves', tip: 'Most of them are printed in one go, already put together. The gaps are part of the model.', start: { way: 'links', n: 0.5 }, keeps: true },
   stack: { name: 'Towers and parades', tip: 'Your elephant, several times. The one on top keeps your pose.', start: { form: 'tower', n: 4 }, keeps: true },
@@ -104,7 +104,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
     child: () => {
       const { idea } = doc(), parent = (key, who) => { const p = idea[key], b = el('button', { type: 'button' }, kin.face(p), el('span', { textContent: nameOf(p) }), el('small', { textContent: `${who}. Change` })); b.addEventListener('click', () => kin.ask(who.toLowerCase(), (q) => change((d) => { d.idea[key] = q; }))); return b; };
       const round = (key, who) => (idea[key].gallery ? [slider(`Turn the ${who}`, idea[key].turn ?? 0, -Math.PI, Math.PI, (d, v) => { d.idea[key].turn = v; })] : []);
-      return [el('div', { className: 'couple' }, parent('a', 'Mother'), parent('b', 'Father')), choice('Who gives what', names(RECIPES), idea.recipe, (d, v) => { d.idea.recipe = v; }), tune('Takes after', 't', 0, 1, ['Its mother', 'Its father']), pair(button('Another child', () => change((d) => { d.idea = sibling(d.idea); })), button('Family tree', () => kin.tree(doc()))), ...round('a', 'mother'), ...round('b', 'father')];
+      return [el('div', { className: 'couple' }, parent('a', 'Mother'), parent('b', 'Father')), choice('Who gives what', names(RECIPES), idea.recipe, (d, v) => { d.idea.recipe = v; d.idea.t = RECIPES[v].t ?? 0.5; }), tune('Takes after', 't', 0, 1, ['Its mother', 'Its father']), pair(button('Another child', () => change((d) => { d.idea = sibling(d.idea); })), button('Family tree', () => kin.tree(doc()))), ...round('a', 'mother'), ...round('b', 'father')];
     },
     job: () => {
       const { job } = doc().idea, tell = { teapot: 'The trunk pours. Ordinary printing plastic is not safe for food or hot tea, so keep it for show.', pot: 'Three holes in the belly let the water out.', pens: 'Five holes for pencils up to 8 mm.', bank: 'Coins up to 26 mm go in at the back. The plug for the belly is printed beside it.', whistle: 'Blow in at the tail. Drawn like a recorder, but nobody has printed and blown it yet. Print it 100 mm high or more.', chess: 'King, queen, bishop, knight, rook and pawn. For a whole set print the pawn sixteen times, bishop, knight and rook four times each, king and queen twice.' };
