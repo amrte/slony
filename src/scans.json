@@ -1,0 +1,601 @@
+[
+ {
+  "id": "elephant-and-obelisk",
+  "name": "Elephant and Obelisk",
+  "origin": "Rome, 1667. Marble",
+  "story": "Gian Lorenzo Bernini designed it for the square in front of Santa Maria sopra Minerva. The elephant carries a real Egyptian obelisk. The scan ended just below its tip, which was closed here with a plain point.",
+  "paper": "#1f4e6e",
+  "yaw": -0.75,
+  "author": "Piervincenzo.Nardese",
+  "uid": "88b52a3699234452ad556238fa2c2e21",
+  "licence": "by",
+  "facts": {
+   "mat": "Marble",
+   "place": "Rome, Italy",
+   "date": "1667"
+  }
+ },
+ {
+  "id": "broken-elephant-of-hampi",
+  "name": "Broken elephant of Hampi",
+  "origin": "Hampi, India. Stone",
+  "story": "A temple elephant among the ruins of Hampi. Its trunk is gone and its folds are worn, but it still leans forward.",
+  "paper": "#b8462c",
+  "yaw": -0.9,
+  "author": "renderman47",
+  "uid": "b62673759c7c4abdb0bbe20b97355a7e",
+  "licence": "by",
+  "facts": {
+   "mat": "Stone",
+   "place": "Hampi, India"
+  }
+ },
+ {
+  "id": "temple-elephant-of-dharmasthala",
+  "name": "Temple elephant of Dharmasthala",
+  "origin": "Dharmasthala, India",
+  "story": "It stands by the great statue of Bahubali, with a garland round its neck.",
+  "paper": "#124a4b",
+  "yaw": -2.1,
+  "author": "kandeep",
+  "uid": "8d962c8ffb91450185cb21caab7e2829",
+  "licence": "by",
+  "facts": {
+   "mat": "Stone",
+   "place": "Dharmasthala, India"
+  }
+ },
+ {
+  "id": "elephant-plant-stand",
+  "name": "Elephant plant stand",
+  "origin": "Painted wood, about 2 m tall",
+  "story": "The saddle is an open tub, large enough for a potted plant.",
+  "paper": "#d6a32b",
+  "yaw": -0.9,
+  "author": "Virtuon",
+  "uid": "700fbe02ddd6454889276bf85a673a77",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "blue-elephant-stool",
+  "name": "Blue elephant stool",
+  "origin": "Glazed ceramic",
+  "story": "A garden stool: you sit on the cushion on its back. White raised ornaments cover the dark blue glaze.",
+  "paper": "#cfc3ae",
+  "yaw": -0.3,
+  "author": "patritevi",
+  "uid": "42629214873b4db2968e7a3751d76f0e",
+  "licence": "by",
+  "facts": {
+   "mat": "Ceramic"
+  }
+ },
+ {
+  "id": "large-carved-elephant",
+  "name": "Large carved elephant",
+  "origin": "India. Carved wood, 35 cm tall",
+  "story": "It walks over a jagged piece of ground cut from the same block, with one foot already lifted.",
+  "paper": "#8db4bd",
+  "yaw": -0.55,
+  "author": "Megalith3D",
+  "uid": "1d06f22bebf14595bd644e2a716455a2",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood",
+   "place": "India"
+  }
+ },
+ {
+  "id": "small-carved-elephant",
+  "name": "Small carved elephant",
+  "origin": "India. Carved wood, 15.5 cm tall",
+  "story": "A thin strap runs round its belly, tied over the back.",
+  "paper": "#7a2422",
+  "yaw": -0.5,
+  "author": "Megalith3D",
+  "uid": "21508564b7734960bd37c776c94ca3dc",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood",
+   "place": "India"
+  }
+ },
+ {
+  "id": "two-coloured-elephant",
+  "name": "Two-coloured elephant",
+  "origin": "Tanzania. Carved wood",
+  "story": "The carver used both colours of the wood: dark for the front, pale for the back and the trunk.",
+  "paper": "#27463f",
+  "yaw": -2.1,
+  "author": "gentz",
+  "uid": "a9c0f9777f6c409ca935a8a1db67d070",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood",
+   "place": "Tanzania"
+  }
+ },
+ {
+  "id": "hand-carved-elephant",
+  "name": "Striding elephant with raised trunk",
+  "origin": "Hand-carved wood, 18 cm long",
+  "story": "It strides out and trumpets. The tusks are of paler wood.",
+  "paper": "#c27c3a",
+  "yaw": -0.8,
+  "author": "Tyler Jackson",
+  "uid": "bf9e92348ebc4b7080da5b9543507760",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "smooth-sitting-elephant",
+  "name": "Smooth sitting elephant",
+  "origin": "Carved wood, 10.5 cm tall",
+  "story": "Hardly more than an ear, a trunk and a foot. The grain of the wood does the rest.",
+  "paper": "#cfc3ae",
+  "yaw": -0.6,
+  "author": "Moshe Caine",
+  "uid": "049da8a347cf4173b0d7f7fd31f40c61",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "white-elephant",
+  "name": "White elephant",
+  "origin": "Carved wood",
+  "story": "From the wood carving workshop HolzKunst, who also made the scan.",
+  "paper": "#1f4e6e",
+  "yaw": -0.2,
+  "author": "HolzKunst",
+  "uid": "be563066c230495abbcbdd962ea60652",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "coco-the-elephant",
+  "name": "Coco",
+  "origin": "Sri Lanka. Carved coconut shell",
+  "story": "Carved from a coconut and bought on a beach. The fibres of the shell make its hair.",
+  "paper": "#d9939a",
+  "yaw": -2.5,
+  "author": "gooseman",
+  "uid": "80a7a2e35a1245fab7e66b47f37e2c15",
+  "licence": "by",
+  "facts": {
+   "mat": "Coconut",
+   "place": "Sri Lanka"
+  }
+ },
+ {
+  "id": "zanzibar-elephant",
+  "name": "Jambo elephant",
+  "origin": "Zanzibar, Tanzania. Stone",
+  "story": "“Jambo” means hello in Swahili. The word and the stars are scratched into the red surface.",
+  "paper": "#27463f",
+  "yaw": 0.3,
+  "author": "TAHPaul",
+  "uid": "545d4ac1a420408eb4a74ceefeabbec3",
+  "licence": "by",
+  "facts": {
+   "mat": "Stone",
+   "place": "Zanzibar, Tanzania"
+  }
+ },
+ {
+  "id": "blue-painted-elephant",
+  "name": "Blue painted elephant",
+  "origin": "Painted figure",
+  "story": "White dashes from head to foot, and a flower where the saddle would be.",
+  "paper": "#c27c3a",
+  "yaw": -3.6,
+  "author": "Haydi Bravo",
+  "uid": "63be3269095d4448a3d4e08be1d4ab62",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "pink-painted-elephant",
+  "name": "Pink painted elephant",
+  "origin": "Painted figure",
+  "story": "Yellow on the inside of the legs, stars and waves on the outside, and a pattern on every side.",
+  "paper": "#124a4b",
+  "yaw": -0.35,
+  "author": "JF Andréani",
+  "uid": "5be3eaa4821946eb9634ed774706c06f",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "patchwork-elephant",
+  "name": "Patchwork elephant",
+  "origin": "Painted figure",
+  "story": "Red, white and green fields cover it like a quilt. It raises its trunk high.",
+  "paper": "#d6a32b",
+  "yaw": -0.65,
+  "author": "Soy3D",
+  "uid": "2e49996f8b834192a3a423b9c642d0e9",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "lucky-elephant-with-spiral",
+  "name": "Lucky elephant with a spiral",
+  "origin": "Painted figure",
+  "story": "The author calls it the elephant of luck. A red spiral turns on its flank, and small beads cover the skin.",
+  "paper": "#4b2847",
+  "yaw": 0.45,
+  "author": "rimatosa",
+  "uid": "35d3991f36814e94bee171901cfe13ee",
+  "licence": "by-sa",
+  "facts": {}
+ },
+ {
+  "id": "elephant-with-lace-pattern",
+  "name": "Elephant with a lace pattern",
+  "origin": "Decorative figure",
+  "story": "Flowers and scales are pressed into the whole surface, like lace.",
+  "paper": "#8db4bd",
+  "yaw": 0.5,
+  "author": "SCAN REALITY",
+  "uid": "e864690cedf44b36ac1f02b1876e016c",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "bronze-coloured-elephant",
+  "name": "Elephant with a scroll pattern",
+  "origin": "Decorative figure, about 15 cm tall",
+  "story": "Tendrils and leaves wind over the body down to the feet.",
+  "paper": "#7a2422",
+  "yaw": -2.1,
+  "author": "CLACE",
+  "uid": "698909fb744b4ed6b708b36606cb7e98",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "decorated-indian-elephant",
+  "name": "Decorated Indian elephant",
+  "origin": "India",
+  "story": "A heavy saddlecloth with large scrolls, and rings round the ankles. The scan has no colours.",
+  "paper": "#27463f",
+  "yaw": -0.55,
+  "author": "Karl Hõbelaid",
+  "uid": "1c6b25332fb347dbbcba298c9a9c321f",
+  "licence": "by",
+  "facts": {
+   "place": "India"
+  }
+ },
+ {
+  "id": "elephant-with-blanket",
+  "name": "Elephant with a blanket",
+  "origin": "Ornament",
+  "story": "It trumpets in a quilted blanket with a fringe. The scan has no colours.",
+  "paper": "#c27c3a",
+  "yaw": -0.6,
+  "author": "portablecomputing",
+  "uid": "91c1af07cfc542f29a2c54c75cc9fa32",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "grey-elephant-with-blanket",
+  "name": "Grey elephant with a blanket",
+  "origin": "Garden figure",
+  "story": "A patterned blanket and bangles, and a trunk that nearly reaches the ground.",
+  "paper": "#cfc3ae",
+  "yaw": -2.0,
+  "author": "thelostcity",
+  "uid": "66e7165fa48f46ce852f6e7163499545",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "ribbed-elephant",
+  "name": "Ribbed elephant",
+  "origin": "Decorative figure",
+  "story": "Its ears are laid like fans, and fine ribs run down the body.",
+  "paper": "#2d5f91",
+  "yaw": 0.1,
+  "author": "Sprurge",
+  "uid": "96f8d9d2728248008ab2fbfec4868b22",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "brown-wooden-elephant",
+  "name": "Brown wooden elephant",
+  "origin": "Carved wood",
+  "story": "A simple dark elephant with small tusks.",
+  "paper": "#d9939a",
+  "yaw": -0.5,
+  "author": "william-jarrett",
+  "uid": "89594511a5664ea285de2c54822aca62",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "black-elephant-with-white-tusks",
+  "name": "Black elephant with white tusks",
+  "origin": "Decorative figure",
+  "story": "The trunk makes a ring over its forehead.",
+  "paper": "#1f4e6e",
+  "yaw": -0.85,
+  "author": "Emm",
+  "uid": "5473c05f6dcd4e2e911fb231a818a51c",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "silver-elephant-on-a-stand",
+  "name": "Silver-coloured elephant on a stand",
+  "origin": "Decorative figure",
+  "story": "It rears up from a little stand with feet of its own.",
+  "paper": "#7a2422",
+  "yaw": -0.8,
+  "author": "higan69",
+  "uid": "2d31ce6b990a4821a01ab37bee9ae2a6",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "elephant-with-a-tall-trunk",
+  "name": "Elephant with a tall trunk",
+  "origin": "Carved wood",
+  "story": "A sitting elephant whose trunk is longer than the rest of it.",
+  "paper": "#124a4b",
+  "yaw": -0.5,
+  "author": "Chavife",
+  "uid": "311ce45d28f540b19cfa1f6ba9b85f28",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "two-elephants-together",
+  "name": "Two elephants together",
+  "origin": "Decorative figure",
+  "story": "A large and a small elephant walk side by side, trunks in the air.",
+  "paper": "#d6a32b",
+  "yaw": 0.9,
+  "author": "M-Schiller",
+  "uid": "6942df2d83084ea6869ac4f0293e5d55",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "holey-heffalump",
+  "name": "Holey Heffalump",
+  "origin": "Clay-coloured figure",
+  "story": "A sitting elephant with a round hole in its back. Heffalumps are the elephants of Winnie-the-Pooh; the name was given by its scanner.",
+  "paper": "#4b2847",
+  "yaw": -0.5,
+  "author": "Paul.Davidson",
+  "uid": "d63737f35c2d48388de33d9a371d3458",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "baby-elephant-teapot",
+  "name": "Baby elephant teapot",
+  "origin": "Glazed ceramic",
+  "story": "The trunk is the spout, the patched cap is the lid.",
+  "paper": "#b8462c",
+  "yaw": -0.45,
+  "author": "Center Additive Manufacturing",
+  "uid": "5069de3fd9194021bf82468853832bc4",
+  "licence": "by",
+  "facts": {
+   "mat": "Ceramic"
+  }
+ },
+ {
+  "id": "red-sitting-elephant",
+  "name": "Red sitting elephant",
+  "origin": "Decorative figure",
+  "story": "It sits back and lays its trunk on its forehead. Scanned for a course at a university in Athens.",
+  "paper": "#8db4bd",
+  "yaw": -0.75,
+  "author": "mariast",
+  "uid": "7494b2767b0a47bbb3a73bcadb5ce675",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "green-elephant",
+  "name": "Green elephant",
+  "origin": "Metal-coloured figure",
+  "story": "A long thin trunk, a high forehead and a pattern in relief on its back.",
+  "paper": "#c27c3a",
+  "yaw": -1.5,
+  "author": "gnani.katta",
+  "uid": "bd691bdc45ab4f91ae9304df4190e2e3",
+  "licence": "by-sa",
+  "facts": {}
+ },
+ {
+  "id": "yellow-painted-elephant",
+  "name": "Yellow painted elephant",
+  "origin": "Painted figure",
+  "story": "Probably from a flea market. Spirals, dots and tiger stripes cover the yellow. The scan was open below and was closed for printing.",
+  "paper": "#4b2847",
+  "yaw": -0.4,
+  "author": "James",
+  "uid": "d9567eefd6b9443290d07e5e757fecbc",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "mammoth-charm",
+  "name": "Mammoth charm",
+  "origin": "Pendant, 2 cm long",
+  "story": "A mammoth with combed hair, small enough for a necklace. The ring on its back is part of it.",
+  "paper": "#cfc3ae",
+  "yaw": -0.5,
+  "author": "Samantha Porter",
+  "uid": "f767e0ca9ab6491d9172f68d05c2ba55",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "lyuba-the-baby-mammoth",
+  "name": "Lyuba, the baby mammoth",
+  "origin": "Siberia, Ice Age. Mummy, 85 cm tall",
+  "story": "A real mammoth calf, found in 2007 in the frozen ground of Siberia. She was one month old. The shape comes from a CT scan; the plate is ours.",
+  "paper": "#2d5f91",
+  "yaw": 0.5,
+  "author": "C. Yamahata",
+  "uid": "856833d6b91b4af4bcc5a41a941ecde6",
+  "licence": "by",
+  "facts": {
+   "place": "Siberia, Russia",
+   "date": "Ice Age",
+   "kind": "Real animals"
+  }
+ },
+ {
+  "id": "dancing-ganesha-4",
+  "name": "Dancing Ganesha on a round base",
+  "origin": "Metal-coloured figure",
+  "story": "One foot stands on the round base, the other is in the air.",
+  "paper": "#d9939a",
+  "yaw": -0.3,
+  "author": "lh",
+  "uid": "e9b974a63a594b87a0e1ebafe9c0ac65",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "red-metal-ganesha",
+  "name": "Red metal Ganesha",
+  "origin": "Metal",
+  "story": "Red paint has stayed in the hollows and shows every line of the casting.",
+  "paper": "#1f4e6e",
+  "yaw": -0.35,
+  "author": "scanboxyz",
+  "uid": "16612460f39e401daff0b0080efe97c4",
+  "licence": "by-sa",
+  "facts": {
+   "mat": "Metal"
+  }
+ },
+ {
+  "id": "ganesha-on-a-lotus",
+  "name": "Ganesha on a lotus",
+  "origin": "Decorative figure",
+  "story": "He sits on an open lotus, with a ring of light behind his crown.",
+  "paper": "#b8462c",
+  "yaw": -0.4,
+  "author": "weareprintlab",
+  "uid": "1a62e331af614bb5ad6a2038113f2266",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "golden-ganesha",
+  "name": "Golden Ganesha",
+  "origin": "Gold-coloured figure",
+  "story": "A tall crown, a round halo and a smooth golden shine.",
+  "paper": "#1f4e6e",
+  "yaw": -3.5,
+  "author": "Kevin",
+  "uid": "20ae7e1bdbdd4df2a910f94072ff92c6",
+  "licence": "by-sa",
+  "facts": {}
+ },
+ {
+  "id": "ganesha-on-a-leaf",
+  "name": "Ganesha on a leaf",
+  "origin": "Ceramic, matt black, 16 cm tall",
+  "story": "A large leaf is his seat and his shelter. The scan has no colours.",
+  "paper": "#d6a32b",
+  "yaw": -0.3,
+  "author": "ETATech3D Limited",
+  "uid": "368f9ed5c1354424a40ab0f13f024d29",
+  "licence": "by",
+  "facts": {
+   "mat": "Ceramic"
+  }
+ },
+ {
+  "id": "turquoise-ganesha",
+  "name": "Turquoise Ganesha",
+  "origin": "Figure with a green-blue surface",
+  "story": "He leans against a tall round halo.",
+  "paper": "#4b2847",
+  "yaw": -3.1,
+  "author": "BO SONGPOL",
+  "uid": "15f5f8d0239941b6847e504d838f93ff",
+  "licence": "by",
+  "facts": {}
+ },
+ {
+  "id": "ganesha-from-bali",
+  "name": "Ganesha from Bali",
+  "origin": "Bali, Indonesia",
+  "story": "Brought home from Bali, and damaged on the flight: look closely and you find the cracks. The scan has no colours.",
+  "paper": "#8db4bd",
+  "yaw": 1.5,
+  "author": "peel-3d.com",
+  "uid": "d05f15f778c749d3851abbdde388b055",
+  "licence": "by",
+  "facts": {
+   "place": "Bali, Indonesia"
+  }
+ },
+ {
+  "id": "ganesha-mask",
+  "name": "Ganesha mask",
+  "origin": "Carved wood",
+  "story": "A mask with a tall crown and leaf-shaped ears. The back is hollow.",
+  "paper": "#8db4bd",
+  "yaw": -0.5,
+  "author": "Rigsters",
+  "uid": "2beef44155d9435a8a71f5bfcdc21a9b",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "carved-wooden-ganesha",
+  "name": "Carved wooden Ganesha",
+  "origin": "Carved wood",
+  "story": "Carved from one narrow block, with a shield behind his back.",
+  "paper": "#27463f",
+  "yaw": -0.35,
+  "author": "SCANOLOGY_3D",
+  "uid": "d6d837627f6c4b02b137286c39d6081e",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ },
+ {
+  "id": "ganesha-on-a-throne",
+  "name": "Ganesha on a throne",
+  "origin": "Carved wood",
+  "story": "He sits on a high carved throne and wears a crown of leaves.",
+  "paper": "#c27c3a",
+  "yaw": -3.5,
+  "author": "lilscan",
+  "uid": "c32a49373859405fb9f619fb18b370fc",
+  "licence": "by",
+  "facts": {
+   "mat": "Wood"
+  }
+ }
+]

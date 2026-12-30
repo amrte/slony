@@ -102,7 +102,10 @@ def filled(verts, faces, thicken=0.0, resolution=420):
 
 def level(parts, limit=18):
     """Rest the figure on its feet: turn the hull face it would stand on to the floor."""
-    hull = trimesh.util.concatenate([trimesh.Trimesh(p.vertices, p.faces) for p in parts]).convex_hull
+    # Points closer than 1/500 of the figure count as one, or fine scans offer tens of thousands of faces to try.
+    points = np.concatenate([p.vertices.view(np.ndarray) for p in parts])
+    grain = np.ptp(points, axis=0).max() / 500
+    hull = trimesh.Trimesh(np.unique(np.round(points / grain), axis=0) * grain).convex_hull if len(points) > 60000 else trimesh.Trimesh(points).convex_hull
     size = np.ptp(hull.vertices[:, 1])
     from scipy.spatial import ConvexHull
 
@@ -159,7 +162,7 @@ def solidify(verts, faces, cut, alpha, base, thicken):
     ms.meshing_remove_duplicate_vertices()
     try:
         ms.meshing_repair_non_manifold_edges()
-        ms.meshing_close_holes(maxholesize=4000, selfintersection=False)
+        ms.meshing_close_holes(maxholesize=4000 if len(faces) < 200000 else 600, selfintersection=False)
     except pymeshlab.PyMeshLabException as err:
         print("hole closing skipped:", err)
     ms.generate_alpha_wrap(alpha=pymeshlab.PercentageValue(alpha), offset=pymeshlab.PercentageValue(alpha / 12))

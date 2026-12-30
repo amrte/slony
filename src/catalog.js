@@ -3,6 +3,7 @@
 import models from './models.json';
 import museum from './museum.json';
 import photos from './photos.json';
+import scans from './scans.json';
 import { factsOf } from './facts.js';
 
 const CC = {
@@ -199,4 +200,7 @@ const fromMuseums = museum.map((m, i) => {
   };
 });
 
-export const elephants = [...list, ...fromMuseums].filter((e) => models[e.id]).map((e) => ({ ...e, info: models[e.id], facts: factsOf(e, e.record) }));
+/** Scans that people have put on Sketchfab under a free licence. */
+const fromScanners = scans.map((s) => ({ ...s, record: s.facts, credit: scan(s.author, s.uid, s.licence) }));
+
+export const elephants = [...list, ...fromMuseums, ...fromScanners].filter((e) => models[e.id]).map((e) => ({ ...e, info: models[e.id], facts: factsOf(e, e.record) }));

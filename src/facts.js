@@ -17,9 +17,9 @@ const BY_HAND = {
 };
 
 const COUNTRIES = [
-  ['Asia', { 'Myanmar': /myanmar|burma/, 'Thailand': /thailand/, 'Cambodia': /cambodia|khmer/, 'Vietnam': /vietnam/, 'Laos': /laos/, 'Indonesia': /indonesia|\bjava\b/, 'China': /china/, 'Japan': /japan/, 'Pakistan': /pakistan|gandhara/, 'Nepal': /nepal/, 'Tibet': /tibet/, 'India': /india\b|bengal|deccan|orissa/, 'Sri Lanka': /sri lanka|ceylon/, 'Iran': /iran/ }],
-  ['Africa', { 'Egypt': /egypt/, 'South Africa': /south africa/, 'Ghana': /ghana/, 'Cameroon': /cameroon/, 'Nigeria': /nigeria/, 'Congo': /[ck]ongo/, 'Africa, country not known': /africa/ }],
-  ['Europe', { 'England': /england/, 'Germany': /germany/, 'Netherlands': /netherlands/, 'Estonia': /estonia/, 'Russia': /russia|petersburg/ }],
+  ['Asia', { 'Myanmar': /myanmar|burma/, 'Thailand': /thailand/, 'Cambodia': /cambodia|khmer/, 'Vietnam': /vietnam/, 'Laos': /laos/, 'Indonesia': /indonesia|bali\b|\bjava\b/, 'China': /china/, 'Japan': /japan/, 'Pakistan': /pakistan|gandhara/, 'Nepal': /nepal/, 'Tibet': /tibet/, 'India': /india\b|bengal|deccan|orissa/, 'Sri Lanka': /sri lanka|ceylon/, 'Iran': /iran/ }],
+  ['Africa', { 'Egypt': /egypt/, 'South Africa': /south africa/, 'Ghana': /ghana/, 'Cameroon': /cameroon/, 'Nigeria': /nigeria/, 'Congo': /[ck]ongo/, 'Tanzania': /tanzania|zanzibar/, 'Africa, country not known': /africa/ }],
+  ['Europe', { 'England': /england/, 'Germany': /germany/, 'Netherlands': /netherlands/, 'Estonia': /estonia/, 'Russia': /russia|petersburg/, 'Italy': /italy/ }],
   ['America', { 'United States': /united states|usa/ }],
 ];
 const MATERIALS = {
