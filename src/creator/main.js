@@ -1,3 +1,4 @@
+import { BUILDS, sized, mixed } from './builds.js';
 import { SHOWS } from './shows.js';
 import { placed, toPDF } from './paper.js';
 import '@fontsource-variable/rubik';
@@ -397,7 +398,10 @@ function toolsOf(p) {
   if (p === 'tail' && kin.tail === false) return note(`This one has no tail to change (${short}).`);
   return list.filter((e) => e.tagName !== 'BUTTON' && !(FIXED[p] ?? []).some((t) => e.textContent.startsWith(t)));
 }
+/** Which kinds of elephant can take another body shape, and which can melt. Only what does something is shown. */
+const shapes = (d) => !(d.idea?.kind === 'move' && d.idea.way === 'beest'), melts = (d) => shapes(d) && d.idea?.kind !== 'cross' && !d.idea?.of;
 function refreshPart() {
+  $('whole').hidden = Boolean(part) || !shapes(doc);
   for (const r of all('[name=part]')) r.checked = r.value === part;
   $('both').parentElement.hidden = part !== 'legs';
   $('partTools').replaceChildren(...(part ? [...toolsOf(part), ...(PARTS.includes(part) && !crossing() ? [partStyle()] : []), partStuff(), (() => { const b = el('button', { type: 'button', textContent: EXTRAS.includes(part) ? 'Take it away' : 'Reset this part' }); b.addEventListener('click', () => commit(edit(resetPart))); return b; })()] : [el('p', { className: 'tip', textContent: 'Drag the trunk, an ear or a foot. Drag beside the elephant to turn it.' })]));
@@ -522,13 +526,16 @@ swatches($('colours'), CLAYS, 'colour');
 swatches($('papers'), PAPERS, 'paper');
 for (const r of all('[name=finish]')) r.addEventListener('change', () => { doc = edit((d) => { d.finish = r.value; }); view.paint(doc); commit(); strip(); });
 
-for (const id of ['likeness', 'exaggerate', 'chance']) {
-  $(id).addEventListener('input', () => change(edit((d) => { d.look[id] = +$(id).value; })));
-  $(id).addEventListener('change', () => commit());
+$('exaggerate').addEventListener('input', () => change(edit((d) => { d.look.exaggerate = +$('exaggerate').value; })));
+$('melt').addEventListener('input', () => change(edit((d) => { d.look.likeness = 1 - $('melt').value; })));
+for (const id of ['exaggerate', 'melt']) $(id).addEventListener('change', () => commit());
+for (const [id, b] of Object.entries(BUILDS)) {
+  const t = el('button', { type: 'button', title: b.name }, el('img', { src: `${import.meta.env.BASE_URL}kinds/build-${id}.webp`, alt: '', loading: 'lazy', width: 200, height: 175 }), el('span', { textContent: b.name }));
+  t.setAttribute('role', 'radio'); t.dataset.build = id; t.addEventListener('click', () => commit(edit((d) => { sized(d, b); d.look.chance = 0; if (id === 'normal') d.look.exaggerate = 0, d.look.likeness = 1; d.pose.build = id; }), true)); $('builds').append(t);
 }
+$('mixShape').addEventListener('click', () => commit(edit((d) => { mixed(d); d.look.chance = 0; d.pose.build = 'mixed'; }), true));
 $('detailRange').addEventListener('input', () => change(edit((d) => { d.look.detail = +$('detailRange').value; })));
 $('detailRange').addEventListener('change', () => commit());
-$('roll').addEventListener('click', () => commit(edit((d) => { d.look.seed = Math.floor(Math.random() * 1e6); if (d.look.chance < 0.15) d.look.chance = 0.4; })));
 $('natural').addEventListener('change', () => commit(edit((d) => { d.natural = $('natural').checked; })));
 $('both').addEventListener('change', () => commit(edit((d) => { d.both = $('both').checked; })));
 
@@ -917,7 +924,8 @@ let drawn = '';
 function refresh() {
   $('undo').disabled = !past.length;
   $('redo').disabled = !future.length;
-  for (const id of ['likeness', 'exaggerate', 'chance']) $(id).value = doc.look[id];
+  $('exaggerate').value = doc.look.exaggerate; $('melt').value = 1 - doc.look.likeness; $('meltRow').hidden = !melts(doc); $('whole').hidden = Boolean(part) || !shapes(doc);
+  for (const b of all('#builds button')) b.setAttribute('aria-checked', b.dataset.build === (doc.pose.build ?? 'normal'));
   for (const t of tiles) t.b.setAttribute('aria-checked', t.id === doc.style);
   $('styleBox').hidden = ['cross', 'child', 'craft'].includes(doc.idea?.kind) || Boolean(doc.idea?.of); // there the style changes nothing
   for (const b of all('#stuff button')) b.setAttribute('aria-checked', b.dataset.stuff === (doc.stuff?.all ?? ''));
