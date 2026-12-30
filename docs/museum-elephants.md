@@ -2,6 +2,14 @@
 
 162 objects from 33 museums, all with photos or scans that may be reused. Each photo was looked at one by one.
 
+**Finished on 30 December 2026.** 143 of these are in the gallery, together with true scans and other elephants 165 in all. Five were left out:
+
+| Elephant | Why |
+| --- | --- |
+| Elephant on wheels with a god on its back (Stockholm) | Two tries: the only photo is straight from the front, the wheels became lumps |
+| Ganesha seated on two lions (New York) | Two tries: a thin, patchy shell that would only print at 320 mm; the only photo is taken through glass |
+| Elephant shaped jar 2, Lime jar, Ganesha 6 (Minneapolis) | A true 3D scan of the same object is used instead |
+
 ## Ready to transform (66)
 
 | Elephant | Where and when | Material | Museum | Licence | Note |
