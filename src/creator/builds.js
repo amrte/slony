@@ -1,5 +1,6 @@
 // Body shapes: all sizes at once. The pose stays as it is.
 import { pose, sub, add, len, strideOf } from './skeleton.js';
+import { untouched, rebend, refoot } from './poses.js';
 
 const NORMAL = { l: 0.78, h: 0.54, w: 0.5, y: 1, belly: 0, chest: 0, head: 1, legs: 0.17, flare: 0, ears: 1, trunk: 1, thick: 1, tusks: 1, bow: 0, tail: 1, fat: 1 };
 export const BUILDS = {
@@ -16,12 +17,11 @@ export const BUILDS = {
 const long = (p) => p.slice(1).reduce((s, q, i) => s + len(sub(q, p[i])), 0), ROOT = [0.22, -0.2, 0.15];
 /** Gives an elephant all these sizes. */
 export function sized(d, want) {
-  const s = { ...NORMAL, ...want }, p = d.pose, plain = pose(), was = strideOf(p.body, p.body.rest), now = strideOf(s, p.body.rest);
-  p.legs.feet = p.legs.feet.map((f) => { const k = f.length > 2 ? 1 : 0; return [(f[0] * now[k]) / was[k], ...f.slice(1)]; });
-  Object.assign(p.body, { l: s.l, h: s.h, w: s.w, y: s.y, belly: s.belly, chest: s.chest }); p.head.s = s.head; Object.assign(p.legs, { r: s.legs, flare: s.flare }); p.ears.s = s.ears; p.ears.fat = s.fat;
+  const s = { ...NORMAL, ...want }, p = d.pose, plain = pose(), was = strideOf(p.body, p.body.rest), now = strideOf(s, p.body.rest), bent = untouched(p);
+  Object.assign(p.body, { l: s.l, h: s.h, w: s.w, y: s.y, belly: s.belly, chest: s.chest }); refoot(d, was, now);  p.head.s = s.head; Object.assign(p.legs, { r: s.legs, flare: s.flare }); p.ears.s = s.ears; p.ears.fat = s.fat;
   const k = (long(plain.trunk.p) * s.trunk) / (long(p.trunk.p) || 1), from = p.trunk.p[0]; p.trunk.p = p.trunk.p.map((q) => add(from, sub(q, from), k)); p.trunk.r = plain.trunk.r.map((r) => r * s.thick);
   p.tusks.on = s.tusks > 0; if (s.tusks) { const g = sub(plain.tusks.tip, ROOT); p.tusks.tip = add(ROOT, g, s.tusks); p.tusks.bow = s.bow; p.tusks.r = plain.tusks.r * (s.tusks > 1.4 ? 1.35 : 1); }
-  const t = len(p.tail.tip) || 1; p.tail.tip = p.tail.tip.map((v) => (v / t) * 0.54 * s.tail); return d;
+  const t = len(p.tail.tip) || 1; p.tail.tip = p.tail.tip.map((v) => (v / t) * 0.54 * s.tail); return bent ? rebend(d) : d;
 }
 /** A mixture of three of them, so far from the last one that it can be seen. */
 export function mixed(d, random = Math.random) {

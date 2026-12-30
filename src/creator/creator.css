@@ -90,10 +90,29 @@ details[open] > summary::after { transform: rotate(225deg) translate(-3px, -3px)
 .kin { display: grid; gap: 4px; justify-items: center; width: 130px; text-align: center; font-size: 14px; }
 .kin img, .kin canvas { width: 110px; height: 110px; object-fit: cover; border-radius: 12px; }
 .kin small { opacity: 0.75; }
-#dream { position: fixed; z-index: 30; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: var(--panel); color: var(--panel-ink); box-shadow: var(--lift); }
+#dream { position: fixed; z-index: 30; inset: auto 0 0; display: grid; justify-items: center; gap: 14px; padding: 0 12px max(18px, env(safe-area-inset-bottom)); pointer-events: none; }
 #dream[hidden] { display: none; }
-#dream p { margin: 0 8px; }
-.dreaming main > *:not(#stage), .dreaming header, .dreaming #quick { visibility: hidden; }
+#dream :focus-visible { outline-color: var(--pick); }
+#dreamName { position: fixed; top: max(26px, env(safe-area-inset-top)); left: 0; right: 0; margin: 0; padding: 0 16px; color: #fff; font-size: clamp(22px, 3vw, 36px); font-weight: 600; line-height: 1.15; text-align: center; text-wrap: balance; text-shadow: 0 1px 3px #0b1626b0, 0 0 26px #0b162680; opacity: 0; transition: opacity 0.7s; }
+.sharp #dreamName { opacity: 1; transition-duration: 2s; }
+#dreamBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; max-width: 100%; padding: 8px; border-radius: 14px; background: var(--panel); color: var(--panel-ink); box-shadow: var(--lift); pointer-events: auto; transition: opacity 0.5s; }
+#dreamBar p { min-width: 208px; margin: 0 8px; font-size: 14px; text-align: center; }
+#dreamBar button[hidden] { display: none; }
+#dreamBar [aria-pressed='true'] { background: var(--pick); color: var(--pick-ink); font-weight: 600; }
+#dreamBar .choice { display: flex; align-items: center; gap: 8px; padding: 0 6px; }
+#dreamBar .choice select { width: auto; }
+.drowsy #dreamBar { opacity: 0; }
+.drowsy #view { cursor: none; }
+/* Nothing but the dream */
+.screensaver #dream { display: none; }
+.screensaver, .screensaver * { cursor: none !important; }
+.dreaming main > *:not(#stage), .dreaming header, .dreaming #quick, .dreaming #status, .dreaming #hint, .dreaming #guest, .dreaming #tag, .dreaming #stage > *:not(#view) { visibility: hidden !important; }
+.maker.dreaming #stage { position: fixed; inset: 0; z-index: 20; height: auto; }
+.dreaming { overflow: hidden; }
+#diaryList { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
+#diaryList canvas { display: block; width: 100%; height: auto; }
+#diaryList strong { display: block; margin-top: 6px; font-weight: 500; line-height: 1.25; }
+@media (max-width: 899px) { #dreamBar { gap: 5px; padding: 7px; } #dreamBar button, #dreamBar .choice select { min-height: 40px; padding: 0 10px; font-size: 14px; } #dreamBar p { flex: 1 1 100%; min-width: 0; font-size: 13px; } #dreamFull { display: none; } #dreamBar .choice { gap: 0; padding: 0; font-size: 0; } #dreamBar .choice select { max-width: 118px; } }
 #draw { width: min(520px, 100vw - 24px); }
 #drawMode { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
 #paper { display: block; width: 100%; height: auto; max-height: calc(100dvh - 330px); aspect-ratio: 1; object-fit: contain; margin: 10px 0; border-radius: 10px; background: #f6f1ea; touch-action: none; cursor: crosshair; }

@@ -110,6 +110,14 @@ function dressed(owner, mesh, base) {
   });
 }
 
+/** A place for one more elephant, with a skin of its own: a dream shows two of them, one turning into the other. */
+export function slot(view) {
+  const uniforms = { hot: { value: -1 }, showThin: { value: 0 }, living: { value: 0 }, through: view.sun.through }, micro = new THREE.Vector4(), material = new THREE.MeshPhysicalMaterial(); material.onBeforeCompile = shader(uniforms, micro);
+  const mesh = new THREE.Mesh(geometry({ position: new Float32Array(9), normal: new Float32Array(9), index: new Uint32Array(3) }), material), me = { uniforms, micro, material, mesh, full: false }; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.visible = false;
+  me.put = (m, doc) => { mesh.geometry.dispose(); mesh.geometry = geometry(m); mesh.material = dressed(me, m, material); alive(me, doc); paint(view.scene, material, doc, Boolean(m.flat)); };
+  me.dispose = () => { mesh.geometry.dispose(); material.dispose(); for (const m of me.shelf?.values() ?? []) m.dispose(); }; return me;
+}
+
 export class View {
   constructor(canvas) {
     this.canvas = canvas;
@@ -159,7 +167,7 @@ export class View {
 
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
     this.resize();
-    const loop = () => { requestAnimationFrame(loop); this.above(); this.orbit.update(); if (this.dirty) (this.dirty = false), this.render(); };
+    const loop = () => { requestAnimationFrame(loop); if (this.painter) return this.painter(); this.above(); this.orbit.update(); if (this.dirty) (this.dirty = false), this.render(); };
     loop();
   }
 

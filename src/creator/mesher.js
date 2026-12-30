@@ -9,6 +9,7 @@ import { rule } from './stuff.js';
 import { ALL } from './extras.js';
 import { missing, aged, eaten, sung } from './remake.js';
 import { THINGS } from './things.js';
+import './air.js'; // trunks look for room when a pose is taken
 import { TWINS, redistance } from './volume.js';
 import { child, fromGallery, skinOf, stood } from './family.js';
 import { job, move, stack, RANKS, bloom } from './works.js';
@@ -679,6 +680,8 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
   let dress = null, near = null; if (dressed(doc) && made.skin && !made.bodies) { const plain = made.value, under = made.skin; near = (x, y, z) => Math.min(under(x, y, z), plain(x, y, z)); dress = attire(doc, near, made.where, made.bones.skeleton); if (dress) { const bare = made.value, space = room(doc, made.bones.skeleton); made = { ...made, lo: made.lo.map((v, i) => (i === 1 ? v : Math.min(v - 0.1, ...space.map(([q, r]) => q[i] - r)))), hi: made.hi.map((v, i) => Math.max(v + 0.1, ...space.map(([q, r]) => q[i] + r))), value: (x, y, z) => { const v = bare(x, y, z), at = Math.min(v, made.skin(x, y, z)); return at > dress.pad ? v : Math.max(Math.min(v, dress.over(x, y, z, at)), -y); } }; } }
   const loose = made.bodies && several(made.bodies, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c);
   let value = made.value, field = loose ? loose.field : shaped(value, made.lo.map((v) => v - 2.5 * c), made.hi.map((v) => v + 3 * c), c), closedIn = doc.idea.kind === 'eaten' && doc.idea.belly === 'glass', mesh = loose ? loose.mesh : tidy(wrap(field), 0.0008, closedIn);
+  // Crumbs are left out of a child, each time its surface is made
+  const clean = (m) => (doc.idea.kind === 'child' ? tidy(m, 0.03) : m); mesh = clean(mesh);
   if (!mesh.index.length) return { ...mesh, normal: mesh.position, flat: false, stats: null };
   let seen = inspect(mesh, field, mm), laid = false;
   // Things that move or belong together in loose pieces must stay loose.
@@ -689,10 +692,12 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
       const rods = links(mesh, 0.03).map((q) => pack({ t: 1, c: q.c, e: q.e, a: q.r, b: q.r, k: 0.01, part: 0, op: 0 })), before = value;
       if (!rods.length) break;
       value = (x, y, z) => { let d = before(x, y, z); for (const q of rods) d = soft(d, far(q, x, y, z), 0.01); return Math.max(d, -y); };
-      field = shaped(value, field.lo, field.lo.map((v, i) => v + (field.n[i] - 1) * c), c); mesh = tidy(wrap(field), 0.004); seen = inspect(mesh, field, mm);
+      field = shaped(value, field.lo, field.lo.map((v, i) => v + (field.n[i] - 1) * c), c); mesh = clean(tidy(wrap(field), 0.004)); seen = inspect(mesh, field, mm);
     }
   };
   join();
+  // Whatever could not be tied on is left out of a child: it must be one piece
+  const whole = () => { if (doc.idea.kind === 'child' && seen.stats.pieces > 1) { mesh = tidy(mesh, 0.9999); if (mesh.index.length) seen = inspect(mesh, field, mm); } }; whole();
   if (seen.stats.margin < 0.015 && doc.base !== false && ['eaten', 'sung', 'child', 'job', 'move', 'stack', 'craft'].includes(doc.idea.kind)) {
     // A low plate under the feet and under the middle of its weight
     laid = true;
@@ -701,7 +706,7 @@ function finished(doc, made, { cell, mm, shade, keep, source }) {
     const before = value, mid = (x0 + x1) / 2, wide = (x1 - x0) / 2;
     value = (X, Y, Z) => soft(before(X, Y, Z), Math.max(Math.abs(X - mid) - wide, Math.abs(Z) - z, Y - 0.06, -Y), 0.02);
     const lo = field.lo, hi = lo.map((v, i) => v + (field.n[i] - 1) * c);
-    field = shaped(value, [Math.min(lo[0], x0 - 3 * c), lo[1], Math.min(lo[2], -z - 3 * c)], [Math.max(hi[0], x1 + 3 * c), hi[1], Math.max(hi[2], z + 3 * c)], c); mesh = tidy(wrap(field), 0.0008, closedIn); seen = inspect(mesh, field, mm); join(); seen.stats.plate = true;
+    field = shaped(value, [Math.min(lo[0], x0 - 3 * c), lo[1], Math.min(lo[2], -z - 3 * c)], [Math.max(hi[0], x1 + 3 * c), hi[1], Math.max(hi[2], z + 3 * c)], c); mesh = clean(tidy(wrap(field), 0.0008, closedIn)); seen = inspect(mesh, field, mm); join(); whole(); seen.stats.plate = true;
   }
   const out = { position: mesh.position, index: mesh.index, normal: mesh.normal, flat: false, ...seen, part: new Float32Array(mesh.position.length / 3) };
   if (keep) out.field = field;
