@@ -26,7 +26,7 @@ const box = (P, more = 0.06) => ({ lo: [P.lo[0] - more, 0, P.lo[2] - more], hi: 
 
 export const JOBS = { teapot: { name: 'Teapot' }, pot: { name: 'Flowerpot' }, pens: { name: 'Pencil holder' }, bank: { name: 'Money box' }, whistle: { name: 'Whistle' }, chess: { name: 'Chess set' } };
 export const MOVES = { links: { name: 'Trunk with real links' }, wheels: { name: 'On turning wheels' }, rocker: { name: 'Rocking elephant' }, marbles: { name: 'Marble run' } };
-export const STACKS = { tower: { name: 'Tower' }, pyramid: { name: 'Pyramid' }, parade: { name: 'Parade' }, world: { name: 'The world on a tortoise' } };
+export const STACKS = { tower: { name: 'Tower' }, pyramid: { name: 'Pyramid' }, parade: { name: 'Parade' }, world: { name: 'The world on a tortoise' }, bloom: { name: 'Bloom' } };
 
 /** What is hollow: the inside of the body, a wall's thickness below the skin. */
 function belly(P, wall, floor = 0.72) {
@@ -133,6 +133,25 @@ export function move(P, idea, k) {
 }
 
 /** Elephants on elephants. Copies of one or two finished ones, each with its place, size and turn. */
+/** The golden angle. Leaves, seeds and John Edmark's blooms use it: no two of them ever stand in one line. */
+export const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+/** Elephants from the middle outwards, each a little larger and one step further in its walk than the one before. */
+export function bloom(maps, idea) {
+  const n = Math.round(14 + 5.5 * (idea.n ?? 6)), R = 1.5, r0 = 0.2, g = Math.log((R * 0.76) / r0) / (n - 1), q = Math.sqrt((5 * g) / 2.3) * 1.12, H = 0.62, dome = (r) => 0.09 + H * (1 - Math.min(1, r / R) ** 2) ** 0.9, list = [];
+  for (let i = 0; i < n; i++) { const r = r0 * Math.exp(g * i), a = i * GOLDEN, k = q * r, P = maps[i % maps.length], e = 0.02, s = Math.atan2(dome(r + e) - dome(r - e), 2 * e), out = [Math.cos(a), 0, Math.sin(a)], x = [out[0] * Math.cos(s), Math.sin(s), out[2] * Math.cos(s)], y = [-out[0] * Math.sin(s), Math.cos(s), -out[2] * Math.sin(s)], z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]; list.push({ P, k, i, c: [out[0] * r - y[0] * 0.035 * k, dome(r) - y[1] * 0.035 * k, out[2] * r - y[2] * 0.035 * k], x, y, z, m: [out[0] * r + y[0] * P.hi[1] * k * 0.5, dome(r) + y[1] * P.hi[1] * k * 0.5, out[2] * r + y[2] * P.hi[1] * k * 0.5], far: k * Math.hypot(P.hi[0] - P.lo[0], P.hi[1], P.hi[2] - P.lo[2]) * 0.53 }); }
+  const to = (o, x, y, z) => { const v = [x - o.c[0], y - o.c[1], z - o.c[2]], d = (a) => (v[0] * a[0] + v[1] * a[1] + v[2] * a[2]) / o.k; return [d(o.x) + o.P.mid[0], d(o.y), d(o.z) + o.P.mid[2]]; };
+  const hill = (x, y, z) => { const r = Math.hypot(x, z), rim = r - R; return Math.max((y - dome(r)) * 0.72, rim, -y); }, near = (x, y, z) => { let d = 9, own = null; for (const o of list) { const s = Math.hypot(x - o.m[0], y - o.m[1], z - o.m[2]) - o.far; if (s > Math.min(d, 0.08)) continue; const v = o.P.value(...to(o, x, y, z)) * o.k; if (v < d) (d = v), (own = o); } return [d, own]; };
+  const top = Math.max(...list.map((o) => o.m[1] + o.far * 0.9)), far = Math.max(R, ...list.slice(-8).map((o) => Math.hypot(o.m[0], o.m[2]) + o.far)) + 0.05;
+  return {
+    lo: [-far, 0, -far], hi: [far, top, far], free: true,
+    value: (x, y, z) => { const h = hill(x, y, z), [d] = near(x, y, z); return Math.max(d < 0.1 && h < 0.1 ? soft(d, h, 0.012) : Math.min(d, h), -y); },
+    tint: (x, y, z) => {
+      const h = hill(x, y, z), [d, o] = near(x, y, z);
+      if (!o || h < d - 0.001) { const r = Math.hypot(x, z), a = Math.atan2(z, x); return r > R - 0.012 && y < 0.1 ? C.gold : [0.018 + 0.012 * noise(x * 30, y * 30, z * 30), 0.03, 0.045 + 0.01 * Math.sin(a * 21 + Math.log(r + 0.05) * 12), 0.12]; }
+      const q = to(o, x, y, z), c = o.P.tint?.(...q) ?? C.gold, t = o.i / n, young = [0.66, 0.33, 0.27], w = 0.75 * (1 - t) ** 1.3; return [0, 1, 2].map((i) => c[i] * (1 - w) + young[i] * w).concat(c[3] ?? 0);
+    },
+  };
+}
 export function stack(P, idea, others) {
   const n = Math.round(idea.n ?? 4), list = [], put = (p, x, y, z, k = 1, a = 0) => list.push({ p, x, y, z, k, c: Math.cos(a), s: Math.sin(a) }), extra = [];
   const rest = (low, up, k2) => { let y = 9; for (const f of up.feet) { const x = (f[0] - up.mid[0]) * k2, z = (f[2] - up.mid[2]) * k2; y = Math.min(y, topAt(low, x + low.mid[0], z + low.mid[2])); } return Math.max(y, topAt(low, ...[low.mid[0], low.mid[2]]) - 0.2); };

@@ -140,6 +140,16 @@
             <button type="button" class="main" data-format="3mf">Download 3MF</button>
             <button type="button" data-format="stl">STL</button>
           </div>
+          <h3>Or fold it from paper</h3>
+          <p class="tip">A pattern to print, cut out and glue, with its skin already on it.</p>
+          <label class="slide" for="planes"><span>Faces</span> <output id="planesText" for="planes"></output><input id="planes" type="range" min="70" max="420" step="10" value="180" /><small><i>An evening</i><i>A weekend</i></small></label>
+          <label class="slide" for="paperHigh"><span>Height</span> <output id="paperText" for="paperHigh"></output><input id="paperHigh" type="range" min="100" max="450" step="10" value="200" /></label>
+          <label class="tick"><input id="inked" type="checkbox" checked />Print its colours, too</label>
+          <div class="pair">
+            <button type="button" id="foldShow" aria-pressed="false">Show it folded</button>
+            <button type="button" id="foldSave">Pattern, A4</button>
+          </div>
+          <p id="foldSay" class="tip" role="status"></p>
         </div>
 
         <div class="keep">

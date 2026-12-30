@@ -1,3 +1,4 @@
+import { placed, toPDF } from './paper.js';
 import '@fontsource-variable/rubik';
 import { grams, toSTL, to3MF, save } from '../export.js';
 import { read, write } from '../store.js';
@@ -105,6 +106,7 @@ const work = {
   version: 0, busy: false, cell: 0.05, fit: true,
   touch() {
     this.version++;
+    if (isFolded()) folding(false);
     $('finer').hidden = false;
     slow.clear();
     clearTimeout(this.timer);
@@ -132,7 +134,7 @@ const work = {
     if (v !== this.version || document.hidden) return;
     const mesh = await slow.ask(doc, { cell: STYLES[doc.style].natural || doc.stuff?.all || Object.keys(doc.stuff?.parts ?? {}).length ? 0.0085 : 0.0105, mm: +$('height').value }, true);
     if (v === this.version) $('finer').hidden = true;
-    if (!mesh?.stats || v !== this.version) return;
+    if (!mesh?.stats || v !== this.version || isFolded()) return;
     this.closeAt = v;
     view.show(mesh, doc);
     play();
@@ -325,10 +327,10 @@ $('calm').addEventListener('click', () => commit(edit((d) => { d.odd = odd(); d.
 
 // Ideas
 
-let theatre = false;
+let theatre = false, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** A crossing can get a job, too: then the idea keeps in mind what it was. */
 const of = (d) => (d.idea?.kind === 'cross' ? structuredClone(d.idea) : d.idea?.of ?? null);
-const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); };
+const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); };
 let kindList = true; // the list of all kinds, or the one that was chosen
 for (const [id, k] of Object.entries(IDEAS)) {
   const input = el('input', { type: 'radio', name: 'idea', value: id }), pick = () => { theatre = false; kindList = id === 'one'; };
@@ -345,6 +347,11 @@ const portrait = (d, canvas) => { sitting = sitting.then(async () => { if (!canv
 const kin = marriages({ el, $, read, portrait });
 const IDEA_TOOLS = ideaTools({
   parts: () => choose('body'), kin, el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
+  bloom: () => {
+    const i = el('input', { type: 'checkbox', checked: spinning }), b = el('button', { type: 'button', textContent: 'Save a film' }); i.addEventListener('change', () => { spinning = i.checked; play(); });
+    b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'Filming'; spinning = i.checked = true; play(); const f = await view.film(6).catch(() => null); b.disabled = false; b.textContent = f ? 'Save a film' : 'This browser cannot film'; if (f) { const a = el('a', { href: URL.createObjectURL(f.blob), download: `elephant-bloom.${f.ending}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } });
+    return [el('label', { className: 'tick' }, i, 'Let it bloom'), b];
+  },
   theatre: () => { const i = el('input', { type: 'checkbox', checked: theatre }); i.addEventListener('change', () => { theatre = i.checked; play(); if (stats) view.from(theatre ? [0.95, 0.42, 1.15] : [0.44, 0.27, 1], stats); }); return el('label', { className: 'tick' }, i, 'Shadows on two walls'); },
 });
 function refreshIdeas() {
@@ -575,6 +582,35 @@ for (const b of all('[data-format]'))
     }
     b.disabled = false;
   });
+// The same elephant from paper
+let folds = null; // the last pattern, and for which elephant it was made
+const many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
+const paperKey = () => JSON.stringify([doc, $('planes').value, $('inked').checked, $('paperHigh').value]);
+async function pattern() {
+  const key = paperKey(); if (folds?.key === key) return folds;
+  $('foldSay').textContent = 'Unfolding'; const m = await slow.ask(doc, { paper: { count: +$('planes').value, mm: +$('paperHigh').value, plain: !$('inked').checked } });
+  folds = { key, m, list: m.sheets.map((s) => s.map(({ o, turn, shift }) => ({ o: m.design.isles[o], turn, to: placed(turn, shift) }))) };
+  $('foldSay').textContent = `${m.stats.faces} faces in ${m.stats.isles} pieces on ${many(m.stats.sheets, 'sheet')}${m.stats.loose ? `. ${many(m.stats.loose, 'very short edge')} without a tab: a drop of glue is enough there` : ''}.${m.stats.margin < 0.012 ? ' It needs something to stand on.' : ''}`;
+  return folds;
+}
+const isFolded = () => $('foldShow').getAttribute('aria-pressed') === 'true';
+const folding = (on) => { $('foldShow').setAttribute('aria-pressed', on); $('foldShow').textContent = on ? 'Show the real one' : 'Show it folded'; };
+const atWork = async (act) => { for (const id of ['foldShow', 'foldSave']) $(id).disabled = true; try { await act(); } catch (error) { console.error(error); $('foldSay').textContent = /too fine/.test(error.message) ? 'This elephant has too many thin and open parts for paper. Another style will work.' : /too large/.test(error.message) ? 'Some faces are larger than a sheet of paper. Choose more faces or a smaller height.' : 'This did not work. Try another number of faces.'; } for (const id of ['foldShow', 'foldSave']) $(id).disabled = false; };
+$('foldShow').addEventListener('click', () => atWork(async () => { if (isFolded()) { folding(false); work.touch(); return; } const v = work.version, s = await pattern(); if (v !== work.version) return; view.show(s.m, doc); folding(true); }));
+/** The first sheet: what it will be, and how it is made. */
+async function cover({ m, list }) {
+  const c = el('canvas', { width: 1240, height: 1754 }), x = c.getContext('2d'), font = getComputedStyle(document.body).fontFamily, title = doc.name || 'My elephant'; x.fillStyle = '#fff'; x.fillRect(0, 0, 1240, 1754);
+  view.show(m, doc); const pic = await createImageBitmap(await view.picture()), box = $('stage').getBoundingClientRect(), f = pic.width / box.width, { lo, hi } = m.stats, dots = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => view.screen([i & 1 ? lo[0] : hi[0], i & 2 ? lo[1] : hi[1], i & 4 ? lo[2] : hi[2]])), xs = dots.map((p) => p[0] * f), ys = dots.map((p) => p[1] * f), mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2], w = Math.max((Math.max(...xs) - Math.min(...xs)) * 1.15, ((Math.max(...ys) - Math.min(...ys)) * 1.15 * 1080) / 800), h = (w * 800) / 1080; x.fillStyle = doc.paper; x.fillRect(80, 250, 1080, 800); x.drawImage(pic, mid[0] - w / 2, mid[1] - h / 2, w, h, 80, 250, 1080, 800);
+  x.fillStyle = '#17140f'; x.font = `700 72px ${font}`; x.fillText(title, 80, 180, 1080); x.font = `400 30px ${font}`;
+  const steps = [`${many(m.stats.sheets, 'sheet')}, ${many(m.stats.isles, 'piece')}, ${m.stats.faces} faces, ${$('paperHigh').value} mm tall`, '', '1.  Print at 100 % on paper of 120 to 160 g. The line on top must be 50 mm long.', '2.  Cut along the solid lines, also into the narrow gaps.', '3.  Score the dashed lines with a ruler and an empty ballpoint pen.', '      Even dashes: fold away from you. Dash and dot: fold towards you.', '4.  Every tab has a number. Glue it behind the edge with the same number.', '5.  Begin with the head, then the body, then the legs. Close the feet last.'];
+  steps.forEach((t, i) => x.fillText(t, 80, 1140 + i * 54, 1080)); x.fillStyle = '#6b655c'; x.font = `400 24px ${font}`; x.fillText('Made in the elephant workshop, amrte.github.io/slony', 80, 1680);
+  const blob = await new Promise((f) => c.toBlob(f, 'image/jpeg', 0.9)); return { bytes: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height };
+}
+$('foldSave').addEventListener('click', () => atWork(async () => {
+  const s = await pattern(), mm = +$('paperHigh').value, pdf = await toPDF(s.m.design, s.list, { skins: s.m.skins, cover: await cover(s), name: doc.name, high: mm }); folding(true);
+  save(pdf, `${(doc.name || 'My elephant').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'my-elephant'}-paper.pdf`);
+}));
+const planes = () => { $('planesText').textContent = $('planes').value; $('paperText').textContent = `${$('paperHigh').value} mm`; }; for (const id of ['planes', 'paperHigh']) { $(id).addEventListener('input', planes); $(id).addEventListener('change', () => { if (isFolded()) atWork(async () => { const v = work.version, s = await pattern(); if (v === work.version) view.show(s.m, doc); }); }); } planes();
 $('picture').addEventListener('click', async () => save(await view.picture(), 'my-elephant.png'));
 
 // Surprises

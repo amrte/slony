@@ -318,6 +318,20 @@ export class View {
     }
     this.draw();
   }
+  /** Turns by the golden angle, twelve times a second: every elephant steps into the place of the next one. */
+  bloom(on) {
+    clearInterval(this.beat); this.beat = 0; this.blooming = on;
+    if (on) { const step = Math.PI * (3 - Math.sqrt(5)); this.beat = setInterval(() => { if (!document.hidden) (this.mesh.rotation.y = (this.mesh.rotation.y + step) % (Math.PI * 2)), this.draw(); }, 1000 / 12); }
+    else this.mesh.rotation.y = 0;
+    this.draw();
+  }
+  /** Films what is on the screen for some seconds. */
+  async film(seconds) {
+    const type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => window.MediaRecorder?.isTypeSupported(t)); if (!type) return null;
+    const r = new MediaRecorder(this.canvas.captureStream(24), { mimeType: type, videoBitsPerSecond: 9e6 }), bits = []; r.ondataavailable = (e) => bits.push(e.data);
+    const done = new Promise((f) => (r.onstop = f)); r.start(); await new Promise((f) => setTimeout(f, seconds * 1000)); r.stop(); await done;
+    return { blob: new Blob(bits, { type }), ending: type.startsWith('video/mp4') ? 'mp4' : 'webm' };
+  }
   /** Looks from one direction, straight or from the corner. */
   from(way, stats) { this.fit(this.playing && way[0] && way[2] > 0.5 ? this.walls : stats, way); }
 }
