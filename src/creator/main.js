@@ -372,7 +372,7 @@ let sitting = Promise.resolve();
 const portrait = (d, canvas) => { sitting = sitting.then(async () => { if (!canvas.isConnected) await new Promise((f) => setTimeout(f, 60)); const mesh = await quick.ask({ ...d, base: false }, { cell: 0.05, parts: false }); if (mesh.stats) portraits.take(mesh, d, canvas); }).catch(() => {}); };
 const kin = marriages({ el, $, read, portrait });
 const IDEA_TOOLS = ideaTools({
-  kin, el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
+  parts: () => choose('body'), kin, el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
   theatre: () => { const i = el('input', { type: 'checkbox', checked: theatre }); i.addEventListener('change', () => { theatre = i.checked; play(); if (stats) view.from(theatre ? [0.95, 0.42, 1.15] : [0.44, 0.27, 1], stats); }); return el('label', { className: 'tick' }, i, 'Shadows on two walls'); },
 });
 function refreshIdeas() {
@@ -405,10 +405,20 @@ function choose(p) {
   // Its sliders come below the poses: bring them into view.
   if (wide.matches) $('tools').scrollTo({ top: $('parts').offsetTop - 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
+/** What makes no sense on the body of another animal is left out for a crossing. */
+const crossing = () => (doc.idea?.kind === 'cross' ? CROSS[doc.idea.animal] : null), FIXED = { body: ['Back', 'Curl', 'Tilt', 'Roll', 'Rests on the floor'], tail: ['Bend'] };
+function toolsOf(p) {
+  const kin = crossing(), list = PANELS[p]();
+  if (!kin?.head) return list;
+  const short = kin.name.toLowerCase(), note = (textContent) => [el('p', { className: 'tip', textContent })];
+  if (p === 'legs' && kin.limbs === false) return note(`This one has no legs to change (${short}).`);
+  if (p === 'tail' && kin.tail === false) return note(`This one has no tail to change (${short}).`);
+  return list.filter((e) => e.tagName !== 'BUTTON' && !(FIXED[p] ?? []).some((t) => e.textContent.startsWith(t)));
+}
 function refreshPart() {
   for (const r of all('[name=part]')) r.checked = r.value === part;
   $('both').parentElement.hidden = part !== 'legs';
-  $('partTools').replaceChildren(...(part ? [...PANELS[part](), ...(PARTS.includes(part) ? [partStyle()] : []), partStuff(), (() => { const b = el('button', { type: 'button', textContent: EXTRAS.includes(part) ? 'Take it away' : 'Reset this part' }); b.addEventListener('click', () => commit(edit(resetPart))); return b; })()] : [el('p', { className: 'tip', textContent: 'Drag the trunk, an ear or a foot. Drag beside the elephant to turn it.' })]));
+  $('partTools').replaceChildren(...(part ? [...toolsOf(part), ...(PARTS.includes(part) && !crossing() ? [partStyle()] : []), partStuff(), (() => { const b = el('button', { type: 'button', textContent: EXTRAS.includes(part) ? 'Take it away' : 'Reset this part' }); b.addEventListener('click', () => commit(edit(resetPart))); return b; })()] : [el('p', { className: 'tip', textContent: 'Drag the trunk, an ear or a foot. Drag beside the elephant to turn it.' })]));
 }
 
 for (const [kind, name] of Object.entries(SHAPES)) {
@@ -774,7 +784,11 @@ canvas.addEventListener('pointerdown', (e) => {
     if (hit?.part >= 100) pickShape(hit.part - 100);
     return;
   }
-  if (doc.idea) return; // these are not shaped by hand
+  if (doc.idea) { // these are not shaped by hand, but a click still chooses the part
+    const hit = tab === 'pose' && crossing() ? touch(e) : null;
+    if (hit && hit.part < ALL.length && ALL[hit.part] !== part) choose(ALL[hit.part]);
+    return;
+  }
   let h = knobAt(e), at = h?.p;
   if (!h) {
     const hit = touch(e);

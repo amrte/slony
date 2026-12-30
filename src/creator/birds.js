@@ -26,6 +26,18 @@ function leg(top, knee, foot, r, { tone = 'birdleg', toes = 0.16, web = false, c
   return [...of(tone, l, rings), ...hard(of(claw, c))];
 }
 
+/** A spread wing with every feather: arm A to B to C, rows of coverts, long feathers that open like fingers. */
+export function spreadWing(e, A, B2, C2, k = 1, [arm, one, two, small] = ['eaglebrown', 'eagledark', 'eaglebrown', 'eaglegold']) {
+  const l = [], bone = (t) => (t < 0.45 ? mixed(A, B2, t / 0.45) : mixed(B2, C2, (t - 0.45) / 0.55));
+  l.push(...of(arm, tube([A, B2, C2], [0.085 * k, 0.055 * k, 0.022 * k], 24, P.wings, 0.05)));
+  for (let r = 2; r >= 0; r--) { const n = [15, 17, 19][r]; for (let i = 0; i < n; i++) { const t = i / (n - 1), q = add(bone(0.04 + 0.95 * t), [0.02 - 0.02 * r, 0.055 - 0.03 * r, -0.03 * e], k), a = t < 0.55 ? 0 : ((t - 0.55) / 0.45) ** 1.3, d = unit([-1 + 0.75 * a, -0.22 + 0.62 * a, (0.12 + 1.15 * a) * e]), L = [0.17, 0.32, 0.55 + 0.16 * a][r] * k; l.push(fix({ ...quill(q, d, Y, L, r === 2 ? 0.92 : 1.15, r === 2 ? (i % 2 ? one : two) : r ? two : small, P.wings, { bow: r === 2 ? 0.1 * a : 0 })[0], R: [...d, ...Y, ...unit([0.12, 0.9, -0.55 * e])] })); } }
+  // Small feathers lie over the arm itself, like tiles, from the hand to the shoulder.
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 26; i++) { const t = 1 - (i + (r % 2) * 0.5) / 26.5, thick = (t < 0.45 ? 0.085 - 0.03 * (t / 0.45) : 0.055 - 0.033 * ((t - 0.45) / 0.55)) * k, g = unit(sub(bone(Math.min(1, t + 0.03)), bone(Math.max(0, t - 0.03)))), out = unit(cross(g, [e, 0, 0])), a = -0.25 + 0.62 * r, n = unit(add(out.map((v) => v * Math.cos(a) * (out[1] < 0 ? -1 : 1)), [1, 0, 0], -Math.sin(a) + 0.55)), q = add(bone(t), n, thick * 0.93), d = unit(add([-1, -0.12, 0.1 * e], n, 0.12)); l.push(fix({ ...quill(q, d, Y, 0.125 * k * (1 - 0.25 * t), 1.5, r % 2 ? small : arm, P.wings)[0], R: [...d, ...Y, ...n] })); }
+  return l.map((p) => ({ ...p, sharp: true }));
+}
+/** The wings of a monarch: two sheets on each side with veins, rim and dots. */
+export const monarchWing = (e, root, k = 1) => [['forewing', [0.05, 0.75, e], [1, 0.25, 0.05 * e], 1.0, 1.15, 0.1], ['hindwing', [-0.75, 0.32, 0.85 * e], [0.75, 0.5, 0.5 * e], 0.72, 0.86, 0.08]].map(([leaf, d, side, long, wide, bow]) => { const x = unit(d), y = unit(add(side, x, -(side[0] * x[0] + side[1] * x[1] + side[2] * x[2]))), z = cross(x, y); return { before: [{ ...sheet(leaf, root, x, y, long * k, P.wings, { thick: 0.0145, cup: 0.08, bow: bow * e, wide }), R: [...x, ...y, ...z], set: true, k: 0.02 }], after: [], post: post('monarch', { c: root, d: z, u: x, v: y, point: true, flat: true }, long * k) }; });
+
 export const BIRDS = {
   peacock: { name: 'Peacock', head: [0.42, 1.36, 0.62], ears: 0.62, build(s) {
     const X = s.core.c[0], h = s.head.c, b = [X - 0.42, 0.78, 0], late = [];
@@ -39,7 +51,7 @@ export const BIRDS = {
     const thighs = both((e) => [loft([[X - 0.02, 0.4, 0.11 * e, 0.045, 0.045, 0.04], [X - 0.05, 0.54, 0.115 * e, 0.09, 0.09, 0.075], [X - 0.08, 0.7, 0.1 * e, 0.12, 0.12, 0.09]], P.legs, 0.05, 10, [1, 0, 0])]);
     return finish(s, [plumed('peacock', body, [thighs])], [...late, ...hard(crest), ...hard(wings), ...hard(legs)]);
   } },
-  swan: { name: 'Swan', head: [0.72, 1.36, 0.52], ears: 0.6, build(s) {
+  swan: { name: 'Swan', limbs: false, head: [0.72, 1.36, 0.52], ears: 0.6, build(s) {
     const X = s.core.c[0], h = s.head.c, body = loft([[X - 0.86, 0.5, 0, 0.03, 0.03, 0.04], [X - 0.7, 0.42, 0, 0.12, 0.14, 0.15], [X - 0.4, 0.34, 0, 0.21, 0.26, 0.27], [X, 0.33, 0, 0.24, 0.29, 0.31], [X + 0.32, 0.38, 0, 0.21, 0.27, 0.25], [X + 0.54, 0.52, 0, 0.13, 0.18, 0.14], [X + 0.6, 0.74, 0, 0.085, 0.095, 0.085], [X + 0.48, 0.98, 0, 0.075, 0.075, 0.072], [X + 0.48, 1.2, 0, 0.075, 0.075, 0.072], [h[0] - 0.08, h[1] - 0.02, 0, 0.09, 0.09, 0.09]], P.body, 0, 64), late = [];
     // Wings half raised, as a swan carries them when it wants to be seen
     for (const e of [1, -1]) for (let r = 0; r < 4; r++) { const n = 9 + r; for (let i = 0; i < n; i++) { const t = i / (n - 1), q = [X + 0.3 - 0.62 * t * (0.7 + 0.1 * r) - 0.05 * r, 0.42 + 0.17 * Math.sin(t * 2.2 + 0.3) - 0.01 * r, (0.25 + 0.07 * Math.sin(t * 3) + 0.022 * (3 - r)) * e], d = unit([-1, 0.75 - 0.75 * t + 0.06 * r, (0.18 - 0.35 * t) * e]); late.push(fix({ ...quill(q, d, Y, 0.24 + 0.13 * r, 1.15, 'swanwing', P.wings, { bow: 0.12 })[0], R: [...d, ...Y, ...unit([0.1, -0.25, e])] })); } }
@@ -65,12 +77,7 @@ export const BIRDS = {
   } },
   eagle: { name: 'Eagle', head: [0.52, 1.22, 0.66], ears: 0.62, build(s) {
     const X = s.core.c[0], h = s.head.c, late = [], body = loft([[X - 0.62, 0.62, 0, 0.05, 0.06, 0.08], [X - 0.42, 0.7, 0, 0.15, 0.17, 0.18], [X - 0.12, 0.84, 0, 0.21, 0.23, 0.23], [X + 0.14, 0.98, 0, 0.2, 0.22, 0.215], [X + 0.32, 1.1, 0, 0.17, 0.18, 0.17], [h[0] - 0.08, h[1] - 0.02, 0, 0.16, 0.16, 0.155]], P.body, 0, 40);
-    for (const e of [1, -1]) {
-      // Arm bones in feathers, then coverts, then the great feathers, spread like fingers at the end
-      const A = [X + 0.14, 1.08, 0.16 * e], B = [X + 0.16, 1.4, 0.56 * e], C = [X + 0.34, 1.62, 1.0 * e], bone = (t) => (t < 0.45 ? mixed(A, B, t / 0.45) : mixed(B, C, (t - 0.45) / 0.55));
-      late.push(...of('eaglebrown', tube([A, B, C], [0.085, 0.055, 0.022], 24, P.wings, 0.05)));
-      for (let r = 2; r >= 0; r--) { const n = [15, 17, 19][r]; for (let i = 0; i < n; i++) { const t = i / (n - 1), q = add(bone(0.04 + 0.95 * t), [0.02 - 0.02 * r, 0.055 - 0.03 * r, -0.03 * e]), a = t < 0.55 ? 0 : ((t - 0.55) / 0.45) ** 1.3, d = unit([-1 + 0.75 * a, -0.22 + 0.62 * a, (0.12 + 1.15 * a) * e]), L = [0.17, 0.32, 0.55 + 0.16 * a][r]; late.push(fix({ ...quill(q, d, Y, L, r === 2 ? 0.92 : 1.15, r === 2 ? (i % 2 ? 'eagledark' : 'eaglebrown') : r ? 'eaglebrown' : 'eaglegold', P.wings, { bow: r === 2 ? 0.1 * a : 0 })[0], R: [...d, ...Y, ...unit([0.12, 0.9, -0.55 * e])] })); } }
-    }
+    for (const e of [1, -1]) late.push(...spreadWing(e, [X + 0.14, 1.08, 0.16 * e], [X + 0.16, 1.4, 0.56 * e], [X + 0.34, 1.62, 1.0 * e]));
     for (let i = 0; i < 11; i++) { const a = (i - 5) * 0.105, d = unit([-1, -0.3, a]); late.push(fix({ ...quill([X - 0.5, 0.67 + 0.004 * Math.abs(i - 5), a * 0.4], d, [0, 0, 1], 0.5, 1.05, i % 2 ? 'cream' : 'swanwing', P.tail)[0], R: [...d, 0, 0, 1, ...Y] })); }
     const rock = [], legs = both((e) => leg(null, [X - 0.06, 0.52, 0.13 * e], [X + 0.02, 0.27, 0.14 * e], 0.036, { toes: 0.17 })).map((p) => p), lift = (p) => ({ ...p, c: add(p.c, Y, p.c[1] < 0.2 ? 0.22 : 0), ...(p.e ? { e: add(p.e, Y, p.e[1] < 0.2 ? 0.22 : 0) } : {}) });
     rock.push(...of('stone', [[0, 0.07, 0, 0.44, 0.17, 0.36], [0.2, 0.03, 0.14, 0.32, 0.12, 0.26], [-0.22, 0.04, -0.12, 0.34, 0.14, 0.26], [0.03, 0.12, 0.05, 0.3, 0.115, 0.3]].map(([a, b, c, ...r]) => ell([X + a, b, c], r, P.feet, 0.05))));

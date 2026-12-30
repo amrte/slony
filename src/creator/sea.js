@@ -25,7 +25,7 @@ export const SEA = {
     const web = seq(8, (i) => { const a = (i / 8) * 6.283; return [ell([X + Math.cos(a) * 0.34, 0.36, Math.sin(a) * 0.34], [0.14, 0.13, 0.14], P.body, 0.14)]; }), sack = loft([[X - 0.86, 0.86, 0, 0.03, 0.04, 0.04], [X - 0.74, 0.96, 0, 0.17, 0.19, 0.18], [X - 0.46, 1.08, 0, 0.26, 0.28, 0.275], [X - 0.16, 1.0, 0, 0.23, 0.27, 0.25], [h[0] - 0.1, h[1] - 0.06, 0, 0.19, 0.2, 0.19]], P.body, 0.1, 30);
     return finish(s, [skin('octopus', [ell([X - 0.02, 0.72, 0], [0.29, 0.28, 0.27], P.body), arms, web, sack], [X, 0.6, 0], 0.3)], hard(of('cream', suck)), { blend: 0.18 });
   } },
-  whale: { name: 'Humpback whale', head: [0.86, 1.24, 0.88], ears: 0.6, build(s) {
+  whale: { name: 'Humpback whale', limbs: false, tailAt: -0.7, head: [0.86, 1.24, 0.88], ears: 0.6, build(s) {
     const X = s.core.c[0], h = s.head.c, body = loft([[X - 1.72, 1.32, 0, 0.05, 0.05, 0.045], [X - 1.5, 1.1, 0, 0.1, 0.1, 0.07], [X - 1.1, 0.86, 0, 0.17, 0.17, 0.15], [X - 0.6, 0.76, 0, 0.29, 0.31, 0.3], [X - 0.05, 0.82, 0, 0.38, 0.41, 0.42], [X + 0.4, 0.98, 0, 0.36, 0.4, 0.38], [h[0] - 0.12, h[1] - 0.06, 0, 0.27, 0.32, 0.27]], P.body, 0, 60);
     const t = body.nodes[0], back = unit(sub(t, body.nodes[4])), fl = both((e) => { const d = unit(add(back.map((v) => v * 0.42), [0, 0.12, 0.95 * e])), y = back, x = unit(d), q = unit(add(y, x, -(y[0] * x[0] + y[1] * x[1] + y[2] * x[2]))), z = cross(x, q); return [{ ...sheet('fluke', add(t, back, -0.04), x, q.map((v) => -v), 0.66, P.tail, { thick: 0.03, wide: 1.15 }), R: [...x, ...q.map((v) => -v), ...z.map((v) => -v)], k: 0.06 }]; });
     // Long arms with knobs along the leading edge
@@ -34,7 +34,7 @@ export const SEA = {
     const splash = [...water(X - 0.05, 0, 0.95, 0.66, 'whale', 4), ...of('lake', loft([[X - 0.2, 0.0, 0, 0.5, 0.42, 0.4], [X - 0.24, 0.16, 0, 0.3, 0.26, 0.24], [X - 0.28, 0.42, 0, 0.2, 0.2, 0.19], [X - 0.3, 0.6, 0, 0.2, 0.2, 0.2]], P.feet, 0.05, 16, [1, 0, 0])), ...hard(of('foam', seq(90, (i) => { const a = i * 2.4, r = 0.33 + 0.12 * ((i * 0.618) % 1), k = 0.05 + 0.13 * ((i * 0.37) % 1), q = [X - 0.22 + Math.cos(a) * r, 0.035, Math.sin(a) * r * 0.85], d = unit([Math.cos(a) * 0.55, 1, Math.sin(a) * 0.55]); return [cap(q, add(q, d, k), 0.034, 0.016, P.feet), ell(add(q, d, k + 0.012), [0.02, 0.02, 0.02], P.feet)]; })))];
     return finish(s, [along('whale', body, [fl, arms, hump], 0.38, false)], splash, { blend: 0.2 });
   } },
-  goldfish: { name: 'Goldfish', head: [0.52, 1.0, 0.72], ears: 0.58, build(s) {
+  goldfish: { name: 'Goldfish', limbs: false, head: [0.52, 1.0, 0.72], ears: 0.58, build(s) {
     const X = s.core.c[0], h = s.head.c, body = loft([[X - 0.74, 0.98, 0, 0.09, 0.09, 0.035], [X - 0.6, 0.98, 0, 0.13, 0.14, 0.09], [X - 0.32, 0.95, 0, 0.3, 0.33, 0.24], [X, 0.94, 0, 0.36, 0.38, 0.31], [X + 0.27, 0.98, 0, 0.28, 0.31, 0.26], [h[0] - 0.08, h[1], 0, 0.2, 0.21, 0.19]], P.body, 0, 44), fins = [];
     for (const [d, y, l, w] of [[[-1, 0.55, 0.26], [0, 1, 0], 0.86, 1.3], [[-1, 0.55, -0.26], [0, 1, 0], 0.86, 1.3], [[-1, -0.32, 0.2], [0, 1, 0], 0.78, 1.25], [[-1, -0.32, -0.2], [0, 1, 0], 0.78, 1.25]]) fins.push(fin('fan', [X - 0.7, 0.98, 0], d, y, l, P.tail, { wide: w, wave: 0.055, bow: 0.12 * Math.sign(d[2]), rays: 30, k: 0.02 }));
     fins.push(fin('dorsal', [X - 0.05, 1.22, 0], [-0.22, 1, 0], [1, 0.15, 0], 0.44, P.back, { wide: 1.35, rays: 26, k: 0.03 }));
@@ -43,7 +43,7 @@ export const SEA = {
     const next = random('weed'), weed = of('waterweed', seq(11, (i) => { const a = i * 2.4, q = [X - 0.02 + 0.2 * Math.cos(a), 0.05, 0.16 * Math.sin(a)], c = [X - 0.02 + 0.09 * Math.cos(a * 1.7), 0.64 + 0.05 * next(), 0.12 * Math.sin(a * 1.3)], m = mixed(q, c, 0.5), n = [0.09 * Math.sin(i), 0, 0.09 * Math.cos(i * 2)]; return tube([q, add(mixed(q, c, 0.3), n), add(m, n, -0.6), c], [0.032, 0.028, 0.026, 0.022], 16, P.feet); }), seq(26, (i) => { const a = i * 2.4, q = [X + 0.32 * Math.cos(a) * ((i % 5) / 7 + 0.35), 0.06, 0.28 * Math.sin(a) * ((i % 4) / 6 + 0.4)], d = unit([Math.cos(a) * 0.5, 1, Math.sin(a) * 0.5]); return [fin('leaf', q, d, [-Math.sin(a), 0, Math.cos(a)], 0.3 + 0.16 * next(), P.feet, { wide: 0.8, rays: 0, quill: 0.02, bow: 0.3 })]; })), stones = of('pebble', seq(64, (i) => { const a = i * 2.4, r = 0.5 * Math.sqrt(i / 64), k = 0.05 + 0.025 * next(); return [ell([X + Math.cos(a) * r, 0.022, Math.sin(a) * r * 0.85], [k * 1.3, k * 0.75, k], P.feet, 0.008, axes([Math.cos(i), 0, Math.sin(i)], Y, [-Math.sin(i), 0, Math.cos(i)]))]; }));
     return finish(s, [along('goldfish', body, [], 0.32)], [...hard(of('fishfin', fins)), ...hard(weed), ...stones.map((p, i) => ({ ...p, tone: ['pebble', 'cream', 'shelldark'][i % 3], sharp: true }))], { blend: 0.12 });
   } },
-  seahorse: { name: 'Seahorse', head: [0.2, 1.5, 0.56], ears: 0.6, build(s) {
+  seahorse: { name: 'Seahorse', limbs: false, head: [0.2, 1.5, 0.56], ears: 0.6, build(s) {
     const X = s.core.c[0], h = s.head.c, spin = seq(15, (i) => { const t = i / 14, a = -1.9 - t * 7.4, r = 0.235 * (1 - 0.72 * t); return [[X + 0.02 + Math.cos(a) * r + 0.03 * t, 0.29 + Math.sin(a) * r, 0.055 * t]]; }), pts = [], st = [];
     for (let i = 0; i < spin.length; i += 3) pts.push([spin[i], spin[i + 1], spin[i + 2]]);
     const line = [...pts.reverse(), [X - 0.12, 0.42, 0], [X - 0.13, 0.62, 0], [X - 0.02, 0.86, 0], [X + 0.03, 1.08, 0], [X - 0.04, 1.28, 0], [X + 0.02, 1.44, 0]], fat = [...pts.map((_, i) => 0.02 + 0.0037 * i), 0.09, 0.125, 0.19, 0.17, 0.115, 0.11];
@@ -69,7 +69,7 @@ export const SEA = {
     const base = of('sand', ell([X + 0.02, -0.02, 0], [1.1, 0.06, 1.5], P.feet, 0.02));
     return finish(s, [skin('crab', [body, legs, claws.filter((p) => !p.tone)], [X, 0.56, 0], 0.3)], [...hard(claws.filter((p) => p.tone)), ...base], { blend: 0.1 });
   } },
-  jellyfish: { name: 'Jellyfish', head: [0.5, 1.5, 0.62], ears: 0.6, build(s) {
+  jellyfish: { name: 'Jellyfish', limbs: false, head: [0.5, 1.5, 0.62], ears: 0.6, build(s) {
     const X = s.core.c[0], h = s.head.c, next = random('jelly'), c = [X, 1.02, 0], dome = [ell(c, [0.62, 0.5, 0.62], P.body), cap([X + 0.12, 1.32, 0], [h[0] - 0.08, h[1] - 0.05, 0], 0.24, 0.15, P.body, 0.14)], under = [{ ...ell([X, 0.7, 0], [0.6, 0.3, 0.6], P.body, 0.03), op: 1 }], frill = seq(32, (i) => { const a = (i / 32) * 6.283; return [ell([X + Math.cos(a) * 0.56, 0.9 + 0.018 * Math.sin(i * 2), Math.sin(a) * 0.56], [0.055, 0.075, 0.062], P.body, 0.03, axes([Math.cos(a), 0, Math.sin(a)], Y, [-Math.sin(a), 0, Math.cos(a)]))]; });
     const arms = [], strings = [];
     // Four ruffled arms from the middle, a curtain of threads from the rim, all resting on the sand
@@ -78,7 +78,7 @@ export const SEA = {
     const base = of('sand', ell([X, -0.02, 0], [0.86, 0.07, 0.8], P.feet, 0.02), seq(24, (i) => { const a = i * 2.4, r = 0.82 * Math.sqrt(i / 24); return [ell([X + Math.cos(a) * r, 0.03 - 0.02 * r, Math.sin(a) * r * 0.9], [0.07, 0.018, 0.05], P.feet, 0.02)]; }));
     return finish(s, [skin('jelly', [dome, frill], [X, 1.02, 0], 0.6, under), skin('jellyarm', [arms], [X, 0.6, 0], 0.1)], [...hard(of('jellystring', strings)), ...base], { blend: 0.12 });
   } },
-  mermaid: { name: 'Mermaid', head: [0.12, 1.48, 0.6], ears: 0.64, build(s) {
+  mermaid: { name: 'Mermaid', limbs: false, head: [0.12, 1.48, 0.6], ears: 0.64, build(s) {
     const X = s.core.c[0], h = s.head.c;
     // Sitting on a rock, the tail falling to one side and up again
     const tail = loft([[X + 0.98, 0.52, 0.42, 0.05, 0.05, 0.065], [X + 0.86, 0.34, 0.38, 0.065, 0.065, 0.08], [X + 0.66, 0.24, 0.28, 0.095, 0.095, 0.11], [X + 0.4, 0.34, 0.16, 0.14, 0.14, 0.155], [X + 0.12, 0.5, 0.05, 0.19, 0.19, 0.215], [X - 0.08, 0.62, 0, 0.21, 0.21, 0.235], [X - 0.09, 0.82, 0, 0.17, 0.17, 0.19]], P.body, 0, 54), torso = loft([[X - 0.07, 0.66, 0, 0.17, 0.18, 0.2], [X - 0.09, 0.86, 0, 0.155, 0.16, 0.175], [X - 0.04, 1.08, 0, 0.165, 0.175, 0.2], [X + 0.0, 1.24, 0, 0.12, 0.13, 0.16], [h[0] - 0.05, h[1] - 0.06, 0, 0.13, 0.13, 0.13]], P.body, 0.03, 30, [-1, 0, 0]);
