@@ -653,7 +653,7 @@ async function working(doc, cell, tall, base) {
     const bead = (x, y, z) => { let m = 9; for (const e of eyes) m = Math.min(m, Math.hypot(x - e.c[0], y - e.c[1], z - e.c[2]) - e.r * 0.85); return m; };
     // For the anatomical model: the same elephant once more, with ears so small that they do not hide the shoulder
     const bare = doc.idea.craft === 'anatomy' ? { ...(await whole({ ...doc, style: 'natural', natural: true, look: { ...doc.look, detail: 0 }, pose: { ...doc.pose, ears: { ...doc.pose.ears, s: 0.25 } } }, cell, base)), heads: bones.skeleton.heads } : null;
-    return Object.assign(craft({ ...P, bare, eyes, bead, sheets: where.list.filter((l) => l.sheet) }, where, { ...doc.idea, draft: cell > 0.026, mm: tall, memo: (k, f) => grown(JSON.stringify([k, { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), f) }, cell > 0.026), { bones, skin: P.value, where });
+    return Object.assign(craft({ ...P, bare, eyes, bead, shell: (c) => tidy(wrap(shaped((x, y, z) => Math.max(P.value(x, y, z), -y), P.lo.map((v) => v - 3 * c), P.hi.map((v) => v + 3 * c), c)), 0.004), sheets: where.list.filter((l) => l.sheet) }, where, { ...doc.idea, draft: cell > 0.026, mm: tall, memo: (k, f) => grown(JSON.stringify([k, { ...doc, colour: 0, paper: 0, name: 0, idea: of }]), f) }, cell > 0.026), { bones, skin: P.value, where });
   }
   const { idea } = doc, wide = idea.way === 'marbles' ? structuredClone(doc) : doc, as = (id, d = doc) => strike(structuredClone(d), id), P = await whole((wide !== doc && (wide.pose.trunk.r = wide.pose.trunk.r.map((v) => Math.max(v, 0.15))), wide), cell, base), up = P.trunk.p.at(-1)[1] > P.trunk.p[0][1] + 0.15;
   if (idea.kind === 'job') {

@@ -11,6 +11,7 @@ import { puppet } from './puppet.js';
 import { fourier } from './fourier.js';
 import { formula } from './formula.js';
 import { minimal, prisms, chladni, filled } from './geometry.js';
+import { sunflower, optics, dome } from './patterns.js';
 import { vincent, gustav, piet, hokusai } from './painters.js';
 import { radiolarian, beads, quilled } from './pieces.js';
 import { coral, tree, lace, lamp, ferro } from './grown.js';
@@ -29,6 +30,9 @@ export const CRAFTS = {
   prisms: { group: 'geometry', name: 'Twisted prisms', slide: ['Shallow', 'Deep'], looks: ['Red and ivory', 'Lagoon', 'Brass', 'Steel'], tell: 'Trunk, legs and body become polygons that turn as they go, like the columns of a cathedral.' },
   chladni: { group: 'geometry', name: 'Figures of sound', slide: ['Fine lines', 'Broad lines'], looks: ['Steel plate', 'Violin wood', 'Blue plate', 'Red sand'], tell: 'Sand on a plate that sounds gathers where the plate rests. Ernst Chladni showed it in 1787. Here two waves cross on the skin of the elephant.' },
   filled: { group: 'geometry', name: 'Solids without gaps', slide: ['Small solids', 'Large solids'], looks: ['Garnet', 'Ice', 'Basalt', 'Sherbet'], tell: 'Only few solids fill space without leaving a gap. Bees, bubbles and basalt found them by themselves.' },
+  sunflower: { group: 'geometry', name: 'Golden angle', slide: ['Small seeds', 'Large seeds'], looks: ['Sunflower', 'Cactus', 'Porcelain', 'Rose'], tell: 'Every seed is turned by 137.5 degrees against the one before, as in a sunflower. No other angle fills the skin so evenly: move the slider for the angle and watch the spirals fall apart into rows.' },
+  optics: { group: 'geometry', name: 'Op art', slide: ['Small fields', 'Large fields'], looks: ['Black and white', 'Blue and yellow', 'Lagoon', 'Violet'], tell: 'Squares, dots and lines that seem to swell, after Victor Vasarely and Bridget Riley. Here the skin really swells with them.' },
+  dome: { group: 'geometry', name: 'Geodesic dome', slide: ['Fine net', 'Wide net'], looks: ['Steel and glass', 'Primary colours', 'Wood', 'Candy'], tell: 'A light frame of struts and nodes, like the domes of Buckminster Fuller. Hollow inside, with glass in some of its fields.' },
   fur: { name: 'Real fur', slide: ['Fine', 'Coarse'], looks: FURS.map((f) => f.name), again: 'Brush it differently', tell: 'Every tuft is a bent cone of hair. It lies from the head to the tail and down the legs, as on a living animal.' },
   knit: { name: 'Knitted', slide: ['Fine wool', 'Thick wool'], looks: ['Winter', 'Sheep', 'Harbour', 'Berries'], tell: 'Every stitch is a real loop of yarn, with a Norwegian pattern around the chest.' },
   wicker: { name: 'Wickerwork', slide: ['Fine rods', 'Thick rods'], tell: 'Willow goes in front of one stake and behind the next, row by row, like in a real basket.' },
@@ -302,7 +306,7 @@ function bismuth(P, at, { size = 0.5, seed = 1, set = {} }) {
 }
 
 export const SOFT = { ground: lin('#eeeae2'), petals: ['#b3322b', '#d98a2b', '#2f4f9e', '#7a3f8f'].map(lin), leaf: lin('#3f7a4a') };
-const MAKERS = { formula, fourier, minimal, prisms, chladni, filled, fur: furry, starlamp, puppet, knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
+const MAKERS = { sunflower, optics, dome, formula, fourier, minimal, prisms, chladni, filled, fur: furry, starlamp, puppet, knit, wicker, gold: kintsugi, enamel, bismuth, line: oneLine, frost, coral, tree, vincent, gustav, piet, hokusai, radiolarian, beads, quilled, anatomy: (P, at, idea) => anatomy(P, P.bare, at, idea), lace: (P, at, idea) => lace(P, at, idea, flowers(tinted(SOFT, Object.fromEntries(Object.entries(idea.inks ?? {}).filter(([k]) => k.includes('petals') || k === 'leaf'))))), lamp: (P, at, idea) => lamp(P, at, idea, petal), ferro };
 /** `draft`: too coarse for stitches, so only the body in its colours. */
 export function craft(P, at, idea, draft) {
   const dressed = (m) => { const pad = m.pad + 0.02; return { lo: m.box && !draft ? m.box.lo : [P.lo[0] - pad, 0, P.lo[2] - pad], hi: m.box && !draft ? m.box.hi : P.hi.map((v) => v + pad), wheels: m.wheels, lamp: m.lamp, bodies: draft ? null : m.bodies, puppet: m.puppet, again: m.again && ((ids) => dressed(m.again(ids))), loose: draft || !m.bodies ? undefined : m.bodies.length, value: draft ? (x, y, z) => Math.max(P.value(x, y, z) - m.pad * 0.3, -y) : (x, y, z) => Math.max(m.value(x, y, z), -y), tint: m.tint }; };
