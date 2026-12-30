@@ -1,5 +1,5 @@
 // Every elephant in the gallery. Sizes and triangle counts come from models.json (made by `npm run pack`).
-// yaw and pitch (radians) set the opening view; paper is the backdrop colour.
+// yaw and pitch (radians) set the opening view; paper is the backdrop colour: a light one on which the elephant stands out.
 import models from './models.json';
 import museum from './museum.json';
 import photos from './photos.json';
@@ -38,7 +38,7 @@ const list = [
     name: 'Elephant with a howdah',
     origin: 'Carved wood, 25 cm tall',
     story: 'A driver sits under a domed canopy while a big cat rears up under the trunk.',
-    paper: '#1f4e6e',
+    paper: '#c3dae4',
     yaw: 0.75,
     credit: scan('Photogrammetry Guy', 'cd62c0f606fc450eb588c9a0e9374b75'),
   },
@@ -47,7 +47,7 @@ const list = [
     name: 'Meiji elephant',
     origin: 'Japan, early 1900s. Carved ivory, 5.7 cm tall',
     story: 'It strides with its trunk curled over its head. The original is small enough to hold in one hand.',
-    paper: '#7a2422',
+    paper: '#f3bfae',
     yaw: 0.1,
     credit: fromPhotos('https://clevelandart.org/art/1945.213'),
   },
@@ -56,7 +56,7 @@ const list = [
     name: 'Walking elephant',
     origin: 'Thailand. Carved wood, 8 cm tall',
     story: 'The grain of the wood runs round the belly like lines on a map.',
-    paper: '#8db4bd',
+    paper: '#b4dcd8',
     yaw: 2.5,
     credit: scan('Photophobia', '9b11c8e4aa2a488e8cc818374ad4d58e'),
   },
@@ -65,7 +65,7 @@ const list = [
     name: 'Caparisoned elephant',
     origin: 'China, Liao dynasty, about 1000. Gilt bronze, 18.5 cm tall',
     story: 'This six-tusked elephant once held the throne of the Bodhisattva Puxian. Dragons fly among clouds on its saddlecloth.',
-    paper: '#124a4b',
+    paper: '#c3dae4',
     yaw: 0.55,
     material: { metalness: 1, roughness: 0.34 },
     credit: fromPhotos('https://clevelandart.org/art/1980.24'),
@@ -75,7 +75,7 @@ const list = [
     name: 'Pocket elephant',
     origin: 'Carved figure from a small shop',
     story: 'The whole animal is cut from one rounded block, with legs, ears and tusks drawn in grooves.',
-    paper: '#b8462c',
+    paper: '#f3bfae',
     yaw: 0.8,
     credit: scan('Manuel Gerhart', 'bbcbc65dabee47d4a183f990e7b6f527'),
   },
@@ -84,7 +84,7 @@ const list = [
     name: 'Long-legged elephant',
     origin: 'Northern India. Metalwork',
     story: 'Straight legs like table legs, a trunk that almost reaches the ground, and pattern on every surface.',
-    paper: '#4b2847',
+    paper: '#d2cdea',
     yaw: 0.75,
     material: { metalness: 0.55, roughness: 0.42 },
     credit: scan('matousekfoto', '34426897925b459d827a8eaad0a9dfd6'),
@@ -94,7 +94,7 @@ const list = [
     name: 'Mother and calves',
     origin: 'Small painted figurine',
     story: 'Two calves press against their mother while she lifts her trunk.',
-    paper: '#d6a32b',
+    paper: '#f2dfa2',
     yaw: -0.75,
     credit: scan('romullus', '2fda33a373d34940a45dbb637ed23d5b', 'by-sa'),
   },
@@ -103,7 +103,7 @@ const list = [
     name: 'Tra Kieu elephant',
     origin: 'Vietnam, 900 to 950. Sandstone, 58 cm tall',
     story: 'It turns its head to the viewer and swings its trunk across its chest.',
-    paper: '#c27c3a',
+    paper: '#f3cfae',
     yaw: 0.3,
     credit: fromPhotos('https://clevelandart.org/art/1982.10'),
   },
@@ -112,7 +112,7 @@ const list = [
     name: 'Elephant on elephant',
     origin: 'Toy figure',
     story: 'A young elephant rides on its parent, and both of them raise their trunks.',
-    paper: '#cfc3ae',
+    paper: '#e9dcc3',
     yaw: 2.05,
     credit: scan('GoMeasure3D', '79520dd3ff5948b193e2fc8a94df3f1d'),
   },
@@ -121,7 +121,7 @@ const list = [
     name: 'Teapot elephant',
     origin: 'Glazed ceramic',
     story: 'The trunk is the spout, and the knob on the lid is a second, tiny teapot.',
-    paper: '#d4694b',
+    paper: '#f3bfae',
     yaw: 0.6,
     credit: scan('Center Additive Manufacturing', '5f6227f8e1b7404aa248e7932c73d51e'),
   },
@@ -130,7 +130,7 @@ const list = [
     name: 'Garden stool elephant',
     origin: 'Painted ceramic',
     story: 'A decorated elephant with a flat platform on its back.',
-    paper: '#d9939a',
+    paper: '#edcbd3',
     yaw: 0.4,
     credit: scan('248m', '307d88c88512417c8c973f0529f93bbe'),
   },
@@ -139,7 +139,7 @@ const list = [
     name: 'Elephant with a raised trunk',
     origin: 'Nigeria, about 1950. Jacob and Jean Wine Collection',
     story: 'A smooth, pale elephant caught in mid-step.',
-    paper: '#27463f',
+    paper: '#bfdac6',
     yaw: 2.1,
     credit: scan('Connections XR', '96de44a7b0d34b6fa29655298eb835c5'),
   },
@@ -148,7 +148,7 @@ const list = [
     name: 'Sitting elephant',
     origin: 'Garden statue',
     story: 'It sits back with its feet up and its trunk curled over its forehead.',
-    paper: '#2d5f91',
+    paper: '#bdcdeb',
     yaw: 0.5,
     credit: scan('Martin.Lee.Younger', 'bc484343162a46698acb77f619b71bfc'),
   },
@@ -157,7 +157,7 @@ const list = [
     name: 'Elephant in the rotunda',
     origin: 'National Museum of Natural History, Washington',
     story: 'The African elephant that stands in the entrance hall of the museum, scanned from 74 photos.',
-    paper: '#b7a78a',
+    paper: '#dad5cb',
     yaw: 0.7,
     credit: scan('Abby Gancz', '26ee59c981964681bf9f4e5eae2a3a26'),
   },
@@ -169,7 +169,8 @@ const LICENCES = {
   'CC BY 4.0': CC.by,
   'CC BY-SA 4.0': CC['by-sa'],
 };
-const PAPERS = ['#1f4e6e', '#b8462c', '#d6a32b', '#124a4b', '#d9939a', '#4b2847', '#8db4bd', '#7a2422', '#c27c3a', '#27463f', '#cfc3ae', '#2d5f91'];
+/** Light backdrops. Each keeps an elephant of its colour family visible; pale ones get blue or lilac. */
+const PAPERS = ['#c3dae4', '#f3bfae', '#f2dfa2', '#bfdac6', '#edcbd3', '#d2cdea', '#b4dcd8', '#f3cfae', '#bdcdeb', '#e9dcc3', '#d3dde6', '#dad5cb'];
 
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 

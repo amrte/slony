@@ -12,6 +12,7 @@ const SAMPLES = 24; // hidden frames averaged into a finished still
 const LIGHT_SIZE = 0.62; // usual softbox radius; the elephant is 1 unit tall
 const LIGHT_DISTANCE = 4.6;
 const LIGHT_ANGLE = 0.42;
+const WALL = 0.34; // extra light on the paper behind the elephant
 const FADE = 500; // ms, from the live picture to the finished one
 
 /** The lights of the gallery. By day it is the studio: a large softbox from the left. */
@@ -40,17 +41,17 @@ function useBakedOcclusion(material) {
   material.customProgramCacheKey = () => 'baked-ao';
 }
 
-/** Paper or ground that takes the soft shade baked under the elephant. */
-function shaded(material, uniforms) {
+/** Paper or ground that takes the soft shade baked under the elephant. `wash` lights the paper further out and up the wall, so that it stays bright. */
+function shaded(material, uniforms, wash = { value: 0 }) {
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms);
+    Object.assign(shader.uniforms, uniforms, { wash });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vFloor;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFloor = position;');
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying vec3 vFloor;\nuniform sampler2D floorAo;\nuniform float floorSize;\nuniform float floorTurn;',
+        '#include <common>\nvarying vec3 vFloor;\nuniform sampler2D floorAo;\nuniform float floorSize;\nuniform float floorTurn;\nuniform float wash;',
       )
       .replace(
         '#include <aomap_fragment>',
@@ -60,13 +61,14 @@ function shaded(material, uniforms) {
          float edge = smoothstep(1.0, 0.8, length(q) / floorSize);
          float sky = mix(1.0, texture2D(floorAo, fuv).r, edge * step(vFloor.y, 0.001));
          reflectedLight.indirectDiffuse *= sky;
-         reflectedLight.indirectSpecular *= sky;`,
+         reflectedLight.indirectSpecular *= sky;
+         reflectedLight.indirectDiffuse += diffuseColor.rgb * wash * smoothstep(1.1, 4.2, length(vFloor.xz) + 0.6 * vFloor.y);`,
       );
   };
   return material;
 }
 
-function studioPaper(uniforms) {
+function studioPaper(uniforms, wash) {
   // Flat floor that curves up into a wall, like a paper roll in a studio.
   const profile = [new THREE.Vector2(0.0001, 0)];
   for (let r = 0.5; r <= 5; r += 0.5) profile.push(new THREE.Vector2(r, 0));
@@ -75,7 +77,7 @@ function studioPaper(uniforms) {
     profile.push(new THREE.Vector2(5 + Math.sin(t) * 4, 4 - Math.cos(t) * 4));
   }
   profile.push(new THREE.Vector2(9, 16));
-  const material = shaded(new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide, envMapIntensity: 0.9 }), uniforms);
+  const material = shaded(new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide }), uniforms, wash);
   const geometry = new THREE.LatheGeometry(profile, 128);
   // The viewer always stands on the +z side. Keep the paper flat there, so that a camera far back
   // and close to the floor does not end up behind the curve.
@@ -108,7 +110,8 @@ export class Stage {
     white.needsUpdate = true;
     this.blankFloor = white;
     this.floor = { floorAo: { value: white }, floorSize: { value: 1 }, floorTurn: { value: 0 } };
-    this.paper = studioPaper(this.floor);
+    this.wash = { value: 0 };
+    this.paper = studioPaper(this.floor, this.wash);
     this.scene.add(this.paper);
 
     // The softbox is a group of small lamps, all lit in every frame. Together they give the same soft
@@ -138,7 +141,7 @@ export class Stage {
     this.view = { yaw: 0.55, pitch: 0.16, zoom: 1 };
     this.goal = { ...this.view };
     this.light = lightOf(null, LIGHTS);
-    this.colour = '#7d2a26';
+    this.colour = '#c3dae4';
     this.lampSize = LIGHT_SIZE;
     this.look = 'colour';
     this.filament = new THREE.MeshPhysicalMaterial({ color: '#d9d4c8', roughness: 0.45, sheen: 0.2 });
@@ -230,6 +233,7 @@ export class Stage {
       }
       const fill = 2 ** ((0.5 - L.dark) * 3.2);
       this.bounce.intensity = 0.35 * fill;
+      this.wash.value = WALL * fill;
       this.scene.environment = this.studio ?? null;
       this.scene.environmentIntensity = 0.75 * fill;
       this.focus();
@@ -359,6 +363,9 @@ export class Stage {
   }
 
   fit() {
+    // Measured straight on: how the elephant before was turned must not change the distance
+    this.turntable.rotation.y = 0;
+    this.turntable.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(this.turntable);
     const size = box.getSize(new THREE.Vector3());
     this.reach = Math.hypot(size.x, size.z) / 2;
