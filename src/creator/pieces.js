@@ -10,9 +10,9 @@ const seg = (p, a, b) => { const e = sub(b, a), w = sub(p, a), t = clamp(dot(w, 
 const outward = (P, v, e = 0.03) => unit(P.grad(...v, e));
 
 /** Things in space that can be asked for by place. */
-function store(size) { const box = new Map(), key = (a, b, c) => a + 512 + 1024 * (b + 512 + 1024 * (c + 512)); return { put(o, lo, hi = lo) { const [a, b] = [lo, hi].map((v) => v.map((x) => Math.floor(x / size))); for (let i = a[0]; i <= b[0]; i++) for (let j = a[1]; j <= b[1]; j++) for (let k = a[2]; k <= b[2]; k++) { const q = key(i, j, k); box.has(q) ? box.get(q).push(o) : box.set(q, [o]); } }, at: (x, y, z) => box.get(key(Math.floor(x / size), Math.floor(y / size), Math.floor(z / size))) ?? [] }; }
+export function store(size) { const box = new Map(), key = (a, b, c) => a + 512 + 1024 * (b + 512 + 1024 * (c + 512)); return { put(o, lo, hi = lo) { const [a, b] = [lo, hi].map((v) => v.map((x) => Math.floor(x / size))); for (let i = a[0]; i <= b[0]; i++) for (let j = a[1]; j <= b[1]; j++) for (let k = a[2]; k <= b[2]; k++) { const q = key(i, j, k); box.has(q) ? box.get(q).push(o) : box.set(q, [o]); } }, at: (x, y, z) => box.get(key(Math.floor(x / size), Math.floor(y / size), Math.floor(z / size))) ?? [] }; }
 /** Dots on the skin (or at a depth below it), as close as `gap` allows and no closer. */
-function scatter(P, gap, { seed = 0, depth = 0, tries = 60000, keep = () => true } = {}) {
+export function scatter(P, gap, { seed = 0, depth = 0, tries = 60000, keep = () => true } = {}) {
   const span = P.hi.map((v, i) => v - P.lo[i]), list = [], most = gap * 1.05, near = store(most);
   for (let i = 0; i < tries; i++) {
     let v = [0, 1, 2].map((a) => P.lo[a] + hash(i, a, 17 + seed) * span[a]), d = P.value(...v) + depth; if (Math.abs(d) > 0.07) continue;
@@ -22,7 +22,7 @@ function scatter(P, gap, { seed = 0, depth = 0, tries = 60000, keep = () => true
   return list;
 }
 /** Pushes dots apart, a little at a time, until they lie as evenly as beads in a bowl. */
-function settle(P, list, gap, rounds = 14) {
+export function settle(P, list, gap, rounds = 14) {
   for (let t = 0; t < rounds; t++) {
     const near = store(gap); for (const o of list) near.put(o, o.c.map((v) => v - gap), o.c.map((v) => v + gap));
     const moved = list.map((o) => { const f = [0, 0, 0]; for (const p of near.at(...o.c)) if (p !== o) { const w = sub(o.c, p.c), l = Math.hypot(...w) || 1e-4; if (l < gap && dot(o.n, p.n) > 0) for (let k = 0; k < 3; k++) f[k] += (w[k] / l) * (gap - l) * 0.42; } let c = o.c.map((v, k) => v + f[k]); const g = outward(P, c, 0.02), d = P.value(...c); return c.map((v, k) => v - g[k] * d); }); list.forEach((o, i) => { o.c = moved[i]; });
@@ -30,7 +30,7 @@ function settle(P, list, gap, rounds = 14) {
   for (const o of list) o.n = outward(P, o.c); return list;
 }
 /** Which dot a place belongs to, and how far it is to the border of its field. */
-function fields(list, gap) {
+export function fields(list, gap) {
   const reach = gap * 1.9, near = store(gap); for (const o of list) near.put(o, o.c.map((x) => x - reach), o.c.map((x) => x + reach)); const hit = { own: null, d: 9, edge: 9, two: null, three: null };
   return (x, y, z, round = 0) => { const l = near.at(x, y, z); hit.own = null; if (!l.length) return hit; let a = 1e9; for (const o of l) { const d = (x - o.c[0]) ** 2 + (y - o.c[1]) ** 2 + (z - o.c[2]) ** 2; if (d < a) (a = d), (hit.own = o); } const p = hit.own; let e = 9, sum = 0; hit.two = hit.three = null; for (const o of l) if (o !== p) { const w = ((x - o.c[0]) ** 2 + (y - o.c[1]) ** 2 + (z - o.c[2]) ** 2 - a) / (2 * Math.hypot(o.c[0] - p.c[0], o.c[1] - p.c[1], o.c[2] - p.c[2])); if (round) sum += Math.exp(-w / round); if (w < e) (hit.three = hit.two), (hit.two = o), (e = w); } hit.edge = round && sum ? -Math.log(sum) * round : e; hit.d = Math.sqrt(a); return hit; };
 }
