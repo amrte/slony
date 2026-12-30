@@ -10,6 +10,8 @@ A page next to the gallery where you build your own elephant and print it.
 
 **Body shapes** (`builds.js`, under Parts): nine shapes in pictures, a button that mixes new ones, and two sliders, Cartoon and Melt it together. A control is only shown where it changes something.
 
+**Settings** (`dials.js`): one table says what can be set for every craft, for the walking machine and for the bloom: each colour, two to seven sliders, choices. The page is built from it, and so is the check that every setting changes something and leaves a solid that stands. Materials can be given to single parts of a craft. Paint is hidden where it would do nothing.
+
 **Bloom** (`works.js`): elephants at the golden angle, each one step further in its walk than the one before. Turned by 137.5° twelve times a second it comes alive on screen; it can be saved as a film.
 
 **Walking machine** (`beest.js`): an elephant of tubes on the legs of Theo Jansen, with the real eleven bars per leg. The same list of tubes gives the solid for printing and the moving picture on screen.

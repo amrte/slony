@@ -37,11 +37,11 @@ function between(A, B, t) {
 }
 
 /** One picture of an endless walk; u runs from 0 to 1 and then starts again. */
-export function stride(doc, u) {
+export function stride(doc, u, swing = 0.5) {
   const d = strike(structuredClone(doc), 'walking') ?? doc, p = d.pose, at = (ph) => { const v = (((u + ph) % 1) + 1) % 1; return v < 0.72 ? [mix(0.34, -0.34, v / 0.72), 0] : [mix(-0.34, 0.34, soft((v - 0.72) / 0.28)), 0, -0.73 + 0.2 * Math.sin(((v - 0.72) / 0.28) * Math.PI)]; }, g = Math.sin(u * Math.PI * 2), h = Math.cos(u * Math.PI * 2);
   p.legs.feet = [at(0.25), at(0.75), at(0), at(0.5)];
   // The trunk swings from the floor up to the sky once in every round
-  const e = structuredClone(d); bendTrunk(p, 'down'); bendTrunk(e.pose, 'up'); const lift = soft(0.5 - 0.5 * h);
+  const e = structuredClone(d); bendTrunk(p, 'down'); bendTrunk(e.pose, 'up'); const lift = Math.min(1, 2 * swing) * soft(0.5 - 0.5 * h) + Math.max(0, swing - 0.5) * 0.6;
   p.trunk.p = p.trunk.p.map((q, j) => q.map((v, a) => mix(v, e.pose.trunk.p[j][a], lift))); p.head.nod = (p.head.nod ?? 0) + 0.22 * lift - 0.05;
   p.body.curl = 0; p.tail.tip = [-0.24, -0.45, -g * 0.16]; p.ears.spread = 0.75 + 0.45 * lift; p.ears.fat = Math.max(2.4, p.ears.fat ?? 1);
   return d;

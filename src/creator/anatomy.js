@@ -2,9 +2,10 @@
 // The muscles are laid out in the standing elephant, seen from the side: x forwards, y upwards, in the units of the workshop.
 import { noise, rough } from './relief.js';
 import { ALL } from './extras.js';
+import { tinted } from './tint.js';
 
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ramp = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, L = Object.fromEntries(ALL.map((n, i) => [n, i])), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-const MEAT = [0.36, 0.06, 0.045], DARK = [0.17, 0.022, 0.022], PALE = [0.6, 0.2, 0.15], TENDON = [0.74, 0.66, 0.52], FASCIA = [0.6, 0.36, 0.3], BONE = [0.78, 0.7, 0.55], FAT = [0.83, 0.6, 0.4];
+export const FLESH = [{ meat: [0.36, 0.06, 0.045], tendon: [0.74, 0.66, 0.52], skin: [0.6, 0.36, 0.3], bone: [0.78, 0.7, 0.55], fat: [0.83, 0.6, 0.4] }];
 /** name, course, half widths at the beginning, the middle and the end, fibres across, tendon at the beginning and at the end (share of its length), bulge. Those on top come first. */
 const BODY = [
   ['trapezius', [[0.36, 1.72], [0.42, 1.45], [0.45, 1.2]], [0.4, 0.19, 0.035], 34, 0.05, 0.16, 0.02],
@@ -62,16 +63,17 @@ function lookUp(set, x, y) {
 const fibre = (across, along, seed) => { const a = across + 0.35 * noise(along * 2.2, across * 0.35, seed), c = Math.abs((((a % 1) + 1) % 1) - 0.5) * 2; return [1 - c * c * c, 0.55 + 0.9 * (noise(Math.floor(a) * 3.1 + seed, along * 3.4, seed * 2.3) - 0.5) + 0.35 * (noise(a * 5.5, along * 7, seed + 4) - 0.5)]; };
 
 /** P: with both ears. N: the same elephant with tiny ears, for the side without skin. */
-export function anatomy(P, N, at, { size = 0.5, of = null }) {
+export function anatomy(P, N, at, { size = 0.5, of = null, inks, set = {} }) {
+  const { meat: MEAT, tendon: TENDON, skin: FASCIA, bone: BONE, fat: FAT } = tinted(FLESH[0], inks), DARK = MEAT.map((v) => v * 0.45), PALE = MEAT.map((v) => Math.min(1, v * 1.5 + 0.09)), swell = 0.3 + 1.4 * (set.relief ?? 0.5), cords = 2 * (set.tendons ?? 0.5);
   const edge = size > 0.5 ? -(size - 0.5) * 2.4 : (0.5 - size) * 0.7, thick = 0.024, { c, l, h, w } = N.core, H = N.heads[0], out = { up: 0, c: FASCIA, w: 0.3 };
   const rest = (x, y, z) => { const q = N.back([x, y, z]); return [((q[0] - c[0]) / l) * 0.78, ((q[1] - c[1]) / h) * 0.513 + 1.15, ((q[2] - c[2]) / w) * 0.5]; };
   const eyes = P.eyes;
   const give = (up, colour, shine) => { out.up = up; out.c = colour; out.w = shine; return out; };
   const one = (hit) => {
-    const { m, t, u } = hit, n = m.n, [f, tone] = fibre(((u + 1) / 2) * n, t * m.long * 9, m.seed), a = ramp(m.t0 * 1.15, m.t0 * 0.45, t + 0.05 * (noise(u * n * 0.8, m.seed, 1) - 0.5)), b = ramp(1 - m.t1 * 1.2, 1 - m.t1 * 0.45, t + 0.08 * (noise(u * n * 0.8, m.seed, 7) - 0.5)), sinew = Math.max(a, b), body = Math.sqrt(Math.max(0, 1 - u * u)), belly = 0.35 + 0.65 * Math.sin(Math.PI * clamp(0.12 + 0.76 * t));
+    const { m, t, u } = hit, n = m.n, [f, tone] = fibre(((u + 1) / 2) * n, t * m.long * 9, m.seed), a = cords < 0.05 ? 0 : ramp(m.t0 * 1.15 * cords, m.t0 * 0.45 * cords, t + 0.05 * (noise(u * n * 0.8, m.seed, 1) - 0.5)), b = cords < 0.05 ? 0 : ramp(1 - m.t1 * 1.2 * cords, 1 - m.t1 * 0.45 * cords, t + 0.08 * (noise(u * n * 0.8, m.seed, 7) - 0.5)), sinew = Math.max(a, b), body = Math.sqrt(Math.max(0, 1 - u * u)), belly = 0.35 + 0.65 * Math.sin(Math.PI * clamp(0.12 + 0.76 * t));
     const bars = m.name === 'rectus abdominis' ? ramp(0.045, 0.02, Math.abs((((t * 5) % 1) + 1) % 1 - 0.5) * 0.2) : 0;
     const red = mix(mix(DARK, MEAT, clamp(tone * 1.15)), PALE, clamp(tone - 0.72) * 1.6), col = mix(red.map((v) => v * (0.42 + 0.68 * f) * (0.6 + 0.4 * ramp(0, 0.3, 1 - Math.abs(u)))), TENDON.map((v) => v * (0.72 + 0.3 * f)), Math.max(sinew * 0.92, bars));
-    return give(m.up * body * belly * (1 - 0.35 * sinew) + 0.0042 * f * (1 - 0.6 * sinew), col, 1.29 + 0.08 * sinew);
+    return give(swell * m.up * body * belly * (1 - 0.35 * sinew) + 0.0042 * f * (1 - 0.6 * sinew), col, 1.29 + 0.08 * sinew);
   };
   const flesh = (q, x, y, z) => {
     const part = q.limb.part;

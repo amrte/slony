@@ -1,6 +1,7 @@
 // Crafts of many small pieces: glass lattices like those of radiolarians, beads set into wax, and coils of paper.
 import { noise, hash } from './relief.js';
 import { ALL } from './extras.js';
+import { tinted } from './tint.js';
 
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ramp = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, L = Object.fromEntries(ALL.map((n, i) => [n, i]));
 const lin = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -38,13 +39,13 @@ export function fields(list, gap) {
 function corners(P, list, gap, depth = 0) { const near = store(gap * 1.2), out = [], done = new Set(); for (const o of list) near.put(o, o.c.map((x) => x - gap * 1.9), o.c.map((x) => x + gap * 1.9)); for (const a of list) { const l = near.at(...a.c).filter((o) => o.i > a.i); for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const b = l[i], c = l[j], u = sub(b.c, a.c), v = sub(c.c, a.c), uv = cross(u, v), m = 2 * dot(uv, uv); if (m < 1e-9) continue; const uu = dot(u, u), vv = dot(v, v), t1 = cross(uv, u).map((x) => x * vv), t2 = cross(v, uv).map((x) => x * uu), q = a.c.map((x, k) => x + (t1[k] + t2[k]) / m), r = Math.hypot(...sub(q, a.c)); if (r > gap * 1.15 || near.at(...q).some((o) => o !== a && o !== b && o !== c && Math.hypot(...sub(o.c, q)) < r - 1e-4)) continue; const d = P.value(...q) + depth; if (Math.abs(d) > gap * 0.4) continue; const n = outward(P, q), p = q.map((x, k) => x - n[k] * d), k = p.map((x) => Math.round(x / 0.012)).join(); if (done.has(k)) continue; done.add(k); out.push({ c: p, n, i: out.length }); } } return out; }
 
 /* ---------- Radiolarian: a skeleton of glass, one lattice inside the other (after Haeckel, 1862) ---------- */
-const GLASS = [{ a: '#e9e6dc', b: '#bcd3d6', c: '#e6c9c4' }, { a: '#e8b25c', b: '#c46f2a', c: '#f6dca0' }, { a: '#7fd8e6', b: '#3f7fd0', c: '#b9a4f0', glow: 0.32 }, { a: '#dfe8d2', b: '#8fb89a', c: '#f0e7c0' }].map((o) => ({ ...o, a: lin(o.a), b: lin(o.b), c: lin(o.c) }));
-export function radiolarian(P, at, { size = 0.5, seed = 0 }) {
-  const G = GLASS[seed % 4], turn = Math.floor(seed / 4), gap = 0.088 + 0.07 * size, bar = 0.0135 + 0.006 * size, thick = 0.032, clear = (v, r = 0.05) => P.eyes.every((e) => Math.hypot(...sub(v, e.c)) > e.r + r);
-  const outer = scatter(P, gap, { seed: turn }), of = fields(outer, gap), knots = corners(P, outer, gap), deep = 0.17, gap2 = gap * 0.8, inner = scatter(P, gap2, { seed: turn + 50, depth: deep }), of2 = inner.length > 12 ? fields(inner, gap2) : null, rods = store(0.08), rod = (a, b, r, s) => { const m = Math.max(r, s) + 0.03; rods.put({ a, b, r, s }, a.map((v, i) => Math.min(v, b[i]) - m), a.map((v, i) => Math.max(v, b[i]) + m)); };
+export const OPAL = [{ a: '#e9e6dc', b: '#bcd3d6', c: '#e6c9c4' }, { a: '#e8b25c', b: '#c46f2a', c: '#f6dca0' }, { a: '#7fd8e6', b: '#3f7fd0', c: '#b9a4f0', glow: 0.32 }, { a: '#dfe8d2', b: '#8fb89a', c: '#f0e7c0' }].map((o) => ({ ...o, a: lin(o.a), b: lin(o.b), c: lin(o.c) }));
+export function radiolarian(P, at, { size = 0.5, seed = 0, inks, set = {} }) {
+  const G = { ...tinted(OPAL[seed % 4], inks) }; G.glow = set.glow ?? G.glow ?? 0; const spine = 2 * (set.spines ?? 0.5), turn = Math.floor(seed / 4), gap = 0.088 + 0.07 * size, bar = (0.0135 + 0.006 * size) * (0.6 + 0.8 * (set.bars ?? 0.5)), thick = 0.032, clear = (v, r = 0.05) => P.eyes.every((e) => Math.hypot(...sub(v, e.c)) > e.r + r);
+  const outer = scatter(P, gap, { seed: turn }), of = fields(outer, gap), knots = corners(P, outer, gap), deep = 0.17, gap2 = gap * 0.8, inner = scatter(P, gap2, { seed: turn + 50, depth: deep }), of2 = inner.length > 12 && (set.inner ?? 'yes') !== 'no' ? fields(inner, gap2) : null, rods = store(0.08), rod = (a, b, r, s) => { const m = Math.max(r, s) + 0.03; rods.put({ a, b, r, s }, a.map((v, i) => Math.min(v, b[i]) - m), a.map((v, i) => Math.max(v, b[i]) + m)); };
   for (const k of knots) {
     const q = at(...k.c), f = q.limb, r = hash(k.i, 3, turn); if (f.tusk || !clear(k.c, 0.08)) continue; const high = f.sheet ? 0.35 : f.part === L.legs ? 0.4 * ramp(0.12, 0.4, k.c[1]) : f.part === L.trunk ? 0.4 : 1, long = r > 0.8 ? 0.2 + 0.14 * hash(k.i, 5) : 0.045 + 0.05 * hash(k.i, 5);
-    if (k.c[1] > 0.07) rod(k.c, k.c.map((v, i) => v + k.n[i] * long * high), r > 0.8 ? 0.017 : 0.0115, 0.0035);
+    if (k.c[1] > 0.07 && spine > 0.04) rod(k.c, k.c.map((v, i) => v + k.n[i] * long * high * spine), r > 0.8 ? 0.017 : 0.0115, 0.0035);
     // Struts carry the inner shell
     if (of2 && r > 0.55) { const e = k.c.map((v, i) => v - k.n[i] * deep), d = P.value(...e); if (d < -deep * 0.8 && d > -deep * 1.25) rod(k.c, e, 0.0105, 0.0085); }
   }
@@ -53,26 +54,26 @@ export function radiolarian(P, at, { size = 0.5, seed = 0 }) {
   return {
     pad: 0.34,
     value: (x, y, z) => { const d = P.value(x, y, z); if (d > 0.36) return d - 0.3; const k = sticks(x, y, z), bead = P.bead(x, y, z); if (d > 0.05) return Math.min(k, bead); const q = at(x, y, z); if (q.limb.tusk) return Math.min(d, k, bead); let v = shell(d, of, bar, x, y, z, thick); for (const e of P.eyes) v = Math.min(v, Math.max(Math.abs(Math.hypot(x - e.c[0], y - e.c[1], z - e.c[2]) - e.r * 1.5) - 0.012, Math.abs(d + 0.012) - 0.016)); if (y < 0.03) v = Math.min(v, Math.max(d, 0.02 - 0.05 + y - 0.0)); if (of2 && d < -deep + 0.03 && d > -deep - 0.06) v = Math.min(v, shell(d + deep, of2, bar * 0.72, x, y, z, 0.022)); return Math.min(softly(v, k, 0.012), bead); },
-    tint: (x, y, z) => { if (P.bead(x, y, z) < 0.004) return [0.012, 0.012, 0.02, 1.5]; const d = P.value(x, y, z), t = noise(x * 2.6, y * 2.6, z * 2.6), c = mix(mix(G.a, G.b, ramp(0.35, 0.7, t)), G.c, ramp(0.5, 0.75, noise(x * 3.1 + 9, y * 3.1, z * 3.1)) * 0.7), inside = ramp(-0.05, -0.12, d); return G.glow ? dim(mix(c, G.b, inside), 1, 2 + G.glow * (0.6 + 0.9 * ramp(0.0, 0.12, d) + 0.5 * inside)) : dim(mix(c, G.b, 0.5 * inside), 1.02, 1.5); },
+    tint: (x, y, z) => { if (P.bead(x, y, z) < 0.004) return [0.012, 0.012, 0.02, 1.5]; const d = P.value(x, y, z), t = noise(x * 2.6, y * 2.6, z * 2.6), c = mix(mix(G.a, G.b, ramp(0.35, 0.7, t)), G.c, ramp(0.5, 0.75, noise(x * 3.1 + 9, y * 3.1, z * 3.1)) * 0.7), inside = ramp(-0.05, -0.12, d); return G.glow > 0.02 ? dim(mix(c, G.b, inside), 1, 2 + G.glow * (0.6 + 0.9 * ramp(0.0, 0.12, d) + 0.5 * inside)) : dim(mix(c, G.b, 0.5 * inside), 1.02, 1.5); },
   };
 }
 
 const sheetUp = ({ c, R }, v) => (v[0] - c[0]) * R[3] + (v[1] - c[1]) * R[4] + (v[2] - c[2]) * R[5];
 
 /* ---------- Beads, one by one pressed into wax ---------- */
-const BEADS = [['#f4efe2', '#e0332c', '#f7b733', '#1f9ed1', '#15356f', '#ef7d2f', '#2fae66', '#17171b'], ['#101a3c', '#f2f0e6', '#4fc3d9', '#f05d8e', '#ffc94d', '#7a4fc0', '#2f7fd1', '#0b0f22'], ['#1f7a45', '#f2c53d', '#e2492f', '#0f4f38', '#f3ead2', '#f08a3c', '#3fb8a0', '#121a14'], ['#f7d7e2', '#e84f8a', '#fff3f0', '#7fcfd0', '#a45fc0', '#ffb36b', '#6fb7e8', '#5a2350']].map((p) => p.map(lin));
-export function beads(P, at, { size = 0.5, seed = 0, of = null }) {
-  const C = BEADS[seed % 4], b = 0.034 + 0.02 * size, h = b * 0.866, r = b * 0.51, last = { u: 0, s: 0, side: 9, tone: 0 };
+export const BEADS = [['#f4efe2', '#e0332c', '#f7b733', '#1f9ed1', '#15356f', '#ef7d2f', '#2fae66', '#17171b'], ['#101a3c', '#f2f0e6', '#4fc3d9', '#f05d8e', '#ffc94d', '#7a4fc0', '#2f7fd1', '#0b0f22'], ['#1f7a45', '#f2c53d', '#e2492f', '#0f4f38', '#f3ead2', '#f08a3c', '#3fb8a0', '#121a14'], ['#f7d7e2', '#e84f8a', '#fff3f0', '#7fcfd0', '#a45fc0', '#ffb36b', '#6fb7e8', '#5a2350']].map((p) => p.map(lin));
+export function beads(P, at, { size = 0.5, seed = 0, of = null, inks, set = {} }) {
+  const C = tinted(BEADS[seed % 4], inks), sun = 1.9 - 1.8 * (set.sun ?? 0.5), stars = Math.round(set.points ?? 10), b = 0.034 + 0.02 * size, h = b * 0.866, r = b * 0.51, last = { u: 0, s: 0, side: 9, tone: 0 };
   const star = (x, y, points, w) => { const d = Math.hypot(x, y), a = Math.atan2(y, x); return d / (1 + w * Math.cos(points * a)); };
   /** The colour of a bead: pictures are worked in rings around their middle, as the bead worker lays them. */
   const pick = (l, S, T, R) => {
-    if (l.sheet) { const a = l.a, u = S, v = T, d = star(u - 0.12 * a, v, 8, 0.16) / b, i = Math.floor(d); return [2, 2, 1, 1, 0, 3, 3, 4, 0, 5, 1, 2, 0, 3, 6, 6, 4, 0, 1, 5, 2, 0][Math.min(21, Math.max(0, i))]; }
+    if (l.sheet) { const a = l.a, u = S, v = T, d = (star(u - 0.12 * a, v, Math.max(3, stars - 2), 0.16) / b) * (0.4 + 0.6 * sun), i = Math.floor(d); return [2, 2, 1, 1, 0, 3, 3, 4, 0, 5, 1, 2, 0, 3, 6, 6, 4, 0, 1, 5, 2, 0][Math.min(21, Math.max(0, i))]; }
     const girth = TAU * R, row = Math.round(S / h);
     if (l.part === L.trunk) { const k = 8, u = Math.abs((((T * k) % 1) + 1) % 1 - 0.5) * 2, v = ((row / 9) % 1 + 1) % 1, z = Math.abs(v - 0.5) * 2 + u; return [3, 4, 0, 1, 5, 2, 0][Math.min(6, Math.floor(z * 3.4))]; }
     if (l.part === L.legs) { if (row < 3) return 7; if (row < 5) return 2; const k = Math.max(4, Math.round(girth / (b * 9))), z = Math.abs((((T * k) % 1) + 1) % 1 - 0.5) * 9 + row; return [1, 1, 2, 0, 3, 3, 4, 0, 5, 6, 6, 0][((Math.floor(z) % 12) + 12) % 12]; }
     if (l.part === L.tail) return [1, 2, 0, 3][((row % 8) + 8) % 8 >> 1];
     // Suns on both flanks, a snake along the back, waves in between
-    const mid = l.long * (l.part === L.head ? 0.5 : 0.42), side = Math.abs(Math.abs(T) - 0.27), x = S - mid, y = side * girth, d = star(x, (Math.abs(T) - 0.27) * girth, 10, 0.14) / b, i = Math.floor(d);
+    const mid = l.long * (l.part === L.head ? 0.5 : 0.42), side = Math.abs(Math.abs(T) - 0.27), x = S - mid, y = side * girth, d = (star(x, (Math.abs(T) - 0.27) * girth, stars, 0.14) / b) * sun, i = Math.floor(d);
     if (i < 11 && l.part === L.body) return [7, 2, 2, 5, 5, 1, 1, 0, 4, 3, 0][i];
     if (Math.abs(T) * girth < b * 2.6 + b * 1.4 * Math.sin(S * 16)) { const m = ((row % 6) + 6) % 6; return m < 3 ? 1 : 2; }
     const wave = row + 2.2 * Math.sin(T * TAU * 5); return [3, 3, 0, 4, 4, 0, 6, 6, 2, 5, 5, 0][((Math.floor(wave) % 12) + 12) % 12];
@@ -94,9 +95,9 @@ export function beads(P, at, { size = 0.5, seed = 0, of = null }) {
 }
 
 /* ---------- Quilling: strips of paper, rolled up and pinched into shape, standing on their edges ---------- */
-const STRIPS = [['#e2574c', '#f2a65a', '#f6d365', '#59a5a0', '#2f6690', '#f4efe6'], ['#5b3f8c', '#a06cd5', '#e2a9f1', '#4f9dd9', '#f7c8e0', '#fff7ea'], ['#2d6a4f', '#74c69d', '#d8f3dc', '#e9c46a', '#e76f51', '#fbf5e9'], ['#1d1d22', '#6b6b72', '#f4f1ea', '#c8102e', '#e9e4d8', '#ffffff']].map((p) => p.map(lin));
-export function quilled(P, at, { size = 0.5, seed = 0 }) {
-  const C = STRIPS[seed % 4], turn = Math.floor(seed / 4), gap = 0.17 + 0.13 * size, pitch = 0.034, half = 0.0068, high = 0.034, list = scatter(P, gap, { seed: turn, keep: (v) => { const n = outward(P, v); return P.value(...v.map((x, k) => x + n[k] * 0.13)) > 0.1 && P.eyes.every((e) => Math.hypot(...sub(v, e.c)) > e.r + gap * 0.28); } }); // not in a crease, where a coil would find no room
+export const STRIPS = [['#e2574c', '#f2a65a', '#f6d365', '#59a5a0', '#2f6690', '#f4efe6'], ['#5b3f8c', '#a06cd5', '#e2a9f1', '#4f9dd9', '#f7c8e0', '#fff7ea'], ['#2d6a4f', '#74c69d', '#d8f3dc', '#e9c46a', '#e76f51', '#fbf5e9'], ['#1d1d22', '#6b6b72', '#f4f1ea', '#c8102e', '#e9e4d8', '#ffffff']].map((p) => p.map(lin));
+export function quilled(P, at, { size = 0.5, seed = 0, inks, set = {} }) {
+  const C = tinted(STRIPS[seed % 4], inks), turn = Math.floor(seed / 4), gap = 0.17 + 0.13 * size, pitch = 0.05 - 0.032 * (set.tight ?? 0.5), half = 0.0068, high = 0.012 + 0.044 * (set.high ?? 0.5), list = scatter(P, gap, { seed: turn, keep: (v) => { const n = outward(P, v); return P.value(...v.map((x, k) => x + n[k] * 0.13)) > 0.1 && P.eyes.every((e) => Math.hypot(...sub(v, e.c)) > e.r + gap * 0.28); } }); // not in a crease, where a coil would find no room
   // An open ring of its own around each eye
   for (const e of P.eyes) list.push({ c: e.c, n: e.n, i: list.length, r: 0.02, eye: true });
   const of = fields(list, gap); for (const o of list) { const u = unit(Math.abs(o.n[1]) < 0.9 ? [-o.n[2], 0, o.n[0]] : [1, 0, 0]); o.u = u; o.v = cross(o.n, u); o.hand = o.r > 0.5 ? 1 : -1; const q = at(...o.c), k = q.limb.sheet ? 1 : q.limb.part === L.trunk ? 2 : q.limb.part === L.legs ? 4 : q.limb.part === L.head ? 3 : 0; o.tone = (k + Math.floor(hash(o.i, 9, turn) * 2.4)) % 5; }
