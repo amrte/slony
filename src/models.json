@@ -2097,6 +2097,54 @@
     "floorSize": 0.7718,
     "made": 1798537286
   },
+  "seated-four-armed-ganesha": {
+    "viewTriangles": 249984,
+    "printTriangles": 118986,
+    "watertight": true,
+    "gridStep": 0.000015385696361884655,
+    "size": [
+      0.6865,
+      0.5224,
+      1.0001
+    ],
+    "volume": 0.10914,
+    "area": 2.1291,
+    "minHeight": 35,
+    "floorSize": 0.915,
+    "made": 1798592837
+  },
+  "seated-four-armed-ganesha-2": {
+    "viewTriangles": 249996,
+    "printTriangles": 109016,
+    "watertight": true,
+    "gridStep": 0.000015385576233585688,
+    "size": [
+      0.8495,
+      0.6521,
+      1.0001
+    ],
+    "volume": 0.12206,
+    "area": 2.621,
+    "minHeight": 65,
+    "floorSize": 1.1324,
+    "made": 1798593510
+  },
+  "seated-four-armed-ganesha-3": {
+    "viewTriangles": 249984,
+    "printTriangles": 120392,
+    "watertight": true,
+    "gridStep": 0.000015385638333324237,
+    "size": [
+      0.8132,
+      0.5922,
+      1.0001
+    ],
+    "volume": 0.14002,
+    "area": 2.6065,
+    "minHeight": 40,
+    "floorSize": 1.0839,
+    "made": 1798594220
+  },
   "seated-ganesha-2": {
     "viewTriangles": 63950,
     "printTriangles": 145746,
@@ -2143,6 +2191,22 @@
     "minHeight": 35,
     "floorSize": 0.87,
     "made": 1798589879
+  },
+  "seated-ganesha-5": {
+    "viewTriangles": 249996,
+    "printTriangles": 111736,
+    "watertight": true,
+    "gridStep": 0.000015385629362852062,
+    "size": [
+      0.8711,
+      0.6806,
+      1.0001
+    ],
+    "volume": 0.12029,
+    "area": 2.6636,
+    "minHeight": 50,
+    "floorSize": 1.1618,
+    "made": 1798592081
   },
   "sitting-elephant": {
     "viewTriangles": 291384,
@@ -2238,6 +2302,38 @@
     "minHeight": 55,
     "floorSize": 1.0853,
     "made": 1798527130
+  },
+  "standing-ganesha-2": {
+    "viewTriangles": 250000,
+    "printTriangles": 100712,
+    "watertight": true,
+    "gridStep": 0.00001538573286603563,
+    "size": [
+      0.5441,
+      0.5119,
+      1.0001
+    ],
+    "volume": 0.0518,
+    "area": 1.7286,
+    "minHeight": 130,
+    "floorSize": 0.725,
+    "made": 1798594960
+  },
+  "standing-ganesha-3": {
+    "viewTriangles": 250016,
+    "printTriangles": 58722,
+    "watertight": true,
+    "gridStep": 0.000015386779498210393,
+    "size": [
+      0.6286,
+      0.6583,
+      1.0001
+    ],
+    "volume": 0.08179,
+    "area": 2.1616,
+    "minHeight": 40,
+    "floorSize": 0.8771,
+    "made": 1798595547
   },
   "standing-jade-elephant": {
     "viewTriangles": 249988,

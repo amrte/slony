@@ -2283,5 +2283,109 @@
   "url": "https://www.metmuseum.org/art/collection/search/38404",
   "story": "A stone Ganesha from Kashmir, 15 cm tall.",
   "paper": "#d6a32b"
+ },
+ {
+  "id": "seated-ganesha-5",
+  "scan": false,
+  "name": "Seated Ganesha",
+  "place": "Indonesia",
+  "date": "9th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39004",
+  "story": "A bronze Ganesha about 1,200 years old. The only photo is black and white, so the colours are missing.",
+  "paper": "#b8462c",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "seated-four-armed-ganesha",
+  "scan": false,
+  "name": "Seated four-armed Ganesha",
+  "place": "Indonesia, Java",
+  "date": "9th century",
+  "mat": "Bronze",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39003",
+  "story": "A tiny four-armed Ganesha from Java, 7.9 cm tall.",
+  "paper": "#2d5f91",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "seated-four-armed-ganesha-2",
+  "scan": false,
+  "name": "Seated four-armed Ganesha",
+  "place": "India (Tamil Nadu)",
+  "date": "11th–12th century",
+  "mat": "Copper alloy",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39333",
+  "story": "A Ganesha from the Chola kingdom, famous for its bronzes. The only photo is black and white, so the colours are missing.",
+  "paper": "#4b2847",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "seated-four-armed-ganesha-3",
+  "scan": false,
+  "name": "Seated four-armed Ganesha",
+  "place": "India (Tamil Nadu)",
+  "date": "late 12th–13th century",
+  "mat": "Copper alloy",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/39390",
+  "story": "A Ganesha from the Chola kingdom, famous for its bronzes. It is 7.3 cm tall.",
+  "paper": "#1f4e6e",
+  "material": {
+   "metalness": 0.4,
+   "roughness": 0.45
+  }
+ },
+ {
+  "id": "standing-ganesha-2",
+  "scan": false,
+  "name": "Standing Ganesha",
+  "place": "India, Tamil Nadu",
+  "date": "12th century",
+  "mat": "Copper alloy",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/37397",
+  "story": "A standing Ganesha from the Chola kingdom. At 65 cm it was made to be carried in temple processions.",
+  "paper": "#8db4bd",
+  "material": {
+   "metalness": 0.35,
+   "roughness": 0.5
+  }
+ },
+ {
+  "id": "standing-ganesha-3",
+  "scan": false,
+  "name": "Standing Ganesha",
+  "place": "Cambodia",
+  "date": "second half 7th century",
+  "mat": "Stone",
+  "museum": "The Metropolitan Museum of Art",
+  "city": "New York, USA",
+  "lic": "CC0",
+  "url": "https://www.metmuseum.org/art/collection/search/38159",
+  "story": "One of the earliest Ganeshas from Cambodia, about 1,350 years old. His arms have broken off.",
+  "paper": "#c27c3a"
  }
 ]
