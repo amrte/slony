@@ -1,4 +1,4 @@
-import { nameOf } from './dials.js';
+import { nameOf, moves } from './dials.js';
 import { BUILDS, sized, mixed } from './builds.js';
 import { SHOWS } from './shows.js';
 import { placed, toPDF } from './paper.js';
@@ -139,7 +139,7 @@ const work = {
   },
   /** When you stop to look: once more, as fine as it will be printed. */
   async closeUp(v, ms) {
-    if (matchMedia('(pointer: coarse)').matches || ms > 5000) return void ($('finer').hidden = true);
+    if (matchMedia('(pointer: coarse)').matches || ms > 5000 || (flowing && moves(doc.idea))) return void ($('finer').hidden = true);
     await new Promise((f) => setTimeout(f, 900));
     if (v !== this.version || document.hidden) return;
     const mesh = await slow.ask(doc, { cell: STYLES[doc.style].natural || doc.stuff?.all || Object.keys(doc.stuff?.parts ?? {}).length ? 0.0085 : 0.0105, mm: +$('height').value }, true);
@@ -156,7 +156,7 @@ const work = {
     this.fineAt = v;
     if (!mesh.stats) return say('Nothing is left of the elephant. Undo the last step.');
     say();
-    stats = mesh.stats;
+    stats = mesh.stats; this.shownMesh = mesh;
     view.show(mesh, doc);
     wear.check(isDressed(doc) ? mesh.part : null);
     play();
@@ -357,7 +357,19 @@ $('calm').addEventListener('click', () => commit(edit((d) => { d.odd = odd(); d.
 let reeling = true, moving = true, dark = false, labels = true, theatre = false, spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** A crossing can get a job, too: then the idea keeps in mind what it was. */
 const of = (d) => (d.idea?.kind === 'cross' ? structuredClone(d.idea) : d.idea?.of ?? null);
-const play = () => { const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); const go = spinning && doc.idea?.kind === 'move' && doc.idea.way === 'beest', steps = go ? JSON.stringify([Math.round(doc.idea.rows ?? 4), doc.idea.set?.beest ?? {}, doc.idea.inks?.beest]) : ''; if (steps !== (view.walking ?? '')) view.walk(go, doc.idea ?? {}); const cogs = reeling && doc.idea?.craft === 'fourier' && doc.idea.kind === 'craft' && view.wheels; if (cogs ? view.cogOf !== view.wheels : view.cogs) view.wheel(Boolean(cogs), view.wheels); const jig = moving && doc.idea?.craft === 'puppet' && view.puppet; if (Boolean(jig) !== Boolean(view.still)) view.dance(Boolean(jig)); const night = dark && doc.idea?.craft === 'starlamp' && view.lamp; if (night ? view.skyOn !== view.lamp : view.skyOn) view.sky(Boolean(night), view.lamp, { names: labels }); };
+// A formula with time in it: once around in 24 moments, worked out by two helpers and then played in a loop
+const MOMENTS = 24, reel2 = { key: '', meshes: null, lanes: [new Lane(), new Lane()], run: 0 };
+let flowing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flow() {
+  const tell = (text) => { const n = document.getElementById('flowSay'); if (n) (n.textContent = text), (n.hidden = !text); };
+  if (!flowing || !moves(doc.idea)) { if (view.flowing) view.flow(null), work.shownMesh && view.show(work.shownMesh, doc); reel2.key = ''; reel2.meshes = null; reel2.run++; for (const l of reel2.lanes) l.clear(); return tell(''); }
+  const idea = structuredClone(doc.idea); idea.film = true; if (idea.set?.formula) delete idea.set.formula.t; const d = { ...doc, idea, name: '', wear: undefined, base: false }, key = JSON.stringify([d.idea, d.pose, d.look, d.more, d.odd, d.shapes]);
+  if (reel2.key === key) { if (reel2.meshes) view.flow(reel2.meshes), tell(''); return; }
+  reel2.key = key; reel2.meshes = null; const run = ++reel2.run, got = []; for (const l of reel2.lanes) l.clear(); let next = 0, done = 0; tell('Working out the movement');
+  const help = async (lane) => { while (next < MOMENTS && run === reel2.run) { const i = next++, e = structuredClone(d); ((e.idea.set ??= {}).formula ??= {}).t = (i / MOMENTS) * Math.PI * 2; const mesh = await lane.ask(e, { cell: 0.0315, parts: false, shade: false }, true).catch(() => null); if (run !== reel2.run || !mesh?.stats) return; got[i] = mesh; tell(`Working out the movement: ${++done} of ${MOMENTS}`); if (done === MOMENTS) { reel2.meshes = got; view.flow(got); tell(''); } } };
+  for (const l of matchMedia('(pointer: coarse)').matches ? reel2.lanes.slice(0, 1) : reel2.lanes) help(l);
+}
+const play = () => { flow(); const on = theatre && doc.idea?.kind === 'faces'; if (on || view.playing) view.theatre(on); const round = spinning && doc.idea?.kind === 'stack' && doc.idea.form === 'bloom'; if (round !== Boolean(view.blooming)) view.bloom(round); const go = spinning && doc.idea?.kind === 'move' && doc.idea.way === 'beest', steps = go ? JSON.stringify([Math.round(doc.idea.rows ?? 4), doc.idea.set?.beest ?? {}, doc.idea.inks?.beest]) : ''; if (steps !== (view.walking ?? '')) view.walk(go, doc.idea ?? {}); const cogs = reeling && doc.idea?.craft === 'fourier' && doc.idea.kind === 'craft' && view.wheels; if (cogs ? view.cogOf !== view.wheels : view.cogs) view.wheel(Boolean(cogs), view.wheels); const jig = moving && doc.idea?.craft === 'puppet' && view.puppet; if (Boolean(jig) !== Boolean(view.still)) view.dance(Boolean(jig)); const night = dark && doc.idea?.craft === 'starlamp' && view.lamp; if (night ? view.skyOn !== view.lamp : view.skyOn) view.sky(Boolean(night), view.lamp, { names: labels }); };
 let kindList = true; // the list of all kinds, or the one that was chosen
 for (const [id, k] of Object.entries(IDEAS)) {
   const input = el('input', { type: 'radio', name: 'idea', value: id }), pick = () => { theatre = false; kindList = id === 'one'; };
@@ -372,13 +384,16 @@ $('kindBack').addEventListener('click', () => { kindList = true; refreshIdeas();
 let sitting = Promise.resolve();
 const portrait = (d, canvas) => { sitting = sitting.then(async () => { if (!canvas.isConnected) await new Promise((f) => setTimeout(f, 60)); const mesh = await quick.ask({ ...d, base: false }, { cell: 0.05, parts: false }); if (mesh.stats) portraits.take(mesh, d, canvas); }).catch(() => {}); };
 const kin = marriages({ el, $, read, portrait });
+/** A tick that starts a movement, and a button that films it. */
+const IDEA_FILM = (what, file, is, set) => {
+  const i = el('input', { type: 'checkbox', checked: is() }), b = el('button', { type: 'button', textContent: 'Save a film' }); i.addEventListener('change', () => { set(i.checked); play(); });
+  b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'Filming'; i.checked = true; set(true); play(); while (moves(doc.idea) && flowing && !view.flowing) await new Promise((f) => setTimeout(f, 200)); const f = await view.film(6).catch(() => null); b.disabled = false; b.textContent = f ? 'Save a film' : 'This browser cannot film'; if (f) { const a = el('a', { href: URL.createObjectURL(f.blob), download: `${file}.${f.ending}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } });
+  return [el('label', { className: 'tick' }, i, what), b];
+};
 const IDEA_TOOLS = ideaTools({
   parts: () => choose('body'), kin, inks, el, choice, slider, tick, doc: () => doc, change: (f) => commit(edit(f), true), view: (way) => stats && view.from(way, stats), draw: () => drawing('front'),
-  bloom: (what = 'Let it bloom', file = 'elephant-bloom') => {
-    const i = el('input', { type: 'checkbox', checked: spinning }), b = el('button', { type: 'button', textContent: 'Save a film' }); i.addEventListener('change', () => { spinning = i.checked; play(); });
-    b.addEventListener('click', async () => { b.disabled = true; b.textContent = 'Filming'; spinning = i.checked = true; play(); const f = await view.film(6).catch(() => null); b.disabled = false; b.textContent = f ? 'Save a film' : 'This browser cannot film'; if (f) { const a = el('a', { href: URL.createObjectURL(f.blob), download: `${file}.${f.ending}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } });
-    return [el('label', { className: 'tick' }, i, what), b];
-  },
+  bloom: (what = 'Let it bloom', file = 'elephant-bloom') => IDEA_FILM(what, file, () => spinning, (v) => { spinning = v; }),
+  flow: () => { const [t, b] = IDEA_FILM('Let it move', 'elephant-formula', () => flowing, (v) => { flowing = v; }), n = el('p', { className: 'tip', id: 'flowSay', hidden: true }); n.setAttribute('role', 'status'); return [t, n, b]; },
   reel: () => { const i = el('input', { type: 'checkbox', checked: reeling }); i.addEventListener('change', () => { reeling = i.checked; play(); }); return [el('label', { className: 'tick' }, i, 'Show how the circles draw it')]; },
   move: () => { const i = el('input', { type: 'checkbox', checked: moving }); i.addEventListener('change', () => { moving = i.checked; play(); }); return [el('label', { className: 'tick' }, i, 'Show how it moves')]; },
   night: () => {
