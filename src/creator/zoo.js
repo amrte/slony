@@ -1,6 +1,6 @@
 // All creatures on one page: the newest first, then family by family, with a field to search in.
 import { FAMILIES } from './crossings.js';
-const NEWEST = ['honeyhive', 'betta', 'basilisk', 'mantaray', 'leshy', 'concavenator', 'garden', 'snowglobe', 'cerberus', 'nyctosaurus', 'kosmoceratops', 'longisquama', 'anomalocaris', 'paradise', 'secretarybird', 'narwhal', 'woollyrhino', 'observatory', 'yeti', 'toucan', 'typewriter', 'deinocheirus', 'mandarinfish', 'sewingmachine', 'lanterndragon', 'hallucigenia', 'samovar', 'peacockspider', 'ichthyosaur', 'armadillo'];
+const NEWEST = ['jukebox', 'hippocampus', 'starmole', 'honeyhive', 'betta', 'basilisk', 'mantaray', 'leshy', 'concavenator', 'garden', 'snowglobe', 'cerberus', 'nyctosaurus', 'kosmoceratops', 'longisquama', 'anomalocaris', 'paradise', 'secretarybird', 'narwhal', 'woollyrhino', 'observatory', 'yeti', 'toucan', 'typewriter', 'deinocheirus', 'mandarinfish', 'sewingmachine', 'lanterndragon', 'hallucigenia', 'samovar', 'peacockspider', 'ichthyosaur', 'armadillo'];
 export const COUNT = Object.values(FAMILIES).reduce((n, l) => n + Object.keys(l).length, 0);
 /** Fills the page and calls back with the creature that was chosen. */
 export function zoo($, el, chosen) {
