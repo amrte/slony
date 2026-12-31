@@ -13,9 +13,9 @@ export const wished = (doc, id, own) => Object.fromEntries(Object.entries(own).m
 /** A sheet that keeps to the frame it is given: x where it points, y across, both made square. */
 export const flat = (leaf, c, x, y, long, part, o = {}) => { const X = unit(x), V = unit(add(y, X, -dot(y, X))); return { ...sheet(leaf, c, X, V, long, part, o), R: [...X, ...V, ...cross(X, V)] }; };
 /** The frame at the tip of the trunk. */
-export const tipOf = (s) => { const t = s.trunk, a = t.p.at(-1), g = unit(sub(a, t.p.at(-2))), z = abs(g[2]) > 0.85 ? [1, 0, 0] : [0, 0, 1], side = unit(add(z, g, -dot(z, g))), up = cross(side, g); return { a, g, side, up: up[1] < 0 ? up.map((v) => -v) : up, r: t.r.at(-1) }; };
+export const tipOf = (s, t = s.trunk) => { const a = t.p.at(-1), g = unit(sub(a, t.p.at(-2))), z = abs(g[2]) > 0.85 ? [1, 0, 0] : [0, 0, 1], side = unit(add(z, g, -dot(z, g))), up = cross(side, g); return { a, g, side, up: up[1] < 0 ? up.map((v) => -v) : up, r: t.r.at(-1) }; };
 /** A place on the head, as the head itself counts: forwards, up, to the side. */
-export const onHead = (s) => { const n = s.head, z = cross(n.fwd, Y); return (x, y, k = 0) => add(add(add(n.c, n.fwd, x * n.s), [0, y * n.s, 0]), z, k * n.s); };
+export const onHead = (s, n = s.head) => { const z = cross(n.fwd, Y); return (x, y, k = 0) => add(add(add(n.c, n.fwd, x * n.s), [0, y * n.s, 0]), z, k * n.s); };
 
 // A wing of skin: arm, four long fingers, and the edge that hangs between them
 const FINGERS = [[1.06, 0.4], [1.04, -0.12], [0.8, -0.56], [0.46, -0.74]], WRIST = [0.46, 0.5], ELBOW = [0.24, 0.24], HIP = [0.02, -0.62];
