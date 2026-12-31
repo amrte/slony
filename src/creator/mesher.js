@@ -899,7 +899,7 @@ const KEEP = new Set(['body', 'back', 'wings', 'legs'].map((n) => ALL.indexOf(n)
 /** Who knows which part of an elephant a point belongs to: a question that can be asked, and its eyes. */
 async function knower(doc, cell, base) {
   const { idea } = doc, job = !idea || idea.kind === 'cross' ? planned({ ...doc, base: false }) : idea.kind === 'craft' ? planned({ ...doc, style: 'natural', base: false, stuff: null, wear: null, idea: idea.of ?? null }) : null;
-  if (job) { const ask = finder(job), h = job.skeleton.heads[0], s = h?.s ?? 0.5, go = (q) => { const v = job.skeleton.posed ? h.joint.put(q) : q; return job.warp ? job.warp.to(v) : v; }, c = h && go(h.c), n = h && go(h.c.map((v, i) => v + h.fwd[i] * 0.3 * s)); const X = ALL.indexOf('wings'), wings = [...job.groups.flatMap((g) => [...g.before, ...g.after]), ...job.after].filter((p) => p.part === X && !p.op).map(pack); return { ahead: h && n.map((v, i) => v - c[i]), label: (x, y, z) => { const r = ask([x, y, z]); if (wings.length && KEEP.has(r.part)) { const q = job.warp ? job.warp.from([x, y, z]) : [x, y, z]; let d = 1e9; for (const p of wings) d = Math.min(d, far(p, ...q)); if (d < 0.03 && d < r.d + 0.02) return X; } return r.part; }, eyes: finderOf(job).eyes }; }
+  if (job) { const ask = finder(job), h = job.skeleton.heads[0], s = h?.s ?? 0.5, go = (q) => { const v = job.skeleton.posed ? h.joint.put(q) : q; return job.warp ? job.warp.to(v) : v; }, c = h && go(h.c), n = h && go(h.c.map((v, i) => v + h.fwd[i] * 0.3 * s)); const X = ALL.indexOf('wings'), wings = [...job.groups.flatMap((g) => [...g.before, ...g.after]), ...job.after].filter((p) => p.part === X && !p.op).map(pack); return { heads: job.skeleton.heads.length, ahead: h && n.map((v, i) => v - c[i]), label: (x, y, z) => { const r = ask([x, y, z]); if (wings.length && KEEP.has(r.part)) { const q = job.warp ? job.warp.from([x, y, z]) : [x, y, z]; let d = 1e9; for (const p of wings) d = Math.min(d, far(p, ...q)); if (d < 0.03 && d < r.d + 0.02) return X; } return r.part; }, eyes: finderOf(job).eyes }; }
   if (idea.kind !== 'child') return null;
   // A child is known as far as one of its parents is
   const skin = RECIPES[idea.recipe]?.skin, side = { front: ['a', 'b'], back: ['b', 'a'], skinA: ['a', 'a'], skinB: ['b', 'b'] }[idea.recipe]; if (!side) return null; const known = {};
@@ -907,7 +907,7 @@ async function knower(doc, cell, base) {
   const [f, r] = side.map((k) => known[k]); if (!f && !r) return null; return { label: (x, y, z) => (skin || x > -0.25 ? f : r)?.label(x, y, z) ?? 0, eyes: [], ahead: f?.ahead };
 }
 /** What it takes to move the finished mesh of an elephant. */
-export async function enliven(doc, mesh, { cell = 0.02, base } = {}) { const who = await knower({ ...doc, light: undefined }, cell, base).catch(() => null); return lively(mesh, who?.label ?? null, { eyes: who?.eyes ?? [], ahead: who?.ahead, tint: mesh.tint }); }
+export async function enliven(doc, mesh, { cell = 0.02, base } = {}) { const who = await knower({ ...doc, light: undefined }, cell, base).catch(() => null); return lively(mesh, who?.label ?? null, { eyes: who?.eyes ?? [], ahead: who?.ahead, heads: who?.heads, tint: mesh.tint }); }
 
 /** The point of a triangle that is nearest to p. */
 function onFace(p, a, b, c) {
