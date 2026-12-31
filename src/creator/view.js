@@ -1,4 +1,5 @@
 // The table with the elephant on it: light, camera, handles and pictures.
+import { LIFE, LIDS, lifeUniforms } from './alive.js';
 import { machine, tones } from './beest.js';
 import { starlight } from './starlamp.js';
 import { drawn } from './solids.js';
@@ -65,6 +66,10 @@ function paint(scene, material, doc, flat) {
 const EARS = ALL.indexOf('ears');
 /** Adds the highlight, the thin places and the soft shade between parts to the standard surface. */
 const shader = (uniforms, micro = [0, 0, 0, 0], own = 0) => (s) => {
+  if (uniforms.alive) { // in a dream it moves
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${LIFE}`).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 lively = position; live( lively, objectNormal );').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = lively;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${LIDS}`).replace('#include <color_fragment>', '#include <color_fragment>\nbool lid = lidded( vAt );').replace('#include <lights_physical_fragment>', 'if ( lid ) { diffuseColor.rgb = aLid; roughnessFactor = 0.7; metalnessFactor = 0.0; }\n#include <lights_physical_fragment>');
+  }
   Object.assign(s.uniforms, uniforms, { micro: { value: Array.isArray(micro) ? new THREE.Vector4(...micro) : micro }, own: { value: own } });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float part; attribute float thin; attribute float shade; attribute vec4 tint; attribute float glow; varying vec4 vTint; varying float vGlow; varying vec3 vAt; varying vec3 vFace; flat varying float vPart; varying float vThin; varying float vShade;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vThin = thin; vShade = shade; vTint = tint; vGlow = glow; vAt = position; vFace = normal;');
   s.fragmentShader = `#define CLOSED_BODY\n${s.fragmentShader}`
@@ -100,7 +105,7 @@ function dressed(owner, mesh, base) {
     if (!owner.shelf.has(key)) {
       const { pbr, of } = STUFF[id], m = new THREE.MeshPhysicalMaterial({ ...pbr, ...(pbr.transmission ? {} : {}) });
       m.onBeforeCompile = shader(owner.uniforms, OWN[id] ?? GRAIN[of], 1);
-      m.customProgramCacheKey = () => `stuff${m.flatShading}`;
+      m.customProgramCacheKey = () => `stuff${m.flatShading}${owner.uniforms.alive ? ' alive' : ''}`;
       if (shine !== undefined) { const s = Math.round(shine * 20) / 20; m.roughness = Math.max(0.02, 0.95 - 0.93 * s); m.clearcoat = Math.max(0, s * 1.6 - 0.6); m.clearcoatRoughness = 0.3 - 0.25 * s; }
       owner.shelf.set(key, m);
     }
@@ -112,10 +117,11 @@ function dressed(owner, mesh, base) {
 
 /** A place for one more elephant, with a skin of its own: a dream shows two of them, one turning into the other. */
 export function slot(view) {
-  const uniforms = { hot: { value: -1 }, showThin: { value: 0 }, living: { value: 0 }, through: view.sun.through }, micro = new THREE.Vector4(), material = new THREE.MeshPhysicalMaterial(); material.onBeforeCompile = shader(uniforms, micro);
-  const mesh = new THREE.Mesh(geometry({ position: new Float32Array(9), normal: new Float32Array(9), index: new Uint32Array(3) }), material), me = { uniforms, micro, material, mesh, full: false }; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.visible = false;
-  me.put = (m, doc) => { mesh.geometry.dispose(); mesh.geometry = geometry(m); mesh.material = dressed(me, m, material); alive(me, doc); paint(view.scene, material, doc, Boolean(m.flat)); };
-  me.dispose = () => { mesh.geometry.dispose(); material.dispose(); for (const m of me.shelf?.values() ?? []) m.dispose(); }; return me;
+  const uniforms = { hot: { value: -1 }, showThin: { value: 0 }, living: { value: 0 }, through: view.sun.through }, micro = new THREE.Vector4(), material = new THREE.MeshPhysicalMaterial(); Object.assign(uniforms, lifeUniforms(THREE)); material.onBeforeCompile = shader(uniforms, micro); material.customProgramCacheKey = () => 'alive';
+  const shade = new THREE.MeshDepthMaterial(); shade.onBeforeCompile = (s) => { Object.assign(s.uniforms, uniforms); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${LIFE}`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 none = vec3( 0.0, 1.0, 0.0 ); live( transformed, none );'); };
+  const mesh = new THREE.Mesh(geometry({ position: new Float32Array(9), normal: new Float32Array(9), index: new Uint32Array(3) }), material), me = { uniforms, micro, material, mesh, full: false }; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.visible = false; mesh.customDepthMaterial = shade;
+  me.put = (m, doc) => { mesh.geometry.dispose(); mesh.geometry = geometry(m); mesh.geometry.setAttribute('sway', new THREE.BufferAttribute(m.sway ?? new Float32Array((4 * m.position.length) / 3), 4)); uniforms.alive.value = 0; mesh.material = dressed(me, m, material); alive(me, doc); micro.w *= 0.4; /* low moonlight makes every grain large */ paint(view.scene, material, doc, Boolean(m.flat)); };
+  me.dispose = () => { mesh.geometry.dispose(); material.dispose(); shade.dispose(); for (const m of me.shelf?.values() ?? []) m.dispose(); }; return me;
 }
 
 export class View {

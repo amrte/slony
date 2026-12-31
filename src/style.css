@@ -78,25 +78,35 @@ canvas:focus-visible {
 }
 header {
   position: absolute;
-  top: 16px;
+  top: 10px;
   left: 20px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   pointer-events: none;
 }
 .brand {
   font-size: 22px;
   font-weight: 700;
 }
-#make {
+.ways {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+.way {
   display: inline-block;
-  margin-top: 8px;
-  padding: 10px 16px;
+  padding: 10px 9px;
+  font-size: 15px;
   border-radius: 8px;
   background: var(--panel);
   color: var(--panel-ink);
   text-decoration: none;
   pointer-events: auto;
 }
-#make:hover {
+.way:hover {
   background: var(--soft-more);
 }
 #about {
@@ -550,7 +560,7 @@ h2 {
 }
 #tools,
 #source,
-#make,
+.way,
 #compare {
   box-shadow: var(--lift);
 }
@@ -786,6 +796,16 @@ h2 {
   header {
     top: 24px;
     left: 32px;
+    right: auto;
+    display: block;
+  }
+  .ways {
+    margin-top: 8px;
+    gap: 8px;
+  }
+  .way {
+    padding: 10px 14px;
+    font-size: inherit;
   }
   #about {
     position: absolute;

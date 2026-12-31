@@ -780,7 +780,7 @@ function breed(mother) {
 $('breed').addEventListener('click', () => kin.ask('mother', (mother) => setTimeout(() => breed(mother))));
 // From the gallery: “Breed it with another”
 // As a start page for a screen on the wall: create.html#daydream
-const slumber = () => { if (location.hash !== '#daydream') return; const go = () => (work.shownMesh ? (dream(), screensaver(true)) : setTimeout(go, 200)); go(); };
+const slumber = () => { if (!['#dream', '#daydream'].includes(location.hash)) return; const only = location.hash === '#daydream'; if (!only) history.replaceState(null, '', location.pathname + location.search); const go = () => (work.shownMesh ? (dream(), only && screensaver(true)) : setTimeout(go, 200)); go(); };
 addEventListener('hashchange', slumber); setTimeout(slumber, 300);
 const wooed = () => { const slug = /^#breed=([\w-]{1,80})$/.exec(location.hash)?.[1]; if (!slug) return; history.replaceState(null, '', location.pathname + location.search); if (SLUGS.includes(slug)) breed(ofGallery(slug)); };
 addEventListener('hashchange', wooed); setTimeout(wooed, 400);
@@ -835,7 +835,7 @@ async function dream() {
 }
 /** The mesh on the table now, as fine as it is. */
 const shapeMesh = () => work.shownMesh;
-function hear(on) { const s = dreaming?.sound; if (!s) return; if (on && !s.c) { s.start(); s.chord(dreaming.now.hour.id); } else if (!on) s.stop(); $('dreamSound').setAttribute('aria-pressed', String(on)); }
+function hear(on) { const s = dreaming?.sound; if (!s) return; if (on && !s.c) { s.start(); s.chord(); } else if (!on) s.stop(); $('dreamSound').setAttribute('aria-pressed', String(on)); }
 /** The bar goes away when nobody moves, and comes back at once. */
 let quiet;
 function awake() { document.body.classList.remove('drowsy'); clearTimeout(quiet); if (dreaming) quiet = setTimeout(() => { if (dreaming && !$('dream').matches(':hover') && !$('dream').contains(document.activeElement?.matches('select') ? document.activeElement : null)) document.body.classList.add('drowsy'); }, 4500); }
@@ -875,7 +875,8 @@ addEventListener('keydown', (e) => { if (!dreaming || document.querySelector('di
 { // Turning the head while asleep
   const at = new Map(); let wide2 = 0; const v = $('view');
   addEventListener('pointermove', (e) => { if (!dreaming) return; dreaming.pull = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2]; const q = at.get(e.pointerId); if (!q) return; const x = e.clientX - q[0], y = e.clientY - q[1]; at.set(e.pointerId, [e.clientX, e.clientY]); if (at.size === 1) dreaming.turn(x, y); else { const [a, b] = [...at.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (wide2) dreaming.closer(wide2 / d); wide2 = d; } });
-  v.addEventListener('pointerdown', (e) => { if (dreaming) at.set(e.pointerId, [e.clientX, e.clientY]), (wide2 = 0); }, true); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => at.delete(e.pointerId)); v.addEventListener('wheel', (e) => { if (dreaming) e.preventDefault(), dreaming.closer(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+  v.addEventListener('pointerdown', (e) => { if (dreaming) at.set(e.pointerId, [e.clientX, e.clientY]), (wide2 = 0); }, true); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => at.delete(e.pointerId));
+  { let from = null; v.addEventListener('pointerdown', (e) => { from = dreaming && !onlyDream() ? [e.clientX, e.clientY] : null; }); v.addEventListener('pointerup', (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 8) dreaming?.now.life?.greet(); /* a tap: it greets */ from = null; }); } v.addEventListener('wheel', (e) => { if (dreaming) e.preventDefault(), dreaming.closer(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 }
 
 // From a word or a voice
