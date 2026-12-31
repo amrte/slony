@@ -17,7 +17,7 @@ import { moves, DIALS, settings, colourOf, nameOf as nameOf2 } from './dials.js'
 const wanted = {};
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
-  cross: { name: 'An impossible crossing', tip: 'The head is always an elephant’s. Its pose decides where it looks and what the trunk does.', start: { animal: 'lion', d: 0.7 } },
+  cross: { name: 'All creatures and things', tip: 'The head is always an elephant’s. Its pose decides where it looks and what the trunk does.', start: { animal: 'lion', d: 0.7 } },
   craft: { name: 'Unusual crafts', tip: 'Knitted, woven, mended with gold, grown from crystal. Pose and parts work as before.', start: { craft: 'knit', size: 0.5, seed: 0 }, keeps: true },
   geometry: { name: 'Geometry and waves', tip: 'Elephants made of sines, circles and solids. Pose and parts work as before.', as: 'craft', start: { craft: 'minimal', size: 0.5, seed: 0 }, keeps: true },
   child: { name: 'Breed two elephants', tip: 'Choose two parents: yours, or any of the gallery. Their child can have children too.', start: {} },
