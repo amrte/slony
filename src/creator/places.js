@@ -3,6 +3,7 @@ import { add, sub, unit, cross, random } from './skeleton.js';
 import { ell, cap, box, cyl, hoop, upright, axes } from './styles.js';
 import { of, both, seq, tube, loft, lineOf, post, skin, sheet } from './nature.js';
 import { CONE } from './solids.js';
+import { SKULLS } from './skulls.js';
 import { P, hard, finish } from './beasts.js';
 
 const Y = [0, 1, 0], mixed = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), B = P.body;
@@ -29,6 +30,6 @@ export const PLACES = {
     for (const e of [1, -1]) { const stiff = (x, r) => (q) => ({ ...q, rigid: [X + x, r + 0.055, 0.235 * e] }); for (const x of [-0.62, -0.2, 0.22]) late.push(...wheel(x, 0.2, e, 12).map(stiff(x, 0.2))); for (const x of [0.56, 0.8]) late.push(...wheel(x, 0.115, e, 8).map(stiff(x, 0.115))); const a = 0.5 + (e > 0 ? 0 : 1.57), p = (x) => [X + x + Math.cos(a) * 0.11, 0.255 + Math.sin(a) * 0.11, 0.285 * e]; late.push(...of('steelgrey', bar(p(-0.62), p(0.22), 0.0185), [-0.62, -0.2, 0.22].map((x) => ell(p(x), [0.032, 0.032, 0.024], B)), cap(p(-0.2), [X + 0.5, 0.36, 0.29 * e], 0.0165, 0.0165, B), bar([X + 0.46, 0.36, 0.29 * e], [X + 0.74, 0.36, 0.29 * e], 0.0145)), ...of('ink', cyl([X + 0.72, 0.36, 0.27 * e], 0.066, 0.11, B, Xx, 0.012)), ...of('steelgrey', cyl([X + 0.835, 0.36, 0.27 * e], 0.056, 0.01, B, Xx, 0.004))); }
     // Rails, sleepers, ballast, and a cloud from the chimney
     const track = [...of('steelgrey', both((e) => [block(X, 0.03, 0.235 * e, 2.1, 0.035, 0.035)])), ...of('oakwood', seq(13, (i) => [block(X - 0.96 + 0.16 * i, 0.005, 0, 0.085, 0.035, 0.76, P.feet)])), ...of('stone', block(X, 0, 0, 2.12, 0.02, 0.84, P.feet), seq(150, (i) => { const a = (i * 0.618) % 1, b = (i * 0.7549) % 1; return [ell([X - 1.02 + 2.04 * a, 0.018, -0.4 + 0.8 * b], [0.028, 0.02, 0.024], P.feet)]; }))], smoke = of('foam', seq(26, (i) => { const t = i / 25, k = 0.07 + 0.13 * t; return [ell([X + 0.73 - 0.95 * t ** 1.3 + 0.05 * (next() - 0.5), 1.38 + 0.5 * t ** 0.7 + 0.05 * (next() - 0.5), 0.09 * (next() - 0.5)], [k, k * 0.82, k * 0.95], B, 0.03)]; }));
-    return finish(s, [skin('hide', [collar(s, [X + 0.84, 0.76, 0], 0.2)], [X, 1, 0], 0.2)], [...hard(late), ...hard(track), ...smoke], { blend: 0.05 });
+    return finish(s, [skin('hide', [collar(s, [X + 0.84, 0.76, 0], 0.2)], [X, 1, 0], 0.2)], [...hard(late), ...hard(track), ...smoke], { blend: 0.05, face: (q) => SKULLS.engine(q, { coat: q.face?.coat ?? 'hide' }) });
   } },
 };
