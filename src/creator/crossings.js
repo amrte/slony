@@ -10,8 +10,9 @@ import { FABLES } from './fables.js';
 import { RARITIES } from './rarities.js';
 import { ANCIENTS } from './ancients.js';
 import { MARVELS, MANTISES } from './marvels.js';
+import { DINOS } from './dinos.js';
 
-export const FAMILIES = { 'Legends and wonders': { ...LEGENDS, ...FABLES }, 'Real, but hard to believe': { ...RARITIES, ...MANTISES }, 'In armour, old and new': ANCIENTS, 'Machines of dreams': MARVELS, 'Land animals': BEASTS, 'Birds and insects': BIRDS, 'The sea': SEA, Plants: PLANTS, Mushrooms: FUNGI, 'Built by people': PLACES };
+export const FAMILIES = { 'Legends and wonders': { ...LEGENDS, ...FABLES }, 'The great de-extinction': { tyrannosaurus: DINOS.tyrannosaurus, triceratops: ANCIENTS.triceratops, brachiosaurus: DINOS.brachiosaurus, stegosaurus: ANCIENTS.stegosaurus, pteranodon: DINOS.pteranodon, spinosaurus: DINOS.spinosaurus, microraptor: DINOS.microraptor, ankylosaurus: DINOS.ankylosaurus }, 'Real, but hard to believe': { ...RARITIES, ...MANTISES, pangolin: ANCIENTS.pangolin }, 'Machines of dreams': MARVELS, 'Land animals': BEASTS, 'Birds and insects': BIRDS, 'The sea': SEA, Plants: PLANTS, Mushrooms: FUNGI, 'Built by people': PLACES };
 export const CROSS = Object.assign({}, ...Object.values(FAMILIES));
 /** The skin that runs on over the head, where it has another name than the animal. */
 const COATS = { kangaroo: 'kangarooface', crocodile: 'croc', tortoise: 'leather', spider: 'spiderfur', butterfly: 'beefur', bee: 'beefur', penguin: 'penguinhead', jellyfish: 'jelly', mermaid: 'merskin2', boa: null, sunflower: 'sunskin', oak: 'bark', pumpkin: 'pumpkinskin', pineapple: 'pineapple2', corn: 'sweetcorn', rose: 'rosepetal', strawberry: 'strawberry2', agaric: 'stem2', castle: 'ashlar', eiffel: 'ironskin', lighthouse: 'lightwall', windmill: 'redbrick', pagoda: 'lacquerskin', locomotive: 'locoskin', rocket: 'hull' };
