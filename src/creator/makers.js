@@ -3,6 +3,7 @@ import { add, sub, unit, cross, random } from './skeleton.js';
 import { ell, cap, hoop, upright, axes, cyl } from './styles.js';
 import { of, both, tube, loft, post, on, lock } from './nature.js';
 import { P, hard, finish } from './beasts.js';
+import { SKULLS } from './skulls.js';
 import { wished, flat, onHead } from './legends.js';
 import { along, round, at0, runner } from './dinos.js';
 
@@ -53,6 +54,6 @@ export const MAKERS = {
     // Thread: from the spool on the arm, through the guide, down to the needle
     const spool = (c, t, k = 1) => [...of('oakwood', cyl(add(c, Y, 0.012 * k), 0.058 * k, 0.012 * k, B, undefined, 0.004), cyl(add(c, Y, 0.148 * k), 0.058 * k, 0.012 * k, B, undefined, 0.004)), ...of(t, cyl(add(c, Y, 0.08 * k), 0.047 * k, 0.058 * k, B, undefined, 0.008), many(4, (i) => hoop(add(c, Y, (0.038 + 0.028 * i) * k), 0.046 * k, 0.0105 * k, B)))]; { const c = [pv + 0.2, top + 0.875, 0], g = [nx - 0.02, top + 0.9, 0]; late.push(...of('silver', cap([c[0], c[1] - 0.05, 0], [c[0], c[1] + 0.2, 0], 0.0165, 0.0145, B), cap([g[0], g[1] - 0.05, 0], g, 0.0155, 0.0145, B), hoop(add(g, Y, 0.02), 0.022, 0.0125, B, upright(Zz))), ...spool(c, yarn), ...of(yarn, tube([[c[0] + 0.045, c[1] + 0.09, 0.02], [mixed(c, g, 0.5)[0], g[1] + 0.03, 0.02], add(g, Y, 0.02), [nx + 0.0, top + 0.86, 0.13], [nx + 0.02, ny - 0.1, 0.13], [nx + 0.01, top + 0.22, 0.03], [nx, top + 0.1, 0.012]], [0.0125, 0.0125, 0.0125, 0.0125, 0.0125, 0.0125, 0.0125], 44, B))); }
     late.push(...many(Math.round(o.spools), (i) => { const c = [C[0] - 0.88 + 0.145 * (i % 4) + 0.07 * (i > 3), top - 0.017 + (i > 3 ? 0.0 : 0), 0.4 - 0.135 * (i > 3)]; return spool(c, ['candypink', 'sungold', 'mint', 'violetmid', 'coral', 'azurebird', 'sailred', 'leafgreen'][i], 0.92); }).flat()); void lock; void floor; void max; void ny; void unit;
-    return finish(s, groups, hard(late.flat(4)), { blend: 0.03 });
+    return finish(s, groups, hard(late.flat(4)), { blend: 0.03, face: (w) => SKULLS.tailor(w, { coat: `lacquer${o.colour}` }) });
   } },
 };
