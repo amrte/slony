@@ -18,3 +18,5 @@ export function torso(s, coat, { fat = 1, wide = 1, tall = 0, step = 0.1, leg = 
   void unit; void sub; void of;
   return { X, y, body, end, groups: [{ before: [body, ...tailing], after: [], post: along(body, coat, grain) }, ...legged(walk, coat, 0.14)], late: walk.late };
 }
+/** A trunk bent along a way in space; the points of the way are spread evenly over it. */
+export const shape = (line, way) => { const n = line.length - 1, m = way.length - 1; return line.map((q, i) => { const u = (i / n) * m, k = Math.min(m - 1, Math.floor(u)), t = u - k; return [way[k][0] + (way[k + 1][0] - way[k][0]) * t, way[k][1] + (way[k + 1][1] - way[k][1]) * t, q[2]]; }); };

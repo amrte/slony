@@ -32,7 +32,7 @@ export const SHOWS = {
   teatime: { name: 'Teapot', doc: grown('teapot'), pose: 'proud' },
   parasol: { name: 'Lizard with a parasol', doc: grown('frillneck'), pose: 'standing' },
   easter: { name: 'Pysanka', doc: grown('pysanka'), pose: 'standing' },
-  blossomhouse: { name: 'House in a cherry tree', doc: grown('treehouse', { season: 'blossom' }), pose: 'standing' },
+  blossomhouse: { name: 'House in a cherry tree', doc: grown('treehouse', { season: 'blossom' }), pose: 'charging' },
   sailhead: { name: 'Under full sail', doc: grown('tupandactylus', { colour: 'macaw', up: 0.8 }), pose: 'proud' },
   sundaes: { name: 'Ice cream', doc: grown('sundae'), pose: 'proud' },
   fiveeyes: { name: 'Five eyes and a claw', doc: grown('opabinia', { colour: 'sea' }), pose: 'standing' },
