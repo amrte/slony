@@ -88,7 +88,8 @@ function crossed(doc, kin) {
   d.look = { ...d.look, likeness: 1 };
   Object.assign(p.body, { arch: 0, curl: 0, belly: 0, chest: 0 });
   if (kin.head) { Object.assign(p.body, { l: 0.5 / f.bodyL, h: 0.4 / f.bodyH, w: 0.35 / f.bodyW, y: 1 / f.high }); Object.assign(p.head, { x: kin.head[0] - 0.5, y: kin.head[1] - 1, s: kin.head[2] * (own.head.s / plain.head.s) }); }
-  kin.pose?.(p);
+  kin.pose?.(p, d);
+  if (kin.eyes) d.more = { ...d.more, eyes: { kind: 'plain', x: 0, y: 0, ...d.more?.eyes, s: (d.more?.eyes?.s ?? 1) * kin.eyes } };
   const look = { nod: (was.look ?? 0) * r, turn: clamp(ref.head.turn ?? 0, -0.96, 0.96), tilt: ref.head.tilt ?? 0 };
   Object.assign(p.head, look);
   // The trunk keeps its shape in space, whatever body it was drawn on, and then follows the head.
@@ -109,7 +110,7 @@ export function trunkOf(doc) {
 const TONE = { wings: { bird: 'swanwing', bat: 'manedark', butterfly: 'flampink', bee: 'beewing' }, hat: { party: 'flowerpink', top: 'ink', crown: 'gold', fez: 'comb', bow: 'comb', horn: 'spinetip', horns: 'hoof', antlers: 'spinedark' }, held: { ball: 'comb', flower: 'flowerpink', star: 'gold', heart: 'comb', balloon: 'comb', umbrella: 'roofblue', branch: 'oakleaf' }, back: { hump: null, humps: null, plates: 'hoof', spikes: 'spinetip', shell: 'scuterim', saddle: 'oakwood', tower: 'oakwood' }, hair: 'manedark', feet: { toes: 'nail', claws: 'hoof', boots: 'comb', wheels: 'locored' }, eyes: { big: 'cream', sleepy: 'lid', glasses: 'ink' }, mouth: { tongue: 'comb', open: 'flesh' }, tail: { heart: 'comb', star: 'gold', ball: 'manedark', tuft: 'manedark', fish: 'peaturq' } };
 /** The animal in the size and shape that the settings ask for, and a skeleton for its extra parts. */
 function animal(kin, doc, d) {
-  const make = (s, e) => coated(kin.build(s, doc.idea.d ?? 0.5, e), kin.coat, doc.idea.head), first = derive(d);
+  const make = (s, e) => coated(kin.build(s, doc.idea.d ?? 0.5, e), typeof kin.coat === 'function' ? kin.coat(doc) : kin.coat, doc.idea.head), first = derive(d);
   if (!kin.head) return { s: first, built: make(first, d), dress: first };
   const w = wishes(doc), one = make(first, d), solids = [...one.groups.flatMap((g) => [...g.before, ...g.after]), ...one.late].filter((p) => p.set), R = reshaper(solids, first.head.c, w, { limbs: kin.limbs !== false, tailAt: kin.tailAt ?? null }), F = R.frame();
   let s = first, built = one, final = d;
