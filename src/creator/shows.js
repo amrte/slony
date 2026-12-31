@@ -1,6 +1,19 @@
 // Finished elephants to begin with: one tap, and then change whatever you like.
 const cross = (animal, d = 0.5) => ({ kind: 'cross', animal, d }), craft = (name, seed = 0, of = null, size = 0.5) => ({ idea: { kind: 'craft', craft: name, seed, size, ...(of ? { of: cross(of) } : {}) } });
+const grown = (animal, own = {}, more = {}) => ({ style: 'natural', idea: { ...cross(animal), own: { [animal]: own } }, ...more });
 export const SHOWS = {
+  dragon: { name: 'Dragon', doc: grown('dragon', { colour: 'red' }), pose: 'trumpeting' },
+  hut: { name: 'Hut on chicken legs', doc: grown('hut'), pose: 'standing' },
+  longarms: { name: 'At last, long arms', doc: grown('tyrannosaurus', { arms: 2.4, colour: 'jungle' }), pose: 'proud' },
+  krakenship: { name: 'Kraken and ship', doc: grown('kraken'), pose: 'trumpeting' },
+  lantern: { name: 'Lantern fish', doc: grown('angler', { colour: 'teal' }), pose: 'standing' },
+  storm: { name: 'Thundercloud', doc: grown('thundercloud', { colour: 'dusk' }), pose: 'trumpeting' },
+  knitsaurus: { name: 'Knitted triceratops', doc: craft('knit', 0, 'triceratops'), pose: 'standing' },
+  carousel: { name: 'Carousel', doc: grown('carousel'), pose: 'trumpeting' },
+  soaring: { name: 'Over the mountains', doc: grown('quetzalcoatlus', { colour: 'sunset', beat: 0.7 }), pose: 'proud' },
+  corals: { name: 'Coral dragon', doc: craft('coral', 0, 'dragon'), pose: 'standing' },
+  nautical: { name: 'Submarine', doc: grown('submarine'), pose: 'standing' },
+  partysaurus: { name: 'Birthday spinosaurus', doc: grown('spinosaurus', { colour: 'violet' }, { wear: { head: { kind: 'party' }, neck: { kind: 'bow' } } }), pose: 'proud' },
   parade: { name: 'Festival elephant', doc: { style: 'natural', wear: { head: { kind: 'crown' }, body: { kind: 'blanket' }, ears: { kind: 'jhumka' }, legs: { kind: 'bells' }, tusks: { kind: 'caps' }, trunk: { kind: 'rings' }, neck: { kind: 'garland' } } }, pose: 'standing' },
   winter: { name: 'Winter walk', doc: { style: 'natural', wear: { head: { kind: 'beanie' }, body: { kind: 'sweater', colours: ['#2f7f86', '#fff1d8', '#e0592a'] }, neck: { kind: 'scarf', colours: ['#e0592a', '#fff1d8', '#e0592a'] }, feet: { kind: 'snow' } } }, pose: 'walking' },
   buccaneer: { name: 'Pirate octopus', doc: { style: 'natural', idea: { kind: 'cross', animal: 'octopus', d: 0.5 }, wear: { head: { kind: 'pirate' }, glasses: { kind: 'patch' }, ears: { kind: 'hoops' } } }, pose: 'standing' },
