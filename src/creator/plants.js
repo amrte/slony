@@ -40,6 +40,12 @@ export const PLANTS = {
     const legs = stand(X, 0.36, 0.2, 0.17, -0.17, 0.12);
     return finish(s, [up('pineapple2', body, [], 0.33), skin('hide', [legs], [X, 0.2, 0], 0.12)], [...hard(crown.map((p) => ({ ...p, part: P.back }))), ...toes(X, 0.2, [0.17, -0.17], 0.12)], { ears: true, blend: 0.1 });
   } },
+  corn: { name: 'Sweetcorn', limbs: false, head: [0.22, 1.42, 0.62], ears: 0.62, build(s) {
+    const X = s.core.c[0], h = s.head.c, body = loft([[X, 0.16, 0, 0.17, 0.17, 0.17], [X, 0.4, 0, 0.24, 0.24, 0.24], [X, 0.85, 0, 0.24, 0.24, 0.24], [X, 1.25, 0, 0.19, 0.19, 0.19], [X, 1.55, 0, 0.12, 0.12, 0.12], [X, 1.68, 0, 0.04, 0.04, 0.04]], P.body, 0, 36, [1, 0, 0]), husk = [], next = random('corn');
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + 0.3, u = [Math.cos(a), 0, Math.sin(a)], open = i % 2 ? 0.2 : 0.5, front = u[0] > 0.6; husk.push(...of(i % 2 ? 'husk' : 'huskdark', leaf('leaf', [X + u[0] * 0.13, 0.08, u[2] * 0.13], [u[0] * (0.2 + open * 0.5), 1, u[2] * (0.2 + open * 0.5)], [-u[0], 0.25, -u[2]], (front ? 0.75 : 1.05) + 0.12 * next(), P.legs, { wide: 0.95, bow: -0.16 - open * 0.5, cup: 0.9, rays: 0, quill: 0.012, thick: 0.016 }))); }
+    const silk = of('silk', seq(70, (i) => { const a = i * 2.4; return lock([X + 0.03 * Math.cos(a), 1.66, 0.03 * Math.sin(a)], [Math.cos(a) * 0.7 - 0.35, 1, Math.sin(a) * 0.7], 0.3 + 0.14 * next(), 0.0115, P.hair, 1.6, 4); })), stem = of('stemgreen', cyl([X, 0.06, 0], 0.15, 0.08, P.feet), ell([X, 0.12, 0], [0.19, 0.09, 0.19], P.feet, 0.02));
+    return finish(s, [up('sweetcorn', body, [], 0.24)], [...hard(husk), ...hard(silk), ...stem, ...soil(X, 0.5)], { blend: 0.1 });
+  } },
   strawberry: { name: 'Strawberry', head: [0.66, 0.96, 0.7], build(s) {
     const X = s.core.c[0], h = s.head.c, L = loft([[X - 0.66, 0.72, 0, 0.06, 0.06, 0.06], [X - 0.54, 0.73, 0, 0.18, 0.19, 0.19], [X - 0.24, 0.76, 0, 0.33, 0.34, 0.34], [X + 0.1, 0.8, 0, 0.38, 0.38, 0.39], [X + 0.32, 0.84, 0, 0.3, 0.32, 0.31], [X + 0.42, 0.86, 0, 0.16, 0.18, 0.17]], P.body, 0, 34), seeds = [], collar = seq(11, (i) => { const a = (i / 11) * 6.283, u = [0, Math.cos(a), Math.sin(a)]; return [leaf('leaf', [X + 0.41, 0.87 + 0.1 * u[1], 0.1 * u[2]], [-0.42, u[1], u[2]], [1, 0.3 * u[1], 0.3 * u[2]], 0.36, P.back, { wide: 0.9, bow: -0.35, cup: 0.3 })]; });
     for (let i = 0; i < 150; i++) { const o = on(L, 0.05 + 0.82 * ((i + 0.5) / 150), i * 2.39996); seeds.push(...of('sunyellow', ell(add(o.q, o.n, 0.0035), [0.021, 0.0125, 0.0125], P.body, 0, axes(o.g, o.n, cross(o.g, o.n))))); }
