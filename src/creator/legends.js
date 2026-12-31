@@ -10,6 +10,8 @@ import { quill, fix, plumed, leg } from './birds.js';
 const Y = [0, 1, 0], { sin, cos, PI, min, max, abs, hypot } = Math, mixed = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** What the controls say, for one creature. */
 export const wished = (doc, id, own) => Object.fromEntries(Object.entries(own).map(([k, v]) => [k, doc?.idea?.own?.[id]?.[k] ?? (v.pick ? Object.keys(v.pick)[0] : v.range[2])]));
+/** Its controls set by chance: never quite at the ends, so that it stays a good one. */
+export const byChance = (own) => Object.fromEntries(Object.entries(own ?? {}).map(([k, v]) => [k, v.pick ? Object.keys(v.pick)[Math.floor(Math.random() * Object.keys(v.pick).length)] : +(v.range[0] + (v.range[1] - v.range[0]) * (0.18 + 0.68 * Math.random())).toFixed(2)]));
 /** A sheet that keeps to the frame it is given: x where it points, y across, both made square. */
 export const flat = (leaf, c, x, y, long, part, o = {}) => { const X = unit(x), V = unit(add(y, X, -dot(y, X))); return { ...sheet(leaf, c, X, V, long, part, o), R: [...X, ...V, ...cross(X, V)] }; };
 /** The frame at the tip of the trunk. */

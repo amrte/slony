@@ -4,7 +4,7 @@ import { FIGURES } from './faces.js';
 import { HOLES, PLACES, BELLIES } from './remake.js';
 import { THINGS } from './things.js';
 import { CROSS, FAMILIES } from './crossings.js';
-import { wished } from './legends.js';
+import { wished, byChance } from './legends.js';
 import { HEADS } from './nature.js';
 import { RECIPES } from './family.js';
 import { nameOf, sibling } from './marriage.js';
@@ -54,7 +54,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
   const tune = (label, key, min, max, ends, whole) => slider(label, doc().idea[key], min, max, (d, v) => { d.idea[key] = whole ? Math.round(v) : v; }, ends);
   const button = (text, act) => { const b = el('button', { type: 'button', textContent: text }); b.addEventListener('click', act); return b; };
   /** The controls that only one creature has. */
-  const ownDials = (id) => { const own = CROSS[id]?.own; if (!own) return []; const now = wished(doc(), id, own), put = (d, k, v) => { ((d.idea.own ??= {})[id] ??= {})[k] = v; }; return Object.entries(own).map(([k, v]) => (v.pick ? choice(v.name, v.pick, now[k], (d, q) => put(d, k, q)) : slider(v.name, now[k], v.range[0], v.range[1], (d, q) => put(d, k, q), v.range[3]))); };
+  const ownDials = (id) => { const own = CROSS[id]?.own; if (!own) return []; const now = wished(doc(), id, own), put = (d, k, v) => { ((d.idea.own ??= {})[id] ??= {})[k] = v; }; return [...Object.entries(own).map(([k, v]) => (v.pick ? choice(v.name, v.pick, now[k], (d, q) => put(d, k, q)) : slider(v.name, now[k], v.range[0], v.range[1], (d, q) => put(d, k, q), v.range[3]))), button('Mix it up', () => change((d) => { (d.idea.own ??= {})[id] = byChance(own); }))]; };
   const note = (textContent) => el('p', { className: 'tip', textContent });
   const writing = formulaBox({ el, doc, change });
   /** Words that stand on the front edge of the pop-up card. */
