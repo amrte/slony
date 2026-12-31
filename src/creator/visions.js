@@ -8,7 +8,7 @@ import { STYLES } from './styles.js';
 import { SLUGS, ofDoc, ofGallery, nameOf, sibling, inherit } from './marriage.js';
 import { surpriseOutfit } from './wardrobe.js';
 
-export const THEMES = { all: 'Everything', animals: 'Animals', dinos: 'Dinosaurs', legends: 'Legends and wonders', newyear: 'New Year', space: 'Space', things: 'Machines, toys and treats', crafts: 'Crafts and patterns', gallery: 'The gallery', mine: 'My elephants' };
+export const THEMES = { all: 'Everything', animals: 'Animals', dinos: 'Dinosaurs', legends: 'Legends and wonders', newyear: 'Christmas and New Year', space: 'Space', things: 'Machines, toys and treats', crafts: 'Crafts and patterns', gallery: 'The gallery', mine: 'My elephants' };
 const R = Math.random, any = (l) => l[Math.floor(R() * l.length)], ANIMALS = Object.keys(CROSS), KNOWN = Object.keys(CRAFTS).filter((c) => !['popup', 'starlamp', 'puppet'].includes(c)), CALM = Object.keys(POSES).filter((p) => !['rolling', 'handstand', 'ballet', 'leaping', 'sleeping'].includes(p));
 const looks = (c) => Math.floor(R() * (CRAFTS[c].looks?.length ?? 4)), posed = (d) => strike({ ...fresh(), ...d }, any(CALM), R() < 0.4);
 const animal = (id = any(ANIMALS)) => posed({ style: 'natural', idea: { kind: 'cross', animal: id, d: 0.5, ...(CROSS[id].own ? { own: { [id]: byChance(CROSS[id].own) } } : {}) } }), kin = (family) => animal(any(Object.keys(FAMILIES[family])));

@@ -191,3 +191,7 @@ becomes folded paper, wire, bubbles or a stone block. Tested with one skeleton a
 - AI-made gallery elephants are softer in detail than scans, so chunks are picked by hand.
 - Loose pieces: bubbles, slices and wire must be joined to one printable body. The creator adds the links itself.
 - Too many buttons would spoil it. A part shows its own few controls and nothing else.
+
+## Christmas Eve, home alone
+
+Four scenes in `trapnight.js`, in the spirit of a well-known Christmas comedy (the owner's wish: to be recognised without a logo). The famous moments do the work, everything is our own design: no names, no logo, no actor's face. `aaaah` (feet on the cheeks, two burglars at the window), `paintcans` (the stairs), `traphouse` (brick house in the snow, shadows dancing, treehouse on the trunk), `burglars` (back to back in fairy lights). Heads `yell`, `crook` and `gable` in `skulls.js`; `other` and `figure` put more elephants in a scene. A recipe can say from where it wants to be seen: `view: [x, y, z]`.
