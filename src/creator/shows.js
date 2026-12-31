@@ -34,7 +34,7 @@ export const SHOWS = {
   easter: { name: 'Pysanka', doc: grown('pysanka'), pose: 'standing' },
   blossomhouse: { name: 'House in a cherry tree', doc: grown('treehouse', { season: 'blossom' }), pose: 'standing' },
   sailhead: { name: 'Under full sail', doc: grown('tupandactylus', { colour: 'macaw', up: 0.8 }), pose: 'proud' },
-  sundaes: { name: 'Ice cream', doc: grown('sundae'), pose: 'standing' },
+  sundaes: { name: 'Ice cream', doc: grown('sundae'), pose: 'proud' },
   fiveeyes: { name: 'Five eyes and a claw', doc: grown('opabinia', { colour: 'sea' }), pose: 'standing' },
   nautical: { name: 'Submarine', doc: grown('submarine'), pose: 'standing' },
   partysaurus: { name: 'Birthday spinosaurus', doc: grown('spinosaurus', { colour: 'violet' }, { wear: { head: { kind: 'party' }, neck: { kind: 'bow' } } }), pose: 'proud' },
