@@ -29,7 +29,7 @@ export const SHOWS = {
   jewelfrog: { name: 'Rainforest frog', doc: grown('frog'), pose: 'standing' },
   warpaint: { name: 'Lionfish', doc: grown('lionfish'), pose: 'standing' },
   desertking: { name: 'Sphinx', doc: grown('sphinx'), pose: 'standing' },
-  teatime: { name: 'Teapot', doc: grown('teapot'), pose: 'standing' },
+  teatime: { name: 'Teapot', doc: grown('teapot'), pose: 'proud' },
   parasol: { name: 'Lizard with a parasol', doc: grown('frillneck'), pose: 'standing' },
   easter: { name: 'Pysanka', doc: grown('pysanka'), pose: 'standing' },
   blossomhouse: { name: 'House in a cherry tree', doc: grown('treehouse', { season: 'blossom' }), pose: 'standing' },
