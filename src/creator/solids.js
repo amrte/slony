@@ -21,14 +21,15 @@ export const OUTLINES = {
   moon: (x, y) => Math.max(Math.hypot(x, y) - 1, 0.82 - Math.hypot(x - 0.5, y)),
   gear(x, y) { const r = Math.hypot(x, y), a = Math.cos(Math.atan2(y, x) * 11); return Math.max((r - (0.88 + 0.12 * Math.max(-1, Math.min(1, a * 2.6)))) * 0.72, 0.26 - r); },
 };
+/** An outline made ready once: corner, edge and length of every side in one row of numbers. */
+const readied = (points) => { const n = points.length, q = new Float64Array(6 * n); for (let i = 0, j = n - 1; i < n; j = i++) { const ax = points[i][0], ay = points[i][1], by = points[j][1], ex = points[j][0] - ax, ey = by - ay; q.set([ax, ay, by, ex, ey, ex * ex + ey * ey || 1e-9], 6 * i); } return q; };
 export function drawn(points, x, y) {
+  const q = (points.ready ??= readied(points)), n = q.length;
   let d = 1e9, s = 1;
-  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const [ax, ay] = points[i], [bx, by] = points[j], ex = bx - ax, ey = by - ay, wx = x - ax, wy = y - ay;
-    const t = Math.min(Math.max((wx * ex + wy * ey) / (ex * ex + ey * ey || 1e-9), 0), 1), u = wx - ex * t, v = wy - ey * t;
-    d = Math.min(d, u * u + v * v);
-    const a = y >= ay, b = y < by, c = ex * wy > ey * wx;
-    if ((a && b && c) || (!a && !b && !c)) s = -s;
+  for (let i = 0; i < n; i += 6) {
+    const ay = q[i + 1], ex = q[i + 3], ey = q[i + 4], wx = x - q[i], wy = y - ay, k = (wx * ex + wy * ey) / q[i + 5], t = k < 0 ? 0 : k > 1 ? 1 : k, u = wx - ex * t, v = wy - ey * t, h = u * u + v * v;
+    if (h < d) d = h;
+    if (y >= ay === y < q[i + 2] && y >= ay === ex * wy > ey * wx) s = -s;
   }
   return s * Math.sqrt(d);
 }
