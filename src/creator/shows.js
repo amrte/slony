@@ -2,6 +2,11 @@
 const cross = (animal, d = 0.5) => ({ kind: 'cross', animal, d }), craft = (name, seed = 0, of = null, size = 0.5) => ({ idea: { kind: 'craft', craft: name, seed, size, ...(of ? { of: cross(of) } : {}) } });
 const grown = (animal, own = {}, more = {}) => ({ style: 'natural', idea: { ...cross(animal), own: { [animal]: own } }, ...more });
 export const SHOWS = {
+  lanterns: { name: 'Dragon of lanterns', doc: grown('lanterndragon'), pose: 'standing' },
+  dancer: { name: 'Dancing spider', doc: grown('peacockspider'), pose: 'standing' },
+  pirates: { name: 'Pirate ship', doc: grown('pirateship', { sails: 'red' }), pose: 'trumpeting' },
+  northlights: { name: 'Under northern lights', doc: grown('narwhal', { lights: 0.8 }), pose: 'standing' },
+  fairground: { name: 'Ferris wheel', doc: grown('ferriswheel'), pose: 'standing' },
   newyear: { name: 'New Year tree', doc: grown('xmastree', { lights: 1 }), pose: 'standing' },
   snowy: { name: 'Snowman', doc: grown('snowman'), pose: 'trumpeting' },
   hatching: { name: 'Just hatched', doc: grown('hatchling'), pose: 'standing' },
@@ -17,6 +22,13 @@ export const SHOWS = {
   carousel: { name: 'Carousel', doc: grown('carousel'), pose: 'trumpeting' },
   soaring: { name: 'Over the mountains', doc: grown('quetzalcoatlus', { colour: 'sunset', beat: 0.7 }), pose: 'proud' },
   corals: { name: 'Coral dragon', doc: craft('coral', 0, 'dragon'), pose: 'standing' },
+  genie: { name: 'Genie from the lamp', doc: grown('djinn', { arms: 'wish' }), pose: 'trumpeting' },
+  griffins: { name: 'Griffin', doc: grown('griffin'), pose: 'proud' },
+  jester: { name: 'Jack-in-the-box', doc: grown('jackbox'), pose: 'standing' },
+  nursery: { name: 'Rocking horse', doc: grown('rockinghorse'), pose: 'standing' },
+  jewelfrog: { name: 'Rainforest frog', doc: grown('frog'), pose: 'standing' },
+  warpaint: { name: 'Lionfish', doc: grown('lionfish'), pose: 'standing' },
+  desertking: { name: 'Sphinx', doc: grown('sphinx'), pose: 'standing' },
   teatime: { name: 'Teapot', doc: grown('teapot'), pose: 'standing' },
   parasol: { name: 'Lizard with a parasol', doc: grown('frillneck'), pose: 'standing' },
   easter: { name: 'Pysanka', doc: grown('pysanka', { stand: 'straw' }), pose: 'standing' },
