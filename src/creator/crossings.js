@@ -20,6 +20,7 @@ import { DINOS5 } from './dinos5.js';
 import { DINOS6 } from './dinos6.js';
 import { DINOS7 } from './dinos7.js';
 import { DINOS8 } from './dinos8.js';
+import { DINOS9 } from './dinos9.js';
 import { FESTIVE } from './festive.js';
 import { VOYAGES } from './voyages.js';
 import { ODDITIES } from './oddities.js';
@@ -28,7 +29,7 @@ import { HOUSEHOLD } from './household.js';
 import { TREATS } from './treats.js';
 import { KEEPSAKES } from './keepsakes.js';
 
-export const FAMILIES = { 'Legends and wonders': { ...LEGENDS, ...FABLES, ...WONDERS, treehouse: KEEPSAKES.treehouse }, 'The great de-extinction': { tyrannosaurus: DINOS.tyrannosaurus, triceratops: ANCIENTS.triceratops, brachiosaurus: DINOS.brachiosaurus, stegosaurus: ANCIENTS.stegosaurus, pteranodon: DINOS.pteranodon, spinosaurus: DINOS.spinosaurus, microraptor: DINOS.microraptor, ankylosaurus: DINOS.ankylosaurus, ...DINOS2, ...DINOS3, ...DINOS4, ...DINOS5, ...DINOS6, ...DINOS7, ...DINOS8 }, 'Real, but hard to believe': { ...RARITIES, ...MANTISES, pangolin: ANCIENTS.pangolin, ...ODDITIES, ...ODDITIES2 }, 'Machines, toys and keepsakes': { ...MARVELS, ...CONTRAPTIONS, ...VOYAGES, robot: KEEPSAKES.robot, pysanka: KEEPSAKES.pysanka, ...HOUSEHOLD }, 'Good enough to eat': TREATS, 'For the holidays': FESTIVE, 'Land animals': BEASTS, 'Birds and insects': BIRDS, 'The sea': SEA, Plants: PLANTS, Mushrooms: FUNGI, 'Built by people': PLACES };
+export const FAMILIES = { 'Legends and wonders': { ...LEGENDS, ...FABLES, ...WONDERS, treehouse: KEEPSAKES.treehouse }, 'The great de-extinction': { tyrannosaurus: DINOS.tyrannosaurus, triceratops: ANCIENTS.triceratops, brachiosaurus: DINOS.brachiosaurus, stegosaurus: ANCIENTS.stegosaurus, pteranodon: DINOS.pteranodon, spinosaurus: DINOS.spinosaurus, microraptor: DINOS.microraptor, ankylosaurus: DINOS.ankylosaurus, ...DINOS2, ...DINOS3, ...DINOS4, ...DINOS5, ...DINOS6, ...DINOS7, ...DINOS8, ...DINOS9 }, 'Real, but hard to believe': { ...RARITIES, ...MANTISES, pangolin: ANCIENTS.pangolin, ...ODDITIES, ...ODDITIES2 }, 'Machines, toys and keepsakes': { ...MARVELS, ...CONTRAPTIONS, ...VOYAGES, robot: KEEPSAKES.robot, pysanka: KEEPSAKES.pysanka, ...HOUSEHOLD }, 'Good enough to eat': TREATS, 'For the holidays': FESTIVE, 'Land animals': BEASTS, 'Birds and insects': BIRDS, 'The sea': SEA, Plants: PLANTS, Mushrooms: FUNGI, 'Built by people': PLACES };
 export const CROSS = Object.assign({}, ...Object.values(FAMILIES));
 /** The skin that runs on over the head, where it has another name than the animal. */
 const COATS = { kangaroo: 'kangarooface', crocodile: 'croc', tortoise: 'leather', spider: 'spiderfur', butterfly: 'beefur', bee: 'beefur', penguin: 'penguinhead', jellyfish: 'jelly', mermaid: 'merskin2', boa: null, sunflower: 'sunskin', oak: 'bark', pumpkin: 'pumpkinskin', pineapple: 'pineapple2', corn: 'sweetcorn', rose: 'rosepetal', strawberry: 'strawberry2', agaric: 'stem2', castle: 'ashlar', eiffel: 'ironskin', lighthouse: 'lightwall', windmill: 'redbrick', pagoda: 'lacquerskin', locomotive: 'locoskin', rocket: 'hull' };
