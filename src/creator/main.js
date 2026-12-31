@@ -29,6 +29,8 @@ import { MOODS, lightOf, tidyLight } from './light.js';
 import { Dream } from './dream.js';
 import { imagine, title, THEMES } from './visions.js';
 import './air.js';
+/** A scene with a wall or a stage in it says from where it wants to be seen; everybody else is seen from the side. */
+const bestSide = () => (doc.idea?.kind === 'cross' ? CROSS[doc.idea.animal]?.view : undefined);
 
 const $ = (id) => document.getElementById(id);
 const all = (q, root = document) => [...root.querySelectorAll(q)];
@@ -172,7 +174,7 @@ const work = {
     view.show(mesh, doc);
     wear.check(isDressed(doc) ? mesh.part : null);
     play();
-    if (this.fit) (this.fit = false), backlit ? view.against(stats) : view.fit(stats), (backlit = false);
+    if (this.fit) (this.fit = false), backlit ? view.against(stats) : view.fit(stats, bestSide()), (backlit = false);
     report();
     quick2();
     this.closeUp(v, mesh.ms);
@@ -892,7 +894,7 @@ $('say').addEventListener('submit', (e) => { e.preventDefault(); if ($('word').v
 voices(born);
 
 $('new').addEventListener('click', () => { chosen = -1; part = null; commit(another(doc.pose.id), true); });
-$('centre').addEventListener('click', () => stats && view.fit(stats));
+$('centre').addEventListener('click', () => stats && view.fit(stats, bestSide()));
 $('undo').addEventListener('click', undo);
 $('redo').addEventListener('click', redo);
 addEventListener('keydown', (e) => {
