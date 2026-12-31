@@ -112,9 +112,12 @@ export function trunkOf(doc) {
 const TONE = { wings: { bird: 'swanwing', bat: 'manedark', butterfly: 'flampink', bee: 'beewing' }, hat: { party: 'flowerpink', top: 'ink', crown: 'gold', fez: 'comb', bow: 'comb', horn: 'spinetip', horns: 'hoof', antlers: 'spinedark' }, held: { ball: 'comb', flower: 'flowerpink', star: 'gold', heart: 'comb', balloon: 'comb', umbrella: 'roofblue', branch: 'oakleaf' }, back: { hump: null, humps: null, plates: 'hoof', spikes: 'spinetip', shell: 'scuterim', saddle: 'oakwood', tower: 'oakwood' }, hair: 'manedark', feet: { toes: 'nail', claws: 'hoof', boots: 'comb', wheels: 'locored' }, eyes: { big: 'cream', sleepy: 'lid', glasses: 'ink' }, mouth: { tongue: 'comb', open: 'flesh' }, tail: { heart: 'comb', star: 'gold', ball: 'manedark', tuft: 'manedark', fish: 'peaturq' } };
 /** The animal in the size and shape that the settings ask for, and a skeleton for its extra parts. */
 function animal(kin, doc, d) {
-  const make = (s, e) => coated(kin.build(s, doc.idea.d ?? 0.5, e), typeof kin.coat === 'function' ? kin.coat(doc) : kin.coat, doc.idea.head), first = derive(d);
+  const coat = typeof kin.coat === 'function' ? kin.coat(doc) : kin.coat, make = (s, e) => { s.face = { kind: doc.idea.face, coat }; return coated(kin.build(s, doc.idea.d ?? 0.5, e), coat, doc.idea.head); }, first = derive(d);
   if (!kin.head) return { s: first, built: make(first, d), dress: first };
-  const w = wishes(doc), one = make(first, d), solids = [...one.groups.flatMap((g) => [...g.before, ...g.after]), ...one.late].filter((p) => p.set), R = reshaper(solids, first.head.c, w, { limbs: kin.limbs !== false, tailAt: kin.tailAt ?? null }), F = R.frame();
+  const w = wishes(doc), rest = kin.longtail && POSES[doc.pose.id]?.tail;
+  // A tail that belongs to the thing itself is as long in every pose; only the setting for its length changes it
+  if (rest) { const k = Math.min(2.8, Math.max(0.35, len(doc.pose.tail.tip) / len(rest))); w.tail = Math.abs(k - 1) < 0.12 ? 1 : k; w.none = w.none || ([w.L, w.H, w.W, w.legs, w.thick, w.stance, w.plump].every((v) => Math.abs(v - 1) < 0.004) && w.tail === 1 && !w.belly && !w.chest && !w.flare && Math.hypot(...w.neck) < 0.004); }
+  const one = make(first, d), solids = [...one.groups.flatMap((g) => [...g.before, ...g.after]), ...one.late].filter((p) => p.set), R = reshaper(solids, first.head.c, w, { limbs: kin.limbs !== false, tailAt: kin.tailAt ?? null }), F = R.frame();
   let s = first, built = one, final = d;
   if (!w.none) {
     // The head is built anew where the neck now ends; the body follows the rule.
