@@ -4,6 +4,7 @@ import { ell, cap, hoop, upright, axes, cyl } from './styles.js';
 import { LEAVES } from './solids.js';
 import { of, both, tube, loft, lineOf, post, beast } from './nature.js';
 import { P, hard, finish } from './beasts.js';
+import { SKULLS } from './skulls.js';
 import { wished, flat, onHead } from './legends.js';
 import { legged, round } from './dinos.js';
 
@@ -30,6 +31,6 @@ export const HOUSEHOLD = {
     const fx = fc[0], bx = bc[0], walk = beast(X, { kind: coat, foot: 'none', z: [0.165, 0.165], step: 0.07, line: [[-0.5, 0.8, 0.1, 0.1, 0.1], [0, 0.85, 0.1, 0.1, 0.1], [0.4, 0.85, 0.1, 0.1, 0.1]], front: { x: fx - X, st: [[0, 0.78, 0.13, 0.13, 0.11], [0, 0.52, 0.108, 0.108, 0.1], [0, 0.3, 0.098, 0.096, 0.095], [0, 0.12, 0.104, 0.1, 0.102], [0, 0.02, 0.112, 0.105, 0.11]] }, hind: { x: bx - X, st: [[0, 0.78, 0.135, 0.135, 0.112], [0.02, 0.52, 0.112, 0.11, 0.1], [0, 0.3, 0.098, 0.096, 0.095], [0, 0.12, 0.104, 0.1, 0.102], [0, 0.02, 0.112, 0.105, 0.11]] } }), legs = legged(walk, coat, 0.12); groups.push(...legs); for (const L of walk.legs.filter((p) => p.nodes)) { const f = L.nodes.reduce((a, b) => (a[1] < b[1] ? a : b)); late.push(...of('brass', hoop([f[0], 0.028, f[2]], 0.106, 0.021, P.legs), hoop([f[0], 0.15, f[2]], 0.098, 0.0165, P.legs), many(4, (i) => { const w = -0.9 + i * 0.6; return ell([f[0] + cos(w) * 0.108, 0.045, f[2] + sin(w) * 0.108], [0.026, 0.034, 0.03], P.legs); }))); }
     // A strap over the back, red leather with a buckle
     late.push(...of('sailred', tube([on(fc, Rf, 0.02, 0.29, 0.2), on(fc, Rf, -0.12, 0.42, 0.1), add(path(0.5), Y, 0.4), on(bc, Rb, 0.12, 0.42, -0.1), on(bc, Rb, -0.02, 0.29, -0.2)], [0.024, 0.024, 0.024, 0.024, 0.024], 34, P.back)), ...of('brass', hoop(add(path(0.5), Y, 0.4), 0.034, 0.0145, P.back, upright(Xx))));
-    void both; groups.push({ before: [neckTo(s, [fx + 0.1, fc[1] + 0.02, 0], 0.2)], after: [], post: post(coat, round([X, 1, 0]), 0.2) }); void onHead; return finish(s, groups, hard([...walk.late.filter(() => false), ...late].flat(3)), { blend: 0.05 });
+    void both; groups.push({ before: [neckTo(s, [fx + 0.1, fc[1] + 0.02, 0], 0.2)], after: [], post: post(coat, round([X, 1, 0]), 0.2) }); void onHead; return finish(s, groups, hard([...walk.late.filter(() => false), ...late].flat(3)), { blend: 0.05, face: (w) => SKULLS.squeeze(w, { coat, cloth: { red: 'accored', green: 'accogreen', blue: 'accoblue', black: 'accoblack' }[o.colour], between: { gold: ['gold'], cream: ['cream'], rainbow: ['sailred', 'coral', 'sungold', 'leafgreen', 'azurebird', 'violetmid'] }[o.bellows] }) });
   } },
 };
