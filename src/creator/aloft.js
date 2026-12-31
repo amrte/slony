@@ -3,6 +3,7 @@ import { add, sub, unit, cross, random } from './skeleton.js';
 import { ell, cap, hoop, upright, axes, cyl } from './styles.js';
 import { of, both, tube, loft, post, on, lock } from './nature.js';
 import { P, hard, finish } from './beasts.js';
+import { SKULLS } from './skulls.js';
 import { lineOf } from './nature.js';
 import { wished, flat, flames, onHead, tipOf } from './legends.js';
 import { round, along } from './dinos.js';
@@ -42,7 +43,7 @@ export const WORKS = {
     late.push(...of('soil', ell([bx, -0.01, 0], [0.62, 0.05, 0.52], P.feet, 0.02)), ...of('grass', many(130, (i) => { const a = i * 2.4, r = 0.24 + 0.32 * Math.sqrt(((i * 0.618) % 1)), q = [bx + cos(a) * r * 1.05, 0.02, sin(a) * r * 0.88], v = unit([0.4 * (next() - 0.5), 1, 0.4 * (next() - 0.5)]), L = 0.05 + 0.055 * next(); return cap(q, add(q, v, L), 0.012, 0.0085, P.feet); })), ...of('white', many(9, (i) => { const a = i * 2.4 + 1, r = 0.4 + 0.12 * next(); return ell([bx + cos(a) * r, 0.085, sin(a) * r * 0.85], [0.022, 0.012, 0.022], P.feet); })), ...of('stemgreen', many(9, (i) => { const next2 = random(`f${i}`), a = i * 2.4 + 1, r = 0.4 + 0.12 * next2(); return cap([bx + cos(a) * r, 0.0, sin(a) * r * 0.85], [bx + cos(a) * r, 0.085, sin(a) * r * 0.85], 0.009, 0.009, P.feet); })));
     groups.push({ before: weave, after: [floor], post: post('wickerwork', round([bx, 0, 0]), 0.18) });
     if (o.rider === 'calf') { const c = calf(s, [bx + 0.1, 0.56, 0.05], 0.3, P.feet, {}); groups.push({ before: [ell([bx + 0.01, 0.4, 0], [0.09, 0.14, 0.09], P.feet, 0.02), cap([bx + 0.02, 0.45, 0], [bx + 0.06, 0.53, 0.015], 0.06, 0.05, P.feet, 0.03)], after: [], post: post('calfplain', round([bx, 0.4, 0]), 0.1) }, ...c.groups.map((g) => ({ ...g, post: { ...g.post, kind: 'calfplain' } }))); late.push(...c.late); }
-    const built = finish(s, groups, hard(late.flat(4)), { blend: 0.02 }), at = onHead(s); built.late.push(...ferrules(s, trim)); void neat;
+    const built = finish(s, groups, hard(late.flat(4)), { blend: 0.02, face: (w) => SKULLS.aero(w, { coat, trim, ribbon: { royal: 'sailred', stripes: 'gold', rainbow: 'white2', night: 'silverpale' }[o.colour], tones: { royal: ['azurepaint', 'sungold'], stripes: ['sailred', 'cream'], rainbow: ['candypink', 'mint'], night: ['nightblue', 'silverpale'] }[o.colour] }) }), at = onHead(s); if (s.face?.kind === 'elephant') built.late.push(...ferrules(s, trim)); void neat;
     // A valve with a pull at the top of the head, and a pennant
     built.late.push(...hard([...of('gold', cyl(at(-0.05, 0.37, 0), 0.085, 0.03, P.hat, undefined, 0.01), cap(at(-0.05, 0.38, 0), at(-0.05, 0.62, 0), 0.019, 0.016, P.hat), ell(at(-0.05, 0.63, 0), [0.032, 0.032, 0.032], P.hat)), ...of(o.colour === 'stripes' ? 'sailred' : o.colour === 'night' ? 'silverpale' : 'sungold', many(7, (i) => cap(at(-0.06, 0.6 - 0.02 * i, 0), at(-0.33 + 0.035 * i, 0.585 - 0.01 * i, 0.03 * sin(i)), 0.0165, 0.0125, P.hat)))])); return built;
   } },
