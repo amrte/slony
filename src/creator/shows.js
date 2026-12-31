@@ -2,6 +2,11 @@
 const cross = (animal, d = 0.5) => ({ kind: 'cross', animal, d }), craft = (name, seed = 0, of = null, size = 0.5) => ({ idea: { kind: 'craft', craft: name, seed, size, ...(of ? { of: cross(of) } : {}) } });
 const grown = (animal, own = {}, more = {}) => ({ style: 'natural', idea: { ...cross(animal), own: { [animal]: own } }, ...more });
 export const SHOWS = {
+  newyear: { name: 'New Year tree', doc: grown('xmastree', { lights: 1 }), pose: 'standing' },
+  snowy: { name: 'Snowman', doc: grown('snowman'), pose: 'trumpeting' },
+  hatching: { name: 'Just hatched', doc: grown('hatchling'), pose: 'standing' },
+  recital: { name: 'Grand piano', doc: grown('piano'), pose: 'standing' },
+  bitten: { name: 'Venus flytrap', doc: grown('flytrap'), pose: 'standing' },
   dragon: { name: 'Dragon', doc: grown('dragon', { colour: 'red' }), pose: 'trumpeting' },
   hut: { name: 'Hut on chicken legs', doc: grown('hut'), pose: 'standing' },
   longarms: { name: 'At last, long arms', doc: grown('tyrannosaurus', { arms: 2.4, colour: 'jungle' }), pose: 'proud' },
@@ -12,6 +17,13 @@ export const SHOWS = {
   carousel: { name: 'Carousel', doc: grown('carousel'), pose: 'trumpeting' },
   soaring: { name: 'Over the mountains', doc: grown('quetzalcoatlus', { colour: 'sunset', beat: 0.7 }), pose: 'proud' },
   corals: { name: 'Coral dragon', doc: craft('coral', 0, 'dragon'), pose: 'standing' },
+  teatime: { name: 'Teapot', doc: grown('teapot'), pose: 'standing' },
+  parasol: { name: 'Lizard with a parasol', doc: grown('frillneck'), pose: 'standing' },
+  easter: { name: 'Pysanka', doc: grown('pysanka', { stand: 'straw' }), pose: 'standing' },
+  blossomhouse: { name: 'House in a cherry tree', doc: grown('treehouse', { season: 'blossom' }), pose: 'standing' },
+  sailhead: { name: 'Under full sail', doc: grown('tupandactylus', { colour: 'macaw', up: 0.8 }), pose: 'proud' },
+  sundaes: { name: 'Ice cream', doc: grown('sundae'), pose: 'standing' },
+  fiveeyes: { name: 'Five eyes and a claw', doc: grown('opabinia', { colour: 'sea' }), pose: 'standing' },
   nautical: { name: 'Submarine', doc: grown('submarine'), pose: 'standing' },
   partysaurus: { name: 'Birthday spinosaurus', doc: grown('spinosaurus', { colour: 'violet' }, { wear: { head: { kind: 'party' }, neck: { kind: 'bow' } } }), pose: 'proud' },
   parade: { name: 'Festival elephant', doc: { style: 'natural', wear: { head: { kind: 'crown' }, body: { kind: 'blanket' }, ears: { kind: 'jhumka' }, legs: { kind: 'bells' }, tusks: { kind: 'caps' }, trunk: { kind: 'rings' }, neck: { kind: 'garland' } } }, pose: 'standing' },
