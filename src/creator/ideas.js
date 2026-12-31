@@ -13,6 +13,8 @@ import { CRAFTS } from './crafts.js';
 import { formulaBox } from './formulabox.js';
 import { moves, DIALS, settings, colourOf, nameOf as nameOf2 } from './dials.js';
 
+/** What was looked for in the long lists of pictures. */
+const wanted = {};
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
   cross: { name: 'An impossible crossing', tip: 'The head is always an elephant’s. Its pose decides where it looks and what the trunk does.', start: { animal: 'lion', d: 0.7 } },
@@ -88,7 +90,15 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
         return b;
       }));
     }
-    return box;
+    return Object.values(groups).reduce((n, l) => n + Object.keys(l).length, 0) > 40 ? sought(box, prefix, Object.keys(groups).filter(Boolean)) : box;
+  };
+  /** A long list gets a search field and a choice of families above it; both are remembered while one works. */
+  const sought = (box, prefix, families) => {
+    const now = (wanted[prefix] ??= { text: '', family: '' }), field = el('input', { type: 'search', className: 'word', placeholder: 'Find by name', value: now.text }), family = el('select', { className: 'word' }, new Option(`All ${families.length} families`, ''), ...families.map((f) => new Option(f, f))), none = el('p', { className: 'note', textContent: 'Nothing with that name. Try a shorter word.', hidden: true });
+    field.setAttribute('aria-label', 'Find by name'); family.setAttribute('aria-label', 'Family'); family.value = now.family;
+    const sift = () => { let head = null, any = 0, all = 0; const words = now.text.trim().toLowerCase().split(/\s+/), close = () => { if (head) head.hidden = !any; }; for (const n of box.children) { if (n.tagName === 'H3') { close(); head = n; any = 0; continue; } const ok = (!now.family || head?.textContent === now.family) && words.every((w) => `${n.title} ${head?.textContent ?? ''}`.toLowerCase().includes(w)); n.hidden = !ok; any += ok; all += ok; } close(); none.hidden = all > 0; };
+    field.addEventListener('input', () => { now.text = field.value; sift(); }); family.addEventListener('change', () => { now.family = family.value; sift(); }); sift();
+    return el('div', { className: 'sought' }, el('div', { className: 'row even' }, field, family), none, box);
   };
   const tools = {
     moments: () => {
