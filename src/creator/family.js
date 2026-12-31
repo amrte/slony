@@ -64,7 +64,7 @@ export function unpack(buffer) {
 export function stood({ map, tint, lo, hi }, turn = 0, big = 1) {
   const c = Math.cos(turn), s = Math.sin(turn), mx = (lo[0] + hi[0]) / 2, mz = (lo[2] + hi[2]) / 2, hx = (hi[0] - lo[0]) / 2, hz = (hi[2] - lo[2]) / 2, X = (Math.abs(c) * hx + Math.abs(s) * hz) * big, Z = (Math.abs(s) * hx + Math.abs(c) * hz) * big;
   const to = (f, k) => (x, y, z) => f((x * c + z * s) / big + mx, y / big, (-x * s + z * c) / big + mz) * k;
-  return { value: to((x, y, z) => look(map, x, y, z), big), tint: (x, y, z) => tint((x * c + z * s) / big + mx, y / big, (-x * s + z * c) / big + mz), X, Z, H: hi[1] * big };
+  return { value: to((x, y, z) => look(map, x, y, z), big), tint: (x, y, z) => tint((x * c + z * s) / big + mx, y / big, (-x * s + z * c) / big + mz), X, Z, H: hi[1] * big, back: (x, y, z) => [(x * c + z * s) / big + mx, y / big, (-x * s + z * c) / big + mz] };
 }
 /** From here straight to the skin of a parent, and the colour there. */
 function skinAt(P, x, y, z, tries = 3) { for (let i = 0; i < tries; i++) { const d = P.value(x, y, z), e = 0.02; if (Math.abs(d) < 0.02) break; const g = [P.value(x + e, y, z) - P.value(x - e, y, z), P.value(x, y + e, z) - P.value(x, y - e, z), P.value(x, y, z + e) - P.value(x, y, z - e)], l = Math.hypot(...g) || 1; x -= (g[0] / l) * d; y -= (g[1] / l) * d; z -= (g[2] / l) * d; } return P.tint(x, y, z); }

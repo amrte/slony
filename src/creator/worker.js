@@ -1,11 +1,13 @@
-import { build, folded } from './mesher.js';
+import { build, folded, enliven } from './mesher.js';
 
 self.onmessage = async ({ data }) => {
   const start = performance.now();
   try {
-    const m = data.options.paper ? await folded(data.doc, { ...data.options.paper, base: data.options.base }) : await build(data.doc, data.options);
+    const { doc, options } = data, m = options.of ? {} : options.paper ? await folded(doc, { ...options.paper, base: options.base }) : await build(doc, options);
+    // For dreams: how this elephant can move
+    if (options.live && (options.of ?? m).index?.length) Object.assign(m, await enliven(doc, options.of ?? m, options));
     const ms = performance.now() - start;
-    self.postMessage({ id: data.id, ...m, ms }, [m.position.buffer, m.index.buffer, m.normal.buffer, ...(m.shade ? [m.shade.buffer] : []), ...(m.tint ? [m.tint.buffer] : []), ...(m.glow ? [m.glow.buffer] : []), ...(m.part ? [m.part.buffer] : []), ...(m.thin ? [m.thin.buffer] : [])]);
+    self.postMessage({ id: data.id, ...m, ms }, ['position', 'index', 'normal', 'shade', 'tint', 'glow', 'part', 'thin', 'sway'].flatMap((k) => (m[k] ? [m[k].buffer] : [])));
   } catch (error) {
     self.postMessage({ id: data.id, error: String(error) });
   }
