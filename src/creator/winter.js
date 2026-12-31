@@ -3,6 +3,7 @@ import { add, sub, unit, cross, random } from './skeleton.js';
 import { ell, cap, hoop, upright, axes, cyl } from './styles.js';
 import { of, both, tube, loft, lineOf, post, on, beast } from './nature.js';
 import { P, hard, finish } from './beasts.js';
+import { SKULLS } from './skulls.js';
 import { wished, flat, onHead } from './legends.js';
 import { along, round, legged } from './dinos.js';
 import { torso, shrink } from './torso.js';
@@ -62,7 +63,7 @@ export const WINTER = {
     { const G = (az, el, l = 0) => { const v = [cos(el) * cos(az), sin(el), -cos(el) * sin(az)]; return { p: add(Q, v, R * K + l), v }; }; late.push(...many(5, (n) => { const g = G([1.55, 0.85, 2.25, 1.15, 2.0][n], [0.12, 0.42, 0.45, 0.88, 0.98][n], 0.006), D = upright(g.v), z = [0.15, 0.1, 0.1, 0.085, 0.09][n], arm = (a, r) => add(add(g.p, D.slice(0, 3), cos(a) * r), D.slice(6), sin(a) * r); return of('flakewhite', many(6, (q) => { const a = q * 1.047 + n; return [cap(g.p, arm(a, z), 0.0125, 0.0105, B), both((e) => cap(arm(a, z * 0.62), add(arm(a, z * 0.62), sub(arm(a + 0.95 * e, z * 0.34), g.p)), 0.0105, 0.0095, B))]; })); }).flat(), ...of('starglow', many(9, (n) => { const g = G([0.5, 1.2, 1.95, 2.6, 0.7, 1.55, 2.5, 1.2, 1.85][n], [0.05, 0.42, 0.0, 0.2, 0.75, 0.66, 0.72, -0.2, -0.25][n], 0.002); return ell(g.p, [0.0165, 0.0165, 0.0165], B); }))); }
     // Red wool stockings, a pompom on the tail
     late.push(...of('flakewhite2', ell(add(T.end, [-0.08, -0.5, 0.05]), [0.075, 0.075, 0.075], P.tail), many(22, (n) => { const y = 1 - (2 * (n + 0.5)) / 22, q = sqrt(1 - y * y), a = n * 2.4; return ell(add(add(T.end, [-0.08, -0.5, 0.05]), [cos(a) * q, y, sin(a) * q], 0.062), [0.027, 0.027, 0.027], P.tail); })));
-    const built = finish(s, groups, hard(late.flat(4)), { blend: 0.012 }); for (const q of built.late.filter((k) => k.tone === 'eyebrown')) { const n = unit([0.35, 0.05, Math.sign(q.c[2] - h[2])]), D = upright(n), k = q.a * 1.75, p = add(q.c, n, k * 0.35), A = (x, z, l) => add(add(add(p, D.slice(0, 3), x * k), D.slice(6), z * k), n, l * k); built.late.push(...hard([of('ink', cyl(p, k, k * 0.42, P.head, D, k * 0.15), hoop(A(0, 0, 0.42), k * 0.8, k * 0.16, P.head, D)), of('white', cap(A(-0.3, -0.3, 0.42), A(0.3, 0.3, 0.42), k * 0.12, k * 0.12, P.head), cap(A(-0.3, 0.3, 0.42), A(0.3, -0.3, 0.42), k * 0.12, k * 0.12, P.head))].flat())); } return built;
+    const built = finish(s, groups, hard(late.flat(4)), { blend: 0.012, face: (w) => SKULLS.knitted(w, { coat, wool: { red: 'woolred', blue: 'woolblue', green: 'woolfir', grey: 'woolash' }[o.paint] }) }); for (const q of built.late.filter((k) => k.tone === 'eyebrown')) { const n = unit([0.35, 0.05, Math.sign(q.c[2] - h[2])]), D = upright(n), k = q.a * 1.75, p = add(q.c, n, k * 0.35), A = (x, z, l) => add(add(add(p, D.slice(0, 3), x * k), D.slice(6), z * k), n, l * k); built.late.push(...hard([of('ink', cyl(p, k, k * 0.42, P.head, D, k * 0.15), hoop(A(0, 0, 0.42), k * 0.8, k * 0.16, P.head, D)), of('white', cap(A(-0.3, -0.3, 0.42), A(0.3, 0.3, 0.42), k * 0.12, k * 0.12, P.head), cap(A(-0.3, 0.3, 0.42), A(0.3, -0.3, 0.42), k * 0.12, k * 0.12, P.head))].flat())); } return built;
   } },
 };
 function floorish(v) { return Math.floor(v); }
