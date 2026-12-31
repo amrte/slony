@@ -6,9 +6,9 @@ import { P, hard, finish } from './beasts.js';
 
 const Y = [0, 1, 0], mixed = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 /** A body in feathers: rows run from the tail to the neck, so every feather points backwards. */
-const plumed = (kind, L, more = [], fat = 0.3) => ({ before: [L, ...more.flat(5)], after: [], post: post(kind, lineOf([...L.nodes].reverse().filter((_, i) => i % 3 === 0 || i === L.nodes.length - 1), 50), fat) });
+export const plumed = (kind, L, more = [], fat = 0.3) => ({ before: [L, ...more.flat(5)], after: [], post: post(kind, lineOf([...L.nodes].reverse().filter((_, i) => i % 3 === 0 || i === L.nodes.length - 1), 50), fat) });
 /** One flight feather with its quill. */
-const quill = (q, dir, side, long, wide, tone, part, o = {}) => of(tone, sheet('feather', q, dir, side, long, part, { thick: 0.0125, wide, cup: 0.5, bow: o.bow ?? -0.06, quill: 0.022, ...o })).map((p) => ({ ...p, sharp: true }));
+export const quill = (q, dir, side, long, wide, tone, part, o = {}) => of(tone, sheet('feather', q, dir, side, long, part, { thick: 0.0125, wide, cup: 0.5, bow: o.bow ?? -0.06, quill: 0.022, ...o })).map((p) => ({ ...p, sharp: true }));
 /** A folded wing: rows of covert feathers over long flight feathers. */
 function folded(e, a, b, high, tones, { rows = 4, long = 0.42, part = P.wings } = {}) {
   const l = [], back = unit(sub(b, a)), whole = Math.hypot(...sub(b, a)), tip = add(add(add(b, back, long * 0.55), Y, -high * 0.35), [0, 0, 1], -0.05 * e), w = [0.1, -0.12, e];
@@ -16,9 +16,9 @@ function folded(e, a, b, high, tones, { rows = 4, long = 0.42, part = P.wings } 
   for (let r = rows - 1; r >= 0; r--) { const n = 8 + r * 2; for (let i = 0; i < n; i++) { const t = i / (n - 1), y = 1 - 2 * t, q = add(add(mixed(a, b, 0.02 + 0.17 * r + 0.1 * y * y), Y, high * 0.86 * y), [0, 0, 1], e * (0.05 + 0.013 * (rows - r) - 0.03 * y * y)), to = sub(add(tip, Y, high * 0.35 * y), q), L = Math.min(Math.hypot(...to), whole * (0.34 + 0.16 * r)) * (1 - 0.1 * t), d = unit(to); l.push({ ...quill(q, d, Y, L, 1.2 * Math.min(1.3, 0.3 / L), tones[r] ?? tones.at(-1), part)[0], R: [...d, 0, 1, 0, ...w] }); } }
   return l.map(fix);
 }
-const fix = (p) => { if (p.t !== 12) return p; const x = p.R.slice(0, 3); let z = p.R.slice(6); z = unit(add(z, x, -(z[0] * x[0] + z[1] * x[1] + z[2] * x[2]))); return { ...p, R: [...x, ...cross(z, x), ...z] }; };
+export const fix = (p) => { if (p.t !== 12) return p; const x = p.R.slice(0, 3); let z = p.R.slice(6); z = unit(add(z, x, -(z[0] * x[0] + z[1] * x[1] + z[2] * x[2]))); return { ...p, R: [...x, ...cross(z, x), ...z] }; };
 /** A bird's leg: feathered thigh, scaly shank, three toes forward and one back. */
-function leg(top, knee, foot, r, { tone = 'birdleg', toes = 0.16, web = false, claw = 'hoof' } = {}) {
+export function leg(top, knee, foot, r, { tone = 'birdleg', toes = 0.16, web = false, claw = 'hoof' } = {}) {
   const l = [cap(knee, foot, r, r * 0.8, P.legs, 0.01), ell(knee, [r * 1.35, r * 1.35, r * 1.35], P.legs, 0.01)], c = [], y = 0.022;
   for (const a of [0, 0.62, -0.62, 3.14]) { const d = [Math.cos(a), 0, Math.sin(a)], L = toes * (a === 3.14 ? 0.55 : a ? 0.88 : 1), e = [foot[0] + d[0] * L, y, foot[2] + d[2] * L], m = [foot[0] + d[0] * L * 0.5, y + 0.022, foot[2] + d[2] * L * 0.5]; l.push(cap([foot[0], y + 0.02, foot[2]], m, r * 0.95, r * 0.8, P.legs, 0.012), cap(m, e, r * 0.8, r * 0.62, P.legs, 0.012)); c.push(cap(e, [e[0] + d[0] * 0.05, y - 0.006, e[2] + d[2] * 0.05], r * 0.5, r * 0.28, P.legs)); }
   if (web) l.push({ ...sheet('petal', [foot[0] - 0.01, y, foot[2]], [1, 0, 0], [0, 0, 1], toes * 1.02, P.legs, { thick: 0.012, wide: 2.1 }), k: 0.01 });

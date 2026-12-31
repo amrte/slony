@@ -439,7 +439,7 @@ function tints({ position, normal, index }, job) {
     const [x, , z] = warp ? warp.from([X, y, Z]) : [X, y, Z];
     const a = Math.floor(x / size), b = Math.floor(y / size), c = Math.floor(z / size), key = a + 512 + 1024 * (b + 512 + 1024 * (c + 512));
     let near = boxes.get(key);
-    if (!near) { const m = [a, b, c].map((v) => (v + 0.5) * size); near = list.map((o) => ({ o, d: Math.abs(o.q.op ? far(o.q, ...m) : far(o.q, ...m)) })).filter((o) => o.d < 0.19 || o.o.post).map((o) => o.o); boxes.set(key, near); }
+    if (!near) { const m = [a, b, c].map((v) => (v + 0.5) * size); const all = list.map((o) => ({ o, d: Math.abs(far(o.q, ...m)) })); near = all.filter((o) => o.d < (o.o.post ? 0.7 : 0.19)).map((o) => o.o); /* nothing near: then whatever has a skin */ if (!near.length) near = all.filter((o) => o.o.post).map((o) => o.o); boxes.set(key, near); }
     let best = 9, own = null, next = 9, other = null;
     const what = (o) => o?.post?.kind ?? o?.tone ?? 'stone', paint = (o) => { if (!o?.post?.frame) return colour(what(o), y, 0, 0.1, x, y, z); const q = o.post.back ? o.post.back(x, y, z) : [x, y, z]; o.post.whole ? place(o.post.frame, ...q) : place(o.post.frame, x, y, z); return colour(what(o), S, T, fatness(o.post), ...q); };
     for (const o of near) {

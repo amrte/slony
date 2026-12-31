@@ -143,3 +143,55 @@ function scute(x, y, z) {
   const edge = clamp((d2 - d1) / 0.05), g = d1 / 0.24, ring = 0.5 + 0.5 * Math.cos(g * 26), star = 0.5 + 0.5 * Math.cos(Math.atan2(b - PLATES[c][1], a - PLATES[c][0]) * 9 + c);
   return [0.03 * ramp(0, 1, edge) * (1 - 0.35 * clamp(g)) + 0.0035 * ring * edge - 0.022, dim(mix(mix(Z.horn, Z.horn2, clamp(0.25 + 0.6 * star * clamp(g * 1.6) + 0.5 * ramp(0.35, 0.1, g))), Z.horn3, 1 - 0.85 * edge), 0.78 + 0.26 * ring, 0.06)];
 }
+
+// Dragons: scales that lie like roof tiles, broad plates under the belly, embers between them
+const DRAKE = { red: ['#3a060b', '#b3141a', '#e8a33a', '#f6cf77'], green: ['#0c3a26', '#1f8a55', '#c9d36a', '#e6e3a0'], blue: ['#123a5e', '#4aa3d2', '#d6f1f8', '#e9fafc'], black: ['#131116', '#3a353e', '#7a2a18', '#9c5a34'], white: ['#a9a4a6', '#f1ece4', '#e8c9b0', '#fbeedd'] };
+for (const [id, hues] of Object.entries(DRAKE)) {
+  const [deep, bright, belly, rim] = hues.map(hex), fire = hex(id === 'blue' ? '#3fc8ff' : '#ff5a12'), skinny = mix(bright, belly, 0.55), under = (T) => ramp(0.375, 0.4, Math.abs(T)), plate = (S) => { const w = S / 0.066; return w - Math.floor(w); };
+  const wing = {
+    h: (S, T, R, x, y, z) => 0.0035 * veinNet(S, T, R) - 0.0012,
+    c: (S, T, R, x, y, z) => { const u = S / R, v = veinNet(S, T, R); return dim(mix(mix(skinny, bright, ramp(0.05, 0.8, u + 0.1 * noise(x * 5, y * 5, z * 5))), deep, clamp(0.8 * v + 0.55 * ramp(0.75, 1.15, u))), 0.9 + 0.14 * noise(x * 9, y * 9, z * 9), 0.1); },
+  };
+  const scales = {
+    h: (S, T, R) => { const w = clamp(R * 0.52, 0.036, 0.09); return 0.17 * w * tiles(S, T, R, w, 0.6) - 0.1 * w; },
+    c: (S, T, R, x, y, z) => { const w = clamp(R * 0.52, 0.036, 0.09), v = tiles(S, T, R, w, 0.6), k = id2(), t = along2(), back = ramp(0.3, 0.05, Math.abs(T)); return dim(mix(mix(bright, deep, clamp(0.1 + 0.75 * back + 0.5 * (k - 0.5))), belly, 0.55 * ramp(0.8, 1, t) * (1 - 0.5 * back)), 0.34 + 0.72 * v, 0.26); },
+  };
+  PELTS[`drake${id}wing`] = wing;
+  // The ears are of the same skin as the wings (they are drawn on a field 0.4 wide)
+  PELTS[`drake${id}`] = { h: (S, T, R, ...q) => (R === 0.4 ? wing : scales).h(S, T, R, ...q), c: (S, T, R, ...q) => (R === 0.4 ? wing : scales).c(S, T, R, ...q) };
+  PELTS[`drake${id}body`] = {
+    h: (S, T, R, ...q) => { const b = under(T), v = scales.h(S, T, R, ...q); return b > 0 ? v + (0.024 * Math.sin(Math.min(1, plate(S) * 1.12) * 2.6) - 0.014 - v) * b : v; },
+    c: (S, T, R, x, y, z) => { const b = under(T), out = scales.c(S, T, R, x, y, z); if (b < 0.02) return out; const q = plate(S), seam = ramp(0.2, 0.04, Math.min(q, 1 - q)), hot = seam * ramp(-0.35, 0.15, x), on = dim(mix(belly, rim, q), 0.72 + 0.3 * q, 0.2); if (b > 0.6 && hot > 0.3 && Math.abs(z) < 0.15) return [...mix(on.slice(0, 3), fire, hot), 2 + 0.5 * hot]; return out.map((c, i) => c + (on[i] - c) * b); },
+  };
+}
+function id2() { return id; } function along2() { return along; }
+/** Veins that run out from the wrist and split into a net. */
+function veinNet(S, T, R) { const a = T * TAU, u = (S / R) * Math.cos(a) - 0.46, v = (S / R) * Math.sin(a) - 0.5, r = Math.hypot(u, v), q = Math.atan2(v, u) * 5.2 + 0.5 * noise(u * 6, v * 6, 3), main = ramp(0.16, 0.02, Math.abs(q - Math.round(q)) * Math.max(0.4, r * 1.3)), e = cells(u * 9 + 0.6 * noise(u * 7, v * 7, 1), v * 9, 0.5); return clamp(0.8 * main * ramp(0.02, 0.12, r) + 0.55 * ramp(0.1, 0.02, e)); }
+
+// The phoenix: every feather is dark at the root and burns at the rim
+const PHOENIX = { fire: ['#5e0716', '#d4310f', '#ff8a12', '#ffd23f'], blue: ['#0b1650', '#1d5fe0', '#33c6f4', '#d6fbff'], violet: ['#2a0a4e', '#8a25c9', '#f0469a', '#ffc4e0'], green: ['#07342f', '#0f8a5f', '#5fdc6a', '#f0ff9a'] };
+for (const [id, hues] of Object.entries(PHOENIX)) {
+  const [deep, mid, warm, light] = hues.map(hex), run = (t) => (t < 0.4 ? mix(deep, mid, t / 0.4) : t < 0.75 ? mix(mid, warm, (t - 0.4) / 0.35) : mix(warm, light, clamp((t - 0.75) / 0.25)));
+  PELTS[`phoenix${id}`] = plumage(0.074, 0.0105, (t, k, x, y) => { const v = clamp(0.1 + 0.62 * t + 0.2 * (k - 0.5) + 0.16 * ramp(0.9, 1.4, y)), c = dim(run(v), 0.66 + 0.4 * t, 0.12); return c; });
+  // S runs out from the shoulder, or along a plume: there the fire gets brighter
+  const burning = (S, T, R, x, y, z) => { const u = clamp(S / R), n = 0.09 * noise(x * 9, y * 9, z * 9), v = clamp(0.06 + 0.95 * u + n), g = ramp(0.42, 0.85, u + n); return g > 0.12 ? [...run(v), 2 + 0.34 * g] : dim(run(v), 0.9 + 0.2 * noise(x * 30, y * 30, z * 30), 0.1); };
+  PELTS[`phoenix${id}wing`] = { h: () => 0, c: burning };
+}
+
+// A volcano: dark rock with gullies, and lava that finds its way down between the ribs
+const LAVA = { red: ['#f02a00', '#ffa61a'], blue: ['#1450f0', '#8fe0ff'], gold: ['#e8860a', '#ffe680'] }, ROCK = H({ dark: '#1b1819', mid: '#3d3634', light: '#6e635c', ash: '#8d8279', rust: '#5a2f22' });
+for (const [id, two] of Object.entries(LAVA)) for (let much = 0; much <= 5; much++) {
+  const [hot, white] = two.map(hex), count = [0, 3, 5, 7, 9, 12][much];
+  /** How near a stream is: 0 on its middle line, 1 on its bank. It winds, and gets broader on its way. */
+  const stream = (x, y, z) => { if (!count) return 9; const a = Math.atan2(z, x + 0.14), r = Math.hypot(x + 0.14, z), low = clamp(1.85 - y, 0, 1.4), w = 0.2 * noise(x * 2.1, y * 3.4, z * 2.1) + 0.09 * Math.sin(y * 13 + a * 3), q = ((a + w) / TAU) * count, k = Math.round(q), end = 0.62 + 0.75 * hash(((k % count) + count) % count, 3); if (low > end) return 9; const wide = (0.02 + 0.03 * low) * (1.15 - 0.7 * ramp(end - 0.3, end, low)) * (0.8 + 0.5 * hash(((k % count) + count) % count, 7)); return (Math.abs(q - k) * TAU * r) / count / wide; };
+  const rock = (x, y, z) => { const e = cells(x * 11, y * 9, z * 11); return clamp(e * 1.8) * 0.5 + 0.5 * clamp(0.5 + rough(x * 8, y * 6, z * 8, 4)); };
+  PELTS[`volcano${id}${much}`] = {
+    h: (S, T, R, x, y, z) => { const q = stream(x, y, z), v = 0.03 * rock(x, y, z) - 0.018; return q > 2 ? v : q > 1 ? v * (q - 1) + (0.012 - 0.014 * (q - 1)) * (2 - q) : 0.012 * Math.sqrt(1 - q * q) - 0.006 + 0.005 * noise(x * 26, y * 18, z * 26); },
+    c: (S, T, R, x, y, z) => { const q = stream(x, y, z), v = rock(x, y, z), ashes = ramp(1.2, 1.75, y + 0.15 * noise(x * 4, y * 4, z * 4)); if (q < 1.05) { const crust = ramp(0.1, 0.42, noise(x * 15, y * 11, z * 15)) * ramp(0.15, 0.8, q); return crust > 0.6 ? dim(mix(ROCK.dark, hot, 0.25), 1) : [...mix(mix(white, hot, clamp(q * 1.2)), ROCK.dark, crust * 0.7), 2 + 0.27 * (1 - crust)]; } const glow = ramp(2.4, 1.05, q); return dim(mix(mix(mix(ROCK.dark, ROCK.light, v ** 1.5), ROCK.ash, ashes * 0.55 * v), hot, 0.45 * glow), 0.75 + 0.4 * v); },
+  };
+  // Head and trunk: the same rock, with embers in the deepest cracks
+  const seams = (x, y, z) => { const e = cells(x * 7.5, y * 7.5, z * 7.5); return ramp(0.075, 0.02, e) * ramp(-0.15, 0.2, noise(x * 2.6 + 4, y * 2.6, z * 2.6)) * Math.min(1, much / 2); };
+  PELTS[`basalt${id}${much}`] = { h: (S, T, R, x, y, z) => 0.012 * rock(x, y, z) - 0.008 - 0.007 * seams(x, y, z), c: (S, T, R, x, y, z) => { const g = seams(x, y, z), v = rock(x, y, z); return g > 0.45 ? [...mix(hot, white, clamp(g - 0.6)), 2 + 0.3 * g] : dim(mix(mix(ROCK.dark, ROCK.light, v ** 1.4), hot, 0.5 * g), 0.85 + 0.4 * v); } };
+}
+for (const [id, two] of Object.entries(LAVA)) { const hot = hex(two[0]); PELTS[`smoke${id}`] = { h: (S, T, R, x, y, z) => 0.034 * clamp(1 - cells(x * 9, y * 9, z * 9) * 1.6) + 0.012 * rough(x * 9, y * 9, z * 9, 3) - 0.014, c: (S, T, R, x, y, z) => { const up = ramp(0.0, 0.34, S), v = clamp(0.5 + rough(x * 5, y * 5, z * 5, 3)), c = mix(mix(hex('#4c4744'), hex('#c9c4bf'), clamp(0.25 + 0.75 * v * (0.5 + 0.5 * up))), hot, 0.85 * (1 - up)); return up < 0.35 ? [...c, 2 + 0.25 * (1 - up / 0.35)] : dim(c, 1); } }; }
+PELTS.columns = { h: (S, T, R, x, y, z) => { const j = y * 7 + 0.7 * hash(Math.round(x * 13.4), Math.round(z * 15.3)) * 7, t = Math.abs(j - Math.round(j)); return -0.004 * ramp(0.05, 0.0, t) + 0.0025 * noise(x * 34, y * 20, z * 34); }, c: (S, T, R, x, y, z) => { const k = hash(Math.round(x * 13.4), Math.round(z * 15.3)); return dim(mix(mix(ROCK.dark, ROCK.light, 0.35 + 0.5 * k), ROCK.rust, 0.35 * ramp(0.1, 0.4, noise(x * 5, y * 5, z * 5))), 0.85 + 0.3 * noise(x * 22, y * 12, z * 22)); } };

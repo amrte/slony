@@ -1109,6 +1109,7 @@ window.maker.word = (t) => fromWords(t).doc;
 window.maker.voice = (id) => fromVoice(sample(id)).doc;
 window.maker.portraits = portraits;
 window.maker.turn = (slug) => ofGallery(slug).turn;
+window.maker.own = (id) => CROSS[id]?.own ?? {};
 window.maker.ask = (d, options) => quick.ask(d, options);
 window.maker.pose = (d, id, flip) => strike({ ...fresh(), ...d }, id, flip);
 window.maker.snap = async (d, from, size = 512, cell = 0.018, close = null) => { const c = el('canvas', { width: size, height: size }); portraits.renderer.setSize(size, size, false); portraits.take(await quick.ask({ ...fresh(), ...d }, { cell, parts: false }), { ...fresh(), ...d }, c, from, close); return c.toDataURL('image/jpeg', 0.92); };
