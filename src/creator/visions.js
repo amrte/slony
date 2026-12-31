@@ -29,7 +29,7 @@ function relative(d) {
 export function imagine(theme, like, before, mine, papers) {
   const sign = (d) => JSON.stringify([d.idea?.kind, d.idea?.animal ?? d.idea?.craft ?? d.style, d.idea?.of?.animal]), known = new Set(before.map(sign)); let d;
   for (let i = 0; i < 12; i++) {
-    const x = R(); d = like ? relative(like) : theme === 'mine' && mine.length ? structuredClone(any(mine)) : theme === 'animals' ? (R() < 0.75 ? animal() : craft(any(['fur', 'cat', 'knit', 'gold', 'coral', 'tree']), any(ANIMALS))) : theme === 'dinos' ? kin('The great de-extinction') : theme === 'legends' ? kin('Legends and wonders') : theme === 'things' ? kin(R() < 0.75 ? 'Machines, toys and keepsakes' : 'Good enough to eat') : theme === 'crafts' ? craft() : theme === 'gallery' ? museum() : x < 0.34 ? animal() : x < 0.7 ? craft() : x < 0.82 ? museum() : x < 0.92 ? plain() : free();
+    const x = R(); d = like ? relative(like) : theme === 'mine' && mine.length ? structuredClone(any(mine)) : theme === 'animals' ? (R() < 0.75 ? animal() : craft(any(['fur', 'cat', 'knit', 'gold', 'coral', 'tree']), any(ANIMALS))) : theme === 'dinos' ? kin('The great de-extinction') : theme === 'legends' ? kin('Legends and wonders') : theme === 'things' ? kin(any(['Machines, toys and keepsakes', 'Machines, toys and keepsakes', 'Machines, toys and keepsakes', 'Good enough to eat', 'For the holidays'])) : theme === 'crafts' ? craft() : theme === 'gallery' ? museum() : x < 0.34 ? animal() : x < 0.7 ? craft() : x < 0.82 ? museum() : x < 0.92 ? plain() : free();
     if (!known.has(sign(d)) || theme === 'mine') break;
   }
   return { ...d, base: false, light: undefined, paper: any(papers) };
