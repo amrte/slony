@@ -873,12 +873,13 @@ async function solid(doc, options = {}, help = {}) {
   if (options.keep) (out.field = field), (out.job = job);
   out.stats.plate = job.plate;
   // Help that nobody has to ask for: join loose pieces, and give a plate to what would tip over.
-  if (out.stats.pieces > 1 && !job.voxel && !help.bones) {
+  const beast = doc.idea?.kind === 'cross' && !doc.idea.bones; // a crossing has another shape than the elephant's bones: it gets short links only
+  if (out.stats.pieces > 1 && !job.voxel && !help.bones && !beast) {
     const joined = await solid(doc, options, { ...help, bones: true });
     if (joined.stats?.pieces < out.stats.pieces) return joined;
   }
   if (out.stats.pieces > 1 && !help.links) {
-    const joined = await solid(doc, options, { ...help, bones: !job.voxel, links: links(mesh, Math.max(0.045, (job.voxel ?? 0) * 0.62)) });
+    const joined = await solid(doc, options, { ...help, bones: !job.voxel && !beast, links: links(mesh, Math.max(0.045, (job.voxel ?? 0) * 0.62)) });
     if (joined.stats?.pieces < out.stats.pieces) return joined;
   }
   if (out.stats.margin < 0.015 && !help.com && (doc.base === true || (doc.base === 'auto' && !job.plate))) return solid(doc, options, { ...help, com: out.stats.com });
