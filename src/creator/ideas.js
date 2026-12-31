@@ -6,6 +6,7 @@ import { THINGS } from './things.js';
 import { CROSS, FAMILIES } from './crossings.js';
 import { wished, byChance } from './legends.js';
 import { HEADS } from './nature.js';
+import { FACES } from './skulls.js';
 import { RECIPES } from './family.js';
 import { nameOf, sibling } from './marriage.js';
 import { JOBS, MOVES, STACKS } from './works.js';
@@ -17,7 +18,7 @@ import { moves, DIALS, settings, colourOf, nameOf as nameOf2 } from './dials.js'
 const wanted = {};
 export const IDEAS = {
   one: { name: 'Just one elephant', tip: 'Choose an idea. Pose, parts and style still work as before.' },
-  cross: { name: 'All creatures and things', tip: 'The head is always an elephant’s. Its pose decides where it looks and what the trunk does.', start: { animal: 'lion', d: 0.7 } },
+  cross: { name: 'All creatures and things', tip: 'It always has a trunk and big ears. The pose decides where it looks and what the trunk does; below you can give it another head.', start: { animal: 'lion', d: 0.7 } },
   craft: { name: 'Unusual crafts', tip: 'Knitted, woven, mended with gold, grown from crystal. Pose and parts work as before.', start: { craft: 'knit', size: 0.5, seed: 0 }, keeps: true },
   geometry: { name: 'Geometry and waves', tip: 'Elephants made of sines, circles and solids. Pose and parts work as before.', as: 'craft', start: { craft: 'minimal', size: 0.5, seed: 0 }, keeps: true },
   child: { name: 'Breed two elephants', tip: 'Choose two parents: yours, or any of the gallery. Their child can have children too.', start: {} },
@@ -113,7 +114,7 @@ export const ideaTools = ({ el, choice, slider, tick, change, inks, doc, view, d
     missing: () => [choice('What is left', names(HOLES), doc().idea.form, (d, v) => { d.idea.form = v; })],
     aged: () => [choice('Where it stood', names(PLACES), doc().idea.place, (d, v) => { d.idea.place = v; }), tune('Time', 'years', 0, 1, ['Yesterday', '3000 years'])],
     eaten: () => [choice('What it ate', names(THINGS), doc().idea.thing, (d, v) => { d.idea.thing = v; }), choice('The belly', names(BELLIES), doc().idea.belly, (d, v) => { d.idea.belly = v; d.stuff ??= { all: null, parts: {} }; if (v === 'glass') d.stuff.all ??= 'glass'; else if (d.stuff.all === 'glass') d.stuff.all = null; }), tune('How big', 's', 0.5, 1.15, ['A bite', 'Too much'])],
-    cross: () => [...ownDials(doc().idea.animal), pictures('Crossed with', 'cross', Object.fromEntries(Object.entries(FAMILIES).map(([n, l]) => [n, names(l)])), doc().idea.animal, (d, v) => { d.idea.animal = v; }), ...(CROSS[doc().idea.animal]?.coat ? [choice('Skin of the head', names(HEADS), doc().idea.head ?? 'same', (d, v) => { d.idea.head = v; })] : []), button('Another one', () => change((d) => { const all = Object.keys(CROSS).filter((k) => k !== d.idea.animal); d.idea.animal = all[Math.floor(Math.random() * all.length)]; })), button('Change its parts', parts), note('Body, legs, neck, trunk, ears, tail, and extra parts such as wings or a hat are under Parts. Or click them on the elephant.'), ...(doc().idea.animal === 'boa' ? [tune('The snake', 'd', 0, 1, ['Closed', 'Open'])] : [])],
+    cross: () => [...ownDials(doc().idea.animal), pictures('Crossed with', 'cross', Object.fromEntries(Object.entries(FAMILIES).map(([n, l]) => [n, names(l)])), doc().idea.animal, (d, v) => { d.idea.animal = v; }), choice('Head', FACES, doc().idea.face ?? 'own', (d, v) => { if (v === 'own') delete d.idea.face; else d.idea.face = v; }), ...(CROSS[doc().idea.animal]?.coat ? [choice('Skin of the head', names(HEADS), doc().idea.head ?? 'same', (d, v) => { d.idea.head = v; })] : []), button('Another one', () => change((d) => { const all = Object.keys(CROSS).filter((k) => k !== d.idea.animal); d.idea.animal = all[Math.floor(Math.random() * all.length)]; })), button('Change its parts', parts), note('Body, legs, neck, trunk, ears, tail, and extra parts such as wings or a hat are under Parts. Or click them on the elephant.'), ...(doc().idea.animal === 'boa' ? [tune('The snake', 'd', 0, 1, ['Closed', 'Open'])] : [])],
     child: () => {
       const { idea } = doc(), parent = (key, who) => { const p = idea[key], b = el('button', { type: 'button' }, kin.face(p), el('span', { textContent: nameOf(p) }), el('small', { textContent: `${who}. Change` })); b.addEventListener('click', () => kin.ask(who.toLowerCase(), (q) => change((d) => { d.idea[key] = q; }))); return b; };
       const round = (key, who) => (idea[key].gallery ? [slider(`Turn the ${who}`, idea[key].turn ?? 0, -Math.PI, Math.PI, (d, v) => { d.idea[key].turn = v; })] : []);

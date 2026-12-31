@@ -2,11 +2,14 @@
 import { add, sub, unit, cross, random } from './skeleton.js';
 import { ell, cap, hoop, upright, axes, clay } from './styles.js';
 import { ALL } from './extras.js';
+import { SKULLS, WORN } from './skulls.js';
 import { of, both, seq, tube, loft, lineOf, post, skin, eye, elephantHead, on, lock, beast, calf, lifelike, moved } from './nature.js';
 
 const P = Object.fromEntries(ALL.map((n, i) => [n, i])), Y = [0, 1, 0], hard = (l) => l.flat(5).map((p) => ({ ...p, sharp: true })), MOVES = [P.head, P.eyes, P.hat], still = (q) => (MOVES.includes(q.part) ? q : { ...q, set: true });
 /** The animal keeps still; what grows on the head moves with it. */
-export const finish = (s, groups, late, o = {}) => { const h = elephantHead(s, o); return { groups: [...groups.map((g) => ({ ...g, before: g.before.map(still), after: g.after.map(still) })), ...h.groups], late: [...late.flat(5).map(still), ...h.late], blend: o.blend ?? 0.12, rock: o.rock }; };
+/** The head that was asked for; else the one this creature brings along; else that of an elephant. */
+const headFor = (s, o) => { const { kind, coat } = s.face ?? {}; return kind && kind !== 'elephant' && SKULLS[kind] ? SKULLS[kind](s, { coat: coat ?? 'plainhide', ...WORN[kind] }) : o.face && kind !== 'elephant' ? o.face(s) : elephantHead(s, o); };
+export const finish = (s, groups, late, o = {}) => { const h = headFor(s, o); return { groups: [...groups.map((g) => ({ ...g, before: g.before.map(still), after: g.after.map(still) })), ...h.groups], late: [...late.flat(5).map(still), ...h.late], blend: o.blend ?? 0.12, rock: o.rock }; };
 export { P, hard };
 export const HORSE = { front: [[0, 0.95, 0.13, 0.14, 0.08], [0, 0.72, 0.088, 0.088, 0.064], [0.01, 0.52, 0.06, 0.056, 0.049], [0.014, 0.45, 0.064, 0.055, 0.054], [0.004, 0.3, 0.042, 0.043, 0.039], [0, 0.17, 0.047, 0.05, 0.045], [0.02, 0.1, 0.042, 0.042, 0.04], [0.05, 0.03, 0.05, 0.046, 0.047]], hind: [[0.02, 0.98, 0.17, 0.18, 0.1], [0.07, 0.79, 0.145, 0.15, 0.092], [0.07, 0.63, 0.085, 0.1, 0.066], [-0.05, 0.49, 0.055, 0.066, 0.047], [-0.065, 0.42, 0.05, 0.052, 0.044], [-0.045, 0.27, 0.042, 0.044, 0.04], [-0.035, 0.17, 0.047, 0.05, 0.045], [-0.01, 0.1, 0.042, 0.042, 0.04], [0.02, 0.03, 0.05, 0.046, 0.047]] };
 const tall = (st, k, w = 1) => st.map(([x, y, f, b, z]) => [x, y < 0.12 ? y : 0.12 + (y - 0.12) * k, f * w, b * w, z * w]);
