@@ -8,7 +8,7 @@ import { STYLES } from './styles.js';
 import { SLUGS, ofDoc, ofGallery, nameOf, sibling, inherit } from './marriage.js';
 import { surpriseOutfit } from './wardrobe.js';
 
-export const THEMES = { all: 'Everything', animals: 'Animals', dinos: 'Dinosaurs', legends: 'Legends and wonders', space: 'Space', things: 'Machines, toys and treats', crafts: 'Crafts and patterns', gallery: 'The gallery', mine: 'My elephants' };
+export const THEMES = { all: 'Everything', animals: 'Animals', dinos: 'Dinosaurs', legends: 'Legends and wonders', newyear: 'New Year', space: 'Space', things: 'Machines, toys and treats', crafts: 'Crafts and patterns', gallery: 'The gallery', mine: 'My elephants' };
 const R = Math.random, any = (l) => l[Math.floor(R() * l.length)], ANIMALS = Object.keys(CROSS), KNOWN = Object.keys(CRAFTS).filter((c) => !['popup', 'starlamp', 'puppet'].includes(c)), CALM = Object.keys(POSES).filter((p) => !['rolling', 'handstand', 'ballet', 'leaping', 'sleeping'].includes(p));
 const looks = (c) => Math.floor(R() * (CRAFTS[c].looks?.length ?? 4)), posed = (d) => strike({ ...fresh(), ...d }, any(CALM), R() < 0.4);
 const animal = (id = any(ANIMALS)) => posed({ style: 'natural', idea: { kind: 'cross', animal: id, d: 0.5, ...(CROSS[id].own ? { own: { [id]: byChance(CROSS[id].own) } } : {}) } }), kin = (family) => animal(any(Object.keys(FAMILIES[family])));
@@ -29,7 +29,7 @@ function relative(d) {
 export function imagine(theme, like, before, mine, papers) {
   const sign = (d) => JSON.stringify([d.idea?.kind, d.idea?.animal ?? d.idea?.craft ?? d.style, d.idea?.of?.animal]), known = new Set(before.map(sign)); let d;
   for (let i = 0; i < 12; i++) {
-    const x = R(); d = like ? relative(like) : theme === 'mine' && mine.length ? structuredClone(any(mine)) : theme === 'animals' ? (R() < 0.75 ? animal() : craft(any(['fur', 'cat', 'knit', 'gold', 'coral', 'tree']), any(ANIMALS))) : theme === 'dinos' ? kin('The great de-extinction') : theme === 'legends' ? kin('Legends and wonders') : theme === 'space' ? kin('Space and astrophysics') : theme === 'things' ? kin(any(['Machines, toys and keepsakes', 'Machines, toys and keepsakes', 'Machines, toys and keepsakes', 'Good enough to eat', 'For the holidays'])) : theme === 'crafts' ? craft() : theme === 'gallery' ? museum() : x < 0.34 ? animal() : x < 0.7 ? craft() : x < 0.82 ? museum() : x < 0.92 ? plain() : free();
+    const x = R(); d = like ? relative(like) : theme === 'mine' && mine.length ? structuredClone(any(mine)) : theme === 'animals' ? (R() < 0.75 ? animal() : craft(any(['fur', 'cat', 'knit', 'gold', 'coral', 'tree']), any(ANIMALS))) : theme === 'dinos' ? kin('The great de-extinction') : theme === 'legends' ? kin('Legends and wonders') : theme === 'newyear' ? kin('For the holidays') : theme === 'space' ? kin('Space and astrophysics') : theme === 'things' ? kin(any(['Machines, toys and keepsakes', 'Machines, toys and keepsakes', 'Machines, toys and keepsakes', 'Good enough to eat', 'For the holidays'])) : theme === 'crafts' ? craft() : theme === 'gallery' ? museum() : x < 0.34 ? animal() : x < 0.7 ? craft() : x < 0.82 ? museum() : x < 0.92 ? plain() : free();
     if (!known.has(sign(d)) || theme === 'mine') break;
   }
   return { ...d, base: false, light: undefined, paper: any(papers) };
