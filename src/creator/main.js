@@ -22,6 +22,7 @@ import { fromWords, fromVoice, sample } from './origins.js';
 import { voices } from './voice.js';
 import { marriages, wed, couple, ofDoc, ofGallery, SLUGS, thanks } from './marriage.js';
 import { CROSS } from './crossings.js';
+import { zoo, COUNT } from './zoo.js';
 import { wardrobe, surpriseOutfit } from './wardrobe.js';
 import { PLACES, isDressed, tidyWear } from './wear.js';
 import { MOODS, lightOf, tidyLight } from './light.js';
@@ -733,6 +734,10 @@ for (const [id, show] of Object.entries(SHOWS)) {
   b.dataset.show = id; b.addEventListener('click', () => { chosen = -1; part = null; theatre = false; kindList = false; $('why').hidden = true; backlit = Boolean(show.against); commit(strike({ ...fresh(), paper: doc.paper, ...sameLight(), ...structuredClone(show.doc) }, show.pose), true); });
   $('shows').append(b);
 }
+// Every creature on one page; also behind create.html#zoo
+const openZoo = zoo($, el, (animal) => { chosen = -1; part = null; theatre = false; kindList = false; $('why').hidden = true; commit(strike({ ...fresh(), paper: doc.paper, ...sameLight(), style: 'natural', base: false, idea: { kind: 'cross', animal, d: 0.5 } }, 'standing'), true); open('magic'); });
+$('zooOpen').textContent = `All ${COUNT} creatures`; $('zooTitle').textContent = `All ${COUNT} creatures`; $('zooOpen').addEventListener('click', openZoo);
+const strolled = () => { if (location.hash !== '#zoo') return; history.replaceState(null, '', location.pathname + location.search); openZoo(); }; addEventListener('hashchange', strolled); setTimeout(strolled, 100);
 $('again').addEventListener('click', () => surprise(last));
 $('diceShut').addEventListener('click', () => $('dice').close());
 $('dice').addEventListener('close', () => drawRun++);

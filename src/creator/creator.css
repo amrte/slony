@@ -260,3 +260,14 @@ body:not(.darkroom) .indark { display: none; }
 .sought .word { min-width: 0; width: 100%; }
 .sought .note { margin: 4px 0; }
 .tiles [hidden] { display: none; }
+
+/* All creatures on one page */
+#zoo { height: calc(100dvh - 24px); }
+.zooBar { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 0 10px; background: var(--panel); }
+.zooBar .word { min-width: 0; width: 100%; }
+#zooAll section { margin-bottom: 18px; }
+#zooAll section[hidden] { display: none; }
+#zooAll h3 { margin: 10px 0 6px; font-size: 18px; }
+.tiles.zoo { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; overflow: visible; }
+.tiles.zoo button { font-size: 14px; }
+@media (max-width: 480px) { .tiles.zoo { grid-template-columns: 1fr 1fr; } }

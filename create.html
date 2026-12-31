@@ -52,7 +52,8 @@
       <aside id="tools" aria-label="Settings">
         <div id="start" class="page">
           <h2>Start</h2>
-          <button id="surprise" type="button" class="main">Surprise me</button>
+          <button id="zooOpen" type="button" class="main">All creatures</button>
+          <button id="surprise" type="button">Surprise me</button>
           <form id="say"><input id="word" class="word" type="text" maxlength="60" placeholder="Type anything" aria-label="Type anything and get its elephant" autocomplete="off" enterkeyhint="go" /><button type="submit">Make it</button></form>
           <p id="why" class="tip" role="status" hidden></p>
           <div class="row even"><button id="sleep" type="button">Dream machine</button><button id="breed" type="button">Breed two</button></div>
@@ -256,6 +257,12 @@
       <input id="shareLink" type="text" readonly aria-label="Link to this elephant" />
       <div class="row even"><button id="shareCopy" type="button" class="main">Copy link</button><button id="shareSend" type="button">Send</button></div>
       <p id="shareNote" class="tip"></p>
+    </dialog>
+    <dialog id="zoo" aria-labelledby="zooTitle">
+      <div class="top"><h2 id="zooTitle">All creatures</h2><button id="zooShut" type="button">Close</button></div>
+      <div class="zooBar"><input id="zooFind" class="word" type="search" placeholder="Find by name" aria-label="Find by name" autocomplete="off" /><select id="zooFamily" class="word" aria-label="Family"></select></div>
+      <p id="zooNone" class="tip" hidden>Nothing with that name. Try a shorter word.</p>
+      <div id="zooAll"></div>
     </dialog>
     <dialog id="kept" aria-labelledby="mineTitle">
       <div class="top"><h2 id="mineTitle">My elephants</h2><button id="load" type="button">Open a file</button><button id="mineShut" type="button">Close</button></div>
