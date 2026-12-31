@@ -10,7 +10,7 @@ export const SHOWS = {
   newyear: { name: 'New Year tree', doc: grown('xmastree', { lights: 1 }), pose: 'trumpeting' },
   snowy: { name: 'Snowman', doc: grown('snowman'), pose: 'trumpeting' },
   hatching: { name: 'Just hatched', doc: grown('hatchling'), pose: 'standing' },
-  recital: { name: 'Grand piano', doc: grown('piano'), pose: 'standing' },
+  recital: { name: 'Grand piano', doc: grown('piano'), pose: 'trumpeting' },
   bitten: { name: 'Venus flytrap', doc: grown('flytrap'), pose: 'standing' },
   dragon: { name: 'Dragon', doc: grown('dragon', { colour: 'red' }), pose: 'trumpeting' },
   hut: { name: 'Hut on chicken legs', doc: grown('hut'), pose: 'trumpeting' },
