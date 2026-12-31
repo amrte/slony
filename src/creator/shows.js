@@ -13,7 +13,7 @@ export const SHOWS = {
   recital: { name: 'Grand piano', doc: grown('piano'), pose: 'standing' },
   bitten: { name: 'Venus flytrap', doc: grown('flytrap'), pose: 'standing' },
   dragon: { name: 'Dragon', doc: grown('dragon', { colour: 'red' }), pose: 'trumpeting' },
-  hut: { name: 'Hut on chicken legs', doc: grown('hut'), pose: 'standing' },
+  hut: { name: 'Hut on chicken legs', doc: grown('hut'), pose: 'trumpeting' },
   longarms: { name: 'At last, long arms', doc: grown('tyrannosaurus', { arms: 2.4, colour: 'jungle' }), pose: 'proud' },
   krakenship: { name: 'Kraken and ship', doc: grown('kraken'), pose: 'trumpeting' },
   lantern: { name: 'Lantern fish', doc: grown('angler', { colour: 'teal' }), pose: 'standing' },
