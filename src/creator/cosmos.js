@@ -27,9 +27,9 @@ const HOLE = { heat: { name: 'Glow', pick: { orange: 'Orange', blue: 'Blue and w
 const STATION = { colour: { name: 'Hull', pick: { white: 'White', gold: 'Gold foil', silver: 'Bare metal', red: 'Red and white' } }, wings: { name: 'Solar wings', range: [0, 1.3, 0.8, ['Only the ears', 'Very long']] }, lights: { name: 'Lights inside', range: [0, 1, 0.9, ['Asleep', 'Awake']] }, arm: { name: 'The arm holds', pick: { satellite: 'A satellite', walker: 'A spacewalker', nothing: 'Nothing' } }, docked: { name: 'Docked behind', pick: { capsule: 'A capsule', plane: 'A space plane', nothing: 'Nothing' } }, below: { name: 'Below it', pick: { earth: 'The Earth', mars: 'Mars', night: 'Night with stars' } } };
 const SUIT = { colour: { name: 'Space suit', pick: { white: 'White', orange: 'Orange', blue: 'Blue', silver: 'Silver' } }, visor: { name: 'Gold visor', range: [0, 1, 0.75, ['Away', 'Large']] }, flag: { name: 'Flag', pick: { star: 'With a star', heart: 'With a heart', none: 'None' } }, ground: { name: 'It walks on', pick: { moon: 'The Moon', mars: 'Mars', ice: 'An ice moon' } }, craters: { name: 'Craters', range: [0, 9, 5, ['None', 'Nine']] }, company: { name: 'Came with', pick: { lander: 'A lander', rover: 'A rover', none: 'Nobody' } } };
 /** A band round a body at u. */
-const band = (L, u, off, r, n = 44) => many(n, (i) => { const f = (k) => { const q = on(L, u, (k / n) * TAU); return add(q.q, q.n, off); }; return cap(f(i), f(i + 1), r, r, B); });
+export const band = (L, u, off, r, n = 44) => many(n, (i) => { const f = (k) => { const q = on(L, u, (k / n) * TAU); return add(q.q, q.n, off); }; return cap(f(i), f(i + 1), r, r, B); });
 /** A circle of short pieces round c, in the plane of u and v. */
-const loop = (c, u, v, R, r, part, n = 40) => { const f = (k) => add(add(c, u, cos((k / n) * TAU) * R), v, sin((k / n) * TAU) * R); return many(n, (i) => cap(f(i), f(i + 1), r, r, part)); };
+export const loop = (c, u, v, R, r, part, n = 40) => { const f = (k) => add(add(c, u, cos((k / n) * TAU) * R), v, sin((k / n) * TAU) * R); return many(n, (i) => cap(f(i), f(i + 1), r, r, part)); };
 
 export const COSMOS = {
   blackhole: { name: 'Black hole', own: HOLE, limbs: false, tail: false, stance: 'proud', head: [1.02, 1.32, 0.88], ears: 0.84, eyes: 1.5, coat: (doc) => `hole${wished(doc, 'blackhole', HOLE).heat}`, build(s, d, doc) {
