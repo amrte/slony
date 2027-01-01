@@ -263,7 +263,8 @@ body:not(.darkroom) .indark { display: none; }
 
 /* All creatures on one page */
 #zoo { height: calc(100dvh - 24px); }
-.zooBar { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 0 10px; background: var(--panel); }
+#zoo .top { position: sticky; top: 0; z-index: 3; height: 64px; box-sizing: border-box; margin: 0; padding: 10px 0; background: var(--panel); } /* Close stays within reach, however far down one is */
+.zooBar { position: sticky; top: 64px; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 0 10px; background: var(--panel); }
 .zooBar .word { min-width: 0; width: 100%; }
 #zooAll section { margin-bottom: 18px; }
 #zooAll section[hidden] { display: none; }
