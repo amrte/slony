@@ -61,7 +61,7 @@ const DOWN = long(CURVES.down);
 export function bendTrunk(p, name) {
   const back = flipped(headTurn(p)), lift = flipped(bodyTurn(p)), from = p.trunk.p[0], c = Array.isArray(name) ? name : CURVES[name], k = long(p.trunk.p) / long(c);
   // A trunk hangs in front of the face: when the head turns, a curve without a side of its own turns along
-  const w = c.every((q) => !q[2]) ? (p.head.turn ?? 0) : 0, along = (q) => [q[0] * Math.cos(w), q[1], q[0] * Math.sin(w)];
+  const w = c.every((q) => !q[2]) ? (p.head.turn ?? 0) : 0, along = (q) => [q[0] * Math.cos(w), q[1], q[0] * Math.sin(w) + (q[2] ?? 0)];
   p.trunk.p = c.map((q) => add(from, turned(back, turned(lift, along(q))), k));
 }
 
