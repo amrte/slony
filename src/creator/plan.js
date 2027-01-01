@@ -95,7 +95,7 @@ function crossed(doc, kin) {
   // The trunk keeps its shape in space, whatever body it was drawn on, and then follows the head.
   const from = own.trunk.p[0], line = own.trunk.p.map((q) => turned(bodyTurn(ref), turned(headTurn(ref), sub(q, from)))), H = flipped(headTurn(p)), B = flipped(bodyTurn(p));
   // A trunk with a job of its own (a drawbridge, a tower) has its own shape in space, until somebody bends it
-  const shaped = kin.trunk && apart(own, ref) < 0.05 ? kin.trunk(line) : line;
+  const shaped = kin.trunk && apart(own, ref) < 0.05 ? kin.trunk(line, doc) : line;
   p.trunk = { ...own.trunk, p: shaped.map((q) => add(p.trunk.p[0], turned(H, turned(B, q)))) };
   p.head.nod += clamp((own.head.nod ?? 0) - (ref.head.nod ?? 0), -1.4, 1.4); p.head.turn = clamp(p.head.turn + (own.head.turn ?? 0) - (ref.head.turn ?? 0), -1.5, 1.5); p.head.tilt += (own.head.tilt ?? 0) - (ref.head.tilt ?? 0);
   p.ears = { ...own.ears, s: own.ears.s * (kin.head ? kin.ears ?? 0.8 : 1), ...(kin.ear && !own.ears.shape ? { shape: kin.ear, lift: own.ears.lift + 0.3, droop: (own.ears.droop ?? 0) - 0.45 } : {}) }; p.tusks = own.tusks;
