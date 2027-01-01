@@ -336,6 +336,26 @@ function links({ position, index }, r) {
   return out;
 }
 
+/** Small things that hover beside their elephant, such as a coin over a fold in the rug, get a short thin bridge instead of being swept away. Works in the grid itself, so it costs next to nothing. */
+function hold(field, mesh, share = 0.004, far = 0.16) {
+  const { position: p, index } = mesh, n = p.length / 3, up = new Uint32Array(n).map((_, i) => i), root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let t = 0; t < index.length; t += 3) { const a = root(index[t]); up[root(index[t + 1])] = a; up[root(index[t + 2])] = root(a); }
+  const volume = new Map(); for (let t = 0; t < index.length; t += 3) { const [a, b, c] = [index[t] * 3, index[t + 1] * 3, index[t + 2] * 3], r = root(index[t]); volume.set(r, (volume.get(r) ?? 0) + (p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) + p[a + 1] * (p[b + 2] * p[c] - p[b] * p[c + 2]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c])) / 6); }
+  const most = Math.max(...volume.values(), 0), small = new Map([...volume].filter(([, v]) => v > 1.2e-5 && v <= most * share).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([r, v]) => [r, { v, l: [] }])); if (!small.size) return mesh;
+  const rest = []; for (let i = 0; i < n; i++) { const r = root(i), s = small.get(r); if (s) s.l.push(i); else if (volume.get(r) > most * share) rest.push(i); }
+  const step = Math.max(1, Math.ceil(rest.length / 60000)), { grid, n: m, lo, cell } = field; let done = false;
+  for (const { v, l } of small.values()) {
+    const mid = [0, 1, 2].map((k) => l.reduce((s, i) => s + p[3 * i + k], 0) / l.length); let best = far * far, a = -1, b = -1;
+    for (let q = 0; q < l.length; q += Math.ceil(l.length / 60)) { const i = 3 * l[q]; for (let w = 0; w < rest.length; w += step) { const j = 3 * rest[w], x = p[i] - p[j], y = p[i + 1] - p[j + 1], z = p[i + 2] - p[j + 2], d = x * x + y * y + z * z; if (d < best) (best = d), (a = i), (b = j); } }
+    if (a < 0) continue;
+    const from = [0, 1, 2].map((k) => p[a + k] + (mid[k] - p[a + k]) * 0.5), to = [0, 1, 2].map((k) => p[b + k]), dir = to.map((x, k) => x - from[k]), len = Math.hypot(...dir) || 1, e = to.map((x, k) => x + (dir[k] / len) * 1.6 * cell), r = Math.max(0.95 * cell, Math.min(0.018, 0.34 * Math.cbrt(v))), s = e.map((x, k) => x - from[k]), ss = s.reduce((t, x) => t + x * x, 0) || 1;
+    const i0 = lo.map((x, k) => Math.max(0, Math.floor((Math.min(from[k], e[k]) - 3 * cell - r - x) / cell))), i1 = lo.map((x, k) => Math.min(m[k] - 1, Math.ceil((Math.max(from[k], e[k]) + 3 * cell + r - x) / cell)));
+    for (let k = i0[2]; k <= i1[2]; k++) for (let j = i0[1]; j <= i1[1]; j++) for (let i = i0[0]; i <= i1[0]; i++) { const x = lo[0] + i * cell, y = lo[1] + j * cell, z = lo[2] + k * cell, t = Math.max(0, Math.min(1, ((x - from[0]) * s[0] + (y - from[1]) * s[1] + (z - from[2]) * s[2]) / ss)), d = Math.max(Math.hypot(x - from[0] - s[0] * t, y - from[1] - s[1] * t, z - from[2] - s[2] * t) - r, -y), q = i + m[0] * (j + m[1] * k); if (d < grid[q]) grid[q] = Math.abs(d) < 1e-5 ? 1e-5 : d; }
+    done = true;
+  }
+  return done ? wrap(field) : mesh;
+}
+
 /** Splits into connected bodies and drops crumbs and closed-in hollows. */
 function tidy({ position, normal, index }, share = 0.004, hollow = false) {
   const n = position.length / 3, up = new Uint32Array(n).map((_, i) => i);
@@ -864,7 +884,7 @@ async function solid(doc, options = {}, help = {}) {
       const map = redistance(field), d = (x, y, z) => look(map, x, y, z), s = job.skeleton, bones = job.natural || doc.style === 'natural' || doc.idea ? job : { ...figure(s), warp: job.warp };
       const dress = attire(doc, d, finderOf(bones), s); if (dress) { const { grid, n } = field; for (let k = 0, q = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++, q++) { const at = map.grid?.[q] ?? d(field.lo[0] + i * c, field.lo[1] + j * c, field.lo[2] + k * c); if (at > dress.pad) continue; const x = field.lo[0] + i * c, y = field.lo[1] + j * c, z = field.lo[2] + k * c, v = Math.max(dress.over(x, y, z, at), -y); if (v < grid[q]) grid[q] = Math.abs(v) < 1e-5 ? 1e-5 : v; } worn = { dress, d, c }; }
     }
-    mesh = tidy(wrap(field), help.bones ? 0.03 : 0.004);
+    const raw = wrap(field); mesh = tidy(doc.idea?.kind === 'cross' && !doc.idea.bones ? hold(field, raw) : raw, help.bones ? 0.03 : 0.004);
     if (job.facets) mesh = await facets(mesh, job.facets, (m) => inspect(m).stats.margin > 0.015);
   }
   const flat = Boolean(job.facets || job.voxel);
