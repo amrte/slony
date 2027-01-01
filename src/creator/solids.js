@@ -140,8 +140,8 @@ export function distance(p, x, y, z) {
     const m = Math.min(p.a, p.b), px = p.round ? s : u;
     const e = (p.points ? drawn(p.points, px / p.a, v / p.b) : OUTLINES[p.kind](px / p.a, v / p.b)) * m;
     if (p.round) return e;
-    const f = Math.abs(w) - p.d, A = e > 0 ? e : 0, B = f > 0 ? f : 0;
-    return Math.sqrt(A * A + B * B) + Math.min(Math.max(e, f), 0);
+    const q = p.q || 0, g = e + q, f = Math.abs(w) - p.d + q, A = g > 0 ? g : 0, B = f > 0 ? f : 0; // q takes the sharpness off the rim
+    return Math.sqrt(A * A + B * B) + Math.min(Math.max(g, f), 0) - q;
   }
   if (p.t === SPRING) {
     const h = p.b * 0.5, a = Math.atan2(w, u) / (2 * Math.PI), n = v / h - a, k = v - h * (a + Math.round(n));
