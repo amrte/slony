@@ -151,6 +151,10 @@ export function distance(p, x, y, z) {
     const m = Math.min(p.a, p.b, p.d), k = Math.sqrt((u / p.a) ** 2 + (v / p.b) ** 2 + (w / p.d) ** 2), e = (k - 1) * m;
     return Math.max(e, -(e + m * 0.24), v);
   }
+  if (p.ease) { // a pyramid with soft edges; d is half its other side
+    const k = p.ease, c = (2 * p.b) / Math.hypot(p.a, 2 * p.b), m = (p.a * (p.b - v)) / (2 * p.b), W = (w * p.a) / (p.d ?? p.a), e = 0.25 * k * k;
+    return -soft(soft(-(Math.sqrt(u * u + e) - m) * c, -(Math.sqrt(W * W + e) - m) * c, k), v + p.b, k);
+  }
   // A pyramid on a square base
   const cos = (2 * p.b) / Math.hypot(p.a, 2 * p.b);
   return Math.max((Math.max(Math.abs(u), Math.abs(w)) - (p.a * (p.b - v)) / (2 * p.b)) * cos, -v - p.b);
