@@ -39,7 +39,7 @@ const IN = (x, y) => { let c = false; for (let i = 0, j = DRAWN.length - 1; i < 
 const MID = [0.2, 0.8], figure = (at, k, d, part, o = {}) => ({ t: 7, points: DRAWN.map(([x, y]) => [x - MID[0], y - MID[1]]), c: [at[0] + MID[0] * k, at[1] + MID[1] * k, at[2]], R: [1, 0, 0, 0, 1, 0, 0, 0, 1], a: k, b: k, d, k: 0, part, op: 0, ...o });
 const bare = () => ({ groups: [], late: [] });
 /** A band that follows points in a plane: wide across it, deep through it. */
-const strip = (pts, w, d, N3, part, up) => pts.slice(1).map((q, i) => { const a = pts[i], v = unit(sub(q, a)), s = unit(cross(N3, v)); void up; return { ...box(mixed(a, q, 0.5), [hypot(...sub(q, a)) / 2 + w * 0.28, w / 2, d], part, [...v, ...s, ...N3], 0.008) }; });
+const strip = (pts, w, d, N3, part, up) => pts.slice(1).map((q, i) => { const a = pts[i], v = unit(sub(q, a)), s = unit(cross(N3, v)), n = unit(cross(v, s)); void up; return { ...box(mixed(a, q, 0.5), [hypot(...sub(q, a)) / 2 + w * 0.28, w / 2, d], part, [...v, ...s, ...n], 0.008) }; });
 export const BAND = { strip };
 /** Corners made smooth and closed: the outline of a sheet. */
 const leaf = (l, n = 64) => { const p = l.map(([x, y]) => [x, y, 0]); return curve([...p, p[0]], n, [...p, p[0]].map(() => 1))[0].slice(0, -1).map(([x, y]) => [x, y]); };
