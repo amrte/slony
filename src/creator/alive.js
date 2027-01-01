@@ -17,7 +17,7 @@ function axis(list, mid, least = false) {
  * mesh: position and index. label(x, y, z): the part of the elephant at a point, or null when nobody knows (a scan from a museum).
  * Gives four numbers for every point: head, trunk (above 0) or tail (below 0), left ear (above 0) or right ear (below 0), belly; and where everything turns.
  */
-export function lively({ position: p, index }, label, { eyes = [], ahead = null, heads = 1, tint = null } = {}) {
+export function lively({ position: p, index }, label, { eyes = [], ahead = null, heads = 1, tint = null, taut = false } = {}) {
   const N = p.length / 3, sway = new Float32Array(4 * N), at = (i) => [p[3 * i], p[3 * i + 1], p[3 * i + 2]]; let tall = 0; const lo = [9, 9, 9], hi = [-9, -9, -9]; for (let i = 0; i < 3 * N; i++) { const k = i % 3; if (p[i] < lo[k]) lo[k] = p[i]; if (p[i] > hi[k]) hi[k] = p[i]; } tall = hi[1];
   const rig = { tall, core: [(lo[0] + hi[0]) / 2, tall * 0.55, (lo[2] + hi[2]) / 2], ears: [null, null], trunk: null, tail: null, neck: null, crowd: heads > 1, wings: [null, null], eyes: [] };
   if (!label) { for (let i = 0; i < N; i++) sway[4 * i + 3] = soft((p[3 * i + 1] / tall - 0.18) / 0.35); return { sway, rig }; }
@@ -48,7 +48,8 @@ export function lively({ position: p, index }, label, { eyes = [], ahead = null,
   if (long > 0.18) { const root = beside(trunk.edge, (k) => k === HEAD), r = middle(root.length ? root : trunk.edge), pts = []; for (let v = 0; v < N; v += 5) if (trunk.d[v] > 0) pts.push(at(v)); let s = axis(pts, r, true); if (abs(dot(s, side)) < 0.5) s = side; else if (dot(s, side) < 0) s = s.map((v) => -v); rig.trunk = { at: r, side: s, long: max(0.45, long) }; } else trunk.d.fill(-1);
   const tail = depth((k) => k === TAIL), far = top(tail.d); if (far > 0.1) rig.tail = { at: middle(tail.edge), long: max(0.3, far) }; else tail.d.fill(-1);
   // Ears: each turns round the line on which it has grown
-  const hub = rig.neck?.at ?? rig.core, ears = [1, -1].map((z, i) => { if (heads > 1) return null; const e = depth((k, v) => k === EAR && z * dot(minus(at(v), hub), side) > 0), size = top(e.d), root = beside(e.edge, (k) => k === HEAD); if (size < 0.1 || root.length < 5) return null; const m = middle(root); let u = axis(root.map(at), m); if (abs(u[1]) < 0.55) u = [0, 1, 0]; if (u[1] < 0) u = u.map((v) => -v);
+  const hub = rig.neck?.at ?? rig.core, ears = [1, -1].map((z, i) => { if (heads > 1 || taut) return null; // sails under load do not flap
+    const e = depth((k, v) => k === EAR && z * dot(minus(at(v), hub), side) > 0), size = top(e.d), root = beside(e.edge, (k) => k === HEAD); if (size < 0.1 || root.length < 5) return null; const m = middle(root); let u = axis(root.map(at), m); if (abs(u[1]) < 0.55) u = [0, 1, 0]; if (u[1] < 0) u = u.map((v) => -v);
     // Which way round is outwards and to the front
     let n = 0; const c = [0, 0, 0]; for (let v = 0; v < N; v++) if (e.d[v] > size * 0.4) { for (let k = 0; k < 3; k++) c[k] += p[3 * v + k]; n++; } const r = minus(c.map((v) => v / (n || 1)), m), w = cross(u, r), out = z * dot(r, side), on = dot(r, forward), open = forward.map((v, k) => v * abs(out) - z * side[k] * on); if (dot(w, open) < 0) u = u.map((v) => -v); rig.ears[i] = { at: m, axis: u, long: max(0.26, size) }; return e.d; });
   // Wings beat only when they are spread: one that is folded lies on the body

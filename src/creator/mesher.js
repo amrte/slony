@@ -21,6 +21,7 @@ import { tailor, outfit, isDressed, room, PLACES } from './wear.js';
 import { unfold, pack as pages, print } from './paper.js';
 import { craft } from './crafts.js';
 import { plan as planned } from './plan.js';
+import { CROSS } from './crossings.js';
 import { lively } from './alive.js';
 import { fresh } from './fresh.js';
 import { strike } from './poses.js';
@@ -908,7 +909,7 @@ async function knower(doc, cell, base) {
   const [f, r] = side.map((k) => known[k]); if (!f && !r) return null; return { label: (x, y, z) => (skin || x > -0.25 ? f : r)?.label(x, y, z) ?? 0, eyes: [], ahead: f?.ahead };
 }
 /** What it takes to move the finished mesh of an elephant. */
-export async function enliven(doc, mesh, { cell = 0.02, base } = {}) { const who = await knower({ ...doc, light: undefined }, cell, base).catch(() => null); return lively(mesh, who?.label ?? null, { eyes: who?.eyes ?? [], ahead: who?.ahead, heads: who?.heads, tint: mesh.tint }); }
+export async function enliven(doc, mesh, { cell = 0.02, base } = {}) { const who = await knower({ ...doc, light: undefined }, cell, base).catch(() => null); return lively(mesh, who?.label ?? null, { eyes: who?.eyes ?? [], ahead: who?.ahead, heads: who?.heads, tint: mesh.tint, taut: doc.idea?.kind === 'cross' && !!CROSS[doc.idea.animal]?.taut }); }
 
 /** The point of a triangle that is nearest to p. */
 function onFace(p, a, b, c) {
