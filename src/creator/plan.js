@@ -1,4 +1,5 @@
 // Gathers everything a document asks for into one list of solids for the mesher.
+import { MIENS } from './miens.js';
 import { add, sub, unit, len, clamp, curve, random, bend, derive, factors, only, PARTS } from './skeleton.js';
 import { place, placeFrame, put, turned, flipped, bodyTurn, headTurn, earForm } from './posing.js';
 import { reshaper, wishes } from './reshape.js';
@@ -95,7 +96,8 @@ function crossed(doc, kin) {
   // The trunk keeps its shape in space, whatever body it was drawn on, and then follows the head.
   const from = own.trunk.p[0], line = own.trunk.p.map((q) => turned(bodyTurn(ref), turned(headTurn(ref), sub(q, from)))), H = flipped(headTurn(p)), B = flipped(bodyTurn(p));
   // A trunk with a job of its own (a drawbridge, a tower) has its own shape in space, until somebody bends it
-  const shaped = kin.trunk && apart(own, ref) < 0.05 ? kin.trunk(line, doc) : line;
+  const far = (kin.mien ?? MIENS[doc.idea.animal])?.reach, ahead = far && turned(bodyTurn(ref), turned(headTurn(ref), [far * p.head.s, 0.12 * far, 0])), N = line.length - 1;
+  const shaped = apart(own, ref) >= 0.05 ? line : kin.trunk ? kin.trunk(line, doc) : far && doc.idea.face !== 'elephant' ? line.map((q, i) => add(q, ahead, Math.min(1, (2.6 * i) / N))) : line;
   p.trunk = { ...own.trunk, p: shaped.map((q) => add(p.trunk.p[0], turned(H, turned(B, q)))) };
   p.head.nod += clamp((own.head.nod ?? 0) - (ref.head.nod ?? 0), -1.4, 1.4); p.head.turn = clamp(p.head.turn + (own.head.turn ?? 0) - (ref.head.turn ?? 0), -1.5, 1.5); p.head.tilt += (own.head.tilt ?? 0) - (ref.head.tilt ?? 0);
   p.ears = { ...own.ears, s: own.ears.s * (kin.head ? kin.ears ?? 0.8 : 1), ...(kin.ear && !own.ears.shape ? { shape: kin.ear, lift: own.ears.lift + 0.3, droop: (own.ears.droop ?? 0) - 0.45 } : {}) }; p.tusks = own.tusks;
@@ -112,7 +114,7 @@ export function trunkOf(doc) {
 const TONE = { wings: { bird: 'swanwing', bat: 'manedark', butterfly: 'flampink', bee: 'beewing' }, hat: { party: 'flowerpink', top: 'ink', crown: 'gold', fez: 'comb', bow: 'comb', horn: 'spinetip', horns: 'hoof', antlers: 'spinedark' }, held: { ball: 'comb', flower: 'flowerpink', star: 'gold', heart: 'comb', balloon: 'comb', umbrella: 'roofblue', branch: 'oakleaf' }, back: { hump: null, humps: null, plates: 'hoof', spikes: 'spinetip', shell: 'scuterim', saddle: 'oakwood', tower: 'oakwood' }, hair: 'manedark', feet: { toes: 'nail', claws: 'hoof', boots: 'comb', wheels: 'locored' }, eyes: { big: 'cream', sleepy: 'lid', glasses: 'ink' }, mouth: { tongue: 'comb', open: 'flesh' }, tail: { heart: 'comb', star: 'gold', ball: 'manedark', tuft: 'manedark', fish: 'peaturq' } };
 /** The animal in the size and shape that the settings ask for, and a skeleton for its extra parts. */
 function animal(kin, doc, d) {
-  const coat = typeof kin.coat === 'function' ? kin.coat(doc) : kin.coat, make = (s, e) => { s.face = { kind: doc.idea.face, coat }; return coated(kin.build(s, doc.idea.d ?? 0.5, e), coat, doc.idea.head); }, first = derive(d);
+  const coat = typeof kin.coat === 'function' ? kin.coat(doc) : kin.coat, make = (s, e) => { s.face = { kind: doc.idea.face, coat, mien: kin.mien ?? MIENS[doc.idea.animal], chose: doc.pose.ears.shape }; return coated(kin.build(s, doc.idea.d ?? 0.5, e), coat, doc.idea.head); }, first = derive(d);
   if (!kin.head) return { s: first, built: make(first, d), dress: first };
   const w = wishes(doc), rest = kin.longtail && POSES[doc.pose.id]?.tail;
   // A tail that belongs to the thing itself is as long in every pose; only the setting for its length changes it
