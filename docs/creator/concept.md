@@ -133,6 +133,8 @@ becomes folded paper, wire, bubbles or a stone block. Tested with one skeleton a
 
 - Soft: clay, balloon, inflated, melted, pebble
 - Planes: low poly, folded paper, Art Deco, cubist, crystal
+
+**A second helping of light and of what cannot be** (`BEYOND` in `simple.js`, added to the same families). *It climbs for ever*: an endless staircase; every step lies on the line of sight of a closed ring, so it only closes from the first view and is a broken tower from everywhere else. *Is it still the same one?*: a plank elephant whose planks are replaced one by one, while the old ones are put together again behind it. *In the mirror it is a king* (or a professor). *Between two mirrors*: a row that turns round, gets smaller and bends away. *The whole elephant in a drop*: upside down, as a drop shows it. *Much too close to the camera*: everything near is huge, everything far is tiny. *Turned half round*: a square body wrung out until the hind legs point at the sky. *Its trunk casts a bird*: shadow play on a cloth.
 - Pieces: blocks, bubbles, slices, slot together, puzzle, stacked stones
 - Lines: one line, wire rings, wire-wound dhokra, basket, scribble
 - Open: lattice, bone structure, cells, lace
